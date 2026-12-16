@@ -321,6 +321,7 @@ export const useStreamingStore = defineStore("streaming", () => {
     wait = true,
     container?: string | null,
     claimedAt?: string | null,
+    autosave?: boolean,
   ): Promise<{ released: boolean; saved: boolean }> {
     if (!platform) return { released: false, saved: false };
     try {
@@ -330,6 +331,7 @@ export const useStreamingStore = defineStore("streaming", () => {
         wait,
         container,
         claimedAt,
+        autosave,
       );
       const released = data.released ?? true;
       return { released, saved: data.saved ?? false };

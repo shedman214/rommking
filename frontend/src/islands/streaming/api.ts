@@ -189,10 +189,11 @@ async function saveAndExit(
   wait = true,
   container?: string | null,
   claimedAt?: string | null,
+  autosave?: boolean,
 ) {
   return api.post<SaveAndExitResponse>(
     `/streaming/sessions/${platform}/save-and-exit`,
-    { slot, wait, autosave: autosaveOnExit.value },
+    { slot, wait, autosave: autosave ?? autosaveOnExit.value },
     { params: claimParams(container, claimedAt) },
   );
 }

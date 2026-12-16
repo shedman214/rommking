@@ -1241,7 +1241,7 @@ async function handleStop(): Promise<void> {
   backToRom();
 }
 
-async function performSaveAndExit(): Promise<void> {
+async function performSaveAndExit(autosave?: boolean): Promise<void> {
   if (!rom.value || playerState.value !== "playing") return;
   // The broker's save+kill runs for seconds with the player still on screen,
   // so the guard is on the flag rather than on the state it eventually sets.
@@ -1265,6 +1265,7 @@ async function performSaveAndExit(): Promise<void> {
       true,
       claimedContainer.value,
       claimedAt.value,
+      autosave,
     );
     saved = result.saved;
     released = result.released;
@@ -1327,6 +1328,8 @@ async function handleSaveState(): Promise<void> {
 // a used slot asks once ("tap again to overwrite") and replaces it.
 const slotPickerOpen = ref(false);
 const slotOverwrite = ref<number | null>(null);
+// "save" keeps playing after the slot save; "exit" quits right after it.
+const slotPickerMode = ref<"save" | "exit">("save");
 const slotStates = computed(() => {
   const all = rom.value?.all_user_states ?? [];
   return [1, 2, 3, 4, 5].map((n) => {
@@ -1343,12 +1346,28 @@ function slotTime(iso: string | null | undefined): string {
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleString();
 }
 
-async function openSlotPicker(): Promise<void> {
+async function openSlotPicker(mode: "save" | "exit" = "save"): Promise<void> {
   if (!rom.value || playerState.value !== "playing" || isJoining) return;
   // As for the exit dialog: a dialog opened over a fullscreen stage is hidden.
   await stage.value?.leaveFullscreen();
+  slotPickerMode.value = mode;
   slotOverwrite.value = null;
   slotPickerOpen.value = true;
+}
+
+async function openSlotPickerForExit(): Promise<void> {
+  // No live states (an exit-state emulator), so there are no slots to offer:
+  // fall back to the plain save-and-exit.
+  if (!container.value?.supports_live_states) {
+    await handleSaveAndExit();
+    return;
+  }
+  await openSlotPicker("exit");
+}
+
+async function exitWithoutSlot(): Promise<void> {
+  slotPickerOpen.value = false;
+  await handleSaveAndExit();
 }
 
 async function refreshSlotStates(): Promise<void> {
@@ -1381,6 +1400,13 @@ async function saveToSlot(n: number): Promise<void> {
       `slot${n}`,
     );
     snackbar.success(`Saved to Slot ${n}`, { timeout: 3000 });
+    if (slotPickerMode.value === "exit") {
+      isSavingState.value = false;
+      // The slot holds this save, so the exit files no extra Autosave state.
+      await performSaveAndExit(false);
+      backToRom();
+      return;
+    }
     // The library copy lands in the background; pick it up for the slot list.
     window.setTimeout(() => void refreshSlotStates(), 4000);
     window.setTimeout(() => void refreshSlotStates(), 12000);
@@ -2571,7 +2597,7 @@ onBeforeUnmount(() => {
             tooltip="Save to a slot"
             :loading="isSavingState"
             :disabled="stateActionBusy || noGameRunning"
-            @click="openSlotPicker"
+            @click="openSlotPicker('save')"
           />
           <RButton
             icon="mdi-restore"
@@ -2634,10 +2660,10 @@ onBeforeUnmount(() => {
           icon="mdi-content-save-move-outline"
           variant="text"
           density="compact"
-          :tooltip="t('play.stream-save-and-exit')"
+          tooltip="Save to a slot & exit"
           :loading="isSavingAndExiting"
           :disabled="isSavingAndExiting || isSwappingGame"
-          @click="handleSaveAndExit"
+          @click="openSlotPickerForExit"
         />
         <RButton
           :icon="isJoining ? 'mdi-exit-to-app' : 'mdi-stop'"
@@ -2723,7 +2749,9 @@ onBeforeUnmount(() => {
     <!-- rommking: save slots -->
     <RDialog v-model="slotPickerOpen" width="520">
       <template #header>
-        <span>Save to a slot</span>
+        <span>{{
+          slotPickerMode === "exit" ? "Save to a slot & exit" : "Save to a slot"
+        }}</span>
       </template>
       <template #content>
         <div class="rk-slots">
@@ -2755,6 +2783,16 @@ onBeforeUnmount(() => {
               <span v-else class="rk-slots__meta">Empty</span>
             </span>
           </button>
+        </div>
+      </template>
+      <template v-if="slotPickerMode === 'exit'" #footer>
+        <div class="rk-slots__footer">
+          <RButton variant="text" @click="slotPickerOpen = false">
+            Keep playing
+          </RButton>
+          <RButton variant="text" @click="exitWithoutSlot">
+            {{ autosaveOnExit ? "Exit (Autosave only)" : "Exit without saving a state" }}
+          </RButton>
         </div>
       </template>
     </RDialog>
@@ -3277,6 +3315,12 @@ html[data-bp~="sm-and-down"] .r-stream__bar-platform {
 }
 
 /* rommking: save slots */
+.rk-slots__footer {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  gap: 8px;
+}
 .rk-slots {
   display: flex;
   flex-direction: column;
