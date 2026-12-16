@@ -124,18 +124,14 @@ const counts = computed(() =>
 );
 
 // ---------- Subtab nav definitions ----------
+// rommking: one "Saves" entry covering slots/autosave (states) and the
+// in-game save; an old ?subtab=states link lands on the same view.
 const subtabDefs = computed<SubtabNavItem<Subtab>[]>(() => [
   {
-    id: "saves",
+    id: subTab.value,
     label: t("rom.saves-tab"),
     icon: "mdi-content-save-outline",
-    badge: counts.value.saves,
-  },
-  {
-    id: "states",
-    label: t("rom.states-tab"),
-    icon: "mdi-camera-outline",
-    badge: counts.value.states,
+    badge: counts.value.saves + counts.value.states,
   },
 ]);
 
@@ -622,12 +618,122 @@ const labelSuggestions = computed(() =>
     </aside>
 
     <div class="r-saves__content">
-      <!-- Saves subtab: vertical info list -->
-      <section v-show="subTab === 'saves'" class="r-saves__panel">
+      <!-- rommking: one Saves view. Save slots + Autosave (states) first,
+           then the game's own in-game save. -->
+      <section class="r-saves__panel">
+        <!-- Mine -->
+        <div class="r-saves__section">
+          <header class="r-saves__section-head">
+            <div class="r-saves__section-head-text">
+              <h3 class="r-saves__section-title">
+                Save slots &amp; autosave
+              </h3>
+            </div>
+            <RButton
+              v-if="myBackupStates.length > 0 && !smAndDown"
+              variant="outlined"
+              size="small"
+              prepend-icon="mdi-cloud-upload-outline"
+              :loading="uploadingStates"
+              :disabled="uploadingStates"
+              @click="openUpload('state')"
+            >
+              {{ t("common.upload") }}
+            </RButton>
+          </header>
+
+          <RDropzone
+            v-if="myBackupStates.length === 0"
+            :title="t('rom.states-empty')"
+            :hint="t('common.dropzone-hint')"
+            :active-title="t('common.dropzone-drag-over')"
+            :input-label="t('rom.upload-states')"
+            :disabled="uploadingStates"
+            multiple
+            @files="openUpload('state', $event)"
+          />
+
+          <RDropzone
+            v-else
+            overlay
+            :release-label="t('common.dropzone-drag-over')"
+            :input-label="t('rom.upload-states')"
+            :disabled="uploadingStates"
+            multiple
+            @files="openUpload('state', $event)"
+          >
+            <AssetSelectionToolbar
+              :count="stateSelection.count.value"
+              :total="myBackupStates.length"
+              :all-checked="stateSelection.allSelected.value"
+              :some-checked="stateSelection.someSelected.value"
+              :all-favorite="allCheckedFavorite('state')"
+              @toggle-all="stateSelection.toggleAll()"
+              @toggle-favorite="toggleCheckedFavorite('state')"
+              @edit-labels="bulkLabels = { type: 'state' }"
+              @delete="deleteChecked('state')"
+              @clear="stateSelection.clear()"
+            />
+            <AssetStrip
+              :assets="myBackupStates"
+              type="state"
+              :selectable="false"
+              checkable
+              mark-public
+              :checked-ids="stateSelection.selectedIds.value"
+              layout="flow"
+              group-by="emulator"
+              @toggle="stateSelection.toggle($event.id)"
+            >
+              <template #actions="{ asset }">
+                <AssetActions
+                  :asset="asset"
+                  type="state"
+                  own
+                  :favoriting="isFavoriting('state', asset)"
+                  @download="downloadAsset(asset)"
+                  @edit="openEdit('state', asset)"
+                  @toggle-favorite="toggleFavorite('state', asset)"
+                  @delete="deleteState(asState(asset))"
+                />
+              </template>
+            </AssetStrip>
+          </RDropzone>
+        </div>
+
+        <!-- Community -->
+        <div v-if="communityBackupStates.length > 0" class="r-saves__section">
+          <header class="r-saves__section-head">
+            <div class="r-saves__section-head-text">
+              <h3 class="r-saves__section-title">
+                {{ t("rom.states-section-community") }}
+              </h3>
+            </div>
+          </header>
+          <AssetStrip
+            :assets="communityBackupStates"
+            type="state"
+            :selectable="false"
+            layout="flow"
+            group-by="emulator"
+            show-owner
+          >
+            <template #actions="{ asset }">
+              <AssetActions
+                :asset="asset"
+                type="state"
+                @download="downloadAsset(asset)"
+              />
+            </template>
+          </AssetStrip>
+        </div>
+      </section>
+
+      <section class="r-saves__panel">
         <!-- Mine -->
         <div class="r-saves__section">
           <h3 class="r-saves__section-title">
-            {{ t("rom.saves-section-mine") }}
+            In-game save
           </h3>
           <ChannelsPanel
             :rom="rom"
@@ -754,116 +860,6 @@ const labelSuggestions = computed(() =>
               />
             </template>
           </AssetList>
-        </div>
-      </section>
-
-      <!-- States subtab: tile grid (screenshot is the point) -->
-      <section v-show="subTab === 'states'" class="r-saves__panel">
-        <!-- Mine -->
-        <div class="r-saves__section">
-          <header class="r-saves__section-head">
-            <div class="r-saves__section-head-text">
-              <h3 class="r-saves__section-title">
-                {{ t("rom.states-section-mine") }}
-              </h3>
-            </div>
-            <RButton
-              v-if="myBackupStates.length > 0 && !smAndDown"
-              variant="outlined"
-              size="small"
-              prepend-icon="mdi-cloud-upload-outline"
-              :loading="uploadingStates"
-              :disabled="uploadingStates"
-              @click="openUpload('state')"
-            >
-              {{ t("common.upload") }}
-            </RButton>
-          </header>
-
-          <RDropzone
-            v-if="myBackupStates.length === 0"
-            :title="t('rom.states-empty')"
-            :hint="t('common.dropzone-hint')"
-            :active-title="t('common.dropzone-drag-over')"
-            :input-label="t('rom.upload-states')"
-            :disabled="uploadingStates"
-            multiple
-            @files="openUpload('state', $event)"
-          />
-
-          <RDropzone
-            v-else
-            overlay
-            :release-label="t('common.dropzone-drag-over')"
-            :input-label="t('rom.upload-states')"
-            :disabled="uploadingStates"
-            multiple
-            @files="openUpload('state', $event)"
-          >
-            <AssetSelectionToolbar
-              :count="stateSelection.count.value"
-              :total="myBackupStates.length"
-              :all-checked="stateSelection.allSelected.value"
-              :some-checked="stateSelection.someSelected.value"
-              :all-favorite="allCheckedFavorite('state')"
-              @toggle-all="stateSelection.toggleAll()"
-              @toggle-favorite="toggleCheckedFavorite('state')"
-              @edit-labels="bulkLabels = { type: 'state' }"
-              @delete="deleteChecked('state')"
-              @clear="stateSelection.clear()"
-            />
-            <AssetStrip
-              :assets="myBackupStates"
-              type="state"
-              :selectable="false"
-              checkable
-              mark-public
-              :checked-ids="stateSelection.selectedIds.value"
-              layout="flow"
-              group-by="emulator"
-              @toggle="stateSelection.toggle($event.id)"
-            >
-              <template #actions="{ asset }">
-                <AssetActions
-                  :asset="asset"
-                  type="state"
-                  own
-                  :favoriting="isFavoriting('state', asset)"
-                  @download="downloadAsset(asset)"
-                  @edit="openEdit('state', asset)"
-                  @toggle-favorite="toggleFavorite('state', asset)"
-                  @delete="deleteState(asState(asset))"
-                />
-              </template>
-            </AssetStrip>
-          </RDropzone>
-        </div>
-
-        <!-- Community -->
-        <div v-if="communityBackupStates.length > 0" class="r-saves__section">
-          <header class="r-saves__section-head">
-            <div class="r-saves__section-head-text">
-              <h3 class="r-saves__section-title">
-                {{ t("rom.states-section-community") }}
-              </h3>
-            </div>
-          </header>
-          <AssetStrip
-            :assets="communityBackupStates"
-            type="state"
-            :selectable="false"
-            layout="flow"
-            group-by="emulator"
-            show-owner
-          >
-            <template #actions="{ asset }">
-              <AssetActions
-                :asset="asset"
-                type="state"
-                @download="downloadAsset(asset)"
-              />
-            </template>
-          </AssetStrip>
         </div>
       </section>
     </div>
