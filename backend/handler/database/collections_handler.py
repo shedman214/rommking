@@ -37,6 +37,7 @@ from models.collection import (
     CollectionRom,
     SmartCollection,
     VirtualCollection,
+    VirtualCollectionArt,
     VirtualCollectionRom,
 )
 from models.rom import Rom, RomFacets
@@ -456,6 +457,48 @@ class DBCollectionsHandler(DBBaseHandler):
             small, large = covers.get((collection.type, collection.name), ([], []))
             collection.path_covers_s = small
             collection.path_covers_l = large
+
+        self._attach_art(session, collections)
+
+    def _attach_art(
+        self, session: Session, collections: Sequence[VirtualCollection]
+    ) -> None:
+        """Apply any stored poster and description to `collections`."""
+        if not collections:
+            return
+        wanted = {(c.type, c.name) for c in collections}
+        art: dict[tuple[str, str], VirtualCollectionArt] = {}
+        for batch in batched(sorted(wanted), COLLECTIONS_BATCH_SIZE, strict=False):
+            rows = session.scalars(
+                select(VirtualCollectionArt).where(
+                    or_(
+                        *(
+                            and_(
+                                VirtualCollectionArt.type == type_,
+                                VirtualCollectionArt.name == name,
+                            )
+                            for type_, name in batch
+                        )
+                    )
+                )
+            ).all()
+            art.update({(row.type, row.name): row for row in rows})
+        for collection in collections:
+            row = art.get((collection.type, collection.name))
+            if row is None:
+                continue
+            stamp = row.updated_at
+            if row.path_cover_s:
+                collection.art_cover_s = (
+                    f"{FRONTEND_RESOURCES_PATH}/{row.path_cover_s}?ts={stamp}"
+                )
+            if row.path_cover_l:
+                collection.art_cover_l = (
+                    f"{FRONTEND_RESOURCES_PATH}/{row.path_cover_l}?ts={stamp}"
+                )
+            if row.description:
+                # Committed, so the session never tries to write the view back.
+                set_committed_value(collection, "description", row.description)
 
     def _only_visible(
         self,

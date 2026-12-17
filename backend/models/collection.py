@@ -166,6 +166,22 @@ class VirtualCollectionRom(BaseModel):
     path_cover_l: Mapped[str | None] = mapped_column(Text, default="")
 
 
+class VirtualCollectionArt(BaseModel):
+    """A poster and description stored for one virtual collection.
+
+    Virtual collections are a view, so anything that has to persist for one
+    lives here, keyed by the same (type, name) pair the view reports.
+    """
+
+    __tablename__ = "virtual_collection_art"
+
+    type: Mapped[str] = mapped_column(String(length=50), primary_key=True)
+    name: Mapped[str] = mapped_column(String(length=400), primary_key=True)
+    description: Mapped[str | None] = mapped_column(Text, default=None)
+    path_cover_s: Mapped[str | None] = mapped_column(Text, default="")
+    path_cover_l: Mapped[str | None] = mapped_column(Text, default="")
+
+
 class VirtualCollection(BaseModel):
     __tablename__ = "virtual_collections"
 
@@ -183,6 +199,9 @@ class VirtualCollection(BaseModel):
     # Resolved by the collections handler, capped at MAX_COLLECTION_COVERS.
     path_covers_s: list[str] = []
     path_covers_l: list[str] = []
+    # A stored poster from VirtualCollectionArt, set by the collections handler.
+    art_cover_s: str | None = None
+    art_cover_l: str | None = None
 
     @property
     def id(self) -> str:
@@ -208,11 +227,11 @@ class VirtualCollection(BaseModel):
 
     @property
     def path_cover_small(self) -> str | None:
-        return None
+        return self.art_cover_s or None
 
     @property
     def path_cover_large(self) -> str | None:
-        return None
+        return self.art_cover_l or None
 
     @property
     def path_covers_small(self) -> list[str]:
