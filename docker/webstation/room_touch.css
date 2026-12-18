@@ -1,0 +1,14 @@
+/* rommking: on phones/tablets the solo-mode room tools sat over the touch
+   controller and caught taps even while invisible. Touch only: no invite
+   tile, tools moved to the empty top edge, and no tap-catching while hidden. */
+@media (pointer: coarse) {
+  body.solo-mode #invite-tile { display: none !important; }
+  body.solo-mode #video-grid {
+    top: 6px; bottom: auto; right: 50%;
+    transform: translateX(50%) scale(0.85);
+    transform-origin: top center;
+  }
+  body.solo-mode #stream-volume { height: 110px; }
+  body.solo-mode:not(.solo-peek) #video-grid,
+  body.solo-mode:not(.solo-peek) #video-grid * { pointer-events: none !important; }
+}

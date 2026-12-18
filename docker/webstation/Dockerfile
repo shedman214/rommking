@@ -1,0 +1,20 @@
+# rommking: stock romm-webstation + per-user RetroAchievements login for
+# RetroArch, PCSX2 and Dolphin (until upstream romm-broker ships PR #173).
+FROM ghcr.io/romm-streaming/romm-webstation:v0.18.0
+COPY rommking_ra.py /lsiopy/lib/python3.14/site-packages/webstation_broker/rommking_ra.py
+COPY patch_api.py /tmp/patch_api.py
+RUN /lsiopy/bin/python3 /tmp/patch_api.py && rm /tmp/patch_api.py \
+ && /lsiopy/bin/python3 -c "import webstation_broker.api, webstation_broker.rommking_ra; print('import ok')"
+# rommking: auto-show the touch controller on phones/tablets.
+COPY touch_gamepad.js /usr/share/selkies/web/rommking-touch-gamepad.js
+RUN sed -i 's#</body>#<script src="rommking-touch-gamepad.js?v=9ccad76d"></script></body>#' /usr/share/selkies/web/index.html \
+ && grep -q rommking-touch-gamepad /usr/share/selkies/web/index.html
+ENV SELKIES_WEB_BUNDLE=/usr/share/selkies/web
+# rommking: Azahar always boots as a New 3DS.
+COPY patch_azahar.py /tmp/patch_azahar.py
+RUN /lsiopy/bin/python3 /tmp/patch_azahar.py && rm /tmp/patch_azahar.py \
+ && /lsiopy/bin/python3 -c "from webstation_broker.emulators import azahar as a; print(a._CONFIG_PATCHES['System'])"
+# rommking: keep the solo-mode room tools off the touch controller on phones/tablets.
+COPY room_touch.css /usr/share/webstation-broker/www/rommking-room-touch.css
+RUN sed -i 's#</head>#<link rel="stylesheet" href="rommking-room-touch.css?v=1"></head>#' /usr/share/webstation-broker/www/index.html \
+ && grep -q rommking-room-touch /usr/share/webstation-broker/www/index.html
