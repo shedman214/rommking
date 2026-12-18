@@ -1,0 +1,136 @@
+"""Page art: the logos and wide backdrops shown on game and collection pages.
+
+Files live beside each item's other resources:
+
+  roms/<platform_id>/<rom_id>/logo/      custom.png (uploaded), logo.png (fetched)
+  roms/<platform_id>/<rom_id>/fanart/    backdrop-*.jpg (uploaded), fanart.jpg (fetched)
+  virtual_collections/<type>/<slug>/     logo-custom.png, logo.png, backdrop-*.jpg, hero.jpg
+
+Uploaded files win over fetched ones and are never touched by the fetchers,
+which only write logo.png / fanart.jpg / hero.jpg. Every image also has a
+.webp sibling, because the frontend asks for that when the browser takes it.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import os
+import re
+import secrets
+import time
+from io import BytesIO
+
+from PIL import Image
+
+from config import FRONTEND_RESOURCES_PATH, RESOURCES_BASE_PATH
+
+BACKDROP_PREFIX = "backdrop-"
+BACKDROP_RE = re.compile(r"^backdrop-[0-9a-z-]+\.jpg$")
+MAX_BACKDROP_WIDTH = 2560
+MAX_LOGO_BOX = (1200, 480)
+
+
+def rom_folder(platform_id: int, rom_id: int) -> str:
+    return f"roms/{platform_id}/{rom_id}"
+
+
+def virtual_collection_folder(type_: str, name: str) -> str:
+    """Where a virtual collection's poster and page art live (same rule as the generator)."""
+    slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:60] or "x"
+    digest = hashlib.sha1(f"{type_}|{name}".encode()).hexdigest()[:8]
+    return f"virtual_collections/{type_}/{slug}-{digest}"
+
+
+def _url(rel: str) -> str | None:
+    try:
+        stamp = int(os.path.getmtime(os.path.join(RESOURCES_BASE_PATH, rel)))
+    except OSError:
+        return None
+    return f"{FRONTEND_RESOURCES_PATH}/{rel}?ts={stamp}"
+
+
+def _backdrops_in(folder: str) -> list[str]:
+    full = os.path.join(RESOURCES_BASE_PATH, folder)
+    try:
+        names = os.listdir(full)
+    except OSError:
+        return []
+    return sorted(n for n in names if BACKDROP_RE.match(n))
+
+
+def first_url(*rels: str) -> str | None:
+    for rel in rels:
+        if url := _url(rel):
+            return url
+    return None
+
+
+def backdrop_entries(folder: str, fetched: str) -> list[tuple[str, str | None]]:
+    """(url, uploaded file name or None) for every backdrop, uploads first."""
+    entries: list[tuple[str, str | None]] = []
+    for name in _backdrops_in(folder):
+        if url := _url(f"{folder}/{name}"):
+            entries.append((url, name))
+    if url := _url(f"{folder}/{fetched}"):
+        entries.append((url, None))
+    return entries
+
+
+# ---------------- writing uploads ----------------
+
+
+def _open(data: bytes) -> Image.Image:
+    im = Image.open(BytesIO(data))
+    im.load()
+    return im
+
+
+def save_backdrop(folder: str, data: bytes) -> str:
+    """Store an uploaded backdrop and return its file name."""
+    im = _open(data).convert("RGB")
+    if im.width > MAX_BACKDROP_WIDTH:
+        im = im.resize(
+            (MAX_BACKDROP_WIDTH, round(im.height * MAX_BACKDROP_WIDTH / im.width)),
+            Image.Resampling.LANCZOS,
+        )
+    full = os.path.join(RESOURCES_BASE_PATH, folder)
+    os.makedirs(full, exist_ok=True)
+    name = f"{BACKDROP_PREFIX}{int(time.time())}-{secrets.token_hex(3)}.jpg"
+    im.save(os.path.join(full, name), quality=88, optimize=True, progressive=True)
+    im.save(os.path.join(full, name[:-4] + ".webp"), quality=84)
+    return name
+
+
+def delete_backdrop(folder: str, name: str) -> bool:
+    if not BACKDROP_RE.match(name):
+        return False
+    full = os.path.join(RESOURCES_BASE_PATH, folder)
+    found = False
+    for candidate in (name, name[:-4] + ".webp"):
+        try:
+            os.remove(os.path.join(full, candidate))
+            found = True
+        except FileNotFoundError:
+            pass
+    return found
+
+
+def save_logo(folder: str, file_name: str, data: bytes) -> None:
+    im = _open(data).convert("RGBA")
+    im.thumbnail(MAX_LOGO_BOX, Image.Resampling.LANCZOS)
+    full = os.path.join(RESOURCES_BASE_PATH, folder)
+    os.makedirs(full, exist_ok=True)
+    im.save(os.path.join(full, file_name), optimize=True)
+    im.save(os.path.join(full, file_name[:-4] + ".webp"), quality=92)
+
+
+def delete_logo(folder: str, file_name: str) -> bool:
+    full = os.path.join(RESOURCES_BASE_PATH, folder)
+    found = False
+    for candidate in (file_name, file_name[:-4] + ".webp"):
+        try:
+            os.remove(os.path.join(full, candidate))
+            found = True
+        except FileNotFoundError:
+            pass
+    return found

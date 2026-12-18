@@ -205,6 +205,10 @@ class VirtualCollection(BaseModel):
     # Logo and wide background stored beside that poster, when there are any.
     path_logo: str | None = None
     path_hero: str | None = None
+    path_backdrops: list[str] = []
+    # Parallel to path_backdrops: the uploaded file's name, None if fetched.
+    backdrop_files: list[str | None] = []
+    has_custom_logo: bool = False
 
     @property
     def id(self) -> str:

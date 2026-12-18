@@ -10,13 +10,18 @@
 //      below it).
 //
 //   2. Settings tab: above the tab body, scrolling with it.
+import { storeToRefs } from "pinia";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import CollectionMosaic from "@/components/Collections/CollectionMosaic.vue";
 import InfoPanel from "@/components/Gallery/InfoPanel.vue";
 import HeroBackdrop from "@/components/shared/HeroBackdrop.vue";
+import PageArtDialog from "@/components/shared/PageArtDialog.vue";
 import Stat from "@/components/shared/Stat.vue";
 import { RButton, RTabNav } from "@/lib";
 import type { RTabNavItem } from "@/lib";
+import storeAuth from "@/stores/auth";
+import storeCollections from "@/stores/collections";
 import type {
   Collection,
   SmartCollection,
@@ -27,18 +32,9 @@ defineOptions({ inheritAttrs: false });
 
 const { t } = useI18n();
 
-// Virtual collections can carry a logo and a wide background image.
-function artOf(
-  c: AnyCollection,
-  key: "path_logo" | "path_hero",
-): string | null {
-  const art = c as { path_logo?: string | null; path_hero?: string | null };
-  return art[key] ?? null;
-}
-
 type AnyCollection = Collection | VirtualCollection | SmartCollection;
 
-defineProps<{
+const props = defineProps<{
   collection: AnyCollection;
   /** Kind drives the eyebrow label and the `viewTransitionName` so
    *  shared-element transitions stay stable across the three route
@@ -58,14 +54,40 @@ defineEmits<{
   (e: "random"): void;
   (e: "download"): void;
 }>();
+
+// Virtual collections can carry a logo and wide background images.
+type PageArt = {
+  path_logo?: string | null;
+  path_backdrops?: string[];
+  backdrop_files?: (string | null)[];
+  has_custom_logo?: boolean;
+};
+const art = computed(() => props.collection as PageArt);
+const backdropUrls = computed(() => art.value.path_backdrops ?? []);
+const backdrops = computed(() =>
+  backdropUrls.value.map((url, i) => ({
+    url,
+    fileName: art.value.backdrop_files?.[i] ?? null,
+  })),
+);
+
+const { scopes } = storeToRefs(storeAuth());
+const canEditArt = computed(
+  () => props.kind === "virtual" && scopes.value.includes("roms.write"),
+);
+const pageArtOpen = ref(false);
+const collectionsStore = storeCollections();
+function onArtChanged() {
+  void collectionsStore.refreshVirtualCollection(String(props.collection.id));
+}
 </script>
 
 <template>
   <div
     class="r-coll-head"
-    :class="{ 'r-coll-head--hero': artOf(collection, 'path_hero') }"
+    :class="{ 'r-coll-head--hero': backdropUrls.length > 0 }"
   >
-    <HeroBackdrop :src="artOf(collection, 'path_hero')" fill />
+    <HeroBackdrop :srcs="backdropUrls" fill />
     <div class="r-coll-head__content">
       <InfoPanel :title="collection.name">
         <template #cover>
@@ -79,10 +101,10 @@ defineEmits<{
           </div>
         </template>
 
-        <template v-if="artOf(collection, 'path_logo')" #title>
+        <template v-if="art.path_logo" #title>
           <img
             class="r-coll__logo"
-            :src="artOf(collection, 'path_logo') ?? undefined"
+            :src="art.path_logo ?? undefined"
             :alt="collection.name"
           />
         </template>
@@ -104,6 +126,16 @@ defineEmits<{
         </template>
 
         <template #actions>
+          <RButton
+            v-if="canEditArt"
+            variant="outlined"
+            surface
+            icon="mdi-image-edit-outline"
+            rounded="circle"
+            :aria-label="t('rom.page-art-edit')"
+            :tooltip="t('rom.page-art-edit')"
+            @click="pageArtOpen = true"
+          />
           <RButton
             variant="outlined"
             surface
@@ -136,6 +168,15 @@ defineEmits<{
         @update:model-value="(v) => $emit('update:tab', v)"
       />
     </div>
+    <PageArtDialog
+      v-if="canEditArt"
+      v-model="pageArtOpen"
+      :target="{ kind: 'collection', id: String(collection.id) }"
+      :logo-url="art.path_logo ?? null"
+      :has-custom-logo="!!art.has_custom_logo"
+      :backdrops="backdrops"
+      @changed="onArtChanged"
+    />
   </div>
 </template>
 

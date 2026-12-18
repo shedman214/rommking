@@ -1,0 +1,41 @@
+// Page art: the logos and backdrops shown on game and collection pages.
+import api from "@/services/api";
+
+export type PageArtTarget =
+  | { kind: "rom"; id: number }
+  | { kind: "collection"; id: string };
+
+function base(target: PageArtTarget): string {
+  return target.kind === "rom"
+    ? `/roms/${target.id}/page-art`
+    : `/collections/virtual/${target.id}/page-art`;
+}
+
+function imageForm(file: File): FormData {
+  const form = new FormData();
+  form.append("image", file);
+  return form;
+}
+
+async function addBackdrop(target: PageArtTarget, file: File) {
+  return api.post<{ file_name: string }>(
+    `${base(target)}/backdrops`,
+    imageForm(file),
+  );
+}
+
+async function deleteBackdrop(target: PageArtTarget, fileName: string) {
+  return api.delete(
+    `${base(target)}/backdrops/${encodeURIComponent(fileName)}`,
+  );
+}
+
+async function setLogo(target: PageArtTarget, file: File) {
+  return api.put(`${base(target)}/logo`, imageForm(file));
+}
+
+async function deleteLogo(target: PageArtTarget) {
+  return api.delete(`${base(target)}/logo`);
+}
+
+export default { addBackdrop, deleteBackdrop, setLogo, deleteLogo };

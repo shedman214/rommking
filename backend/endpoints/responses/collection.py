@@ -69,7 +69,13 @@ class VirtualCollectionSchema(BaseCollectionSchema):
     path_logo: str | None = None
     """A logo image for the collection's title, when one is stored."""
     path_hero: str | None = None
-    """A wide background image for the collection's page, when one is stored."""
+    """The first of `path_backdrops`, kept for older clients."""
+    path_backdrops: list[str] = []
+    """Wide background images for the collection's page, uploads first."""
+    backdrop_files: list[str | None] = []
+    """Parallel to `path_backdrops`: an uploaded backdrop's file name (deletable), None for a fetched one."""
+    has_custom_logo: bool = False
+    """True when the logo is an uploaded one (deletable)."""
 
 
 class SmartCollectionSchema(BaseCollectionSchema):

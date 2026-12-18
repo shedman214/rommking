@@ -1,4 +1,3 @@
-import os
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from datetime import datetime, timezone
@@ -28,10 +27,11 @@ from sqlalchemy.orm import (
 from sqlalchemy.orm.attributes import set_committed_value
 from sqlalchemy.sql.elements import ColumnElement
 
-from config import FRONTEND_RESOURCES_PATH, RESOURCES_BASE_PATH
+from config import FRONTEND_RESOURCES_PATH
 from decorators.database import INJECTED_SESSION, begin_session
 from handler.auth.rom_visibility import UNRESTRICTED, RomVisibilityFilter
 from handler.database.roms.rom_filters import RomFilterParams
+from handler.media import page_art
 from models.collection import (
     MAX_COLLECTION_COVERS,
     Collection,
@@ -461,6 +461,26 @@ class DBCollectionsHandler(DBBaseHandler):
 
         self._attach_art(session, collections)
 
+    @staticmethod
+    def _attach_page_art(collection: VirtualCollection) -> None:
+        """The logo and backdrops shown on the collection's page."""
+        folder = page_art.virtual_collection_folder(collection.type, collection.name)
+        collection.path_logo = page_art.first_url(
+            f"{folder}/logo-custom.png", f"{folder}/logo.png"
+        )
+        collection.path_backdrops = [
+            url for url, _ in page_art.backdrop_entries(folder, "hero.jpg")
+        ]
+        collection.backdrop_files = [
+            name for _, name in page_art.backdrop_entries(folder, "hero.jpg")
+        ]
+        collection.has_custom_logo = (
+            page_art.first_url(f"{folder}/logo-custom.png") is not None
+        )
+        collection.path_hero = (
+            collection.path_backdrops[0] if collection.path_backdrops else None
+        )
+
     def _attach_art(
         self, session: Session, collections: Sequence[VirtualCollection]
     ) -> None:
@@ -485,6 +505,7 @@ class DBCollectionsHandler(DBBaseHandler):
             ).all()
             art.update({(row.type, row.name): row for row in rows})
         for collection in collections:
+            self._attach_page_art(collection)
             row = art.get((collection.type, collection.name))
             if row is None:
                 continue
@@ -500,15 +521,6 @@ class DBCollectionsHandler(DBBaseHandler):
             if row.description:
                 # Committed, so the session never tries to write the view back.
                 set_committed_value(collection, "description", row.description)
-            if row.path_cover_l:
-                folder = os.path.dirname(row.path_cover_l.split("?")[0])
-                for attr, name in (("path_logo", "logo.png"), ("path_hero", "hero.jpg")):
-                    rel = f"{folder}/{name}"
-                    try:
-                        mtime = int(os.path.getmtime(os.path.join(RESOURCES_BASE_PATH, rel)))
-                    except OSError:
-                        continue
-                    setattr(collection, attr, f"{FRONTEND_RESOURCES_PATH}/{rel}?ts={mtime}")
 
     def _only_visible(
         self,

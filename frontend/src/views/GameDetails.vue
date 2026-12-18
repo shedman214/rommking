@@ -50,7 +50,6 @@ import {
   raAchievementRows,
   steamAchievementRows,
 } from "@/utils/achievements";
-import { artworkSlotUrl } from "@/utils/pinnedMedia";
 import { releaseTypeLabel } from "@/utils/releaseTypes";
 import { isRomVerified } from "@/utils/romVerification";
 import { patchQuery } from "@/utils/routeQuery";
@@ -69,9 +68,12 @@ const { smAndDown } = useBreakpoint();
 
 const setBgArt = useBackgroundArt();
 
-// Wide background art (SteamGridDB hero) across the top, when the game has one.
-const heroUrl = computed(() =>
-  currentRom.value ? artworkSlotUrl(currentRom.value, "fanart") : null,
+// Wide background art across the top: uploaded backdrops first, then the
+// fetched one. More than one rotates.
+const heroUrls = computed(() =>
+  (currentRom.value?.resolved_artwork ?? [])
+    .filter((entry) => entry.slot === "fanart")
+    .map((entry) => entry.url),
 );
 
 // `/rom/123` to `/rom/456` reuses this component and skips the route's
@@ -432,7 +434,7 @@ watch(
 
 <template>
   <section v-if="currentRom" class="r-det">
-    <HeroBackdrop :src="heroUrl" />
+    <HeroBackdrop :srcs="heroUrls" />
     <div class="r-det__body">
       <!-- Phones stack the cover above the header, so the prev / next arrows
            flank the cover instead of the title. -->

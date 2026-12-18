@@ -37,6 +37,26 @@ export type VirtualCollectionSchema = {
      */
     type: string;
     /**
+     * A logo image for the collection's title, when one is stored.
+     */
+    path_logo?: (string | null);
+    /**
+     * The first of `path_backdrops`, kept for older clients.
+     */
+    path_hero?: (string | null);
+    /**
+     * Wide background images for the collection's page, uploads first.
+     */
+    path_backdrops?: Array<string>;
+    /**
+     * Parallel to `path_backdrops`: an uploaded backdrop's file name (deletable), None for a fetched one.
+     */
+    backdrop_files?: Array<(string | null)>;
+    /**
+     * True when the logo is an uploaded one (deletable).
+     */
+    has_custom_logo?: boolean;
+    /**
      * The number of roms in the collection.
      */
     readonly rom_count: number;

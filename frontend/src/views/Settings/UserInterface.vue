@@ -74,6 +74,7 @@ const {
   showLanguages,
   showStatus,
   showLogoTitle,
+  backdropInterval,
   disableAnimations,
   enableExperimentalCache,
   boxartStyle,
@@ -123,6 +124,14 @@ function onCrtToggle(value: boolean) {
 const { enabled: reducedMotion } = useReducedMotion();
 
 // Selects --------------------------------------------------------------
+const backdropIntervalItems = computed(() => [
+  { title: t("settings.backdrop-interval-off"), value: "0" },
+  ...["5", "8", "10", "15", "20", "30", "60"].map((s) => ({
+    title: t("settings.backdrop-interval-seconds", { n: s }),
+    value: s,
+  })),
+]);
+
 const boxartStyleItems = computed(() => [
   { title: t("settings.boxart-cover"), value: "cover_path" },
   { title: t("settings.boxart-box3d"), value: "box3d_path" },
@@ -385,6 +394,22 @@ function onVirtualCollectionTypeChange(value: unknown) {
           :title="t('settings.show-logo-title')"
           :description="t('settings.show-logo-title-desc')"
         />
+        <div class="r-backdrop-interval">
+          <RSelect
+            v-model="backdropInterval"
+            :items="backdropIntervalItems"
+            prefix-label="stacked"
+            hide-details
+          >
+            <template #prefix-label>
+              <RIcon icon="mdi-image-multiple-outline" size="14" />
+              {{ t("settings.backdrop-interval") }}
+            </template>
+          </RSelect>
+          <p class="r-backdrop-interval__desc">
+            {{ t("settings.backdrop-interval-desc") }}
+          </p>
+        </div>
         <SettingsToggleRow
           v-model="disableAnimations"
           :title="t('settings.disable-animations')"
@@ -544,6 +569,14 @@ function onVirtualCollectionTypeChange(value: unknown) {
 </template>
 
 <style scoped>
+.r-backdrop-interval {
+  padding: 8px 0;
+}
+.r-backdrop-interval__desc {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--r-color-fg-muted);
+}
 /* Generic field row inside a section body. */
 .r-ui__field {
   padding: 16px;

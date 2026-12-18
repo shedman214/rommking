@@ -78,6 +78,8 @@ export const UI_SETTINGS_KEYS = {
   showStatus: { key: "settings.showStatus", default: true },
   // v2 game page: the scraped logo in place of the title text.
   showLogoTitle: { key: "settings.showLogoTitle", default: true },
+  // Game / collection page backdrops: seconds between images ("0" = no rotation).
+  backdropInterval: { key: "settings.backdropInterval", default: "10" },
   showActionBar: { key: "settings.showActionBar", default: false },
   showGameTitle: { key: "settings.showGameTitle", default: false },
   similarGamesSource: { key: "settings.similarGamesSource", default: "romm" },
