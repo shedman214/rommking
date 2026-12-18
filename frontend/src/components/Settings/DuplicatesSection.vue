@@ -3,10 +3,12 @@
 // (same platform, same SHA-1), e.g. a game imported twice as "Game (USA)" and
 // "Game (USA) (1)". Read-only: each entry links to its game page, where the
 // duplicate notice offers to merge the copies (moving saves first).
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import SettingsSection from "@/components/Settings/SettingsSection.vue";
-import { REmptyState, RIcon } from "@/lib";
+import { useCan } from "@/composables/useCan";
+import { useSnackbar } from "@/composables/useSnackbar";
+import { RButton, RCheckbox, RDialog, REmptyState, RIcon } from "@/lib";
 import { ROUTES } from "@/plugins/router";
 import duplicatesApi from "@/services/api/duplicates";
 import romApi from "@/services/api/rom";
@@ -19,11 +21,71 @@ interface Row {
 }
 
 const { t } = useI18n();
+const snackbar = useSnackbar();
+const canWrite = useCan("rom.upload");
+const canDelete = useCan("rom.delete");
+const canMerge = computed(() => canWrite.value && canDelete.value);
 const loading = ref(true);
 const error = ref("");
 const groups = ref<Row[][]>([]);
 
-onMounted(async () => {
+// Which copy to keep: a clean, standard (No-Intro style) name beats a "(1)"
+// re-import or a scene-style dump name ("0168 - Game (U)(SCZ)").
+function keepScore(fsName: string): number {
+  let score = 0;
+  if (/\(\d+\)\.[^.]+$/.test(fsName)) score += 5; // "Game (USA) (1).7z"
+  if (/^\d{3,4}\s*-\s/.test(fsName)) score += 3; // "0168 - Game"
+  if (/\((U|E|J)\)|\[!\]|\((TrashMan|SCZ|Legacy)\)/i.test(fsName)) score += 3;
+  if (/\((USA|Europe|Japan|World)/.test(fsName)) score -= 1;
+  return score;
+}
+
+const mergeOpen = ref(false);
+const keepChoice = ref<Record<number, number>>({});
+const deleteFiles = ref(false);
+const merging = ref(false);
+
+function openMergeAll() {
+  keepChoice.value = Object.fromEntries(
+    groups.value.map((g, i) => {
+      const best = [...g].sort(
+        (a, b) => keepScore(a.fsName) - keepScore(b.fsName) || a.id - b.id,
+      )[0]!;
+      return [i, best.id];
+    }),
+  );
+  deleteFiles.value = false;
+  mergeOpen.value = true;
+}
+
+async function mergeAll() {
+  merging.value = true;
+  let merged = 0;
+  const failed: string[] = [];
+  for (const [i, group] of groups.value.entries()) {
+    const keep = keepChoice.value[i];
+    for (const row of group) {
+      if (row.id === keep || keep == null) continue;
+      try {
+        const { data } = await duplicatesApi.mergeInto(row.id, keep, deleteFiles.value);
+        if (data.deleted.failed_ids.length) failed.push(row.fsName);
+        else merged += 1;
+      } catch {
+        failed.push(row.fsName);
+      }
+    }
+  }
+  merging.value = false;
+  mergeOpen.value = false;
+  if (failed.length) snackbar.error(t("settings.duplicates-merge-failed", { names: failed.join(", ") }));
+  else snackbar.success(t("settings.duplicates-merged", { n: merged }));
+  await load();
+}
+
+async function load() {
+  loading.value = true;
+  error.value = "";
+
   try {
     const { data } = await duplicatesApi.getDuplicateGroups();
     const out: Row[][] = [];
@@ -50,7 +112,9 @@ onMounted(async () => {
   } finally {
     loading.value = false;
   }
-});
+}
+
+onMounted(load);
 </script>
 
 <template>
@@ -60,6 +124,16 @@ onMounted(async () => {
   >
     <div class="r-dupes">
       <p class="r-dupes__intro">{{ t("settings.duplicates-intro") }}</p>
+      <RButton
+        v-if="canMerge && groups.length"
+        class="r-dupes__merge-all"
+        variant="outlined"
+        size="small"
+        prepend-icon="mdi-call-merge"
+        @click="openMergeAll"
+      >
+        {{ t("settings.duplicates-merge-all") }}
+      </RButton>
       <p v-if="loading" class="r-dupes__muted">{{ t("common.loading") }}</p>
       <p v-else-if="error" class="r-dupes__muted">{{ error }}</p>
       <REmptyState
@@ -84,6 +158,31 @@ onMounted(async () => {
         </li>
       </ul>
     </div>
+
+    <RDialog v-model="mergeOpen" icon="mdi-call-merge" :width="620" scroll-content cancelable :cancel-disabled="merging">
+      <template #header>
+        <span>{{ t("settings.duplicates-merge-all") }}</span>
+      </template>
+      <template #content>
+        <p class="r-dupes__intro">{{ t("settings.duplicates-merge-all-intro") }}</p>
+        <div v-for="(group, i) in groups" :key="i" class="r-dupes__pick">
+          <strong>{{ group[0]!.name }} <span class="r-dupes__muted">· {{ group[0]!.platform }}</span></strong>
+          <label v-for="row in group" :key="row.id" class="r-dupes__choice">
+            <input v-model="keepChoice[i]" type="radio" :name="`keep-${i}`" :value="row.id" />
+            <span>{{ t("settings.duplicates-keep") }} <code>{{ row.fsName }}</code></span>
+          </label>
+        </div>
+        <RCheckbox v-model="deleteFiles" :label="t('settings.duplicates-delete-files')" hide-details />
+        <p class="r-dupes__muted">
+          {{ deleteFiles ? t("settings.duplicates-delete-files-on") : t("settings.duplicates-delete-files-off") }}
+        </p>
+      </template>
+      <template #footer>
+        <RButton variant="flat" :color="deleteFiles ? 'error' : 'primary'" :loading="merging" @click="mergeAll">
+          {{ t("settings.duplicates-merge-all-confirm", { n: groups.length }) }}
+        </RButton>
+      </template>
+    </RDialog>
   </SettingsSection>
 </template>
 
@@ -91,6 +190,25 @@ onMounted(async () => {
 /* Same inset as the section header, so text and rows line up with it. */
 .r-dupes {
   padding: 12px 16px 16px;
+}
+.r-dupes__merge-all {
+  margin: 0 0 12px;
+}
+.r-dupes__pick {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--r-color-border, rgb(128 128 128 / 0.2));
+}
+.r-dupes__choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.r-dupes__choice input {
+  margin-top: 3px;
 }
 .r-dupes__intro {
   margin: 0 0 12px;

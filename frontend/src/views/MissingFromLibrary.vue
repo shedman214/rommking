@@ -463,6 +463,8 @@ const statusIcon: Record<ChecklistStatus, string> = {
 }
 .r-cl__field input,
 .r-cl__field textarea {
+  width: 100%;
+  box-sizing: border-box;
   font: inherit;
   font-size: 14px;
   color: inherit;

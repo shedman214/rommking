@@ -171,6 +171,13 @@ async function merge() {
 .r-dupe__icon {
   color: rgb(242 183 5);
 }
+/* Narrow screens wrap the button under the text: line it up with the text,
+   not the icon (icon 18px + 10px gap). */
+@media (max-width: 600px) {
+  .r-dupe > .r-button {
+    margin-left: 28px;
+  }
+}
 .r-dupe__text {
   flex: 1;
   min-width: 220px;
