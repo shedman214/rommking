@@ -37,6 +37,7 @@ import { useTileSearchUrl } from "@/composables/useTileSearchUrl";
 import { useUISettings } from "@/composables/useUISettings";
 import { useWebpSupport } from "@/composables/useWebpSupport";
 import { REmptyState, RLetterHeading, RSkeletonBlock, RIcon } from "@/lib";
+import { ROUTES } from "@/plugins/router";
 import storeCollections, {
   type Collection,
   type SmartCollection,
@@ -444,7 +445,12 @@ const showList = computed(
 <template>
   <IndexShell :list-mode="showList" :list-label="t('common.collections')">
     <template #header>
-      <PageHeader :title="t('common.collections')" :count="totalCount" />
+      <PageHeader :title="t('common.collections')" :count="totalCount">
+        <RouterLink :to="{ name: ROUTES.MISSING_FROM_LIBRARY }" class="r-missing-link">
+          <RIcon icon="mdi-format-list-checks" size="16" />
+          {{ t("checklist.title") }}
+        </RouterLink>
+      </PageHeader>
     </template>
 
     <template #toolbar>
@@ -629,6 +635,20 @@ const showList = computed(
 </template>
 
 <style scoped>
+.r-missing-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 16px;
+  border: 1px solid var(--r-color-border-strong);
+  color: inherit;
+  text-decoration: none;
+  font-size: 13px;
+}
+.r-missing-link:hover {
+  background: var(--r-color-surface);
+}
 .r-cidx__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));

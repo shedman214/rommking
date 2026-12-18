@@ -371,6 +371,12 @@ const routes = [
         component: routeComponent(ROUTES.COLLECTIONS_INDEX),
       },
       {
+        path: "missing",
+        name: ROUTES.MISSING_FROM_LIBRARY,
+        meta: { title: "checklist.title" },
+        component: routeComponent(ROUTES.MISSING_FROM_LIBRARY),
+      },
+      {
         path: ":pathMatch(.*)*",
         name: ROUTES.NOT_FOUND,
         component: notFoundComponent,

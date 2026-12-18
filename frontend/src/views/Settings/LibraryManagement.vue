@@ -5,6 +5,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import ConfigFileAlerts from "@/components/Settings/ConfigFileAlerts.vue";
+import DuplicatesSection from "@/components/Settings/DuplicatesSection.vue";
 import ExcludedSection from "@/components/Settings/ExcludedSection.vue";
 import FolderMappingsSection from "@/components/Settings/FolderMappingsSection.vue";
 import MissingFirmwareSection from "@/components/Settings/MissingFirmwareSection.vue";
@@ -14,12 +15,13 @@ import { RTabNav, type RTabNavItem } from "@/lib";
 
 const { t } = useI18n();
 
-type Tab = "mapping" | "excluded" | "missing" | "missing-firmware";
+type Tab = "mapping" | "excluded" | "missing" | "missing-firmware" | "duplicates";
 const validTabs: readonly Tab[] = [
   "mapping",
   "excluded",
   "missing",
   "missing-firmware",
+  "duplicates",
 ];
 
 const tab = useRouteQueryParam("tab", "mapping", validTabs);
@@ -45,6 +47,11 @@ const tabs = computed<RTabNavItem[]>(() => [
     label: t("settings.missing-firmware-tab"),
     icon: "mdi-memory",
   },
+  {
+    id: "duplicates",
+    label: t("settings.duplicates-tab"),
+    icon: "mdi-content-duplicate",
+  },
 ]);
 
 // Bridge between RTabNav's string modelValue and our Tab union.
@@ -66,5 +73,6 @@ const tabModel = computed<string>({
     <ExcludedSection v-else-if="tab === 'excluded'" />
     <MissingGamesSection v-else-if="tab === 'missing'" />
     <MissingFirmwareSection v-else-if="tab === 'missing-firmware'" />
+    <DuplicatesSection v-else-if="tab === 'duplicates'" />
   </div>
 </template>

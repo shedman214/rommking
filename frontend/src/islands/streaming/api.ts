@@ -114,6 +114,14 @@ function claimParams(
 
 // ── Requests ──────────────────────────────────────────────────────────────────
 
+/** Free streaming slots per platform (counts only), for game-card hints. */
+async function fetchAvailability() {
+  return api.get<{ platform: string; total: number; free: number }[]>(
+    "/streaming/availability",
+    { headers: { "Cache-Control": "no-cache" } },
+  );
+}
+
 async function fetchConfig() {
   return api.get<StreamingConfig>("/streaming/config", {
     headers: { "Cache-Control": "no-cache" },
@@ -389,6 +397,7 @@ function releaseSessionKeepalive(
 }
 
 export default {
+  fetchAvailability,
   fetchConfig,
   fetchStatePicks,
   claimSession,

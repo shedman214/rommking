@@ -19,8 +19,9 @@ from handler.database import db_recommendation_handler, db_rom_handler
 from handler.database.recommendations_handler import UserAffinityRow
 from handler.recommendation.diversity import (
     OVERFETCH_FACTOR,
-    cap_by_series,
     collapse_sibling_groups,
+    diversify_feed,
+    series_keys,
 )
 from handler.recommendation.scoring import Facet
 from handler.redis_handler import sync_cache
@@ -60,6 +61,10 @@ NEGATIVE_SEED_DAMPING: Final = 0.5
 # Ceiling applied during diversification, so one platform cannot own the row.
 # The per-series ceiling is shared with the similar-games surface.
 MAX_PER_PLATFORM: Final = 4
+
+# Candidates ranked before diversifying, so the cross-series share has games
+# from other series to choose from.
+FEED_CANDIDATE_DEPTH: Final = 240
 
 # Seeds are read in descending affinity; beyond this the contribution is noise.
 MAX_SEEDS: Final = 60
@@ -244,7 +249,9 @@ class FeedBuilder:
             if candidate.rom_id in played_rom_ids:
                 candidate.score *= PLAYED_NOVELTY_FACTOR
 
-        depth = limit * OVERFETCH_FACTOR
+        # Deep enough that games outside the seeds' series, which rank below
+        # the seeds' own sequels, are still in reach of the cross-series quota.
+        depth = max(limit * OVERFETCH_FACTOR, FEED_CANDIDATE_DEPTH)
         # Seeds reach different versions of one game, and each would take a slot.
         ordered = first_distinct_games(
             batched(
@@ -265,9 +272,13 @@ class FeedBuilder:
             ]
         )
 
-        chosen = cap_by_series(
+        seed_ids = {c.best_seed_id for c in ordered if c.best_seed_id is not None}
+        seed_roms = hydrate_roms(list(seed_ids))
+        chosen = diversify_feed(
             ordered,
             lambda candidate: roms.get(candidate.rom_id),
+            lambda candidate: candidate.best_seed_id,
+            {sid: series_keys(rom) for sid, rom in seed_roms.items()},
             limit=limit,
             max_per_platform=MAX_PER_PLATFORM,
         )

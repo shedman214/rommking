@@ -14,6 +14,7 @@ import AchievementsTab, {
 } from "@/components/GameDetails/AchievementsTab.vue";
 import ArcadeTab from "@/components/GameDetails/ArcadeTab.vue";
 import CoverColumn from "@/components/GameDetails/CoverColumn.vue";
+import ExactDuplicateNotice from "@/components/GameDetails/ExactDuplicateNotice.vue";
 import FilesTab from "@/components/GameDetails/FilesTab/FilesTab.vue";
 import GameHeader from "@/components/GameDetails/GameHeader.vue";
 import type { InfoGridSection } from "@/components/GameDetails/InfoGrid.vue";
@@ -453,6 +454,11 @@ watch(
           :regions="regions"
           :languages="languages"
           :tags="tags"
+        />
+
+        <ExactDuplicateNotice
+          :rom-id="currentRom.id"
+          :fs-name="currentRom.fs_name"
         />
 
         <RTabNav v-model="activeTab" :items="tabs" class="r-det__tabs" />

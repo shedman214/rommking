@@ -129,6 +129,44 @@ export const useStreamingStore = defineStore("streaming", () => {
    * an older answer can't land last. If it fails, streaming stays disabled and
    * no buttons appear.
    */
+  // Free slots per platform, for availability hints on game cards. Refreshed
+  // at most every 30 s however many cards ask, so a grid costs one request.
+  const availability = ref<Record<string, { total: number; free: number }>>({});
+  let availabilityAt = 0;
+  let availabilityRequest: Promise<void> | null = null;
+  const AVAILABILITY_TTL_MS = 30_000;
+
+  function refreshAvailability(): Promise<void> {
+    if (!config.value.enabled) return Promise.resolve();
+    if (availabilityRequest) return availabilityRequest;
+    if (Date.now() - availabilityAt < AVAILABILITY_TTL_MS) return Promise.resolve();
+    availabilityRequest = (async () => {
+      try {
+        const { data } = await streamingApi.fetchAvailability();
+        availability.value = Object.fromEntries(
+          data.map((row) => [
+            row.platform.toLowerCase(),
+            { total: row.total, free: row.free },
+          ]),
+        );
+      } catch {
+        // Unknown status: cards simply don't show a slot count.
+      } finally {
+        availabilityAt = Date.now();
+        availabilityRequest = null;
+      }
+    })();
+    return availabilityRequest;
+  }
+
+  /** Known free/total slots for a platform, or null when unknown. */
+  function availabilityFor(
+    slug: string | null | undefined,
+  ): { total: number; free: number } | null {
+    if (!slug) return null;
+    return availability.value[slug.toLowerCase()] ?? null;
+  }
+
   async function fetchConfig(): Promise<void> {
     if (configRequest) return configRequest;
     const generation = configGeneration;
@@ -437,6 +475,9 @@ export const useStreamingStore = defineStore("streaming", () => {
     platformCapabilities,
     containerCapabilities,
     fetchConfig,
+    availability,
+    refreshAvailability,
+    availabilityFor,
     reset,
     claimSession,
     joinableSessions,

@@ -43,6 +43,7 @@ import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import GameActionButton from "@/components/GameActions/GameActionButton.vue";
 import CardFlags from "@/components/GameCard/CardFlags.vue";
+import GameCardPlayOptions from "@/components/GameCard/GameCardPlayOptions.vue";
 import SiblingBadge from "@/components/GameCard/SiblingBadge.vue";
 import CoverArtPip from "@/components/shared/CoverArtPip.vue";
 import GameCover from "@/components/shared/GameCover.vue";
@@ -490,6 +491,7 @@ function onCardKeydown(e: KeyboardEvent) {
               action="stream"
               variant="brand"
             />
+            <GameCardPlayOptions :rom="rom" />
           </div>
 
           <div class="r-gc__overlay-bottom">
@@ -624,6 +626,8 @@ function onCardKeydown(e: KeyboardEvent) {
 .r-gc__overlay-center {
   flex: 1;
   display: flex;
+  /* Play on top, the play-option chips (browser / stream / emulator) under it. */
+  flex-direction: column;
   justify-content: center;
   align-items: center;
   gap: var(--r-space-2);

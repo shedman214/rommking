@@ -9,6 +9,7 @@ from typing import cast
 
 from handler.recommendation.diversity import (
     cap_by_series,
+    diversify_feed,
     series_keys,
 )
 from models.rom import Rom
@@ -165,3 +166,48 @@ def test_a_platform_capped_entry_backfills_a_short_list():
     selected = cap_by_series(list(roms), resolve(roms), limit=4, max_per_platform=2)
 
     assert len(selected) == 4
+
+
+# --- diversify_feed (personalised feed) ---------------------------------------
+
+
+def _feed(roms, seeds, seed_series, limit, platform_cap=None):
+    return diversify_feed(
+        list(roms),
+        resolve(roms),
+        lambda rom_id: seeds.get(rom_id),
+        seed_series,
+        limit=limit,
+        max_per_platform=platform_cap,
+    )
+
+
+def test_feed_caps_each_seed_and_series_at_two():
+    # Five sequels of one seed's series, then games from other series.
+    roms = {i: rom(i, "Pokemon") for i in range(1, 6)}
+    roms.update({i: rom(i, f"Other{i}") for i in range(6, 12)})
+    seeds = {i: 100 for i in range(1, 6)} | {i: 200 + i for i in range(6, 12)}
+    chosen = _feed(roms, seeds, {100: {"Pokemon"}}, limit=6)
+    assert [i for i in chosen if i <= 5] == [1, 2]
+    assert len(chosen) == 6
+
+
+def test_feed_reserves_a_third_for_other_series():
+    # Twelve same-series candidates from twelve seeds rank above three
+    # cross-series ones; a third of the row still goes to the latter.
+    roms = {i: rom(i, f"S{i}") for i in range(1, 13)}
+    roms.update({i: rom(i, "Elsewhere" + str(i)) for i in range(13, 16)})
+    seeds = {i: 1000 + i for i in range(1, 13)} | {i: i for i in range(13, 16)}
+    seed_series = {1000 + i: {f"S{i}"} for i in range(1, 13)} | {
+        i: {f"Seed{i}"} for i in range(13, 16)
+    }
+    chosen = _feed(roms, seeds, seed_series, limit=9)
+    assert {13, 14, 15} <= set(chosen)
+    assert len(chosen) == 9
+
+
+def test_feed_relaxes_caps_rather_than_leaving_the_row_short():
+    roms = {i: rom(i, "Only") for i in range(1, 6)}
+    seeds = dict.fromkeys(range(1, 6), 7)
+    chosen = _feed(roms, seeds, {7: {"Only"}}, limit=5)
+    assert chosen == [1, 2, 3, 4, 5]

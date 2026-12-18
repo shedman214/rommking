@@ -658,6 +658,8 @@ export function useGameActions(
     canPlay,
     canPlayStream,
     canPlayLocally,
+    canPlayInBrowser,
+    canPlayNative,
     streamLabel,
     streamActionLabel,
     canJoinStream,

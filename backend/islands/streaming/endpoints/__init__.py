@@ -13,6 +13,7 @@ streaming, joins a session (read) and starts one (read and write).
 """
 
 from islands.streaming.endpoints.admin import router as admin_router
+from islands.streaming.endpoints.availability import router as availability_router
 from islands.streaming.endpoints.catalog import router as catalog_router
 from islands.streaming.endpoints.claim import router as claim_router
 from islands.streaming.endpoints.controls import router as controls_router
@@ -25,3 +26,4 @@ router.include_router(claim_router)
 router.include_router(controls_router)
 router.include_router(swap_router)
 router.include_router(admin_router)
+router.include_router(availability_router)
