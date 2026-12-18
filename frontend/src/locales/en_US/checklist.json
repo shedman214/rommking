@@ -1,6 +1,13 @@
 {
   "by-igdb": "matched by IGDB id",
   "by-title": "matched by title",
+  "catalogue": "From catalogue",
+  "catalogue-add": "Add",
+  "catalogue-added": "Added {name}",
+  "catalogue-hint": "The highest-rated games on IGDB for each of your platforms. The list is compared with your library like any checklist, and you can edit it afterwards.",
+  "catalogue-size": "How many games",
+  "catalogue-title": "Add a ready-made list",
+  "catalogue-top": "Top {n}",
   "default-platform": "Platform for lines without one (optional)",
   "default-platform-ph": "e.g. GameCube, gc or Nintendo GameCube",
   "delete-body": "Only the checklist is deleted. Your games are not touched.",

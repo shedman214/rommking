@@ -155,3 +155,87 @@ def delete_checklist(request: Request, id: int) -> None:
 def compare_checklist(request: Request, id: int) -> dict[str, Any]:
     """Each game's library status: owned, owned on another platform, or missing."""
     return _compare(request.user.id, id, get_rom_visibility_filter(request))
+
+
+# ---------------- ready-made catalogue (rommking) ----------------
+# "Top N <platform>" lists from IGDB's ratings, for the platforms in this
+# library. Imported as an ordinary checklist (title | platform | IGDB id), so
+# matching is by IGDB id first, then title.
+
+CATALOGUE_SIZES = (25, 50, 100)
+MIN_RATINGS = 50
+
+
+class CatalogueEntry(BaseModel):
+    platform_id: int
+    platform: str
+    sizes: list[int]
+
+
+@begin_session
+def _catalogue(session: Session = INJECTED_SESSION) -> list[CatalogueEntry]:
+    from models.platform import Platform
+
+    rows = session.scalars(
+        select(Platform).where(Platform.igdb_id.is_not(None)).order_by(Platform.name)
+    ).all()
+    return [
+        CatalogueEntry(
+            platform_id=p.id,
+            platform=p.custom_name or p.name,
+            sizes=list(CATALOGUE_SIZES),
+        )
+        for p in rows
+    ]
+
+
+@protected_route(router.get, "/catalogue", [Scope.COLLECTIONS_READ])
+def checklist_catalogue(request: Request) -> list[CatalogueEntry]:
+    """Ready-made lists you can add: the top-rated games (IGDB) per platform in your library."""
+    return _catalogue()
+
+
+class CatalogueImport(BaseModel):
+    size: int = Field(default=50)
+
+
+@protected_route(router.post, "/catalogue/{platform_id}", [Scope.COLLECTIONS_WRITE], status_code=201)
+async def import_catalogue(request: Request, platform_id: int, data: CatalogueImport) -> ChecklistOut:
+    """Create a checklist of the top-rated games on IGDB for one platform."""
+    from handler.database import db_platform_handler
+    from handler.metadata import meta_igdb_handler
+
+    if data.size not in CATALOGUE_SIZES:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Choose 25, 50 or 100 games")
+    platform = db_platform_handler.get_platform(platform_id)
+    if platform is None or not platform.igdb_id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Platform not found on IGDB")
+    games: list[dict[str, Any]] = []
+    # Popular platforms: require a real number of ratings; fall back for small ones.
+    for min_count in (MIN_RATINGS, 10):
+        games = await meta_igdb_handler.igdb_service.list_games(
+            fields=["name", "total_rating", "total_rating_count"],
+            where=(
+                f"platforms = ({int(platform.igdb_id)}) & total_rating_count >= {min_count}"
+                " & version_parent = null; sort total_rating desc"
+            ),
+            limit=data.size,
+        )
+        if len(games) >= min(data.size, 20):
+            break
+    if not games:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "IGDB has no rated games for this platform")
+    name = platform.custom_name or platform.name
+    lines = [
+        f"{str(g['name']).replace('|', '/')} | {name} | {int(g['id'])}"
+        for g in games
+        if g.get("name") and g.get("id")
+    ]
+    return _create(
+        request.user.id,
+        ChecklistIn(
+            name=f"Top {len(lines)} {name} (IGDB)",
+            description=f"The {len(lines)} highest-rated {name} games on IGDB.",
+            text="\n".join(lines),
+        ),
+    )

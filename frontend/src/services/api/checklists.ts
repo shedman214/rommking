@@ -53,4 +53,19 @@ const remove = (id: number) => api.delete(`/checklists/${id}`);
 const compare = (id: number) =>
   api.get<ChecklistComparison>(`/checklists/${id}/compare`);
 
-export default { list, create, update, remove, compare };
+// rommking: ready-made "Top N <platform>" lists from IGDB ratings.
+export interface CatalogueEntry {
+  platform_id: number;
+  platform: string;
+  sizes: number[];
+}
+
+async function catalogue() {
+  return api.get<CatalogueEntry[]>("/checklists/catalogue");
+}
+
+async function importCatalogue(platformId: number, size: number) {
+  return api.post<Checklist>(`/checklists/catalogue/${platformId}`, { size });
+}
+
+export default { list, create, update, remove, compare, catalogue, importCatalogue };

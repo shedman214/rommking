@@ -12,6 +12,7 @@ import RequestGameDialog from "@/components/shared/RequestGameDialog.vue";
 import { RButton, RDialog, REmptyState, RIcon } from "@/lib";
 import { ROUTES } from "@/plugins/router";
 import checklistsApi, {
+  type CatalogueEntry,
   type Checklist,
   type ChecklistComparison,
   type ChecklistStatus,
@@ -123,6 +124,37 @@ async function importCsv(e: Event) {
   { const n = lines.split("\n").length; snackbar.success(t("checklist.import-csv-done", { n }, n)); }
 }
 const saving = ref(false);
+
+// rommking: ready-made catalogue (top-rated per platform, from IGDB).
+const catalogueOpen = ref(false);
+const catalogueItems = ref<CatalogueEntry[]>([]);
+const catalogueSize = ref<Record<number, number>>({});
+const catalogueBusy = ref<number | null>(null);
+async function openCatalogue() {
+  catalogueOpen.value = true;
+  if (!catalogueItems.value.length) {
+    try {
+      catalogueItems.value = (await checklistsApi.catalogue()).data;
+      catalogueSize.value = Object.fromEntries(catalogueItems.value.map((e) => [e.platform_id, 50]));
+    } catch (e) {
+      snackbar.error(toError(e).message);
+    }
+  }
+}
+async function addFromCatalogue(entry: CatalogueEntry) {
+  catalogueBusy.value = entry.platform_id;
+  try {
+    const size = catalogueSize.value[entry.platform_id] ?? 50;
+    const { data } = await checklistsApi.importCatalogue(entry.platform_id, size);
+    catalogueOpen.value = false;
+    await loadLists(data.id);
+    snackbar.success(t("checklist.catalogue-added", { name: data.name }));
+  } catch (e) {
+    snackbar.error(toError(e).message);
+  } finally {
+    catalogueBusy.value = null;
+  }
+}
 
 async function loadLists(selectId?: number) {
   const { data } = await checklistsApi.list();
@@ -253,6 +285,9 @@ const statusIcon: Record<ChecklistStatus, string> = {
         <RButton v-if="canRequest" variant="outlined" prepend-icon="mdi-gift-outline" @click="openRequest()">
           {{ t("checklist.request-title") }}
         </RButton>
+        <RButton variant="outlined" prepend-icon="mdi-trophy-outline" @click="openCatalogue">
+          {{ t("checklist.catalogue") }}
+        </RButton>
         <RButton variant="flat" prepend-icon="mdi-playlist-plus" @click="openCreate">
           {{ t("checklist.new") }}
         </RButton>
@@ -368,6 +403,37 @@ const statusIcon: Record<ChecklistStatus, string> = {
         </ul>
       </section>
     </div>
+
+    <RDialog v-model="catalogueOpen" icon="mdi-trophy-outline" :width="560" scroll-content cancelable>
+      <template #header>
+        <span>{{ t("checklist.catalogue-title") }}</span>
+      </template>
+      <template #content>
+        <p class="r-cl__muted">{{ t("checklist.catalogue-hint") }}</p>
+        <ul class="r-cl__cat">
+          <li v-for="e in catalogueItems" :key="e.platform_id">
+            <span class="r-cl__cat-name">{{ e.platform }}</span>
+            <select
+              v-model.number="catalogueSize[e.platform_id]"
+              class="r-cl__cat-size"
+              :aria-label="t('checklist.catalogue-size')"
+            >
+              <option v-for="n in e.sizes" :key="n" :value="n">{{ t("checklist.catalogue-top", { n }) }}</option>
+            </select>
+            <RButton
+              size="small"
+              variant="outlined"
+              prepend-icon="mdi-plus"
+              :loading="catalogueBusy === e.platform_id"
+              :disabled="catalogueBusy !== null"
+              @click="addFromCatalogue(e)"
+            >
+              {{ t("checklist.catalogue-add") }}
+            </RButton>
+          </li>
+        </ul>
+      </template>
+    </RDialog>
 
     <RequestGameDialog
       v-model="requestOpen"
@@ -534,6 +600,33 @@ const statusIcon: Record<ChecklistStatus, string> = {
   padding: 10px 14px;
   border-radius: var(--r-radius-md, 8px);
   background: var(--r-color-bg-elevated);
+}
+.r-cl__cat {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.r-cl__cat li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-height: 44px;
+}
+.r-cl__cat-name {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.r-cl__cat-size {
+  min-height: 36px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--r-color-border, rgb(255 255 255 / 0.2));
+  background: var(--r-color-surface, rgb(255 255 255 / 0.04));
+  color: inherit;
 }
 .r-cl__head-actions {
   display: flex;
