@@ -29,7 +29,7 @@ from sqlalchemy import (
     func,
 )
 from sqlalchemy import inspect as sa_inspect
-from sqlalchemy import literal, not_, or_, select, true, union, update
+from sqlalchemy import literal, not_, or_, select, text, true, union, update
 from sqlalchemy.dialects import mysql as sa_mysql
 from sqlalchemy.dialects import postgresql as sa_pg
 from sqlalchemy.exc import IntegrityError
@@ -1947,6 +1947,14 @@ class DBRomsHandler(DBBaseHandler):
                 query.filter(Rom.has_soundtrack)
                 if filters.has_soundtrack
                 else query.filter(~Rom.has_soundtrack)
+            )
+
+        if filters.hltb_main_max_hours is not None:
+            # Stored in seconds; games without HLTB data are left out.
+            query = query.filter(
+                text("roms.generated_hltb_main_story <= :hltb_max").bindparams(
+                    hltb_max=int(filters.hltb_main_max_hours * 3600)
+                )
             )
 
         if updated_after:

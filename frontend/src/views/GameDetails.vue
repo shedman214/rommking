@@ -26,6 +26,7 @@ import PatcherTab from "@/components/GameDetails/PatcherTab.vue";
 import PrevNextNav from "@/components/GameDetails/PrevNextNav.vue";
 import type { RelatedGameSource } from "@/components/GameDetails/RelatedGameCard.vue";
 import SaveDataTab from "@/components/GameDetails/SaveDataTab.vue";
+import ThemeMusic from "@/components/GameDetails/ThemeMusic.vue";
 import { type Provider, PROVIDERS } from "@/components/GameDetails/providers";
 import HeroBackdrop from "@/components/shared/HeroBackdrop.vue";
 import { useBackgroundArt } from "@/composables/useBackgroundArt";
@@ -436,6 +437,7 @@ watch(
 <template>
   <section v-if="currentRom" class="r-det">
     <HeroBackdrop :srcs="heroUrls" />
+    <ThemeMusic :rom="currentRom" />
     <div class="r-det__body">
       <!-- Phones stack the cover above the header, so the prev / next arrows
            flank the cover instead of the title. -->

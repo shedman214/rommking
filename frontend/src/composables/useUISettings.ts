@@ -80,6 +80,9 @@ export const UI_SETTINGS_KEYS = {
   showLogoTitle: { key: "settings.showLogoTitle", default: true },
   // Game / collection page backdrops: seconds between images ("0" = no rotation).
   backdropInterval: { key: "settings.backdropInterval", default: "10" },
+  // Plex-style theme music on game pages (title theme from the soundtrack).
+  themeMusic: { key: "settings.themeMusic", default: true },
+  themeMusicVolume: { key: "settings.themeMusicVolume", default: "30" },
   showActionBar: { key: "settings.showActionBar", default: false },
   showGameTitle: { key: "settings.showGameTitle", default: false },
   similarGamesSource: { key: "settings.similarGamesSource", default: "romm" },

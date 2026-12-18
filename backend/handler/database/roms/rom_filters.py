@@ -235,6 +235,13 @@ class RomFilterParams(BaseModel):
         bool | None,
         Field(description="Whether the rom has any soundtrack files."),
     ] = None
+    hltb_main_max_hours: Annotated[
+        float | None,
+        Field(
+            gt=0,
+            description="Only games whose HowLongToBeat main-story time is at most this many hours.",
+        ),
+    ] = None
     group_by_meta_id: Annotated[
         bool,
         Field(

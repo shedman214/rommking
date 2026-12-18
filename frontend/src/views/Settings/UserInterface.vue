@@ -75,6 +75,8 @@ const {
   showStatus,
   showLogoTitle,
   backdropInterval,
+  themeMusic,
+  themeMusicVolume,
   disableAnimations,
   enableExperimentalCache,
   boxartStyle,
@@ -124,6 +126,13 @@ function onCrtToggle(value: boolean) {
 const { enabled: reducedMotion } = useReducedMotion();
 
 // Selects --------------------------------------------------------------
+const themeVolumeItems = computed(() =>
+  ["10", "20", "30", "40", "50", "70", "100"].map((v) => ({
+    title: `${v}%`,
+    value: v,
+  })),
+);
+
 const backdropIntervalItems = computed(() => [
   { title: t("settings.backdrop-interval-off"), value: "0" },
   ...["5", "8", "10", "15", "20", "30", "60"].map((s) => ({
@@ -408,6 +417,28 @@ function onVirtualCollectionTypeChange(value: unknown) {
           </RSelect>
           <p class="r-backdrop-interval__desc">
             {{ t("settings.backdrop-interval-desc") }}
+          </p>
+        </div>
+        <SettingsToggleRow
+          v-model="themeMusic"
+          :title="t('settings.theme-music')"
+          :description="t('settings.theme-music-desc')"
+        />
+        <div class="r-backdrop-interval">
+          <RSelect
+            v-model="themeMusicVolume"
+            :items="themeVolumeItems"
+            :disabled="!themeMusic"
+            prefix-label="stacked"
+            hide-details
+          >
+            <template #prefix-label>
+              <RIcon icon="mdi-volume-medium" size="14" />
+              {{ t("settings.theme-music-volume") }}
+            </template>
+          </RSelect>
+          <p class="r-backdrop-interval__desc">
+            {{ t("settings.theme-music-volume-desc") }}
           </p>
         </div>
         <SettingsToggleRow
