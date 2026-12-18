@@ -44,6 +44,15 @@ const mergeOpen = ref(false);
 const keepChoice = ref<Record<number, number>>({});
 const deleteFiles = ref(false);
 const merging = ref(false);
+// rommking: which groups to merge (all ticked by default).
+const include = ref<Record<number, boolean>>({});
+const includedCount = computed(
+  () => groups.value.filter((_, i) => include.value[i] !== false).length,
+);
+function setAll(on: boolean) {
+  include.value = Object.fromEntries(groups.value.map((_, i) => [i, on]));
+}
+const progress = ref({ done: 0, total: 0 });
 
 function openMergeAll() {
   keepChoice.value = Object.fromEntries(
@@ -55,6 +64,7 @@ function openMergeAll() {
     }),
   );
   deleteFiles.value = false;
+  setAll(true);
   mergeOpen.value = true;
 }
 
@@ -62,7 +72,14 @@ async function mergeAll() {
   merging.value = true;
   let merged = 0;
   const failed: string[] = [];
-  for (const [i, group] of groups.value.entries()) {
+  const work = groups.value
+    .map((group, i) => ({ group, i }))
+    .filter(({ i }) => include.value[i] !== false);
+  progress.value = {
+    done: 0,
+    total: work.reduce((n, { group }) => n + group.length - 1, 0),
+  };
+  for (const { group, i } of work) {
     const keep = keepChoice.value[i];
     for (const row of group) {
       if (row.id === keep || keep == null) continue;
@@ -73,6 +90,7 @@ async function mergeAll() {
       } catch {
         failed.push(row.fsName);
       }
+      progress.value.done += 1;
     }
   }
   merging.value = false;
@@ -165,10 +183,27 @@ onMounted(load);
       </template>
       <template #content>
         <p class="r-dupes__intro">{{ t("settings.duplicates-merge-all-intro") }}</p>
-        <div v-for="(group, i) in groups" :key="i" class="r-dupes__pick">
-          <strong>{{ group[0]!.name }} <span class="r-dupes__muted">· {{ group[0]!.platform }}</span></strong>
+        <div class="r-dupes__bulkbar">
+          <span>{{ t("settings.duplicates-selected", { n: includedCount, total: groups.length }) }}</span>
+          <RButton size="small" variant="text" @click="setAll(true)">{{ t("settings.duplicates-select-all") }}</RButton>
+          <RButton size="small" variant="text" @click="setAll(false)">{{ t("settings.duplicates-select-none") }}</RButton>
+        </div>
+        <div
+          v-for="(group, i) in groups"
+          :key="i"
+          class="r-dupes__pick"
+          :class="{ 'r-dupes__pick--off': include[i] === false }"
+        >
+          <label class="r-dupes__include">
+            <input
+              type="checkbox"
+              :checked="include[i] !== false"
+              @change="include = { ...include, [i]: ($event.target as HTMLInputElement).checked }"
+            />
+            <strong>{{ group[0]!.name }} <span class="r-dupes__muted">· {{ group[0]!.platform }}</span></strong>
+          </label>
           <label v-for="row in group" :key="row.id" class="r-dupes__choice">
-            <input v-model="keepChoice[i]" type="radio" :name="`keep-${i}`" :value="row.id" />
+            <input v-model="keepChoice[i]" type="radio" :name="`keep-${i}`" :value="row.id" :disabled="include[i] === false" />
             <span>{{ t("settings.duplicates-keep") }} <code>{{ row.fsName }}</code></span>
           </label>
         </div>
@@ -178,8 +213,21 @@ onMounted(load);
         </p>
       </template>
       <template #footer>
-        <RButton variant="flat" :color="deleteFiles ? 'error' : 'primary'" :loading="merging" @click="mergeAll">
-          {{ t("settings.duplicates-merge-all-confirm", { n: groups.length }) }}
+        <span v-if="merging" class="r-dupes__muted">
+          {{ t("settings.duplicates-progress", { done: progress.done, total: progress.total }) }}
+        </span>
+        <RButton
+          variant="flat"
+          :color="deleteFiles ? 'error' : 'primary'"
+          :loading="merging"
+          :disabled="includedCount === 0"
+          @click="mergeAll"
+        >
+          {{
+            deleteFiles
+              ? t("settings.duplicates-merge-delete-confirm", { n: includedCount })
+              : t("settings.duplicates-merge-all-confirm", { n: includedCount })
+          }}
         </RButton>
       </template>
     </RDialog>
@@ -244,5 +292,26 @@ onMounted(load);
 }
 .r-dupes__files a {
   color: inherit;
+}
+.r-dupes__bulkbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-bottom: 8px;
+}
+.r-dupes__include {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  cursor: pointer;
+}
+.r-dupes__include input {
+  width: 18px;
+  height: 18px;
+}
+.r-dupes__pick--off {
+  opacity: 0.5;
 }
 </style>

@@ -93,6 +93,13 @@ async function merge() {
           ><span v-if="i < dupes.length - 1">, </span>
         </template>
       </span>
+      <RouterLink
+        v-if="canMerge"
+        class="r-dupe__bulk"
+        :to="{ name: ROUTES.LIBRARY_MANAGEMENT, query: { tab: 'duplicates' } }"
+      >
+        {{ t("settings.duplicates-bulk-link") }} →
+      </RouterLink>
     </div>
     <RButton
       v-if="canMerge"
@@ -209,5 +216,10 @@ async function merge() {
   margin: 4px 0 0;
   font-size: 12px;
   opacity: 0.75;
+}
+.r-dupe__bulk {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 12px;
 }
 </style>
