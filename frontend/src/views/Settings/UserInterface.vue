@@ -25,6 +25,7 @@ import { useDebugMode } from "@/composables/useDebugMode";
 import { useReducedMotion } from "@/composables/useReducedMotion";
 import { useSnackbar } from "@/composables/useSnackbar";
 import { useUISettings } from "@/composables/useUISettings";
+import { useBreakpoint } from "@/composables/useBreakpoint";
 import { RButton, RIcon, RSelect, RSegmentedControl } from "@/lib";
 import { canOpenNativeSettings, openNativeSettings } from "@/services/native";
 import storeCollections from "@/stores/collections";
@@ -126,6 +127,41 @@ function onCrtToggle(value: boolean) {
 const { enabled: reducedMotion } = useReducedMotion();
 
 // Selects --------------------------------------------------------------
+// Phones/tablets get one Plex-style choice: Off, or a named volume level.
+const { smAndDown } = useBreakpoint();
+const THEME_LEVELS = [
+  { key: "quiet", value: "10" },
+  { key: "low", value: "20" },
+  { key: "medium", value: "35" },
+  { key: "high", value: "55" },
+  { key: "loud", value: "80" },
+] as const;
+const themeLevelItems = computed(() => [
+  { title: t("settings.theme-music-off"), value: "off" },
+  ...THEME_LEVELS.map((l) => ({
+    title: t(`settings.theme-music-${l.key}`),
+    value: l.value,
+  })),
+]);
+const themeLevel = computed<string>({
+  get: () => {
+    if (!themeMusic.value) return "off";
+    // Snap a desktop percentage to the nearest named level.
+    const v = Number(themeMusicVolume.value) || 30;
+    return THEME_LEVELS.reduce((a, b) =>
+      Math.abs(Number(b.value) - v) < Math.abs(Number(a.value) - v) ? b : a,
+    ).value;
+  },
+  set: (v) => {
+    if (v === "off") {
+      themeMusic.value = false;
+    } else {
+      themeMusic.value = true;
+      themeMusicVolume.value = v;
+    }
+  },
+});
+
 const themeVolumeItems = computed(() =>
   ["10", "20", "30", "40", "50", "70", "100"].map((v) => ({
     title: `${v}%`,
@@ -419,12 +455,29 @@ function onVirtualCollectionTypeChange(value: unknown) {
             {{ t("settings.backdrop-interval-desc") }}
           </p>
         </div>
+        <div v-if="smAndDown" class="r-backdrop-interval">
+          <RSelect
+            v-model="themeLevel"
+            :items="themeLevelItems"
+            prefix-label="stacked"
+            hide-details
+          >
+            <template #prefix-label>
+              <RIcon icon="mdi-music" size="14" />
+              {{ t("settings.theme-music-mobile") }}
+            </template>
+          </RSelect>
+          <p class="r-backdrop-interval__desc">
+            {{ t("settings.theme-music-desc") }}
+          </p>
+        </div>
         <SettingsToggleRow
+          v-if="!smAndDown"
           v-model="themeMusic"
           :title="t('settings.theme-music')"
           :description="t('settings.theme-music-desc')"
         />
-        <div class="r-backdrop-interval">
+        <div v-if="!smAndDown" class="r-backdrop-interval">
           <RSelect
             v-model="themeMusicVolume"
             :items="themeVolumeItems"
