@@ -25,6 +25,8 @@ class ExactDuplicate(BaseModel):
     fs_name: str
     match: str
     """How the files match: `sha1`, `md5` or `crc+size`."""
+    ra_id: int | None = None
+    """The copy's RetroAchievements game, when it's linked."""
 
 
 class MergeResult(BaseModel):
@@ -39,10 +41,18 @@ class MergeResult(BaseModel):
 def get_exact_duplicates(request: Request, id: RomIdPath) -> list[ExactDuplicate]:
     """Other ROMs on the same platform whose file is byte-identical to this one."""
     visible_rom_or_404(request, db_rom_handler.get_rom(id), id)
-    return [
-        ExactDuplicate(rom_id=d.rom_id, fs_name=d.fs_name, match=d.match)
-        for d in duplicates.exact_duplicates(id)
-    ]
+    out = []
+    for d in duplicates.exact_duplicates(id):
+        other = db_rom_handler.get_rom(d.rom_id)
+        out.append(
+            ExactDuplicate(
+                rom_id=d.rom_id,
+                fs_name=d.fs_name,
+                match=d.match,
+                ra_id=other.ra_id if other else None,
+            )
+        )
+    return out
 
 
 @protected_route(router.get, "/duplicates/exact", [Scope.ROMS_READ])
@@ -91,6 +101,14 @@ async def merge_duplicate(
         )
 
     moved = duplicates.move_user_data(id, target_id)
+    # rommking: the files are byte-identical, so the duplicate's
+    # RetroAchievements link is valid for the copy being kept. Carry it over
+    # so achievements keep working whichever copy the user keeps.
+    if rom.ra_id and not target.ra_id:
+        db_rom_handler.update_rom(
+            target_id, {"ra_id": rom.ra_id, "ra_metadata": rom.ra_metadata or {}}
+        )
+        log.info(f"Carried RetroAchievements id {rom.ra_id} over to {hl(target.fs_name)}")
     log.info(
         f"Merged duplicate {hl(rom.fs_name)} into {hl(target.fs_name)}: {moved}"
     )

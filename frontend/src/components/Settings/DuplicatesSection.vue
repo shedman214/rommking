@@ -18,6 +18,8 @@ interface Row {
   name: string;
   fsName: string;
   platform: string;
+  /** Linked to RetroAchievements (achievements work for this copy). */
+  raId: number | null;
 }
 
 const { t } = useI18n();
@@ -31,8 +33,11 @@ const groups = ref<Row[][]>([]);
 
 // Which copy to keep: a clean, standard (No-Intro style) name beats a "(1)"
 // re-import or a scene-style dump name ("0168 - Game (U)(SCZ)").
-function keepScore(fsName: string): number {
-  let score = 0;
+// rommking: a copy linked to RetroAchievements wins outright, so a merge
+// never drops a game's achievements.
+function keepScore(row: Row): number {
+  const fsName = row.fsName;
+  let score = row.raId ? -100 : 0;
   if (/\(\d+\)\.[^.]+$/.test(fsName)) score += 5; // "Game (USA) (1).7z"
   if (/^\d{3,4}\s*-\s/.test(fsName)) score += 3; // "0168 - Game"
   if (/\((U|E|J)\)|\[!\]|\((TrashMan|SCZ|Legacy)\)/i.test(fsName)) score += 3;
@@ -42,6 +47,7 @@ function keepScore(fsName: string): number {
 
 const mergeOpen = ref(false);
 const keepChoice = ref<Record<number, number>>({});
+const suggested = ref<Record<number, number>>({});
 const deleteFiles = ref(false);
 const merging = ref(false);
 // rommking: which groups to merge (all ticked by default).
@@ -58,11 +64,12 @@ function openMergeAll() {
   keepChoice.value = Object.fromEntries(
     groups.value.map((g, i) => {
       const best = [...g].sort(
-        (a, b) => keepScore(a.fsName) - keepScore(b.fsName) || a.id - b.id,
+        (a, b) => keepScore(a) - keepScore(b) || a.id - b.id,
       )[0]!;
       return [i, best.id];
     }),
   );
+  suggested.value = { ...keepChoice.value };
   deleteFiles.value = false;
   setAll(true);
   mergeOpen.value = true;
@@ -117,6 +124,7 @@ async function load() {
               name: r.name ?? r.fs_name,
               fsName: r.fs_name,
               platform: r.platform_display_name,
+              raId: r.ra_id ?? null,
             }))
             .catch(() => null),
         ),
@@ -204,9 +212,16 @@ onMounted(load);
           </label>
           <label v-for="row in group" :key="row.id" class="r-dupes__choice">
             <input v-model="keepChoice[i]" type="radio" :name="`keep-${i}`" :value="row.id" :disabled="include[i] === false" />
-            <span>{{ t("settings.duplicates-keep") }} <code>{{ row.fsName }}</code></span>
+            <span>
+              {{ t("settings.duplicates-keep") }} <code>{{ row.fsName }}</code>
+              <span v-if="row.raId" class="r-dupes__ra" :title="t('settings.duplicates-ra-title')">
+                <RIcon icon="mdi-trophy" size="13" /> RetroAchievements
+              </span>
+              <span v-if="suggested[i] === row.id" class="r-dupes__suggest">{{ t("settings.duplicates-suggested") }}</span>
+            </span>
           </label>
         </div>
+        <p class="r-dupes__muted r-dupes__ra-note">{{ t("settings.duplicates-ra-note") }}</p>
         <RCheckbox v-model="deleteFiles" :label="t('settings.duplicates-delete-files')" hide-details />
         <p class="r-dupes__muted">
           {{ deleteFiles ? t("settings.duplicates-delete-files-on") : t("settings.duplicates-delete-files-off") }}
@@ -313,5 +328,28 @@ onMounted(load);
 }
 .r-dupes__pick--off {
   opacity: 0.5;
+}
+.r-dupes__ra {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  font-size: 11px;
+  color: var(--r-color-overlay-gold, #e8b923);
+  border: 1px solid color-mix(in srgb, var(--r-color-overlay-gold, #e8b923) 60%, transparent);
+  white-space: nowrap;
+}
+.r-dupes__suggest {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  font-size: 11px;
+  background: color-mix(in srgb, var(--r-color-brand-primary) 30%, transparent);
+  white-space: nowrap;
+}
+.r-dupes__ra-note {
+  margin: 4px 0 10px;
 }
 </style>

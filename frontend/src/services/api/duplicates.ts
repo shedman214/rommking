@@ -6,6 +6,7 @@ export interface ExactDuplicate {
   fs_name: string;
   /** How the files match: `sha1`, `md5` or `crc+size`. */
   match: string;
+  ra_id?: number | null;
 }
 
 export interface MergeResult {

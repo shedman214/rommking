@@ -48,7 +48,8 @@ const matchLabel = (m: string) =>
   m === "sha1" ? "SHA-1" : m === "md5" ? "MD5" : "CRC + size";
 
 function start() {
-  keepId.value = dupes.value[0]?.rom_id ?? null;
+  // Suggest a copy linked to RetroAchievements first.
+  keepId.value = (dupes.value.find((d) => d.ra_id) ?? dupes.value[0])?.rom_id ?? null;
   deleteFile.value = false;
   open.value = true;
 }
@@ -131,8 +132,12 @@ async function merge() {
           class="r-dupe__choice"
         >
           <input v-model="keepId" type="radio" :value="d.rom_id" />
-          <span>{{ t("rom.duplicate-keep", { name: d.fs_name }) }}</span>
+          <span>
+            {{ t("rom.duplicate-keep", { name: d.fs_name }) }}
+            <span v-if="d.ra_id" class="r-dupe__ra">🏆 RetroAchievements</span>
+          </span>
         </label>
+        <p class="r-dupe__p r-dupe__ra-note">{{ t("settings.duplicates-ra-note") }}</p>
         <RCheckbox
           v-model="deleteFile"
           class="r-dupe__check"
@@ -221,5 +226,15 @@ async function merge() {
   display: inline-block;
   margin-top: 4px;
   font-size: 12px;
+}
+.r-dupe__ra {
+  margin-left: 6px;
+  font-size: 11px;
+  color: var(--r-color-overlay-gold, #e8b923);
+  white-space: nowrap;
+}
+.r-dupe__ra-note {
+  font-size: 12px;
+  opacity: 0.8;
 }
 </style>
