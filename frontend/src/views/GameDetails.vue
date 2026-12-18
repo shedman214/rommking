@@ -26,6 +26,7 @@ import PrevNextNav from "@/components/GameDetails/PrevNextNav.vue";
 import type { RelatedGameSource } from "@/components/GameDetails/RelatedGameCard.vue";
 import SaveDataTab from "@/components/GameDetails/SaveDataTab.vue";
 import { type Provider, PROVIDERS } from "@/components/GameDetails/providers";
+import HeroBackdrop from "@/components/shared/HeroBackdrop.vue";
 import { useBackgroundArt } from "@/composables/useBackgroundArt";
 import { useBreakpoint } from "@/composables/useBreakpoint";
 import { useIsAlive } from "@/composables/useIsAlive";
@@ -49,6 +50,7 @@ import {
   raAchievementRows,
   steamAchievementRows,
 } from "@/utils/achievements";
+import { artworkSlotUrl } from "@/utils/pinnedMedia";
 import { releaseTypeLabel } from "@/utils/releaseTypes";
 import { isRomVerified } from "@/utils/romVerification";
 import { patchQuery } from "@/utils/routeQuery";
@@ -66,6 +68,11 @@ const { locale, t } = useI18n();
 const { smAndDown } = useBreakpoint();
 
 const setBgArt = useBackgroundArt();
+
+// Wide background art (SteamGridDB hero) across the top, when the game has one.
+const heroUrl = computed(() =>
+  currentRom.value ? artworkSlotUrl(currentRom.value, "fanart") : null,
+);
 
 // `/rom/123` to `/rom/456` reuses this component and skips the route's
 // `beforeEnter`, so the param update guard below loads the next game.
@@ -425,6 +432,7 @@ watch(
 
 <template>
   <section v-if="currentRom" class="r-det">
+    <HeroBackdrop :src="heroUrl" />
     <div class="r-det__body">
       <!-- Phones stack the cover above the header, so the prev / next arrows
            flank the cover instead of the title. -->

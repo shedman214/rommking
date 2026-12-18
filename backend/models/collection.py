@@ -202,6 +202,9 @@ class VirtualCollection(BaseModel):
     # A stored poster from VirtualCollectionArt, set by the collections handler.
     art_cover_s: str | None = None
     art_cover_l: str | None = None
+    # Logo and wide background stored beside that poster, when there are any.
+    path_logo: str | None = None
+    path_hero: str | None = None
 
     @property
     def id(self) -> str:

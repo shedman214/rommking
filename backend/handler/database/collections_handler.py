@@ -1,3 +1,4 @@
+import os
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from datetime import datetime, timezone
@@ -27,7 +28,7 @@ from sqlalchemy.orm import (
 from sqlalchemy.orm.attributes import set_committed_value
 from sqlalchemy.sql.elements import ColumnElement
 
-from config import FRONTEND_RESOURCES_PATH
+from config import FRONTEND_RESOURCES_PATH, RESOURCES_BASE_PATH
 from decorators.database import INJECTED_SESSION, begin_session
 from handler.auth.rom_visibility import UNRESTRICTED, RomVisibilityFilter
 from handler.database.roms.rom_filters import RomFilterParams
@@ -499,6 +500,15 @@ class DBCollectionsHandler(DBBaseHandler):
             if row.description:
                 # Committed, so the session never tries to write the view back.
                 set_committed_value(collection, "description", row.description)
+            if row.path_cover_l:
+                folder = os.path.dirname(row.path_cover_l.split("?")[0])
+                for attr, name in (("path_logo", "logo.png"), ("path_hero", "hero.jpg")):
+                    rel = f"{folder}/{name}"
+                    try:
+                        mtime = int(os.path.getmtime(os.path.join(RESOURCES_BASE_PATH, rel)))
+                    except OSError:
+                        continue
+                    setattr(collection, attr, f"{FRONTEND_RESOURCES_PATH}/{rel}?ts={mtime}")
 
     def _only_visible(
         self,

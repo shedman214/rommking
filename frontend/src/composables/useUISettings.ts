@@ -77,7 +77,7 @@ export const UI_SETTINGS_KEYS = {
   showLanguages: { key: "settings.showLanguages", default: true },
   showStatus: { key: "settings.showStatus", default: true },
   // v2 game page: the scraped logo in place of the title text.
-  showLogoTitle: { key: "settings.showLogoTitle", default: false },
+  showLogoTitle: { key: "settings.showLogoTitle", default: true },
   showActionBar: { key: "settings.showActionBar", default: false },
   showGameTitle: { key: "settings.showGameTitle", default: false },
   similarGamesSource: { key: "settings.similarGamesSource", default: "romm" },

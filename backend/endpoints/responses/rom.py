@@ -1,9 +1,10 @@
 from __future__ import annotations
 
+import os
 import re
 from collections.abc import Mapping, Sequence
 from datetime import datetime, timezone
-from typing import Any, Final, NotRequired, TypedDict, get_type_hints
+from typing import Any, ClassVar, Final, NotRequired, TypedDict, get_type_hints
 from urllib.parse import quote
 
 from fastapi import Request
@@ -17,7 +18,7 @@ from pydantic import (
     model_validator,
 )
 
-from config import FRONTEND_RESOURCES_PATH
+from config import FRONTEND_RESOURCES_PATH, RESOURCES_BASE_PATH
 from endpoints.responses.assets import (
     HIDDEN_ASSET_ANNOTATIONS,
     SaveSchema,
@@ -757,6 +758,29 @@ class RomArtworkSchema(BaseModel):
     file_name: str | None = None
     """The name of the rom file that a library entry comes from."""
 
+    # Logo and background art downloaded beside the rom's other resources
+    # (SteamGridDB), used when no provider supplies that slot.
+    _DOWNLOADED_SLOTS: ClassVar[tuple[tuple[str, str], ...]] = (
+        ("logo", "logo/logo.png"),
+        ("fanart", "fanart/fanart.jpg"),
+    )
+
+    @classmethod
+    def _downloaded_art(
+        cls, db_rom: Rom, taken: set[str]
+    ) -> list[RomArtworkSchema]:
+        found: list[RomArtworkSchema] = []
+        for slot, rel in cls._DOWNLOADED_SLOTS:
+            if slot in taken:
+                continue
+            path = f"roms/{db_rom.platform_id}/{db_rom.id}/{rel}"
+            try:
+                stamp = int(os.path.getmtime(os.path.join(RESOURCES_BASE_PATH, path)))
+            except OSError:
+                continue
+            found.append(cls(slot=slot, url=f"{FRONTEND_RESOURCES_PATH}/{path}?ts={stamp}"))
+        return found
+
     @classmethod
     def for_rom(cls, db_rom: Rom) -> list[RomArtworkSchema]:
         from handler.media.artwork import (
@@ -782,6 +806,7 @@ class RomArtworkSchema(BaseModel):
             )
             for pick in pick_artwork(db_rom)
         ]
+        artwork += cls._downloaded_art(db_rom, {entry.slot for entry in artwork})
         library = [
             (file, is_video)
             for file, is_video in library_media(db_rom.files)

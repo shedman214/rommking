@@ -66,6 +66,10 @@ class VirtualCollectionSchema(BaseCollectionSchema):
     """The kind of virtual collection: `genre`, `franchise`, `collection`, `mode`, `company`, `publisher` or `developer`."""
     is_virtual: bool = True
     """Always true."""
+    path_logo: str | None = None
+    """A logo image for the collection's title, when one is stored."""
+    path_hero: str | None = None
+    """A wide background image for the collection's page, when one is stored."""
 
 
 class SmartCollectionSchema(BaseCollectionSchema):
