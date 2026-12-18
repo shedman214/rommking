@@ -116,7 +116,7 @@ function claimParams(
 
 /** Free streaming slots per platform (counts only), for game-card hints. */
 async function fetchAvailability() {
-  return api.get<{ platform: string; total: number; free: number }[]>(
+  return api.get<{ platform: string; total: number; free: number; online: number }[]>(
     "/streaming/availability",
     { headers: { "Cache-Control": "no-cache" } },
   );

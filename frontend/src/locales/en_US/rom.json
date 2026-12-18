@@ -359,6 +359,8 @@
   "play-option-stream-busy": "Stream · busy",
   "play-option-stream-busy-title": "Every streaming slot is in use right now. Try again in a few minutes.",
   "play-option-stream-free": "Stream · {free}/{total} free",
+  "play-option-stream-offline": "Stream · offline",
+  "play-option-stream-offline-title": "The streaming server isn't answering right now. Try again later or play in the browser.",
   "play-track": "Play {title}",
   "player-count": "Players",
   "players-n": "{n} players",

@@ -44,19 +44,24 @@ const options = computed<Option[]>(() => {
   }
   if (actions.canPlayStream.value) {
     const s = slots.value;
-    const busy = s !== null && s.free === 0;
+    const offline = s !== null && s.online === 0;
+    const busy = s !== null && !offline && s.free === 0;
     out.push({
       id: "stream",
-      icon: "mdi-cast",
-      label: s
-        ? busy
-          ? t("rom.play-option-stream-busy")
-          : t("rom.play-option-stream-free", { free: s.free, total: s.total })
-        : t("rom.play-option-stream"),
-      title: busy
-        ? t("rom.play-option-stream-busy-title")
-        : (actions.streamActionLabel?.value ?? t("rom.play-option-stream")),
-      disabled: busy,
+      icon: offline ? "mdi-cast-off" : "mdi-cast",
+      label: !s
+        ? t("rom.play-option-stream")
+        : offline
+          ? t("rom.play-option-stream-offline")
+          : busy
+            ? t("rom.play-option-stream-busy")
+            : t("rom.play-option-stream-free", { free: s.free, total: s.online }),
+      title: offline
+        ? t("rom.play-option-stream-offline-title")
+        : busy
+          ? t("rom.play-option-stream-busy-title")
+          : (actions.streamActionLabel?.value ?? t("rom.play-option-stream")),
+      disabled: offline || busy,
       run: () => void actions.play("stream"),
     });
   }

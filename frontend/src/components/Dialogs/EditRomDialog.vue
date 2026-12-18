@@ -24,6 +24,7 @@ import MetadataIdSection from "@/components/EditRom/MetadataIdSection.vue";
 import RawMetadataPanel from "@/components/EditRom/RawMetadataPanel.vue";
 import GameCard from "@/components/GameCard/GameCard.vue";
 import DangerZone from "@/components/shared/DangerZone.vue";
+import PageArtDialog from "@/components/shared/PageArtDialog.vue";
 import { useBreakpoint } from "@/composables/useBreakpoint";
 import { useConfirm } from "@/composables/useConfirm";
 import { useEmitterEvent } from "@/composables/useEmitterEvent";
@@ -48,6 +49,25 @@ const show = ref(false);
 // their payloads. Widen at edit/emit boundaries.
 type EditableRom = DetailedRom & UpdateRom;
 const rom = ref<EditableRom | null>(null);
+
+// Logo + backgrounds for the game's page, managed from here too (the same
+// dialog as Media › Artwork).
+const pageArtOpen = ref(false);
+const pageArtLogo = computed(() =>
+  rom.value?.resolved_artwork?.find((entry) => entry.slot === "logo"),
+);
+const pageArtBackdrops = computed(() =>
+  (rom.value?.resolved_artwork ?? [])
+    .filter((entry) => entry.slot === "fanart")
+    .map((entry) => ({ url: entry.url, fileName: entry.file_name ?? null })),
+);
+async function onPageArtChanged() {
+  if (!rom.value) return;
+  const fresh = await refetchRomForArt(rom.value.id);
+  if (fresh && rom.value?.id === fresh.id) {
+    rom.value = { ...rom.value, resolved_artwork: fresh.resolved_artwork };
+  }
+}
 const artworkUrl = useObjectUrl(() => rom.value?.artwork);
 // A picked SteamGridDB URL or the missing-cover image, shown over the upload.
 const coverOverride = ref("");
@@ -67,7 +87,7 @@ const saving = ref(false);
 const emitter = inject<Emitter<Events>>("emitter");
 const snackbar = useSnackbar();
 const confirm = useConfirm();
-const { applyRomWrite } = useRomSync();
+const { applyRomWrite, refetchRom: refetchRomForArt } = useRomSync();
 
 const openHandler = async (romToEdit: SimpleRom) => {
   show.value = true;
@@ -377,7 +397,23 @@ function handleRomUpdateFromMetadata(updatedRom: UpdateRom) {
               :tooltip="t('rom.remove-cover')"
               @click="removeArtwork"
             />
+            <RButton
+              icon="mdi-image-edit-outline"
+              variant="outlined"
+              density="compact"
+              :tooltip="t('rom.page-art-edit')"
+              :aria-label="t('rom.page-art-edit')"
+              @click="pageArtOpen = true"
+            />
           </div>
+          <PageArtDialog
+            v-model="pageArtOpen"
+            :target="{ kind: 'rom', id: rom.id }"
+            :logo-url="pageArtLogo?.url ?? null"
+            :has-custom-logo="pageArtLogo?.file_name === 'custom.png'"
+            :backdrops="pageArtBackdrops"
+            @changed="onPageArtChanged"
+          />
         </div>
 
         <div class="r-edit__fields">

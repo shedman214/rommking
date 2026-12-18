@@ -131,7 +131,9 @@ export const useStreamingStore = defineStore("streaming", () => {
    */
   // Free slots per platform, for availability hints on game cards. Refreshed
   // at most every 30 s however many cards ask, so a grid costs one request.
-  const availability = ref<Record<string, { total: number; free: number }>>({});
+  const availability = ref<
+    Record<string, { total: number; free: number; online: number }>
+  >({});
   let availabilityAt = 0;
   let availabilityRequest: Promise<void> | null = null;
   const AVAILABILITY_TTL_MS = 30_000;
@@ -146,7 +148,7 @@ export const useStreamingStore = defineStore("streaming", () => {
         availability.value = Object.fromEntries(
           data.map((row) => [
             row.platform.toLowerCase(),
-            { total: row.total, free: row.free },
+            { total: row.total, free: row.free, online: row.online },
           ]),
         );
       } catch {
@@ -162,7 +164,7 @@ export const useStreamingStore = defineStore("streaming", () => {
   /** Known free/total slots for a platform, or null when unknown. */
   function availabilityFor(
     slug: string | null | undefined,
-  ): { total: number; free: number } | null {
+  ): { total: number; free: number; online: number } | null {
     if (!slug) return null;
     return availability.value[slug.toLowerCase()] ?? null;
   }
@@ -179,6 +181,8 @@ export const useStreamingStore = defineStore("streaming", () => {
           containers: data.containers ?? [],
           emulator_labels: data.emulator_labels ?? {},
         };
+        // Slot status ready before the first card is hovered.
+        void refreshAvailability();
       } catch (err) {
         console.warn("[streaming] Could not fetch config:", err);
       } finally {
