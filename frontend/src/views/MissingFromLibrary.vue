@@ -8,6 +8,7 @@ import { useI18n } from "vue-i18n";
 import { useConfirm } from "@/composables/useConfirm";
 import { usePageTitle } from "@/composables/usePageTitle";
 import { useSnackbar } from "@/composables/useSnackbar";
+import RequestGameDialog from "@/components/shared/RequestGameDialog.vue";
 import { RButton, RDialog, REmptyState, RIcon } from "@/lib";
 import { ROUTES } from "@/plugins/router";
 import checklistsApi, {
@@ -16,6 +17,7 @@ import checklistsApi, {
   type ChecklistStatus,
   type OwnedRom,
 } from "@/services/api/checklists";
+import gameRequestsApi from "@/services/api/gameRequests";
 import { toError } from "@/utils/toError";
 
 const { t } = useI18n();
@@ -33,6 +35,20 @@ const filter = ref<ChecklistStatus | "all">("missing");
 const editorOpen = ref(false);
 const editingId = ref<number | null>(null);
 const form = ref({ name: "", description: "", text: "", default_platform: "" });
+
+// rommking: requests go to ROMarr (hidden when it isn't configured).
+const canRequest = ref(false);
+void gameRequestsApi.enabled().then((v) => (canRequest.value = v));
+const requestOpen = ref(false);
+const requestPrefill = ref<{ title: string; platform: string }>({ title: "", platform: "" });
+const requested = ref<Set<string>>(new Set());
+function openRequest(title = "", platform = "") {
+  requestPrefill.value = { title, platform };
+  requestOpen.value = true;
+}
+function onRequested(title: string) {
+  requested.value = new Set(requested.value).add(title.toLowerCase());
+}
 
 // rommking: CSV / spreadsheet import. Accepts a header row (title/name/game,
 // platform/system/console, igdb/igdb_id) or plain columns in that order, with
@@ -233,9 +249,14 @@ const statusIcon: Record<ChecklistStatus, string> = {
         <h1>{{ t("checklist.title") }}</h1>
         <p class="r-cl__sub">{{ t("checklist.subtitle") }}</p>
       </div>
-      <RButton variant="flat" prepend-icon="mdi-playlist-plus" @click="openCreate">
-        {{ t("checklist.new") }}
-      </RButton>
+      <div class="r-cl__head-actions">
+        <RButton v-if="canRequest" variant="outlined" prepend-icon="mdi-gift-outline" @click="openRequest()">
+          {{ t("checklist.request-title") }}
+        </RButton>
+        <RButton variant="flat" prepend-icon="mdi-playlist-plus" @click="openCreate">
+          {{ t("checklist.new") }}
+        </RButton>
+      </div>
     </header>
 
     <REmptyState
@@ -332,10 +353,28 @@ const statusIcon: Record<ChecklistStatus, string> = {
                 <span v-if="item.platform && !item.platform_id"> · {{ t("checklist.unknown-platform", { p: item.platform }) }}</span>
               </div>
             </div>
+            <RButton
+              v-if="canRequest && item.status === 'missing'"
+              class="r-cl__request"
+              size="small"
+              :variant="requested.has(item.title.toLowerCase()) ? 'text' : 'outlined'"
+              :disabled="requested.has(item.title.toLowerCase())"
+              :prepend-icon="requested.has(item.title.toLowerCase()) ? 'mdi-check' : 'mdi-gift-outline'"
+              @click="openRequest(item.title, item.platform_name ?? item.platform ?? '')"
+            >
+              {{ requested.has(item.title.toLowerCase()) ? t("checklist.requested") : t("checklist.request") }}
+            </RButton>
           </li>
         </ul>
       </section>
     </div>
+
+    <RequestGameDialog
+      v-model="requestOpen"
+      :title="requestPrefill.title"
+      :platform="requestPrefill.platform"
+      @requested="onRequested"
+    />
 
     <RDialog v-model="editorOpen" icon="mdi-format-list-checks" :width="640" scroll-content cancelable :cancel-disabled="saving">
       <template #header>
@@ -496,6 +535,15 @@ const statusIcon: Record<ChecklistStatus, string> = {
   border-radius: var(--r-radius-md, 8px);
   background: var(--r-color-bg-elevated);
 }
+.r-cl__head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.r-cl__request {
+  flex: none;
+  align-self: center;
+}
 .r-cl__row--owned .r-cl__status {
   color: rgb(46 170 90);
 }
@@ -580,5 +628,15 @@ html[data-bp~="sm-and-down"] .r-cl__body {
 html[data-bp~="sm-and-down"] .r-cl__lists {
   flex-direction: row;
   overflow-x: auto;
+}
+html[data-bp~="sm-and-down"] .r-cl__head {
+  flex-direction: column;
+  align-items: stretch;
+}
+html[data-bp~="xs"] .r-cl__row {
+  flex-wrap: wrap;
+}
+html[data-bp~="xs"] .r-cl__request {
+  margin-left: 32px;
 }
 </style>
