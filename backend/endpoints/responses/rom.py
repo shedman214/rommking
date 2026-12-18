@@ -776,8 +776,11 @@ class RomArtworkSchema(BaseModel):
                 )
         # Theme music: an uploaded theme, else a theme.mp3 (etc.) in the game's folder.
         theme = page_art.theme_url(f"{folder}/theme")
+        preludarr = None if theme else page_art.preludarr_theme_url(db_rom.id)
         if theme:
             found.append(cls(slot="theme", url=theme, file_name="uploaded"))
+        elif preludarr:
+            found.append(cls(slot="theme", url=preludarr, file_name="preludarr"))
         else:
             from handler.media.artwork import rom_file_content_path
 

@@ -37,7 +37,10 @@ const tracks = computed(() => {
   if (customTheme.value) {
     list.unshift({
       id: THEME_TRACK_ID,
-      title: t("rom.theme-custom"),
+      title:
+        customTheme.value.file_name === "preludarr"
+          ? t("rom.theme-preludarr")
+          : t("rom.theme-custom"),
       fileName: "theme",
       url: customTheme.value.url,
     });

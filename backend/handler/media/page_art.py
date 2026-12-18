@@ -171,3 +171,53 @@ def save_theme(folder: str, ext: str, data: bytes) -> None:
     os.makedirs(full, exist_ok=True)
     with open(os.path.join(full, f"theme{ext}"), "wb") as fh:
         fh.write(data)
+
+
+# ---------------- Preludarr game themes (rommking) ----------------
+# Preludarr's "Games" root folder keeps one folder per game, named
+# "<Game> (<Platform>) {romm-<id>}", each with a theme.mp3. Put that root inside
+# RomM's resources (default <resources>/preludarr-games) and RomM plays it.
+
+PRELUDARR_GAMES_DIR = os.environ.get(
+    "ROMKING_PRELUDARR_GAMES_DIR", os.path.join(RESOURCES_BASE_PATH, "preludarr-games")
+)
+_PRELUDARR_TAG = re.compile(r"\{romm-(\d{1,9})\}\s*$")
+_preludarr_index: dict[str, object] = {"mtime": None, "ids": {}}
+
+
+def _preludarr_folders() -> dict[int, str]:
+    """rom id -> folder name, rebuilt only when the root's listing changes."""
+    try:
+        mtime = os.stat(PRELUDARR_GAMES_DIR).st_mtime_ns
+    except OSError:
+        return {}
+    if _preludarr_index["mtime"] != mtime:
+        ids: dict[int, str] = {}
+        try:
+            for name in os.listdir(PRELUDARR_GAMES_DIR):
+                m = _PRELUDARR_TAG.search(name)
+                if m:
+                    ids.setdefault(int(m.group(1)), name)
+        except OSError:
+            return {}
+        _preludarr_index.update(mtime=mtime, ids=ids)
+    return _preludarr_index["ids"]  # type: ignore[return-value]
+
+
+def preludarr_theme_url(rom_id: int) -> str | None:
+    from urllib.parse import quote
+
+    name = _preludarr_folders().get(rom_id)
+    if not name:
+        return None
+    path = os.path.join(PRELUDARR_GAMES_DIR, name, "theme.mp3")
+    try:
+        st = os.stat(path)
+    except OSError:
+        return None
+    if st.st_size <= 0:
+        return None
+    rel = os.path.relpath(path, RESOURCES_BASE_PATH)
+    if rel.startswith(".."):
+        return None  # outside resources: not served by RomM
+    return f"{FRONTEND_RESOURCES_PATH}/{quote(rel)}?ts={int(st.st_mtime)}"

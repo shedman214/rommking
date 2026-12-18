@@ -335,6 +335,7 @@ function removeLogo() {
         </div>
         <audio v-if="theme" class="r-pa__audio" :src="theme.url" controls preload="none" />
         <p v-else class="r-pa__muted">{{ t("rom.page-art-no-theme") }}</p>
+        <p v-if="theme?.file_name === 'preludarr'" class="r-pa__hint">{{ t("rom.page-art-theme-preludarr") }}</p>
         <p class="r-pa__hint">{{ t("rom.page-art-theme-hint") }}</p>
         <input
           ref="themeInput"
