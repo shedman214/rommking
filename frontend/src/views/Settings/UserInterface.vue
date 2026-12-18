@@ -569,12 +569,15 @@ function onVirtualCollectionTypeChange(value: unknown) {
 </template>
 
 <style scoped>
+/* Same box as a SettingsToggleRow cell so its edges line up with the grid. */
 .r-backdrop-interval {
-  padding: 8px 0;
+  padding: 14px 16px;
+  background: var(--r-color-bg-elevated);
 }
 .r-backdrop-interval__desc {
   margin: 6px 0 0;
-  font-size: 13px;
+  font-size: 11px;
+  line-height: 1.4;
   color: var(--r-color-fg-muted);
 }
 /* Generic field row inside a section body. */

@@ -118,6 +118,9 @@ onBeforeUnmount(stop);
   z-index: 1;
   pointer-events: none;
   overflow: hidden;
+  /* Fade the whole band (image and shade) into the page. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
 }
 .r-hero--fill {
   inset: 0;
@@ -132,8 +135,6 @@ onBeforeUnmount(stop);
   object-position: center 25%;
   opacity: 0;
   transition: opacity 1.4s ease;
-  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
 }
 .r-hero__img--on {
   opacity: 0.55;
