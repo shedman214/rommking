@@ -1372,8 +1372,12 @@ async function openSlotPickerForExit(): Promise<void> {
 }
 
 async function exitWithoutSlot(): Promise<void> {
+  const leave = exitLeave;
+  exitLeave = null;
   slotPickerOpen.value = false;
-  await handleSaveAndExit();
+  if (isSwappingGame.value) return;
+  await performSaveAndExit();
+  (leave ?? backToRom)();
 }
 
 async function refreshSlotStates(): Promise<void> {
@@ -1388,6 +1392,7 @@ async function refreshSlotStates(): Promise<void> {
 }
 
 async function saveToSlot(n: number): Promise<void> {
+  const leave = exitLeave;
   const taken = slotStates.value.find((s) => s.n === n)?.state;
   if (taken && slotOverwrite.value !== n) {
     slotOverwrite.value = n;
@@ -1410,7 +1415,8 @@ async function saveToSlot(n: number): Promise<void> {
       isSavingState.value = false;
       // The slot holds this save, so the exit files no extra Autosave state.
       await performSaveAndExit(false);
-      backToRom();
+      exitLeave = null;
+      (leave ?? backToRom)();
       return;
     }
     // The library copy lands in the background; pick it up for the slot list.
@@ -2126,15 +2132,37 @@ onBeforeRouteLeave((to) => {
   return false;
 });
 
+watch(slotPickerOpen, (open) => {
+  if (!open && slotPickerMode.value === "exit" && !isSavingState.value) {
+    // Closed without picking: stay in the game. A slot pick captured the
+    // leave before closing, so clearing here never strands a save.
+    window.setTimeout(() => {
+      if (!slotPickerOpen.value && !isSavingState.value) exitLeave = null;
+    }, 0);
+  }
+});
+
 function exitKeepPlaying(): void {
   exitDialogOpen.value = false;
 }
 
 // Both actions resolve before the dialog closes so their buttons can
 // show a busy spinner (save-and-exit blocks on the broker's save+kill).
+// Where to go once a slot picked from the exit dialog has saved: the
+// navigation that opened the dialog (phone back gesture, link), else the ROM.
+let exitLeave: (() => void) | null = null;
+
 async function exitSaveAndQuit(): Promise<void> {
   if (isSwappingGame.value) return;
   const leave = pendingLeave;
+  // Same as the top-bar Save & Exit: pick (or overwrite) a slot first. On a
+  // phone the back gesture lands here, so this is the path mobile players use.
+  if (container.value?.supports_live_states) {
+    exitLeave = leave;
+    exitDialogOpen.value = false;
+    await openSlotPicker("exit");
+    return;
+  }
   await performSaveAndExit();
   exitDialogOpen.value = false;
   (leave ?? backToRom)();
