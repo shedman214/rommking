@@ -1,0 +1,23 @@
+{
+  "nav": "Missing",
+  "title": "Missing games",
+  "subtitle": "Games in the library whose files are gone from disk. Request one and it's looked for again.",
+  "checklists": "Checklists",
+  "manage": "Manage in Library management",
+  "platform": "Platform",
+  "all-platforms": "All platforms",
+  "search": "Search missing games",
+  "count": "{n} game | {n} games",
+  "request": "Request",
+  "requested": "Requested",
+  "request-all": "Request {n} shown | Request all {n} shown",
+  "request-all-title": "Request missing games",
+  "request-all-body": "Send a request for this game? | Send requests for these {n} games? They're looked for again and come back after the next library scan.",
+  "request-all-confirm": "Request {n} game | Request {n} games",
+  "requested-one": "Requested {title}",
+  "requested-many": "Requested {n} of {total} games",
+  "request-failed": "Couldn't send the request: {error}",
+  "none": "Nothing is missing",
+  "none-hint": "Every game in the library has its files.",
+  "load-more": "Show more ({n} left)"
+}

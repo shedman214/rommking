@@ -12,7 +12,7 @@ import type { ComputedRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 
-export type NavDestinationId = "home" | "platforms" | "collections" | "search";
+export type NavDestinationId = "home" | "platforms" | "collections" | "search" | "missing";
 
 export interface NavDestination {
   id: NavDestinationId;
@@ -29,6 +29,8 @@ export const NAV_TARGETS: readonly { id: NavDestinationId; to: string }[] = [
   { id: "platforms", to: "/platforms" },
   { id: "collections", to: "/collections" },
   { id: "search", to: "/search" },
+  // rommking: games whose files are gone, with Request for everyone.
+  { id: "missing", to: "/missing-games" },
 ];
 
 const NAV_META: Record<NavDestinationId, { labelKey: string; icon: string }> = {
@@ -38,6 +40,7 @@ const NAV_META: Record<NavDestinationId, { labelKey: string; icon: string }> = {
   // keeps the icon stable across every generic "Collections" surface.
   collections: { labelKey: "common.collections", icon: "mdi-bookmark-outline" },
   search: { labelKey: "common.search", icon: "mdi-magnify" },
+  missing: { labelKey: "missingGames.nav", icon: "mdi-file-question-outline" },
 };
 
 /** Filled glyphs the bottom tab bar uses, as Apple's tab bar guidance prefers. */
@@ -61,6 +64,7 @@ export function navDestinationAt(path: string): NavDestinationId | null {
     return "collections";
   }
   if (isUnder(path, "/search")) return "search";
+  if (isUnder(path, "/missing-games")) return "missing";
   return null;
 }
 

@@ -377,6 +377,12 @@ const routes = [
         component: routeComponent(ROUTES.MISSING_FROM_LIBRARY),
       },
       {
+        path: "missing-games",
+        name: ROUTES.MISSING_GAMES,
+        meta: { title: "missingGames.title" },
+        component: routeComponent(ROUTES.MISSING_GAMES),
+      },
+      {
         path: "wrapped",
         name: ROUTES.WRAPPED,
         meta: { title: "wrapped.title" },
