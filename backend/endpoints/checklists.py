@@ -176,8 +176,13 @@ class CatalogueEntry(BaseModel):
 def _catalogue(session: Session = INJECTED_SESSION) -> list[CatalogueEntry]:
     from models.platform import Platform
 
+    from models.rom import Rom
+
+    has_games = select(Rom.id).where(Rom.platform_id == Platform.id).exists()
     rows = session.scalars(
-        select(Platform).where(Platform.igdb_id.is_not(None)).order_by(Platform.name)
+        select(Platform)
+        .where(Platform.igdb_id.is_not(None), has_games)
+        .order_by(Platform.name)
     ).all()
     return [
         CatalogueEntry(
