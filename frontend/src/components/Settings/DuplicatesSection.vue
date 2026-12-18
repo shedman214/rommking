@@ -58,34 +58,40 @@ onMounted(async () => {
     :title="t('settings.duplicates-title')"
     icon="mdi-content-duplicate"
   >
-    <p class="r-dupes__intro">{{ t("settings.duplicates-intro") }}</p>
-    <p v-if="loading" class="r-dupes__muted">{{ t("common.loading") }}</p>
-    <p v-else-if="error" class="r-dupes__muted">{{ error }}</p>
-    <REmptyState
-      v-else-if="groups.length === 0"
-      icon="mdi-check-circle-outline"
-      :title="t('settings.duplicates-none')"
-    />
-    <ul v-else class="r-dupes__list">
-      <li v-for="(group, i) in groups" :key="i" class="r-dupes__group">
-        <div class="r-dupes__head">
-          <RIcon icon="mdi-content-duplicate" size="16" />
-          <strong>{{ group[0]!.name }}</strong>
-          <span class="r-dupes__muted">· {{ group[0]!.platform }}</span>
-        </div>
-        <ul class="r-dupes__files">
-          <li v-for="row in group" :key="row.id">
-            <RouterLink :to="{ name: ROUTES.ROM, params: { rom: row.id } }">
-              {{ row.fsName }}
-            </RouterLink>
-          </li>
-        </ul>
-      </li>
-    </ul>
+    <div class="r-dupes">
+      <p class="r-dupes__intro">{{ t("settings.duplicates-intro") }}</p>
+      <p v-if="loading" class="r-dupes__muted">{{ t("common.loading") }}</p>
+      <p v-else-if="error" class="r-dupes__muted">{{ error }}</p>
+      <REmptyState
+        v-else-if="groups.length === 0"
+        icon="mdi-check-circle-outline"
+        :title="t('settings.duplicates-none')"
+      />
+      <ul v-else class="r-dupes__list">
+        <li v-for="(group, i) in groups" :key="i" class="r-dupes__group">
+          <div class="r-dupes__head">
+            <RIcon icon="mdi-content-duplicate" size="16" />
+            <strong>{{ group[0]!.name }}</strong>
+            <span class="r-dupes__muted">· {{ group[0]!.platform }}</span>
+          </div>
+          <ul class="r-dupes__files">
+            <li v-for="row in group" :key="row.id">
+              <RouterLink :to="{ name: ROUTES.ROM, params: { rom: row.id } }">
+                {{ row.fsName }}
+              </RouterLink>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </div>
   </SettingsSection>
 </template>
 
 <style scoped>
+/* Same inset as the section header, so text and rows line up with it. */
+.r-dupes {
+  padding: 12px 16px 16px;
+}
 .r-dupes__intro {
   margin: 0 0 12px;
   font-size: 13px;

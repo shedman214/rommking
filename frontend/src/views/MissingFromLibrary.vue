@@ -14,6 +14,7 @@ import checklistsApi, {
   type Checklist,
   type ChecklistComparison,
   type ChecklistStatus,
+  type OwnedRom,
 } from "@/services/api/checklists";
 import { toError } from "@/utils/toError";
 
@@ -129,6 +130,22 @@ async function removeSelected() {
   await loadLists();
 }
 
+// Versions of one game (regions, copies) list once per platform.
+function uniqueGames(roms: OwnedRom[]): OwnedRom[] {
+  const seen = new Set<string>();
+  return roms.filter((r) => {
+    const key = `${r.platform_id}|${r.name}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+function uniquePlatforms(roms: OwnedRom[]): OwnedRom[] {
+  const seen = new Set<number>();
+  return roms.filter((r) => (seen.has(r.platform_id) ? false : (seen.add(r.platform_id), true)));
+}
+
 const statusIcon: Record<ChecklistStatus, string> = {
   owned: "mdi-check-circle",
   other_platform: "mdi-swap-horizontal-circle",
@@ -223,7 +240,7 @@ const statusIcon: Record<ChecklistStatus, string> = {
               </div>
               <div v-if="item.status === 'owned'" class="r-cl__note">
                 <RouterLink
-                  v-for="r in item.owned.slice(0, 3)"
+                  v-for="r in uniqueGames(item.owned).slice(0, 3)"
                   :key="r.id"
                   :to="{ name: ROUTES.ROM, params: { rom: r.id } }"
                 >{{ r.name }}</RouterLink>
@@ -233,8 +250,8 @@ const statusIcon: Record<ChecklistStatus, string> = {
               </div>
               <div v-else-if="item.status === 'other_platform'" class="r-cl__note">
                 {{ t("checklist.owned-on") }}
-                <template v-for="(r, i) in item.elsewhere.slice(0, 4)" :key="r.id">
-                  <RouterLink :to="{ name: ROUTES.ROM, params: { rom: r.id } }">{{ r.platform_name }}</RouterLink><span v-if="i < Math.min(item.elsewhere.length, 4) - 1">, </span>
+                <template v-for="(r, i) in uniquePlatforms(item.elsewhere).slice(0, 4)" :key="r.id">
+                  <RouterLink :to="{ name: ROUTES.ROM, params: { rom: r.id } }">{{ r.platform_name }}</RouterLink><span v-if="i < Math.min(uniquePlatforms(item.elsewhere).length, 4) - 1">, </span>
                 </template>
               </div>
               <div v-else class="r-cl__note r-cl__muted">
