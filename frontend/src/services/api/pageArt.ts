@@ -48,7 +48,12 @@ async function deleteTheme(target: PageArtTarget) {
   return api.delete(`${base(target)}/theme`);
 }
 
+async function addFromUrl(target: PageArtTarget, url: string, kind: "logo" | "backdrop") {
+  return api.post(`${base(target)}/from-url`, { url, kind });
+}
+
 export default {
+  addFromUrl,
   addBackdrop,
   deleteBackdrop,
   setLogo,

@@ -1,6 +1,13 @@
 """Upload and remove the logos and backdrops shown on game and collection pages."""
 
+import asyncio
+import ipaddress
+from typing import Literal
+from urllib.parse import urlparse
+
+import httpx
 from fastapi import File, HTTPException, Request, UploadFile, status
+from pydantic import BaseModel, Field
 
 from decorators.auth import protected_route
 from handler.auth.constants import Scope
@@ -220,3 +227,76 @@ async def delete_collection_logo(request: Request, id: str) -> None:
     """Remove a collection's custom logo."""
     if not page_art.delete_logo(_collection_folder(id), COLLECTION_LOGO):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No custom logo")
+
+
+# ---------------- from a URL (rommking) ----------------
+
+
+class ArtFromUrl(BaseModel):
+    url: str = Field(min_length=8, max_length=2000)
+    kind: Literal["logo", "backdrop"]
+
+
+async def _download_image(url: str) -> bytes:
+    """Fetch an image the user linked. Public http(s) only, 30 MB cap."""
+    parsed = urlparse(url.strip())
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Use an http(s) image link")
+    try:
+        infos = await asyncio.get_running_loop().getaddrinfo(parsed.hostname, None)
+    except OSError as exc:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Couldn't find that website") from exc
+    for info in infos:
+        ip = ipaddress.ip_address(info[4][0])
+        if not ip.is_global:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Only public image links are allowed")
+    try:
+        async with httpx.AsyncClient(
+            timeout=30,
+            follow_redirects=True,
+            headers={"User-Agent": "Mozilla/5.0 (RomKing page art)"},
+        ) as client:
+            async with client.stream("GET", url.strip()) as r:
+                if r.status_code != 200:
+                    raise HTTPException(
+                        status.HTTP_400_BAD_REQUEST, f"The link returned HTTP {r.status_code}"
+                    )
+                chunks: list[bytes] = []
+                size = 0
+                async for chunk in r.aiter_bytes():
+                    size += len(chunk)
+                    if size > MAX_UPLOAD_BYTES:
+                        raise HTTPException(
+                            status.HTTP_413_CONTENT_TOO_LARGE, "Image is larger than 30 MB"
+                        )
+                    chunks.append(chunk)
+    except httpx.HTTPError as exc:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, f"Couldn't download the image: {exc}") from exc
+    return b"".join(chunks)
+
+
+async def _save_from_url(logo_folder: str, logo_name: str, backdrop_folder: str, data: ArtFromUrl) -> dict[str, str]:
+    raw = await _download_image(data.url)
+    try:
+        if data.kind == "logo":
+            page_art.save_logo(logo_folder, logo_name, raw)
+            return {"kind": "logo"}
+        return {"kind": "backdrop", "file_name": page_art.save_backdrop(backdrop_folder, raw)}
+    except (OSError, ValueError) as exc:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, f"That link isn't an image RomKing can read: {exc}"
+        ) from exc
+
+
+@protected_route(router.post, "/roms/{id}/page-art/from-url", [Scope.ROMS_WRITE])
+async def add_rom_art_from_url(request: Request, id: RomIdPath, data: ArtFromUrl) -> dict[str, str]:
+    """Set a game's logo, or add a background, from an image link."""
+    folder = _rom_folder(request, id)
+    return await _save_from_url(f"{folder}/logo", ROM_LOGO, f"{folder}/fanart", data)
+
+
+@protected_route(router.post, "/collections/virtual/{id}/page-art/from-url", [Scope.ROMS_WRITE])
+async def add_collection_art_from_url(request: Request, id: str, data: ArtFromUrl) -> dict[str, str]:
+    """Set a collection's logo, or add a background, from an image link."""
+    folder = _collection_folder(id)
+    return await _save_from_url(folder, COLLECTION_LOGO, folder, data)

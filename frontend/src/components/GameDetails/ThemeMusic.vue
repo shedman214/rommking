@@ -8,6 +8,7 @@
 // so there it starts on the first tap. Silent for games without a soundtrack.
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { useRoute } from "vue-router";
 import { useUISettings } from "@/composables/useUISettings";
 import useSoundtrackPlayer from "@/islands/music/store";
 import { panelTracksFromRom } from "@/islands/music/utils/soundtrackTracks";
@@ -72,8 +73,13 @@ const target = computed(() => Math.min(1, Math.max(0, Number(themeMusicVolume.va
 const muted = ref(false);
 const menuOpen = ref(false);
 let audio: HTMLAudioElement | null = null;
-let fadeTimer: ReturnType<typeof setInterval> | null = null;
 let waitingForTap = false;
+let unmounted = false;
+// Every element this page started, each with its own fade timer, so a new
+// fade can never cancel an old track's fade-out (that left a track looping
+// in the background after leaving the game page).
+const fades = new Map<HTMLAudioElement, ReturnType<typeof setInterval>>();
+const started = new Set<HTMLAudioElement>();
 
 function fadeTo(
   volume: number,
@@ -82,35 +88,44 @@ function fadeTo(
   el: HTMLAudioElement | null = audio,
 ) {
   if (!el) return;
-  if (fadeTimer) clearInterval(fadeTimer);
+  const prev = fades.get(el);
+  if (prev) clearInterval(prev);
   const start = el.volume;
   const steps = Math.max(1, Math.round(ms / 50));
   let i = 0;
-  fadeTimer = setInterval(() => {
+  const timer = setInterval(() => {
     i += 1;
     el.volume = Math.min(1, Math.max(0, start + ((volume - start) * i) / steps));
     if (i >= steps) {
-      if (fadeTimer) clearInterval(fadeTimer);
-      fadeTimer = null;
+      clearInterval(timer);
+      fades.delete(el);
       done?.();
     }
   }, 50);
+  fades.set(el, timer);
+}
+
+function kill(el: HTMLAudioElement) {
+  const timer = fades.get(el);
+  if (timer) clearInterval(timer);
+  fades.delete(el);
+  started.delete(el);
+  el.pause();
+  el.removeAttribute("src");
+  el.load();
 }
 
 function stop(ms = 800) {
   const el = audio;
   if (!el) return;
   audio = null;
-  fadeTo(
-    0,
-    ms,
-    () => {
-      el.pause();
-      el.removeAttribute("src");
-      el.load();
-    },
-    el,
-  );
+  fadeTo(0, ms, () => kill(el), el);
+}
+
+/** Leaving the page: silence everything this page ever started, now. */
+function stopAll() {
+  audio = null;
+  for (const el of [...started]) kill(el);
 }
 
 function onFirstTap() {
@@ -121,6 +136,7 @@ function onFirstTap() {
 }
 
 async function start() {
+  if (unmounted) return;
   stop(300);
   const tr = track.value;
   if (!themeMusic.value || muted.value || !tr || jukebox.isPlaying) return;
@@ -128,13 +144,16 @@ async function start() {
   el.loop = true;
   el.volume = 0;
   audio = el;
+  started.add(el);
   try {
     await el.play();
-    if (audio === el) fadeTo(target.value, 1500);
-    else el.pause(); // muted or left while play() was starting
+    if (audio === el && !unmounted) fadeTo(target.value, 1500);
+    else kill(el); // muted or left while play() was starting
   } catch {
     // Autoplay blocked (phones): start on the first tap anywhere.
     if (audio === el) audio = null;
+    kill(el);
+    if (unmounted) return;
     if (!waitingForTap) {
       waitingForTap = true;
       window.addEventListener("pointerdown", onFirstTap, { capture: true, once: true });
@@ -164,11 +183,25 @@ function pick(id: number) {
   menuOpen.value = false;
 }
 
-onBeforeUnmount(() => {
+function leave() {
+  unmounted = true;
+  waitingForTap = false;
   window.removeEventListener("pointerdown", onFirstTap, true);
   window.removeEventListener("keydown", onFirstTap, true);
-  stop();
-});
+  stopAll();
+}
+onBeforeUnmount(leave);
+// Belt and braces: stop as soon as the route leaves this game, even if the
+// page component is kept around for a transition.
+const route = useRoute();
+const romRoute = route.name;
+const romParam = route.params.rom;
+watch(
+  () => [route.name, route.params.rom],
+  ([name, rom]) => {
+    if (name !== romRoute || rom !== romParam) leave();
+  },
+);
 </script>
 
 <template>
@@ -214,7 +247,7 @@ onBeforeUnmount(() => {
   position: absolute;
   top: 12px;
   right: 16px;
-  z-index: 3;
+  z-index: 30;
   display: flex;
   gap: 6px;
 }
@@ -235,6 +268,9 @@ onBeforeUnmount(() => {
   background: rgb(0 0 0 / 0.65);
 }
 .r-theme__menu {
+  z-index: 20;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  backdrop-filter: blur(14px);
   position: absolute;
   top: 46px;
   right: 0;
@@ -245,10 +281,11 @@ onBeforeUnmount(() => {
   padding: 6px;
   list-style: none;
   border-radius: 10px;
-  background: var(--r-color-bg-elevated, #1c1c22);
+  background: rgb(18 16 28 / 0.94);
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
 }
 .r-theme__menu li {
+  color: #fff;
   display: flex;
   align-items: center;
   gap: 6px;

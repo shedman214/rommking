@@ -39,6 +39,80 @@ const backdropInput = ref<HTMLInputElement | null>(null);
 const logoInput = ref<HTMLInputElement | null>(null);
 const themeInput = ref<HTMLInputElement | null>(null);
 
+// ---- add by link (rommking) ----
+const logoUrl = ref("");
+const backdropUrl = ref("");
+function looksLikeUrl(v: string) {
+  return /^https?:\/\/\S+$/i.test(v.trim());
+}
+async function addUrl(kind: "logo" | "backdrop", url: string) {
+  const u = url.trim();
+  if (!looksLikeUrl(u)) {
+    snackbar.error(t("rom.page-art-url-invalid"));
+    return false;
+  }
+  let ok = false;
+  await run(async () => {
+    await pageArtApi.addFromUrl(props.target, u, kind);
+    ok = true;
+  }, kind === "logo" ? t("rom.page-art-logo-set") : t("rom.page-art-backdrops-added", { count: 1 }));
+  return ok;
+}
+async function submitUrl(kind: "logo" | "backdrop") {
+  const field = kind === "logo" ? logoUrl : backdropUrl;
+  if (await addUrl(kind, field.value)) field.value = "";
+}
+
+// ---- drag and drop (rommking): files, or an image dragged from a web page ----
+const dragOver = ref<string | null>(null);
+function onDragOver(zone: string, e: DragEvent) {
+  e.preventDefault();
+  if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+  dragOver.value = zone;
+}
+function onDragLeave(zone: string, e: DragEvent) {
+  const to = e.relatedTarget as Node | null;
+  if (!to || !(e.currentTarget as HTMLElement).contains(to)) {
+    if (dragOver.value === zone) dragOver.value = null;
+  }
+}
+function droppedUrl(dt: DataTransfer): string | null {
+  const uri = dt.getData("text/uri-list").split("\n").find((l) => l && !l.startsWith("#"));
+  if (uri && looksLikeUrl(uri)) return uri.trim();
+  const html = dt.getData("text/html");
+  const src = html && /<img[^>]+src=["']([^"']+)["']/i.exec(html)?.[1];
+  if (src && looksLikeUrl(src)) return src;
+  const text = dt.getData("text/plain");
+  return text && looksLikeUrl(text) ? text.trim() : null;
+}
+async function onDrop(zone: "logo" | "backdrop" | "theme", e: DragEvent) {
+  e.preventDefault();
+  dragOver.value = null;
+  const dt = e.dataTransfer;
+  if (!dt || busy.value) return;
+  const files = Array.from(dt.files ?? []);
+  if (zone === "theme") {
+    const audio = files.find((f) => f.type.startsWith("audio/") || /\.(mp3|ogg|m4a|opus|flac|wav)$/i.test(f.name));
+    if (!audio) return snackbar.error(t("rom.page-art-drop-audio"));
+    await run(() => pageArtApi.setTheme(props.target, audio), t("rom.page-art-theme-set"));
+    return;
+  }
+  const images = files.filter((f) => f.type.startsWith("image/"));
+  if (images.length) {
+    if (zone === "logo") {
+      await run(() => pageArtApi.setLogo(props.target, images[0]!), t("rom.page-art-logo-set"));
+    } else {
+      await run(async () => {
+        for (const f of images) await pageArtApi.addBackdrop(props.target, f);
+      }, t("rom.page-art-backdrops-added", { count: images.length }));
+    }
+    return;
+  }
+  const url = droppedUrl(dt);
+  if (url) await addUrl(zone, url);
+  else snackbar.error(t("rom.page-art-drop-image"));
+}
+
 async function onThemeFile(event: Event) {
   const input = event.target as HTMLInputElement;
   const file = input.files?.[0];
@@ -119,7 +193,13 @@ function removeLogo() {
     </template>
 
     <template #content>
-      <section class="r-pa__section">
+      <section
+        class="r-pa__section"
+        :class="{ 'r-pa__section--drop': dragOver === 'logo' }"
+        @dragover="onDragOver('logo', $event)"
+        @dragleave="onDragLeave('logo', $event)"
+        @drop="onDrop('logo', $event)"
+      >
         <div class="r-pa__head">
           <h3>{{ t("rom.page-art-logo") }}</h3>
           <div class="r-pa__actions">
@@ -148,10 +228,29 @@ function removeLogo() {
           <img v-if="logoUrl" :src="toWebp(logoUrl)" alt="" />
           <span v-else class="r-pa__muted">{{ t("rom.page-art-no-logo") }}</span>
         </div>
+        <form class="r-pa__url" @submit.prevent="submitUrl('logo')">
+          <input
+            v-model="logoUrl"
+            type="url"
+            inputmode="url"
+            :placeholder="t('rom.page-art-url-ph')"
+            :aria-label="t('rom.page-art-url-ph')"
+            :disabled="busy"
+          />
+          <RButton type="submit" size="small" variant="outlined" prepend-icon="mdi-link-variant" :disabled="busy || !logoUrl.trim()">
+            {{ t("rom.page-art-url-add") }}
+          </RButton>
+        </form>
         <p class="r-pa__hint">{{ t("rom.page-art-logo-hint") }}</p>
       </section>
 
-      <section class="r-pa__section">
+      <section
+        class="r-pa__section"
+        :class="{ 'r-pa__section--drop': dragOver === 'backdrop' }"
+        @dragover="onDragOver('backdrop', $event)"
+        @dragleave="onDragLeave('backdrop', $event)"
+        @drop="onDrop('backdrop', $event)"
+      >
         <div class="r-pa__head">
           <h3>{{ t("rom.page-art-backdrops") }}</h3>
           <RButton
@@ -165,6 +264,20 @@ function removeLogo() {
           </RButton>
         </div>
         <p class="r-pa__hint">{{ t("rom.page-art-backdrops-hint") }}</p>
+        <form class="r-pa__url" @submit.prevent="submitUrl('backdrop')">
+          <input
+            v-model="backdropUrl"
+            type="url"
+            inputmode="url"
+            :placeholder="t('rom.page-art-url-ph')"
+            :aria-label="t('rom.page-art-url-ph')"
+            :disabled="busy"
+          />
+          <RButton type="submit" size="small" variant="outlined" prepend-icon="mdi-link-variant" :disabled="busy || !backdropUrl.trim()">
+            {{ t("rom.page-art-url-add") }}
+          </RButton>
+        </form>
+
         <div v-if="backdrops.length" class="r-pa__grid">
           <figure v-for="b in backdrops" :key="b.url" class="r-pa__tile">
             <img :src="toWebp(b.url)" alt="" loading="lazy" />
@@ -188,7 +301,14 @@ function removeLogo() {
         <p v-else class="r-pa__muted">{{ t("rom.page-art-no-backdrops") }}</p>
       </section>
 
-      <section v-if="target.kind === 'rom'" class="r-pa__section">
+      <section
+        v-if="target.kind === 'rom'"
+        class="r-pa__section"
+        :class="{ 'r-pa__section--drop': dragOver === 'theme' }"
+        @dragover="onDragOver('theme', $event)"
+        @dragleave="onDragLeave('theme', $event)"
+        @drop="onDrop('theme', $event)"
+      >
         <div class="r-pa__head">
           <h3>{{ t("rom.page-art-theme") }}</h3>
           <div class="r-pa__actions">
@@ -326,5 +446,30 @@ function removeLogo() {
 .r-pa__audio {
   width: 100%;
   margin: 4px 0;
+}
+.r-pa__section {
+  border-radius: 12px;
+  transition: box-shadow 0.12s ease, background 0.12s ease;
+}
+.r-pa__section--drop {
+  background: color-mix(in srgb, var(--r-color-brand-primary) 12%, transparent);
+  box-shadow: inset 0 0 0 2px var(--r-color-brand-primary);
+}
+.r-pa__url {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+}
+.r-pa__url input {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--r-color-border, rgb(255 255 255 / 0.2));
+  background: var(--r-color-surface, rgb(255 255 255 / 0.04));
+  color: inherit;
+  font: inherit;
 }
 </style>
