@@ -52,10 +52,14 @@ let audio: HTMLAudioElement | null = null;
 let fadeTimer: ReturnType<typeof setInterval> | null = null;
 let waitingForTap = false;
 
-function fadeTo(volume: number, ms: number, done?: () => void) {
-  if (!audio) return;
+function fadeTo(
+  volume: number,
+  ms: number,
+  done?: () => void,
+  el: HTMLAudioElement | null = audio,
+) {
+  if (!el) return;
   if (fadeTimer) clearInterval(fadeTimer);
-  const el = audio;
   const start = el.volume;
   const steps = Math.max(1, Math.round(ms / 50));
   let i = 0;
@@ -74,10 +78,16 @@ function stop(ms = 800) {
   const el = audio;
   if (!el) return;
   audio = null;
-  fadeTo(0, ms, () => {
-    el.pause();
-    el.src = "";
-  });
+  fadeTo(
+    0,
+    ms,
+    () => {
+      el.pause();
+      el.removeAttribute("src");
+      el.load();
+    },
+    el,
+  );
 }
 
 function onFirstTap() {
@@ -98,6 +108,7 @@ async function start() {
   try {
     await el.play();
     if (audio === el) fadeTo(target.value, 1500);
+    else el.pause(); // muted or left while play() was starting
   } catch {
     // Autoplay blocked (phones): start on the first tap anywhere.
     if (audio === el) audio = null;
