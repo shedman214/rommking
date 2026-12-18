@@ -45,7 +45,10 @@
     ".rk-pill{padding:7px 12px;border-radius:16px;border:1px solid rgba(255,255,255,.35);background:rgba(30,30,30,.45);" +
     "color:#fff;font:600 12px system-ui,sans-serif;opacity:.6;-webkit-tap-highlight-color:transparent;}" +
     // The floating virtual-keyboard button covered the controller; retro games don't need it.
-    ".virtual-keyboard-button{display:none !important;}";
+    ".virtual-keyboard-button{display:none !important;}" +
+    // Never stretch the game picture: after rotating portrait -> landscape ->
+    // portrait the canvas kept its landscape box and the game drew stretched.
+    "#videoCanvas,#videoStream,#videoWorkerCanvas,#stream{object-fit:contain !important;}";
   var bar = null, modePill = null, sizePill = null;
   // Button size, chosen per player: zoom applied to every control, so the
   // layout keeps its proportions and each control stays in its corner.
@@ -105,6 +108,23 @@
     bar.appendChild(modePill);
     document.body.appendChild(bar);
   }
+  // Re-fit the picture after a rotation: the stream lays itself out on
+  // window resize, which some phones don't deliver to nested frames when the
+  // orientation flips back. Nudge it a few times while the browser settles.
+  var lastPortrait = window.innerHeight > window.innerWidth;
+  function nudgeLayout() {
+    [250, 700, 1500].forEach(function (ms) {
+      setTimeout(function () { window.dispatchEvent(new Event("resize")); }, ms);
+    });
+  }
+  window.addEventListener("orientationchange", nudgeLayout);
+  if (screen.orientation && screen.orientation.addEventListener) {
+    screen.orientation.addEventListener("change", nudgeLayout);
+  }
+  window.addEventListener("resize", function () {
+    var portrait = window.innerHeight > window.innerWidth;
+    if (portrait !== lastPortrait) { lastPortrait = portrait; nudgeLayout(); }
+  });
   // Capture phase, before the stream or the buttons see the touch.
   window.addEventListener("touchstart", function () {
     if (!started) return;
