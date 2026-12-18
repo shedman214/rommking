@@ -17,7 +17,7 @@
   var O = "#" + OVERLAY + " ";
   var TOP = ".touch-gamepad-control:not(.touch-gamepad-control .touch-gamepad-control)";
   css.textContent =
-    O + TOP + "{zoom:0.68;opacity:0.4;}" +
+    O + TOP + "{zoom:var(--rk-size,0.68);opacity:0.4;}" +
     O + TOP + ":active," + O + ".touch-gamepad-control.pressed{opacity:0.8;}" +
     O + ".settings-icon-host{opacity:0.5;}";
   (document.head || document.documentElement).appendChild(css);
@@ -40,38 +40,70 @@
     O + TOP + "," + O + ".settings-icon-host{transition:opacity .3s;}" +
     "#" + OVERLAY + ".rk-faded .touch-gamepad-control,#" + OVERLAY + ".rk-faded .settings-icon-host" +
     "{opacity:0 !important;pointer-events:none !important;}" +
-    "#rk-touch-mode{position:fixed;top:22px;right:78px;z-index:16;padding:7px 12px;border-radius:16px;" +
-    "border:1px solid rgba(255,255,255,.35);background:rgba(30,30,30,.45);color:#fff;font:600 12px system-ui,sans-serif;" +
-    "opacity:.6;transition:opacity .3s;-webkit-tap-highlight-color:transparent;}" +
-    "#rk-touch-mode.rk-faded{opacity:0;pointer-events:none;}";
-  var pill = null;
+    "#rk-touch-bar{position:fixed;top:22px;right:78px;z-index:16;display:flex;gap:6px;transition:opacity .3s;}" +
+    "#rk-touch-bar.rk-faded{opacity:0;pointer-events:none;}" +
+    ".rk-pill{padding:7px 12px;border-radius:16px;border:1px solid rgba(255,255,255,.35);background:rgba(30,30,30,.45);" +
+    "color:#fff;font:600 12px system-ui,sans-serif;opacity:.6;-webkit-tap-highlight-color:transparent;}" +
+    // The floating virtual-keyboard button covered the controller; retro games don't need it.
+    ".virtual-keyboard-button{display:none !important;}";
+  var bar = null, modePill = null, sizePill = null;
+  // Button size, chosen per player: zoom applied to every control, so the
+  // layout keeps its proportions and each control stays in its corner.
+  var SIZE_KEY = "rommking_touch_size";
+  var SIZES = { small: 0.52, medium: 0.68, large: 0.86 };
+  var SIZE_ORDER = ["small", "medium", "large"];
+  var SIZE_LABEL = { small: "Size: S", medium: "Size: M", large: "Size: L" };
+  var size = "medium";
+  try { var saved = localStorage.getItem(SIZE_KEY); if (SIZES[saved]) size = saved; } catch (e) {}
+  function applySize() {
+    document.documentElement.style.setProperty("--rk-size", String(SIZES[size]));
+    if (sizePill) sizePill.textContent = SIZE_LABEL[size];
+  }
+  applySize();
   function overlayEl() { return document.getElementById(OVERLAY); }
   function setFaded(f) {
     faded = f;
     var o = overlayEl();
     if (o) o.classList.toggle("rk-faded", f);
-    if (pill) pill.classList.toggle("rk-faded", f);
+    if (bar) bar.classList.toggle("rk-faded", f);
   }
   function wake(ms) {
     if (hideTimer) clearTimeout(hideTimer);
     setFaded(false);
     if (mode === "auto") hideTimer = setTimeout(function () { setFaded(true); }, ms);
   }
-  function label() { pill.textContent = mode === "auto" ? "Buttons: auto-hide" : "Buttons: always"; }
+  function label() { modePill.textContent = mode === "auto" ? "Buttons: auto-hide" : "Buttons: always"; }
   function makePill() {
-    if (pill || !document.body) return;
-    pill = document.createElement("button");
-    pill.id = "rk-touch-mode";
-    pill.type = "button";
+    if (bar || !document.body) return;
+    bar = document.createElement("div");
+    bar.id = "rk-touch-bar";
+    modePill = document.createElement("button");
+    modePill.type = "button";
+    modePill.className = "rk-pill";
+    modePill.id = "rk-touch-mode";
     label();
-    pill.addEventListener("click", function (e) {
+    modePill.addEventListener("click", function (e) {
       e.stopPropagation();
       mode = mode === "auto" ? "always" : "auto";
       try { localStorage.setItem(MODE_KEY, mode); } catch (err) {}
       label();
       wake(TAP_MS);
     });
-    document.body.appendChild(pill);
+    sizePill = document.createElement("button");
+    sizePill.type = "button";
+    sizePill.className = "rk-pill";
+    sizePill.id = "rk-touch-size";
+    sizePill.addEventListener("click", function (e) {
+      e.stopPropagation();
+      size = SIZE_ORDER[(SIZE_ORDER.indexOf(size) + 1) % SIZE_ORDER.length];
+      try { localStorage.setItem(SIZE_KEY, size); } catch (err) {}
+      applySize();
+      wake(TAP_MS);
+    });
+    applySize();
+    bar.appendChild(sizePill);
+    bar.appendChild(modePill);
+    document.body.appendChild(bar);
   }
   // Capture phase, before the stream or the buttons see the touch.
   window.addEventListener("touchstart", function () {
