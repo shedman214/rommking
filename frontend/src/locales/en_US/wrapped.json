@@ -1,0 +1,23 @@
+{
+  "title": "Wrapped",
+  "subtitle": "Your playtime, from your own play sessions.",
+  "menu": "Playtime wrapped",
+  "year": "Year",
+  "month": "Month",
+  "whole-year": "Whole year",
+  "hours-played": "Hours played",
+  "games-played": "Games played",
+  "sessions": "Sessions",
+  "days-played": "Days played",
+  "best-streak": "Best streak",
+  "days": "{n} day | {n} days",
+  "longest-session": "Longest session",
+  "top-games": "Most played",
+  "top-platforms": "Top platforms",
+  "by-weekday": "When you play",
+  "by-month": "Month by month",
+  "session-count": "{n} session | {n} sessions",
+  "empty-title": "No playtime here yet",
+  "empty-body": "Play something in RomKing and it will show up here.",
+  "load-error": "Couldn't load your playtime: {error}"
+}

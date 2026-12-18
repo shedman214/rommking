@@ -190,6 +190,12 @@ async function onLogout() {
         @click="open = false"
       />
       <RMenuItem
+        :to="{ name: ROUTES.WRAPPED }"
+        icon="mdi-chart-bar"
+        :label="t('wrapped.menu')"
+        @click="open = false"
+      />
+      <RMenuItem
         :to="{ name: ROUTES.USER_INTERFACE }"
         icon="mdi-palette-outline"
         :label="t('common.user-interface')"

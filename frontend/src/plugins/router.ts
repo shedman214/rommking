@@ -377,6 +377,12 @@ const routes = [
         component: routeComponent(ROUTES.MISSING_FROM_LIBRARY),
       },
       {
+        path: "wrapped",
+        name: ROUTES.WRAPPED,
+        meta: { title: "wrapped.title" },
+        component: routeComponent(ROUTES.WRAPPED),
+      },
+      {
         path: ":pathMatch(.*)*",
         name: ROUTES.NOT_FOUND,
         component: notFoundComponent,

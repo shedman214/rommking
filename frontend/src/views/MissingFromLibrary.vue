@@ -33,6 +33,79 @@ const filter = ref<ChecklistStatus | "all">("missing");
 const editorOpen = ref(false);
 const editingId = ref<number | null>(null);
 const form = ref({ name: "", description: "", text: "", default_platform: "" });
+
+// rommking: CSV / spreadsheet import. Accepts a header row (title/name/game,
+// platform/system/console, igdb/igdb_id) or plain columns in that order, with
+// comma, semicolon or tab separators and "quoted, fields". Appends to the box.
+function splitCsvLine(line: string, sep: string): string[] {
+  const out: string[] = [];
+  let cur = "";
+  let quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i]!;
+    if (quoted) {
+      if (ch === '"' && line[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else if (ch === '"') quoted = false;
+      else cur += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === sep) {
+      out.push(cur.trim());
+      cur = "";
+    } else cur += ch;
+  }
+  out.push(cur.trim());
+  return out;
+}
+
+function csvToLines(text: string): string {
+  const rows = text.replace(/^﻿/, "").split(/\r?\n/).filter((l) => l.trim());
+  if (!rows.length) return "";
+  const first = rows[0]!;
+  const sep = first.includes("\t") ? "\t" : first.split(";").length > first.split(",").length ? ";" : ",";
+  let cols = { title: 0, platform: 1, igdb: 2 };
+  const head = splitCsvLine(first, sep).map((h) => h.toLowerCase());
+  const find = (names: string[]) => head.findIndex((h) => names.includes(h));
+  const ti = find(["title", "name", "game", "game title", "game name"]);
+  if (ti >= 0) {
+    cols = {
+      title: ti,
+      platform: find(["platform", "system", "console"]),
+      igdb: find(["igdb", "igdb_id", "igdb id"]),
+    };
+    rows.shift();
+  }
+  return rows
+    .map((r) => {
+      const c = splitCsvLine(r, sep);
+      const title = (c[cols.title] ?? "").replace(/\|/g, "/");
+      if (!title) return "";
+      const platform = cols.platform >= 0 ? (c[cols.platform] ?? "") : "";
+      const igdb = cols.igdb >= 0 ? (c[cols.igdb] ?? "").replace(/\D/g, "") : "";
+      return [title, platform || (igdb ? "" : null), igdb || null]
+        .filter((x) => x !== null)
+        .join(" | ");
+    })
+    .filter(Boolean)
+    .join("\n");
+}
+
+async function importCsv(e: Event) {
+  const input = e.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = "";
+  if (!file) return;
+  const lines = csvToLines(await file.text());
+  if (!lines) {
+    snackbar.error(t("checklist.import-csv-empty"));
+    return;
+  }
+  const cur = form.value.text.trim();
+  form.value.text = cur ? `${cur}\n${lines}` : lines;
+  if (!form.value.name.trim()) form.value.name = file.name.replace(/\.[^.]+$/, "");
+  { const n = lines.split("\n").length; snackbar.success(t("checklist.import-csv-done", { n }, n)); }
+}
 const saving = ref(false);
 
 async function loadLists(selectId?: number) {
@@ -286,6 +359,12 @@ const statusIcon: Record<ChecklistStatus, string> = {
           <textarea v-model="form.text" rows="12" spellcheck="false" :placeholder="t('checklist.games-ph')" />
         </label>
         <p class="r-cl__muted">{{ t("checklist.games-hint") }}</p>
+        <label class="r-cl__csv">
+          <RIcon icon="mdi-file-delimited-outline" size="18" />
+          <span>{{ t("checklist.import-csv") }}</span>
+          <input type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" @change="importCsv" />
+        </label>
+        <p class="r-cl__muted">{{ t("checklist.import-csv-hint") }}</p>
       </template>
       <template #footer>
         <RButton variant="flat" :loading="saving" :disabled="!form.name.trim()" @click="save">
@@ -462,6 +541,24 @@ const statusIcon: Record<ChecklistStatus, string> = {
   font-size: 13px;
 }
 .r-cl__field input,
+.r-cl__csv {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 14px;
+  margin-top: 10px;
+  border-radius: 10px;
+  border: 1px dashed var(--r-color-border, rgb(255 255 255 / 0.25));
+  cursor: pointer;
+  position: relative;
+}
+.r-cl__csv input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
 .r-cl__field textarea {
   width: 100%;
   box-sizing: border-box;

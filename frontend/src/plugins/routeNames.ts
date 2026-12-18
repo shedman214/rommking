@@ -39,6 +39,7 @@ export const ROUTES = {
   PLATFORMS_INDEX: "platforms-index",
   COLLECTIONS_INDEX: "collections-index",
   MISSING_FROM_LIBRARY: "missing-from-library",
+  WRAPPED: "wrapped",
   CONTROLLER_DEBUG: "controller-debug",
   NOT_FOUND: "404",
 } as const;

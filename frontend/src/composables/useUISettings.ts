@@ -53,7 +53,7 @@ export const UI_SETTINGS_KEYS = {
   },
   widgetRecentAchievements: {
     key: "settings.widgetRecentAchievements",
-    default: false,
+    default: true,
   },
   widgetPlayingNow: { key: "settings.widgetPlayingNow", default: true },
   libraryStatsMode: {
