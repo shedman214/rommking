@@ -620,6 +620,22 @@ async def _rebuild_rom_files(
 # 3. Create a new ROM entry if it doesn't exist
 # 4. Build the ROM files and calculate the hashes
 # 4. Scan the ROM and update its metadata
+async def _fetch_page_art_for(rom: Rom) -> None:
+    from handler.media.sgdb_page_art import fetch_page_art, find_sgdb_id, has_page_art
+
+    try:
+        if all(has_page_art(rom.platform_id, rom.id)):
+            return
+        sgdb_id = rom.sgdb_id
+        if not sgdb_id:
+            sgdb_id = await find_sgdb_id(rom.name)
+            if sgdb_id:
+                db_rom_handler.update_rom(rom.id, {"sgdb_id": sgdb_id})
+        await fetch_page_art(rom.platform_id, rom.id, sgdb_id)
+    except Exception as exc:  # never let art break a scan
+        log.warning(f"Page art for {rom.fs_name} skipped: {exc}")
+
+
 async def _identify_rom(
     platform: Platform,
     fs_rom: FSRom,
@@ -866,6 +882,10 @@ async def _identify_rom(
                 column: getattr(rom, column) for column, *_ in MEDIA_PROVIDERS
             },
         )
+
+        # rommking: page logo + background from SteamGridDB, right away
+        # (like Plex/Jellyfin) instead of waiting for the art cron job.
+        await _fetch_page_art_for(_added_rom)
 
         await emit_scanning_rom(
             audience, _added_rom, is_new=newly_added, files=scanned_files

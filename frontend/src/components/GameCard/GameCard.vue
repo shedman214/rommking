@@ -43,6 +43,7 @@ import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import GameActionButton from "@/components/GameActions/GameActionButton.vue";
 import CardFlags from "@/components/GameCard/CardFlags.vue";
+import GameCardAchievements from "@/components/GameCard/GameCardAchievements.vue";
 import GameCardPlayOptions from "@/components/GameCard/GameCardPlayOptions.vue";
 import SiblingBadge from "@/components/GameCard/SiblingBadge.vue";
 import CoverArtPip from "@/components/shared/CoverArtPip.vue";
@@ -475,6 +476,7 @@ function onCardKeydown(e: KeyboardEvent) {
         <!-- Region / language flags: bottom-left, gated by the
              showRegions / showLanguages UI settings. -->
         <CardFlags :rom="rom" />
+        <GameCardAchievements :rom="rom" />
 
         <!-- Hover overlay: action buttons are the shared GameActionButton. -->
         <div class="r-gc__overlay">

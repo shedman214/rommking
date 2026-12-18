@@ -13,6 +13,7 @@
   "achievements-missable": "Missable",
   "achievements-no-data": "No RetroAchievements data for this game",
   "achievements-points-n": "{n} pts",
+  "achievements-progress": "{got} of {max} achievements unlocked",
   "achievements-progression": "Progression",
   "achievements-total-points": "Total Points",
   "achievements-type-missable": "Missable",
