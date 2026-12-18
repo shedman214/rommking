@@ -605,6 +605,7 @@ const fadeIndex = computed(() =>
 /* Manage mode: action buttons under the tile meta. */
 .r-asset-strip__actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 2px;

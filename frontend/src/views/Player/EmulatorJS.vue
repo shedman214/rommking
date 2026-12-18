@@ -34,6 +34,7 @@ import AssetStrip from "@/components/shared/AssetStrip.vue";
 import GameCover from "@/components/shared/GameCover.vue";
 import { useActivityPresence } from "@/composables/useActivityPresence";
 import { useCanPlay } from "@/composables/useCanPlay";
+import { useConfirm } from "@/composables/useConfirm";
 import { useCoverArt } from "@/composables/useCoverArt";
 import { useEmitterEvent } from "@/composables/useEmitterEvent";
 import { useFullscreenFallback } from "@/composables/useFullscreenFallback";
@@ -74,6 +75,8 @@ import {
 } from "@/lib";
 import firmwareApi from "@/services/api/firmware";
 import romApi from "@/services/api/rom";
+import saveApi from "@/services/api/save";
+import stateApi from "@/services/api/state";
 import { AUTOSAVE_SLOT, SAVE_SLOT_MAX_LENGTH } from "@/services/api/save";
 import storeAuth from "@/stores/auth";
 import storeConfig from "@/stores/config";
@@ -81,6 +84,7 @@ import storeHeartbeat from "@/stores/heartbeat";
 import { useNativeStore } from "@/stores/native";
 import type { DetailedRom } from "@/stores/roms";
 import type { Events } from "@/types/emitter";
+import { errorMessage } from "@/utils/errorMessage";
 import {
   areThreadsRequiredForEJSCore,
   formatRelativeDate,
@@ -850,6 +854,52 @@ const selectedAsset = computed<SaveSchema | StateSchema | null>(() =>
   isSavesTabSelected.value ? resume.value.save : resume.value.state,
 );
 const selectedAssetId = computed(() => selectedAsset.value?.id ?? null);
+
+// rommking: delete the selected save/state right here, so phones (where the
+// Saves tab's per-tile buttons are cramped) can remove one without leaving.
+const confirm = useConfirm();
+const deletingAsset = ref(false);
+async function deleteSelectedAsset() {
+  const asset = selectedAsset.value;
+  const r = rom.value;
+  if (!asset || !r || deletingAsset.value) return;
+  const isSave = isSavesTabSelected.value;
+  const ok = await confirm({
+    title: t(isSave ? "rom.delete-save-title" : "rom.delete-state-title"),
+    body: t(
+      isSave ? "rom.delete-save-body-named" : "rom.delete-state-body-named",
+      { name: asset.file_name },
+    ),
+    confirmText: t(isSave ? "rom.delete-save" : "rom.delete-state"),
+    tone: "danger",
+    requireTyped: t("rom.delete-keyword"),
+  });
+  if (!ok) return;
+  deletingAsset.value = true;
+  try {
+    if (isSave) {
+      await saveApi.deleteSaves({ saves: [asset as SaveSchema] });
+      clearSelectedAsset();
+      r.user_saves = r.user_saves.filter((x) => x.id !== asset.id);
+    } else {
+      await stateApi.deleteStates({ states: [asset as StateSchema] });
+      clearSelectedAsset();
+      r.user_states = r.user_states.filter((x) => x.id !== asset.id);
+    }
+    snackbar.success(t(isSave ? "rom.save-deleted" : "rom.state-deleted"), {
+      icon: "mdi-check-bold",
+    });
+  } catch (error) {
+    snackbar.error(
+      t(isSave ? "rom.cant-delete-save" : "rom.cant-delete-state", {
+        error: errorMessage(error),
+      }),
+      { icon: "mdi-close-circle" },
+    );
+  } finally {
+    deletingAsset.value = false;
+  }
+}
 // Both tabs share the title-over-content rhythm, so the view owns the titles.
 const previewTitle = computed(() => {
   if (!isSavesTabSelected.value) return t("play.resume-from-state");
@@ -1102,13 +1152,30 @@ const saveSlot = computed(() => chosenSlot(slotChoice.value, customSlot.value));
           </div>
 
           <div class="r-ejs__resume-main">
-            <div class="r-ejs__strip-label" aria-hidden="true">
+            <div class="r-ejs__strip-label">
               <span>{{
                 activeAssetTab === "save"
                   ? t("play.all-saves")
                   : t("play.all-states")
               }}</span>
               <span class="r-ejs__strip-count">{{ stripCount }}</span>
+              <RButton
+                v-if="selectedAsset"
+                class="r-ejs__strip-delete"
+                variant="text"
+                size="small"
+                color="romm-red"
+                prepend-icon="mdi-delete-outline"
+                :loading="deletingAsset"
+                :aria-label="
+                  activeAssetTab === 'save'
+                    ? t('rom.delete-save')
+                    : t('rom.delete-state')
+                "
+                @click="deleteSelectedAsset"
+              >
+                {{ t("common.delete") }}
+              </RButton>
             </div>
 
             <!-- Saves as slot rows, states as a grid grouped by core. The
@@ -1515,6 +1582,11 @@ html[data-bp~="md-and-up"]
   color: var(--r-color-fg-secondary);
   /* The count chip's height, so a title without one sits on the same row. */
   min-height: 18px;
+}
+.r-ejs__strip-delete {
+  margin-left: auto;
+  text-transform: none;
+  letter-spacing: normal;
 }
 .r-ejs__strip-count {
   display: inline-grid;
