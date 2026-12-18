@@ -134,3 +134,40 @@ def delete_logo(folder: str, file_name: str) -> bool:
         except FileNotFoundError:
             pass
     return found
+
+
+# ---------------- theme music (Plex/Jellyfin-style theme.mp3) ----------------
+
+THEME_EXTS = (".mp3", ".ogg", ".m4a", ".opus", ".flac", ".wav")
+
+
+def theme_url(folder: str) -> str | None:
+    """The uploaded theme in `folder` (theme.mp3, theme.ogg, ...), if any."""
+    for ext in THEME_EXTS:
+        url = _url(f"{folder}/theme{ext}")
+        if url:
+            return url
+    return None
+
+
+def delete_theme(folder: str) -> bool:
+    full = os.path.join(RESOURCES_BASE_PATH, folder)
+    found = False
+    for ext in THEME_EXTS:
+        try:
+            os.remove(os.path.join(full, f"theme{ext}"))
+            found = True
+        except FileNotFoundError:
+            pass
+    return found
+
+
+def save_theme(folder: str, ext: str, data: bytes) -> None:
+    ext = ext.lower()
+    if ext not in THEME_EXTS:
+        raise ValueError(f"unsupported audio type {ext!r}")
+    delete_theme(folder)
+    full = os.path.join(RESOURCES_BASE_PATH, folder)
+    os.makedirs(full, exist_ok=True)
+    with open(os.path.join(full, f"theme{ext}"), "wb") as fh:
+        fh.write(data)

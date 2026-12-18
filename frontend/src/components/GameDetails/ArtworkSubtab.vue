@@ -51,6 +51,7 @@ const backdrops = computed(() =>
       v-if="canEdit"
       v-model="pageArtOpen"
       :target="{ kind: 'rom', id: rom.id }"
+      :theme="rom.resolved_artwork?.find((a) => a.slot === 'theme') ?? null"
       :logo-url="logoEntry?.url ?? null"
       :has-custom-logo="logoEntry?.file_name === 'custom.png'"
       :backdrops="backdrops"

@@ -22,6 +22,8 @@ const props = defineProps<{
   logoUrl: string | null;
   hasCustomLogo: boolean;
   backdrops: PageArtBackdrop[];
+  /** Game pages only: the current theme music (uploaded, or theme.mp3 in the game's folder). */
+  theme?: { url: string; file_name?: string | null } | null;
 }>();
 
 const emit = defineEmits<{
@@ -35,6 +37,25 @@ const { toWebp } = useWebpSupport();
 const busy = ref(false);
 const backdropInput = ref<HTMLInputElement | null>(null);
 const logoInput = ref<HTMLInputElement | null>(null);
+const themeInput = ref<HTMLInputElement | null>(null);
+
+async function onThemeFile(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = "";
+  if (!file) return;
+  await run(
+    () => pageArtApi.setTheme(props.target, file),
+    t("rom.page-art-theme-set"),
+  );
+}
+
+function removeTheme() {
+  return run(
+    () => pageArtApi.deleteTheme(props.target),
+    t("rom.page-art-theme-removed"),
+  );
+}
 
 async function run(action: () => Promise<unknown>, done: string) {
   busy.value = true;
@@ -167,6 +188,43 @@ function removeLogo() {
         <p v-else class="r-pa__muted">{{ t("rom.page-art-no-backdrops") }}</p>
       </section>
 
+      <section v-if="target.kind === 'rom'" class="r-pa__section">
+        <div class="r-pa__head">
+          <h3>{{ t("rom.page-art-theme") }}</h3>
+          <div class="r-pa__actions">
+            <RButton
+              size="small"
+              variant="outlined"
+              prepend-icon="mdi-music-note-plus"
+              :loading="busy"
+              @click="themeInput?.click()"
+            >
+              {{ t("rom.page-art-upload-theme") }}
+            </RButton>
+            <RButton
+              v-if="theme?.file_name === 'uploaded'"
+              size="small"
+              variant="text"
+              prepend-icon="mdi-delete-outline"
+              :disabled="busy"
+              @click="removeTheme"
+            >
+              {{ t("rom.page-art-remove-theme") }}
+            </RButton>
+          </div>
+        </div>
+        <audio v-if="theme" class="r-pa__audio" :src="theme.url" controls preload="none" />
+        <p v-else class="r-pa__muted">{{ t("rom.page-art-no-theme") }}</p>
+        <p class="r-pa__hint">{{ t("rom.page-art-theme-hint") }}</p>
+        <input
+          ref="themeInput"
+          type="file"
+          accept="audio/mpeg,audio/ogg,audio/mp4,audio/x-m4a,audio/opus,audio/flac,audio/wav,.mp3,.ogg,.m4a,.opus,.flac,.wav"
+          hidden
+          @change="onThemeFile"
+        />
+      </section>
+
       <input
         ref="backdropInput"
         type="file"
@@ -264,5 +322,9 @@ function removeLogo() {
 }
 .r-pa__remove:hover {
   background: rgb(255 255 255 / 0.12);
+}
+.r-pa__audio {
+  width: 100%;
+  margin: 4px 0;
 }
 </style>

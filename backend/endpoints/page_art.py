@@ -117,6 +117,50 @@ async def delete_rom_logo(request: Request, id: RomIdPath) -> None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No custom logo")
 
 
+AUDIO_FILE = File(description="An audio file (MP3, OGG, M4A, Opus, FLAC or WAV).")
+MAX_THEME_BYTES = 40 * 1024 * 1024
+
+
+@protected_route(
+    router.put,
+    "/roms/{id}/page-art/theme",
+    [Scope.ROMS_WRITE],
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def set_rom_theme(
+    request: Request, id: RomIdPath, audio: UploadFile = AUDIO_FILE
+) -> None:
+    """Set a game's theme music (like Plex's theme.mp3). It plays before any soundtrack track."""
+    import os.path
+
+    ext = os.path.splitext(audio.filename or "")[1].lower()
+    if ext not in page_art.THEME_EXTS:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            "Theme music must be MP3, OGG, M4A, Opus, FLAC or WAV",
+        )
+    data = await audio.read()
+    if len(data) > MAX_THEME_BYTES:
+        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "Theme music is larger than 40 MB")
+    folder = f"{_rom_folder(request, id)}/theme"
+    try:
+        page_art.save_theme(folder, ext, data)
+    except (OSError, ValueError) as exc:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, f"Could not save the theme: {exc}") from exc
+
+
+@protected_route(
+    router.delete,
+    "/roms/{id}/page-art/theme",
+    [Scope.ROMS_WRITE],
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def delete_rom_theme(request: Request, id: RomIdPath) -> None:
+    """Remove a game's uploaded theme music."""
+    if not page_art.delete_theme(f"{_rom_folder(request, id)}/theme"):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No theme music")
+
+
 # ---------------- virtual collections ----------------
 
 

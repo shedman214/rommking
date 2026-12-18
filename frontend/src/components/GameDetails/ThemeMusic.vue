@@ -20,14 +20,36 @@ const { t } = useI18n();
 const { themeMusic, themeMusicVolume } = useUISettings();
 const jukebox = useSoundtrackPlayer();
 
-const tracks = computed(() => panelTracksFromRom(props.rom, new Map()));
+// rommking: an uploaded theme (or theme.mp3 in the game's folder) comes first,
+// like Plex/Jellyfin; then the soundtrack's tracks.
+const THEME_TRACK_ID = -1;
+const customTheme = computed(
+  () => props.rom.resolved_artwork?.find((a) => a.slot === "theme") ?? null,
+);
+const tracks = computed(() => {
+  const list = panelTracksFromRom(props.rom, new Map()).map((x) => ({
+    id: x.id,
+    title: x.title,
+    fileName: x.fileName,
+    url: x.url,
+  }));
+  if (customTheme.value) {
+    list.unshift({
+      id: THEME_TRACK_ID,
+      title: t("rom.theme-custom"),
+      fileName: "theme",
+      url: customTheme.value.url,
+    });
+  }
+  return list;
+});
 const THEME_HINT = /\b(title|theme|opening|main|intro|overture|prologue)\b/i;
 const storeKey = computed(() => `rommking_theme_track_${props.rom.id}`);
 
 function savedTrackId(): number | null {
   try {
     const v = Number(localStorage.getItem(storeKey.value));
-    return Number.isFinite(v) && v > 0 ? v : null;
+    return Number.isFinite(v) && v !== 0 ? v : null;
   } catch {
     return null;
   }
@@ -40,6 +62,7 @@ const track = computed(() => {
   if (!list.length) return null;
   return (
     list.find((x) => x.id === chosenId.value) ??
+    list.find((x) => x.id === THEME_TRACK_ID) ??
     list.find((x) => THEME_HINT.test(x.title) || THEME_HINT.test(x.fileName)) ??
     list[0]!
   );

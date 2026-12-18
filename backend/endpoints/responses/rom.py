@@ -774,6 +774,30 @@ class RomArtworkSchema(BaseModel):
                 found.append(
                     cls(slot="logo", url=url, file_name="custom.png" if custom else None)
                 )
+        # Theme music: an uploaded theme, else a theme.mp3 (etc.) in the game's folder.
+        theme = page_art.theme_url(f"{folder}/theme")
+        if theme:
+            found.append(cls(slot="theme", url=theme, file_name="uploaded"))
+        else:
+            from handler.media.artwork import rom_file_content_path
+
+            for file in db_rom.files:
+                stem, dot, ext = file.file_name.lower().rpartition(".")
+                if (
+                    file.is_top_level
+                    and not file.missing_from_fs
+                    and stem == "theme"
+                    and f".{ext}" in page_art.THEME_EXTS
+                ):
+                    found.append(
+                        cls(
+                            slot="theme",
+                            url=f"{rom_file_content_path(file)}?ts={quote(str(file.updated_at))}",
+                            file_id=file.id,
+                            file_name=file.file_name,
+                        )
+                    )
+                    break
         if "fanart" not in taken:
             found += [
                 cls(slot="fanart", url=url, file_name=name)

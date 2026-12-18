@@ -38,4 +38,21 @@ async function deleteLogo(target: PageArtTarget) {
   return api.delete(`${base(target)}/logo`);
 }
 
-export default { addBackdrop, deleteBackdrop, setLogo, deleteLogo };
+async function setTheme(target: PageArtTarget, file: File) {
+  const form = new FormData();
+  form.append("audio", file);
+  return api.put(`${base(target)}/theme`, form);
+}
+
+async function deleteTheme(target: PageArtTarget) {
+  return api.delete(`${base(target)}/theme`);
+}
+
+export default {
+  addBackdrop,
+  deleteBackdrop,
+  setLogo,
+  deleteLogo,
+  setTheme,
+  deleteTheme,
+};

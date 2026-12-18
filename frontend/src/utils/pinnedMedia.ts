@@ -120,7 +120,9 @@ export function artworkSlotUrl(
 export function romArtworkItems(rom: DetailedRom): MediaShelfItem[] {
   const artwork = (rom.resolved_artwork ?? []).filter(
     (entry) =>
-      !entry.file_name?.toLowerCase().endsWith(".jxl") || canRenderJxl(),
+      // rommking: theme music rides along in resolved_artwork; it isn't art.
+      entry.slot !== "theme" &&
+      (!entry.file_name?.toLowerCase().endsWith(".jxl") || canRenderJxl()),
   );
   const hasExtraDiscs = artwork.some((entry) =>
     EXTRA_DISC_SLOT.test(entry.slot),
