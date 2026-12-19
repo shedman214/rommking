@@ -18,3 +18,11 @@ RUN /lsiopy/bin/python3 /tmp/patch_azahar.py && rm /tmp/patch_azahar.py \
 COPY room_touch.css /usr/share/webstation-broker/www/rommking-room-touch.css
 RUN sed -i 's#</head>#<link rel="stylesheet" href="rommking-room-touch.css?v=1"></head>#' /usr/share/webstation-broker/www/index.html \
  && grep -q rommking-room-touch /usr/share/webstation-broker/www/index.html
+# rommking: CRT look for RetroArch games — preset loaded off at launch, CRT button in the room.
+COPY shaders/crt-rommking.glsl shaders/crt-rommking.glslp /usr/share/rommking-shaders/
+COPY patch_crt.py /tmp/patch_crt.py
+RUN /lsiopy/bin/python3 /tmp/patch_crt.py && rm /tmp/patch_crt.py \
+ && /lsiopy/bin/python3 -c "import webstation_broker.api as a; assert any(getattr(r,'path','')=='/api/session/crt' for r in a.router.routes); print('crt route ok')"
+COPY rommking-crt.js /usr/share/webstation-broker/www/rommking-crt.js
+RUN sed -i 's#</body>#<script src="rommking-crt.js?v=1"></script></body>#' /usr/share/webstation-broker/www/index.html \
+ && grep -q rommking-crt /usr/share/webstation-broker/www/index.html
