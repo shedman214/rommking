@@ -11,6 +11,8 @@ import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import { useUISettings } from "@/composables/useUISettings";
 import useSoundtrackPlayer from "@/islands/music/store";
+import romApi from "@/services/api/rom";
+import storeRoms from "@/stores/roms";
 import { panelTracksFromRom } from "@/islands/music/utils/soundtrackTracks";
 import { RIcon } from "@/lib";
 import type { DetailedRom } from "@/stores/roms";
@@ -189,6 +191,41 @@ function pick(id: number) {
   menuOpen.value = false;
 }
 
+// rommking: pick up a theme Preludarr (or an upload) added while this page is
+// open — on demand from the menu, and automatically when the tab/app comes
+// back into view (at most every 30 s). The player restarts on its own when
+// the theme track changes.
+const checking = ref(false);
+const checkNote = ref("");
+let lastCheck = Date.now();
+async function checkForTheme(manual = false) {
+  if (checking.value) return;
+  checking.value = true;
+  lastCheck = Date.now();
+  const before = customTheme.value?.url ?? null;
+  try {
+    const { data } = await romApi.getRom({ romId: props.rom.id });
+    const roms = storeRoms();
+    if (roms.currentRom?.id === data.id) {
+      roms.setCurrentRom({ ...roms.currentRom, resolved_artwork: data.resolved_artwork });
+    }
+    const after = (data.resolved_artwork ?? []).find((a) => a.slot === "theme")?.url ?? null;
+    if (manual) {
+      checkNote.value = after && after !== before ? t("rom.theme-found") : t("rom.theme-up-to-date");
+      setTimeout(() => (checkNote.value = ""), 3000);
+    }
+  } catch {
+    if (manual) checkNote.value = t("rom.theme-check-failed");
+  } finally {
+    checking.value = false;
+  }
+}
+function onVisible() {
+  if (document.visibilityState === "visible" && Date.now() - lastCheck > 30_000) void checkForTheme();
+}
+document.addEventListener("visibilitychange", onVisible);
+window.addEventListener("focus", onVisible);
+
 function leave() {
   unmounted = true;
   waitingForTap = false;
@@ -196,7 +233,11 @@ function leave() {
   window.removeEventListener("keydown", onFirstTap, true);
   stopAll();
 }
-onBeforeUnmount(leave);
+onBeforeUnmount(() => {
+  document.removeEventListener("visibilitychange", onVisible);
+  window.removeEventListener("focus", onVisible);
+  leave();
+});
 // Leaving the game page entirely (even if the component lingers for a
 // transition) stops everything. Moving to ANOTHER game reuses this component:
 // the rom-id watcher above stops the old theme and starts the new one, so that
@@ -223,7 +264,7 @@ watch(
       <RIcon :icon="muted ? 'mdi-music-off' : 'mdi-music'" size="18" />
     </button>
     <button
-      v-if="tracks.length > 1"
+      v-if="tracks.length >= 1"
       type="button"
       class="r-theme__btn"
       :aria-label="t('rom.theme-pick')"
@@ -244,6 +285,10 @@ watch(
       >
         <RIcon v-if="tr.id === track?.id" icon="mdi-check" size="14" />
         <span>{{ tr.title }}</span>
+      </li>
+      <li class="r-theme__check" role="option" aria-selected="false" @click.stop="checkForTheme(true)">
+        <RIcon :icon="checking ? 'mdi-loading' : 'mdi-refresh'" size="14" :class="{ 'r-theme__spin': checking }" />
+        <span>{{ checkNote || t("rom.theme-check") }}</span>
       </li>
     </ul>
   </div>
@@ -303,6 +348,19 @@ watch(
 }
 .r-theme__menu li:hover {
   background: var(--r-color-surface, rgb(255 255 255 / 0.06));
+}
+.r-theme__check {
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+  margin-top: 4px;
+  opacity: 0.9;
+}
+.r-theme__spin {
+  animation: r-theme-spin 0.8s linear infinite;
+}
+@keyframes r-theme-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 .r-theme__item--on {
   font-weight: 600;
