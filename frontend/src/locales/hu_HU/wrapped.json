@@ -1,0 +1,23 @@
+{
+  "best-streak": "Legjobb sorozat",
+  "by-month": "Havonta",
+  "by-weekday": "Mikor játszol",
+  "days": "{n} nap | {n} nap",
+  "days-played": "Játszott napok",
+  "empty-body": "Indíts el valamit a RomKing alkalmazásban, és itt meg fog jelenni.",
+  "empty-title": "Még nincs játékidő",
+  "games-played": "Játszott játékok",
+  "hours-played": "Játszott órák",
+  "load-error": "A játékidő nem tölthető be: {error}",
+  "longest-session": "Leghosszabb játékmenet",
+  "menu": "Játékidő összegzése",
+  "month": "Hónap",
+  "session-count": "{n} játékmenet | {n} játékmenet",
+  "sessions": "Játékmenetek",
+  "subtitle": "A játékidőd a saját játékmenetei alapján.",
+  "title": "Összegzés",
+  "top-games": "Legtöbbet játszott",
+  "top-platforms": "Legnépszerűbb platformok",
+  "whole-year": "Egész év",
+  "year": "Év"
+}

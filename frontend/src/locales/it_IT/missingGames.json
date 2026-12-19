@@ -1,0 +1,23 @@
+{
+  "all-platforms": "Tutte le piattaforme",
+  "checklists": "Liste di controllo",
+  "count": "{n} gioco | {n} giochi",
+  "load-more": "Mostra altri ({n} rimanenti)",
+  "manage": "Gestisci in Gestione libreria",
+  "nav": "Mancanti",
+  "none": "Nessun gioco mancante",
+  "none-hint": "Ogni gioco della libreria ha i suoi file.",
+  "platform": "Piattaforma",
+  "request": "Richiedi",
+  "request-all": "Richiedi {n} visualizzato | Richiedi tutti i {n} visualizzati",
+  "request-all-body": "Inviare una richiesta per questo gioco? | Inviare richieste per questi {n} giochi? Verranno cercati di nuovo e torneranno dopo la prossima scansione della libreria.",
+  "request-all-confirm": "Richiedi {n} gioco | Richiedi {n} giochi",
+  "request-all-title": "Richiedi giochi mancanti",
+  "request-failed": "Impossibile inviare la richiesta: {error}",
+  "requested": "Richiesto",
+  "requested-many": "Richiesti {n} giochi su {total}",
+  "requested-one": "Richiesto {title}",
+  "search": "Cerca giochi mancanti",
+  "subtitle": "Giochi della libreria i cui file non sono più presenti sul disco. Richiedine uno e verrà cercato di nuovo.",
+  "title": "Giochi mancanti"
+}

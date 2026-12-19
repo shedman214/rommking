@@ -1,0 +1,23 @@
+{
+  "best-streak": "En uzun seri",
+  "by-month": "Aylara göre",
+  "by-weekday": "Ne zaman oynuyorsunuz",
+  "days": "{n} gün | {n} gün",
+  "days-played": "Oynanan gün",
+  "empty-body": "RomKing'de bir oyun oynayın, burada görünsün.",
+  "empty-title": "Henüz oyun süresi yok",
+  "games-played": "Oynanan oyun",
+  "hours-played": "Oynanan saat",
+  "load-error": "Oyun süreniz yüklenemedi: {error}",
+  "longest-session": "En uzun oturum",
+  "menu": "Oyun süresi özeti",
+  "month": "Ay",
+  "session-count": "{n} oturum | {n} oturum",
+  "sessions": "Oturumlar",
+  "subtitle": "Kendi oyun oturumlarınızdan oyun süreniz.",
+  "title": "Özet",
+  "top-games": "En çok oynananlar",
+  "top-platforms": "En çok kullanılan platformlar",
+  "whole-year": "Tüm yıl",
+  "year": "Yıl"
+}

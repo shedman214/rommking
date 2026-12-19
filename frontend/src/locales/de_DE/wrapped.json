@@ -1,0 +1,23 @@
+{
+  "best-streak": "Beste Serie",
+  "by-month": "Monat für Monat",
+  "by-weekday": "Wann du spielst",
+  "days": "{n} Tag | {n} Tage",
+  "days-played": "Gespielte Tage",
+  "empty-body": "Spiel etwas in RomKing, dann erscheint es hier.",
+  "empty-title": "Noch keine Spielzeit",
+  "games-played": "Gespielte Spiele",
+  "hours-played": "Gespielte Stunden",
+  "load-error": "Deine Spielzeit konnte nicht geladen werden: {error}",
+  "longest-session": "Längste Sitzung",
+  "menu": "Spielzeit-Rückblick",
+  "month": "Monat",
+  "session-count": "{n} Sitzung | {n} Sitzungen",
+  "sessions": "Sitzungen",
+  "subtitle": "Deine Spielzeit, aus deinen eigenen Spielsitzungen.",
+  "title": "Rückblick",
+  "top-games": "Meistgespielt",
+  "top-platforms": "Top-Plattformen",
+  "whole-year": "Ganzes Jahr",
+  "year": "Jahr"
+}

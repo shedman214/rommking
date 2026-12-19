@@ -1,0 +1,23 @@
+{
+  "best-streak": "Cea mai bună serie",
+  "by-month": "Lună de lună",
+  "by-weekday": "Când joci",
+  "days": "{n} zi | {n} zile",
+  "days-played": "Zile jucate",
+  "empty-body": "Joacă ceva în RomKing și va apărea aici.",
+  "empty-title": "Încă nu există timp de joc aici",
+  "games-played": "Jocuri jucate",
+  "hours-played": "Ore jucate",
+  "load-error": "Nu s-a putut încărca timpul de joc: {error}",
+  "longest-session": "Cea mai lungă sesiune",
+  "menu": "Rezumatul timpului de joc",
+  "month": "Lună",
+  "session-count": "{n} sesiune | {n} sesiuni",
+  "sessions": "Sesiuni",
+  "subtitle": "Timpul tău de joc, din propriile sesiuni.",
+  "title": "Rezumat",
+  "top-games": "Cele mai jucate",
+  "top-platforms": "Platforme principale",
+  "whole-year": "Tot anul",
+  "year": "An"
+}

@@ -1,0 +1,22 @@
+{
+  "all-platforms": "모든 플랫폼",
+  "checklists": "체크리스트",
+  "load-more": "더 보기 (남은 {n}개)",
+  "manage": "라이브러리 관리에서 관리",
+  "nav": "누락됨",
+  "none": "누락된 게임이 없습니다",
+  "none-hint": "라이브러리의 모든 게임에 파일이 있습니다.",
+  "platform": "플랫폼",
+  "request": "요청",
+  "request-all": "표시된 {n}개 요청 | 표시된 {n}개 모두 요청",
+  "request-all-body": "이 게임을 요청할까요? | 이 게임 {n}개를 요청할까요? 다시 찾아본 뒤 다음 라이브러리 스캔 때 돌아옵니다.",
+  "request-all-confirm": "게임 {n}개 요청 | 게임 {n}개 요청",
+  "request-all-title": "누락된 게임 요청",
+  "request-failed": "요청을 보내지 못했습니다: {error}",
+  "requested": "요청됨",
+  "requested-many": "게임 {total}개 중 {n}개 요청됨",
+  "requested-one": "{title} 요청됨",
+  "search": "누락된 게임 검색",
+  "subtitle": "라이브러리에 있지만 디스크에서 파일이 사라진 게임입니다. 요청하면 다시 찾아봅니다.",
+  "title": "누락된 게임"
+}

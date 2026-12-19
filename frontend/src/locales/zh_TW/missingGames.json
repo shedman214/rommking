@@ -1,0 +1,23 @@
+{
+  "all-platforms": "所有平台",
+  "checklists": "檢查清單",
+  "count": "{n} 款遊戲 | {n} 款遊戲",
+  "load-more": "顯示更多（剩餘 {n} 款）",
+  "manage": "在資料庫管理中管理",
+  "nav": "缺失",
+  "none": "沒有缺失的遊戲",
+  "none-hint": "資料庫中的每款遊戲都有其檔案。",
+  "platform": "平台",
+  "request": "請求",
+  "request-all": "請求顯示的 {n} 款 | 請求全部顯示的 {n} 款",
+  "request-all-body": "要送出此遊戲的請求嗎？ | 要送出這 {n} 款遊戲的請求嗎？系統將重新搜尋，並在下次資料庫掃描後加回。",
+  "request-all-confirm": "請求 {n} 款遊戲 | 請求 {n} 款遊戲",
+  "request-all-title": "請求缺失的遊戲",
+  "request-failed": "無法送出請求：{error}",
+  "requested": "已請求",
+  "requested-many": "已請求 {total} 款遊戲中的 {n} 款",
+  "requested-one": "已請求 {title}",
+  "search": "搜尋缺失的遊戲",
+  "subtitle": "資料庫中檔案已不在磁碟上的遊戲。請求後將會重新搜尋。",
+  "title": "缺失的遊戲"
+}

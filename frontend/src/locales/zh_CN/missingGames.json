@@ -1,0 +1,23 @@
+{
+  "all-platforms": "所有平台",
+  "checklists": "清单",
+  "count": "{n} 款游戏 | {n} 款游戏",
+  "load-more": "显示更多（剩余 {n} 款）",
+  "manage": "在库管理中管理",
+  "nav": "缺失",
+  "none": "没有缺失的游戏",
+  "none-hint": "库中每款游戏的文件都完整。",
+  "platform": "平台",
+  "request": "请求",
+  "request-all": "请求显示的 {n} 款 | 请求显示的全部 {n} 款",
+  "request-all-body": "发送此游戏的请求？ | 发送这 {n} 款游戏的请求？它们将被重新查找，并在下次库扫描后回到库中。",
+  "request-all-confirm": "请求 {n} 款游戏 | 请求 {n} 款游戏",
+  "request-all-title": "请求缺失的游戏",
+  "request-failed": "无法发送请求：{error}",
+  "requested": "已请求",
+  "requested-many": "已请求 {total} 款游戏中的 {n} 款",
+  "requested-one": "已请求 {title}",
+  "search": "搜索缺失的游戏",
+  "subtitle": "库中文件已从磁盘上消失的游戏。请求后将重新查找。",
+  "title": "缺失的游戏"
+}

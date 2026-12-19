@@ -1,0 +1,23 @@
+{
+  "best-streak": "最長連續天數",
+  "by-month": "逐月統計",
+  "by-weekday": "何時遊玩",
+  "days": "{n} 天 | {n} 天",
+  "days-played": "遊玩天數",
+  "empty-body": "在 RomM 玩些遊戲，紀錄就會顯示在這裡。",
+  "empty-title": "這裡還沒有遊玩時數",
+  "games-played": "遊玩遊戲數",
+  "hours-played": "遊玩時數",
+  "load-error": "無法載入你的遊玩時數：{error}",
+  "longest-session": "最長單次遊玩",
+  "menu": "遊玩時數回顧",
+  "month": "月",
+  "session-count": "{n} 次遊玩 | {n} 次遊玩",
+  "sessions": "遊玩次數",
+  "subtitle": "你的遊玩時數，來自你自己的遊玩紀錄。",
+  "title": "年度回顧",
+  "top-games": "最常玩",
+  "top-platforms": "熱門平台",
+  "whole-year": "整年",
+  "year": "年"
+}

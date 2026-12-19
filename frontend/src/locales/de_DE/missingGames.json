@@ -1,0 +1,23 @@
+{
+  "all-platforms": "Alle Plattformen",
+  "checklists": "Checklisten",
+  "count": "{n} Spiel | {n} Spiele",
+  "load-more": "Mehr anzeigen ({n} übrig)",
+  "manage": "In der Bibliotheksverwaltung verwalten",
+  "nav": "Fehlend",
+  "none": "Nichts fehlt",
+  "none-hint": "Jedes Spiel in der Bibliothek hat seine Dateien.",
+  "platform": "Plattform",
+  "request": "Anfordern",
+  "request-all": "{n} angezeigte anfordern | Alle {n} angezeigten anfordern",
+  "request-all-body": "Anfrage für dieses Spiel senden? | Anfragen für diese {n} Spiele senden? Sie werden erneut gesucht und nach dem nächsten Bibliotheksscan wieder eingebunden.",
+  "request-all-confirm": "{n} Spiel anfordern | {n} Spiele anfordern",
+  "request-all-title": "Fehlende Spiele anfordern",
+  "request-failed": "Anfrage konnte nicht gesendet werden: {error}",
+  "requested": "Angefordert",
+  "requested-many": "{n} von {total} Spielen angefordert",
+  "requested-one": "{title} angefordert",
+  "search": "Fehlende Spiele durchsuchen",
+  "subtitle": "Spiele in der Bibliothek, deren Dateien nicht mehr auf dem Datenträger liegen. Wenn du eine Anfrage stellst, wird danach erneut gesucht.",
+  "title": "Fehlende Spiele"
+}

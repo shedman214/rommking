@@ -1,0 +1,23 @@
+{
+  "best-streak": "Nejdelší série",
+  "by-month": "Měsíc po měsíci",
+  "by-weekday": "Kdy hrajete",
+  "days": "{n} den | {n} dní",
+  "days-played": "Dny hraní",
+  "empty-body": "Spusťte něco v RomKing a zobrazí se to tady.",
+  "empty-title": "Zatím žádný herní čas",
+  "games-played": "Odehrané hry",
+  "hours-played": "Odehrané hodiny",
+  "load-error": "Herní čas se nepodařilo načíst: {error}",
+  "longest-session": "Nejdelší relace",
+  "menu": "Shrnutí herního času",
+  "month": "Měsíc",
+  "session-count": "{n} relace | {n} relací",
+  "sessions": "Relace",
+  "subtitle": "Váš herní čas z vašich vlastních herních relací.",
+  "title": "Shrnutí",
+  "top-games": "Nejhranější",
+  "top-platforms": "Nejčastější platformy",
+  "whole-year": "Celý rok",
+  "year": "Rok"
+}

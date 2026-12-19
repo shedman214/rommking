@@ -1,0 +1,23 @@
+{
+  "all-platforms": "Alla plattformar",
+  "checklists": "Checklistor",
+  "count": "{n} spel | {n} spel",
+  "load-more": "Visa fler ({n} kvar)",
+  "manage": "Hantera i biblioteksinställningar",
+  "nav": "Saknas",
+  "none": "Inget saknas",
+  "none-hint": "Varje spel i biblioteket har sina filer.",
+  "platform": "Plattform",
+  "request": "Begär",
+  "request-all": "Begär {n} visade | Begär alla {n} visade",
+  "request-all-body": "Skicka en begäran för detta spel? | Skicka begäran för dessa {n} spel? De letas efter igen och dyker upp igen efter nästa biblioteksskanning.",
+  "request-all-confirm": "Begär {n} spel | Begär {n} spel",
+  "request-all-title": "Begär saknade spel",
+  "request-failed": "Kunde inte skicka begäran: {error}",
+  "requested": "Begärd",
+  "requested-many": "Begärde {n} av {total} spel",
+  "requested-one": "Begärde {title}",
+  "search": "Sök bland saknade spel",
+  "subtitle": "Spel i biblioteket vars filer inte längre finns på disken. Begär ett och det letas efter igen.",
+  "title": "Saknade spel"
+}

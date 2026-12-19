@@ -1,0 +1,23 @@
+{
+  "all-platforms": "Tüm platformlar",
+  "checklists": "Kontrol listeleri",
+  "count": "{n} oyun | {n} oyun",
+  "load-more": "Daha fazla göster ({n} kaldı)",
+  "manage": "Kütüphane yönetiminde yönet",
+  "nav": "Eksik",
+  "none": "Eksik oyun yok",
+  "none-hint": "Kütüphanedeki her oyunun dosyaları mevcut.",
+  "platform": "Platform",
+  "request": "Talep et",
+  "request-all": "Gösterilen {n} oyunu talep et | Gösterilen tüm {n} oyunu talep et",
+  "request-all-body": "Bu oyun için talep gönderilsin mi? | Bu {n} oyun için talepler gönderilsin mi? Yeniden aranırlar ve bir sonraki kütüphane taramasından sonra geri gelirler.",
+  "request-all-confirm": "{n} oyunu talep et | {n} oyunu talep et",
+  "request-all-title": "Eksik oyunları talep et",
+  "request-failed": "Talep gönderilemedi: {error}",
+  "requested": "Talep edildi",
+  "requested-many": "{total} oyundan {n} tanesi talep edildi",
+  "requested-one": "{title} talep edildi",
+  "search": "Eksik oyunlarda ara",
+  "subtitle": "Dosyaları diskte bulunmayan kütüphane oyunları. Bir oyunu talep edin, yeniden aranır.",
+  "title": "Eksik oyunlar"
+}

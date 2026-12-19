@@ -1,0 +1,23 @@
+{
+  "best-streak": "Meilleure série",
+  "by-month": "Mois par mois",
+  "by-weekday": "Quand vous jouez",
+  "days": "{n} jour | {n} jours",
+  "days-played": "Jours joués",
+  "empty-body": "Lancez un jeu dans RomKing et il apparaîtra ici.",
+  "empty-title": "Aucun temps de jeu pour le moment",
+  "games-played": "Jeux joués",
+  "hours-played": "Heures jouées",
+  "load-error": "Impossible de charger votre temps de jeu : {error}",
+  "longest-session": "Session la plus longue",
+  "menu": "Bilan du temps de jeu",
+  "month": "Mois",
+  "session-count": "{n} session | {n} sessions",
+  "sessions": "Sessions",
+  "subtitle": "Votre temps de jeu, d'après vos propres sessions.",
+  "title": "Bilan",
+  "top-games": "Les plus joués",
+  "top-platforms": "Plateformes favorites",
+  "whole-year": "Année entière",
+  "year": "Année"
+}

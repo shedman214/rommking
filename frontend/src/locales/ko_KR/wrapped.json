@@ -1,0 +1,23 @@
+{
+  "best-streak": "최고 연속 기록",
+  "by-month": "월별 플레이",
+  "by-weekday": "플레이 요일",
+  "days": "{n}일 | {n}일",
+  "days-played": "플레이한 날",
+  "empty-body": "RomKing에서 게임을 하면 여기에 표시됩니다.",
+  "empty-title": "아직 플레이 기록이 없어요",
+  "games-played": "플레이한 게임",
+  "hours-played": "플레이 시간",
+  "load-error": "플레이 시간을 불러올 수 없습니다: {error}",
+  "longest-session": "가장 긴 세션",
+  "menu": "플레이타임 랩드",
+  "month": "월",
+  "session-count": "{n}개 세션 | {n}개 세션",
+  "sessions": "세션",
+  "subtitle": "내 플레이 세션으로 본 나의 플레이 시간.",
+  "title": "랩드",
+  "top-games": "가장 많이 플레이",
+  "top-platforms": "인기 플랫폼",
+  "whole-year": "전체 연도",
+  "year": "연도"
+}

@@ -1,0 +1,21 @@
+{
+  "all-platforms": "Všechny platformy",
+  "checklists": "Kontrolní seznamy",
+  "load-more": "Zobrazit více (zbývá {n})",
+  "manage": "Spravovat ve správě knihovny",
+  "nav": "Chybějící",
+  "none": "Nic nechybí",
+  "none-hint": "Všechny hry v knihovně mají své soubory.",
+  "platform": "Platforma",
+  "request": "Vyžádat",
+  "request-all": "Vyžádat {n} zobrazenou | Vyžádat všech {n} zobrazených",
+  "request-all-body": "Odeslat žádost pro tuto hru? | Odeslat žádosti pro těchto {n} her? Budou znovu vyhledány a po dalším skenování knihovny se vrátí.",
+  "request-all-title": "Vyžádat chybějící hry",
+  "request-failed": "Žádost se nepodařilo odeslat: {error}",
+  "requested": "Vyžádáno",
+  "requested-many": "Vyžádáno {n} z {total} her",
+  "requested-one": "Vyžádáno: {title}",
+  "search": "Hledat chybějící hry",
+  "subtitle": "Hry v knihovně, jejichž soubory už nejsou na disku. Když si jednu vyžádáte, znovu se vyhledá.",
+  "title": "Chybějící hry"
+}

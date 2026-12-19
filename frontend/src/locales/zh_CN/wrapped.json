@@ -1,0 +1,21 @@
+{
+  "best-streak": "最长连续游玩",
+  "by-month": "逐月统计",
+  "by-weekday": "游玩时段",
+  "days-played": "游玩天数",
+  "empty-body": "在 RomKing 中玩一款游戏，它就会显示在这里。",
+  "empty-title": "这里还没有游玩记录",
+  "games-played": "游玩游戏数",
+  "hours-played": "游玩时长",
+  "load-error": "无法加载你的游玩时长：{error}",
+  "longest-session": "最长单次游玩",
+  "menu": "游玩时长回顾",
+  "month": "月份",
+  "sessions": "游玩次数",
+  "subtitle": "你的游玩时长，来自你自己的游戏记录。",
+  "title": "年度回顾",
+  "top-games": "最常玩",
+  "top-platforms": "热门平台",
+  "whole-year": "全年",
+  "year": "年份"
+}

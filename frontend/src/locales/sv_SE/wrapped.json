@@ -1,0 +1,23 @@
+{
+  "best-streak": "Bästa svit",
+  "by-month": "Månad för månad",
+  "by-weekday": "När du spelar",
+  "days": "{n} dag | {n} dagar",
+  "days-played": "Spelade dagar",
+  "empty-body": "Spela något i RomKing så visas det här.",
+  "empty-title": "Ingen speltid här ännu",
+  "games-played": "Spelade spel",
+  "hours-played": "Spelade timmar",
+  "load-error": "Det gick inte att läsa in din speltid: {error}",
+  "longest-session": "Längsta session",
+  "menu": "Speltid i sammanfattning",
+  "month": "Månad",
+  "session-count": "{n} session | {n} sessioner",
+  "sessions": "Sessioner",
+  "subtitle": "Din speltid, från dina egna spelsessioner.",
+  "title": "Sammanfattning",
+  "top-games": "Mest spelade",
+  "top-platforms": "Främsta plattformar",
+  "whole-year": "Hela året",
+  "year": "År"
+}

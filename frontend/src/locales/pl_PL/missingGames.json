@@ -1,0 +1,23 @@
+{
+  "all-platforms": "Wszystkie platformy",
+  "checklists": "Listy kontrolne",
+  "count": "{n} gra | {n} gry/gier",
+  "load-more": "Pokaż więcej (pozostało {n})",
+  "manage": "Zarządzaj w zarządzaniu biblioteką",
+  "nav": "Brakujące",
+  "none": "Brak brakujących gier",
+  "none-hint": "Wszystkie gry w bibliotece mają swoje pliki.",
+  "platform": "Platforma",
+  "request": "Żądaj",
+  "request-all": "Żądaj {n} wyświetlonych | Żądaj wszystkich {n} wyświetlonych",
+  "request-all-body": "Wysłać żądanie dla tej gry? | Wysłać żądania dla tych {n} gier? Zostaną ponownie wyszukane i pojawią się po następnym skanowaniu biblioteki.",
+  "request-all-confirm": "Żądaj {n} gry | Żądaj {n} gier",
+  "request-all-title": "Żądanie brakujących gier",
+  "request-failed": "Nie udało się wysłać żądania: {error}",
+  "requested": "Zażądano",
+  "requested-many": "Zażądano {n} z {total} gier",
+  "requested-one": "Zażądano {title}",
+  "search": "Szukaj brakujących gier",
+  "subtitle": "Gry z biblioteki, których pliki zniknęły z dysku. Po wysłaniu żądania gra zostanie ponownie wyszukana.",
+  "title": "Brakujące gry"
+}

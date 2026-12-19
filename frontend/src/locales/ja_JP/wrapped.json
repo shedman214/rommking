@@ -1,0 +1,23 @@
+{
+  "best-streak": "最長連続記録",
+  "by-month": "月別",
+  "by-weekday": "プレイする曜日",
+  "days": "{n}日 | {n}日",
+  "days-played": "プレイした日数",
+  "empty-body": "RomKingでゲームを遊ぶと、ここに表示されます。",
+  "empty-title": "まだプレイ時間がありません",
+  "games-played": "プレイしたゲーム",
+  "hours-played": "プレイ時間",
+  "load-error": "プレイ時間を読み込めませんでした: {error}",
+  "longest-session": "最長セッション",
+  "menu": "プレイ時間のまとめ",
+  "month": "月",
+  "session-count": "{n}セッション | {n}セッション",
+  "sessions": "セッション",
+  "subtitle": "自分のプレイセッションから集計したプレイ時間です。",
+  "title": "まとめ",
+  "top-games": "よくプレイしたゲーム",
+  "top-platforms": "よく使うプラットフォーム",
+  "whole-year": "1年全体",
+  "year": "年"
+}

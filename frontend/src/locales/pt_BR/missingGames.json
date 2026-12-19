@@ -1,0 +1,23 @@
+{
+  "all-platforms": "Todas as plataformas",
+  "checklists": "Checklists",
+  "count": "{n} jogo | {n} jogos",
+  "load-more": "Mostrar mais ({n} restantes)",
+  "manage": "Gerenciar em Gerenciamento da biblioteca",
+  "nav": "Ausentes",
+  "none": "Nada está ausente",
+  "none-hint": "Todos os jogos da biblioteca têm seus arquivos.",
+  "platform": "Plataforma",
+  "request": "Solicitar",
+  "request-all": "Solicitar {n} exibido | Solicitar todos os {n} exibidos",
+  "request-all-body": "Enviar uma solicitação para este jogo? | Enviar solicitações para estes {n} jogos? Eles serão procurados novamente e voltarão após a próxima varredura da biblioteca.",
+  "request-all-confirm": "Solicitar {n} jogo | Solicitar {n} jogos",
+  "request-all-title": "Solicitar jogos ausentes",
+  "request-failed": "Não foi possível enviar a solicitação: {error}",
+  "requested": "Solicitado",
+  "requested-many": "Solicitados {n} de {total} jogos",
+  "requested-one": "Solicitado {title}",
+  "search": "Buscar jogos ausentes",
+  "subtitle": "Jogos da biblioteca cujos arquivos não estão mais no disco. Solicite um e ele será procurado novamente.",
+  "title": "Jogos ausentes"
+}

@@ -1,0 +1,23 @@
+{
+  "best-streak": "Serie migliore",
+  "by-month": "Mese per mese",
+  "by-weekday": "Quando giochi",
+  "days": "{n} giorno | {n} giorni",
+  "days-played": "Giorni giocati",
+  "empty-body": "Gioca a qualcosa in RomKing e apparirà qui.",
+  "empty-title": "Nessun tempo di gioco qui",
+  "games-played": "Giochi giocati",
+  "hours-played": "Ore giocate",
+  "load-error": "Impossibile caricare il tuo tempo di gioco: {error}",
+  "longest-session": "Sessione più lunga",
+  "menu": "Riepilogo di gioco",
+  "month": "Mese",
+  "session-count": "{n} sessione | {n} sessioni",
+  "sessions": "Sessioni",
+  "subtitle": "Il tuo tempo di gioco, dalle tue sessioni.",
+  "title": "Riepilogo",
+  "top-games": "Più giocati",
+  "top-platforms": "Piattaforme principali",
+  "whole-year": "Intero anno",
+  "year": "Anno"
+}

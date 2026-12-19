@@ -1,0 +1,23 @@
+{
+  "all-platforms": "Toate platformele",
+  "checklists": "Liste de verificare",
+  "count": "{n} joc | {n} jocuri",
+  "load-more": "Afișează mai multe ({n} rămase)",
+  "manage": "Gestionează în Administrarea bibliotecii",
+  "nav": "Lipsă",
+  "none": "Nu lipsește nimic",
+  "none-hint": "Fiecare joc din bibliotecă are fișierele sale.",
+  "platform": "Platformă",
+  "request": "Solicită",
+  "request-all": "Solicită {n} afișate | Solicită toate cele {n} afișate",
+  "request-all-body": "Trimiți o solicitare pentru acest joc? | Trimiți solicitări pentru aceste {n} jocuri? Vor fi căutate din nou și vor reapărea după următoarea scanare a bibliotecii.",
+  "request-all-confirm": "Solicită {n} joc | Solicită {n} jocuri",
+  "request-all-title": "Solicită jocurile lipsă",
+  "request-failed": "Nu s-a putut trimite solicitarea: {error}",
+  "requested": "Solicitat",
+  "requested-many": "Solicitate {n} din {total} jocuri",
+  "requested-one": "Solicitat {title}",
+  "search": "Caută jocuri lipsă",
+  "subtitle": "Jocuri din bibliotecă ale căror fișiere nu mai există pe disc. Solicită unul și va fi căutat din nou.",
+  "title": "Jocuri lipsă"
+}

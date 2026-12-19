@@ -1,0 +1,23 @@
+{
+  "all-platforms": "Minden platform",
+  "checklists": "Ellenőrzőlisták",
+  "count": "{n} játék | {n} játék",
+  "load-more": "Továbbiak megjelenítése ({n} hátra)",
+  "manage": "Kezelés a Könyvtárkezelésben",
+  "nav": "Hiányzók",
+  "none": "Nincs hiányzó elem",
+  "none-hint": "A könyvtár minden játékának megvannak a fájljai.",
+  "platform": "Platform",
+  "request": "Kérés",
+  "request-all": "Megjelenített {n} kérése | Mind a megjelenített {n} kérése",
+  "request-all-body": "Kérést küldesz erre a játékra? | Kérést küldesz ezekre a(z) {n} játékra? Újra keresésre kerülnek, és a következő könyvtárellenőrzés után visszatérnek.",
+  "request-all-confirm": "{n} játék kérése | {n} játék kérése",
+  "request-all-title": "Hiányzó játékok kérése",
+  "request-failed": "A kérést nem sikerült elküldeni: {error}",
+  "requested": "Kérve",
+  "requested-many": "Kérve: {total} játékból {n}",
+  "requested-one": "Kérve: {title}",
+  "search": "Hiányzó játékok keresése",
+  "subtitle": "A könyvtárban lévő játékok, amelyek fájljai eltűntek a lemezről. Kérés esetén újra keresésre kerülnek.",
+  "title": "Hiányzó játékok"
+}
