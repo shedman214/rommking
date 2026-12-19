@@ -777,6 +777,16 @@ class RomArtworkSchema(BaseModel):
         # Theme music: an uploaded theme, else a theme.mp3 (etc.) in the game's folder.
         theme = page_art.theme_url(f"{folder}/theme")
         preludarr = None if theme else page_art.preludarr_theme_url(db_rom.id)
+        if not theme and not preludarr:
+            # Other copies of the same game (regions, revisions, duplicates) share
+            # Preludarr's theme: it may have been downloaded for a sibling.
+            try:
+                for sibling in db_rom.sibling_roms or []:
+                    preludarr = page_art.preludarr_theme_url(sibling.id)
+                    if preludarr:
+                        break
+            except Exception:  # relationship not loaded here: no fallback
+                preludarr = None
         if theme:
             found.append(cls(slot="theme", url=theme, file_name="uploaded"))
         elif preludarr:
