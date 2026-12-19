@@ -1,0 +1,88 @@
+# rommking: keep the fork close to official RomM.
+# Weekly (and on demand): merge rommapp/romm master into a fresh branch.
+#  * merges cleanly -> push the branch and open a pull request to master for review;
+#  * conflicts      -> open (or update) an issue listing the conflicting files.
+# Nothing is merged into master automatically.
+name: Upstream sync (rommking)
+
+on:
+  schedule:
+    - cron: "17 9 * * 1"   # Mondays 09:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: rommking-upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'shedman214/rommking'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - name: Fetch official RomM
+        run: |
+          git remote add upstream https://github.com/rommapp/romm.git
+          git fetch --no-tags upstream master
+          echo "BEHIND=$(git rev-list --count HEAD..upstream/master)" >> "$GITHUB_ENV"
+
+      - name: Nothing to do
+        if: env.BEHIND == '0'
+        run: echo "rommking already contains every upstream commit."
+
+      - name: Merge into a sync branch
+        if: env.BEHIND != '0'
+        id: merge
+        run: |
+          git config user.name "rommking-sync[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BRANCH="upstream-sync/$(date -u +%Y-%m-%d)"
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+          git checkout -b "$BRANCH"
+          if git merge --no-edit --no-ff upstream/master -m "Merge official RomM ($BEHIND commits) into rommking"; then
+            echo "clean=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "clean=false" >> "$GITHUB_OUTPUT"
+            git diff --name-only --diff-filter=U > /tmp/conflicts.txt
+            git merge --abort
+          fi
+
+      - name: Open a pull request
+        if: env.BEHIND != '0' && steps.merge.outputs.clean == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git push -f origin "${{ steps.merge.outputs.branch }}"
+          if ! gh pr list --head "${{ steps.merge.outputs.branch }}" --json number --jq '.[0].number' | grep -q .; then
+            gh pr create --base master --head "${{ steps.merge.outputs.branch }}" \
+              --title "Sync with official RomM (${BEHIND} commits)" \
+              --body "Merges ${BEHIND} new commit(s) from rommapp/romm master. It merged without conflicts; check CI and the changes, then merge to deploy a new rommking build."
+          fi
+
+      - name: Report conflicts
+        if: env.BEHIND != '0' && steps.merge.outputs.clean == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "Official RomM has ${BEHIND} new commit(s), but merging them into rommking conflicts in:"
+            echo
+            sed 's/^/- `/; s/$/`/' /tmp/conflicts.txt
+            echo
+            echo "Resolve locally: \`git fetch upstream && git merge upstream/master\`, fix these files, then push."
+          } > /tmp/body.md
+          N=$(gh issue list --label upstream-sync --state open --json number --jq '.[0].number')
+          if [ -n "$N" ]; then gh issue comment "$N" --body-file /tmp/body.md
+          else
+            gh label create upstream-sync --color FBCA04 --description "Upstream RomM sync" 2>/dev/null || true
+            gh issue create --title "Upstream RomM sync needs a hand (conflicts)" --label upstream-sync --body-file /tmp/body.md
+          fi
