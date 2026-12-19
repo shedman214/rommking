@@ -140,7 +140,10 @@ function onFirstTap() {
 
 async function start() {
   if (unmounted) return;
+  const fading = audio;
   stop(300);
+  // Anything else this page started (e.g. the previous game's theme) goes now.
+  for (const el of [...started]) if (el !== fading) kill(el);
   const tr = track.value;
   if (!themeMusic.value || muted.value || !tr || jukebox.isPlaying) return;
   const el = new Audio(tr.url);
@@ -194,15 +197,16 @@ function leave() {
   stopAll();
 }
 onBeforeUnmount(leave);
-// Belt and braces: stop as soon as the route leaves this game, even if the
-// page component is kept around for a transition.
+// Leaving the game page entirely (even if the component lingers for a
+// transition) stops everything. Moving to ANOTHER game reuses this component:
+// the rom-id watcher above stops the old theme and starts the new one, so that
+// must not mark the player as left (it used to, and the next game stayed silent).
 const route = useRoute();
 const romRoute = route.name;
-const romParam = route.params.rom;
 watch(
-  () => [route.name, route.params.rom],
-  ([name, rom]) => {
-    if (name !== romRoute || rom !== romParam) leave();
+  () => route.name,
+  (name) => {
+    if (name !== romRoute) leave();
   },
 );
 </script>
