@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // ThemeMusic: Plex/Jellyfin-style theme music on a game's page. Plays the
-// game's title theme from its soundtrack, fades in at a low volume, loops,
+// game's title theme from its soundtrack, fades in at a low volume, plays once
+// (like Plex — it does not repeat),
 // and fades out when the page is left (or Play / the Jukebox starts).
 // Settings › Interface turns it on/off and sets the volume; the small button
 // here mutes it for now, and its menu picks another track as the game's theme
@@ -149,7 +150,13 @@ async function start() {
   const tr = track.value;
   if (!themeMusic.value || muted.value || !tr || jukebox.isPlaying) return;
   const el = new Audio(tr.url);
-  el.loop = true;
+  // Plays once, like Plex: when it ends, it stays quiet until the page is
+  // opened again (or it is unmuted / another track is picked).
+  el.loop = false;
+  el.addEventListener("ended", () => {
+    if (audio === el) audio = null;
+    kill(el);
+  });
   el.volume = 0;
   audio = el;
   started.add(el);
