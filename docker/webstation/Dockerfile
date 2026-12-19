@@ -26,3 +26,8 @@ RUN /lsiopy/bin/python3 /tmp/patch_crt.py && rm /tmp/patch_crt.py \
 COPY rommking-crt.js /usr/share/webstation-broker/www/rommking-crt.js
 RUN sed -i 's#</body>#<script src="rommking-crt.js?v=1"></script></body>#' /usr/share/webstation-broker/www/index.html \
  && grep -q rommking-crt /usr/share/webstation-broker/www/index.html
+# rommking: per-player button layouts (RomM sends them; written as the core remap for the session).
+COPY rommking_remap.py /lsiopy/lib/python3.14/site-packages/webstation_broker/rommking_remap.py
+COPY patch_remap.py /tmp/patch_remap.py
+RUN /lsiopy/bin/python3 /tmp/patch_remap.py && rm /tmp/patch_remap.py \
+ && /lsiopy/bin/python3 -c "import webstation_broker.api as a, webstation_broker.rommking_remap as r; assert 'remap' in a.ActivateIn.model_fields; print('remap ok')"
