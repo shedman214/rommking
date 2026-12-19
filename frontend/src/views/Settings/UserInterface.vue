@@ -11,6 +11,7 @@
 //   6. Gameplay          (launch-confirmation toggle)
 //   7. Desktop shell     (only inside it; opens its own settings)
 //   8. Virtual collections (RSelect prefix-label)
+import ControllerLayoutSection from "@/components/Settings/ControllerLayoutSection.vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import CrtWarmup from "@/components/AppShell/CrtWarmup.vue";
@@ -632,6 +633,8 @@ function onVirtualCollectionTypeChange(value: unknown) {
         </RSelect>
       </div>
     </SettingsSection>
+
+    <ControllerLayoutSection />
 
     <!-- Developer: kept dead last. Debug overlay is a
          per-device localStorage toggle (useDebugMode), not synced to the

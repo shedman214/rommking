@@ -422,6 +422,31 @@ def _log_firmware_report(
         )
 
 
+_REMAP_BUTTONS = frozenset({"a", "b", "x", "y", "l", "r", "l2", "r2", "l3", "r3", "start", "select"})
+
+
+def _player_remap(user: User, rom: dict[str, Any]) -> dict[str, str] | None:
+    """The player's saved layout (Settings › Controller layout) for this game or its platform."""
+    import json as _json
+
+    raw = (user.ui_settings or {}).get("controllerRemaps")
+    try:
+        layouts = _json.loads(raw) if isinstance(raw, str) else (raw or {})
+    except ValueError:
+        return None
+    if not isinstance(layouts, dict):
+        return None
+    layout = layouts.get(f"rom:{rom.get('id')}") or layouts.get(str(rom.get("platform")))
+    if not isinstance(layout, dict):
+        return None
+    clean = {
+        str(k).lower(): str(v).lower()
+        for k, v in layout.items()
+        if str(k).lower() in _REMAP_BUTTONS and str(v).lower() in _REMAP_BUTTONS and str(k).lower() != str(v).lower()
+    }
+    return clean or None
+
+
 def _game_body(
     container: ResolvedContainer,
     *,
@@ -458,6 +483,9 @@ def _game_body(
         fresh = db_user_handler.get_user(user.id)
         if fresh and (login := ra_login.ra_login_for_activate(fresh)):
             body["retroachievements"] = login
+        # rommking: this player's button layout for RetroArch (per game, else per platform).
+        if fresh and (remap := _player_remap(fresh, rom)):
+            body["remap"] = remap
     if gui_language:
         # Describes the player, not the rom, so it goes alongside `rom` rather
         # than inside it and is sent for a romless launch too.

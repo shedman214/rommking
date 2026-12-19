@@ -83,6 +83,8 @@ export const UI_SETTINGS_KEYS = {
   // Plex-style theme music on game pages (title theme from the soundtrack).
   themeMusic: { key: "settings.themeMusic", default: true },
   themeMusicVolume: { key: "settings.themeMusicVolume", default: "30" },
+  // rommking: per-platform button layouts for streamed RetroArch games (JSON).
+  controllerRemaps: { key: "settings.controllerRemaps", default: "{}" },
   showActionBar: { key: "settings.showActionBar", default: false },
   showGameTitle: { key: "settings.showGameTitle", default: false },
   similarGamesSource: { key: "settings.similarGamesSource", default: "romm" },
