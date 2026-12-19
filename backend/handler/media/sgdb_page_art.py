@@ -33,7 +33,10 @@ def _norm(t: str | None) -> str:
     t = (t or "").lower().replace("&", "and")
     t = re.sub(r"\(.*?\)|\[.*?\]", " ", t)
     t = re.sub(r"[^a-z0-9]+", " ", t)
-    return " ".join(w for w in t.split() if w != "the")
+    words = [w for w in t.split() if w != "the"]
+    while words and words[-1] in ("version", "edition"):
+        words.pop()  # "Pokémon AshGray Version" == "Pokémon AshGray"
+    return " ".join(words)
 
 
 def _best(items: list[dict]) -> dict | None:
