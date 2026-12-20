@@ -113,16 +113,25 @@ watch(
           const { data } = await romApi.getRoms(params);
           let items = data.items;
           const total = data.total ?? 0;
-          if (collection.name === WEEKEND_COLLECTION && total > SMART_PREVIEW_SIZE) {
+          if (
+            collection.name === WEEKEND_COLLECTION &&
+            total > SMART_PREVIEW_SIZE
+          ) {
             const day = Math.floor(Date.now() / 86_400_000);
             const pages = Math.ceil(total / SMART_PREVIEW_SIZE);
             const offset = (day % pages) * SMART_PREVIEW_SIZE;
             if (offset > 0) {
-              const rotated = await romApi.getRoms({ ...params, offset, withTotal: false });
+              const rotated = await romApi.getRoms({
+                ...params,
+                offset,
+                withTotal: false,
+              });
               if (rotated.data.items.length) items = rotated.data.items;
             }
           }
-          if (!request.signal.aborted) smartPreviewRoms.value[collection.id] = items;
+          if (!request.signal.aborted) {
+            smartPreviewRoms.value[collection.id] = items;
+          }
         } catch {
           // The full collection remains available from its tile below.
         }
@@ -635,7 +644,10 @@ function collectionCovers(c: {
           />
         </CardRow>
 
-        <template v-for="collection in smartPreviewCollections" :key="collection.id">
+        <template
+          v-for="collection in smartPreviewCollections"
+          :key="collection.id"
+        >
           <CardRow
             v-if="smartPreviewRoms[collection.id]?.length"
             :title="collection.name"
