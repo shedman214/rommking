@@ -4,7 +4,7 @@
   "count": "{n} Spiel | {n} Spiele",
   "load-more": "Mehr anzeigen ({n} übrig)",
   "manage": "In der Bibliotheksverwaltung verwalten",
-  "nav": "Fehlend",
+  "nav": "Fehlende Dateien",
   "none": "Nichts fehlt",
   "none-hint": "Jedes Spiel in der Bibliothek hat seine Dateien.",
   "platform": "Plattform",
@@ -19,5 +19,5 @@
   "requested-one": "{title} angefordert",
   "search": "Fehlende Spiele durchsuchen",
   "subtitle": "Spiele in der Bibliothek, deren Dateien nicht mehr auf dem Datenträger liegen. Wenn du eine Anfrage stellst, wird danach erneut gesucht.",
-  "title": "Fehlende Spiele"
+  "title": "Fehlende Dateien"
 }

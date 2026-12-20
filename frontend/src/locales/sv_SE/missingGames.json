@@ -4,7 +4,7 @@
   "count": "{n} spel | {n} spel",
   "load-more": "Visa fler ({n} kvar)",
   "manage": "Hantera i biblioteksinställningar",
-  "nav": "Saknas",
+  "nav": "Saknade filer",
   "none": "Inget saknas",
   "none-hint": "Varje spel i biblioteket har sina filer.",
   "platform": "Plattform",
@@ -19,5 +19,5 @@
   "requested-one": "Begärde {title}",
   "search": "Sök bland saknade spel",
   "subtitle": "Spel i biblioteket vars filer inte längre finns på disken. Begär ett och det letas efter igen.",
-  "title": "Saknade spel"
+  "title": "Saknade filer"
 }

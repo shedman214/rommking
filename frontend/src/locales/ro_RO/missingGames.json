@@ -4,7 +4,7 @@
   "count": "{n} joc | {n} jocuri",
   "load-more": "Afișează mai multe ({n} rămase)",
   "manage": "Gestionează în Administrarea bibliotecii",
-  "nav": "Lipsă",
+  "nav": "Fișiere lipsă",
   "none": "Nu lipsește nimic",
   "none-hint": "Fiecare joc din bibliotecă are fișierele sale.",
   "platform": "Platformă",
@@ -19,5 +19,5 @@
   "requested-one": "Solicitat {title}",
   "search": "Caută jocuri lipsă",
   "subtitle": "Jocuri din bibliotecă ale căror fișiere nu mai există pe disc. Solicită unul și va fi căutat din nou.",
-  "title": "Jocuri lipsă"
+  "title": "Fișiere lipsă"
 }

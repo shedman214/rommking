@@ -3,7 +3,7 @@
   "checklists": "Kontrolní seznamy",
   "load-more": "Zobrazit více (zbývá {n})",
   "manage": "Spravovat ve správě knihovny",
-  "nav": "Chybějící",
+  "nav": "Chybějící soubory",
   "none": "Nic nechybí",
   "none-hint": "Všechny hry v knihovně mají své soubory.",
   "platform": "Platforma",
@@ -17,5 +17,5 @@
   "requested-one": "Vyžádáno: {title}",
   "search": "Hledat chybějící hry",
   "subtitle": "Hry v knihovně, jejichž soubory už nejsou na disku. Když si jednu vyžádáte, znovu se vyhledá.",
-  "title": "Chybějící hry"
+  "title": "Chybějící soubory"
 }

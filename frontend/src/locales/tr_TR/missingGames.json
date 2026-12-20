@@ -4,7 +4,7 @@
   "count": "{n} oyun | {n} oyun",
   "load-more": "Daha fazla göster ({n} kaldı)",
   "manage": "Kütüphane yönetiminde yönet",
-  "nav": "Eksik",
+  "nav": "Eksik dosyalar",
   "none": "Eksik oyun yok",
   "none-hint": "Kütüphanedeki her oyunun dosyaları mevcut.",
   "platform": "Platform",
@@ -19,5 +19,5 @@
   "requested-one": "{title} talep edildi",
   "search": "Eksik oyunlarda ara",
   "subtitle": "Dosyaları diskte bulunmayan kütüphane oyunları. Bir oyunu talep edin, yeniden aranır.",
-  "title": "Eksik oyunlar"
+  "title": "Eksik dosyalar"
 }

@@ -4,7 +4,7 @@
   "count": "{n} jeu | {n} jeux",
   "load-more": "Afficher plus ({n} restants)",
   "manage": "Gérer dans la gestion de la bibliothèque",
-  "nav": "Manquants",
+  "nav": "Fichiers manquants",
   "none": "Aucun jeu manquant",
   "none-hint": "Chaque jeu de la bibliothèque a ses fichiers.",
   "platform": "Plateforme",
@@ -19,5 +19,5 @@
   "requested-one": "{title} demandé",
   "search": "Rechercher des jeux manquants",
   "subtitle": "Jeux de la bibliothèque dont les fichiers ont disparu du disque. Demandez-en un et il sera recherché à nouveau.",
-  "title": "Jeux manquants"
+  "title": "Fichiers manquants"
 }
