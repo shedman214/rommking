@@ -70,6 +70,68 @@ const {
   fetchingVirtualCollections,
 } = storeToRefs(collectionsStore);
 
+const SMART_PREVIEW_SIZE = 8;
+const WEEKEND_COLLECTION = "Beat it in a weekend";
+const previewNames = [
+  "Finish what you started",
+  "Couch co-op tonight",
+  WEEKEND_COLLECTION,
+];
+const smartPreviewCollections = computed(() =>
+  showSmartCollections.value
+    ? previewNames.flatMap((name) =>
+        smartCollections.value
+          .filter((collection) => collection.name === name)
+          .slice(0, 1),
+      )
+    : [],
+);
+const smartPreviewRoms = ref<Record<number, SimpleRom[]>>({});
+
+watch(
+  smartPreviewCollections,
+  async (collections, _previous, onCleanup) => {
+    const request = new AbortController();
+    onCleanup(() => request.abort());
+    smartPreviewRoms.value = {};
+
+    await Promise.all(
+      collections.map(async (collection) => {
+        const params = {
+          smartCollectionId: collection.id,
+          filterPlayables: true,
+          filterMissing: false,
+          groupByMetaId: true,
+          limit: SMART_PREVIEW_SIZE,
+          orderBy: "name",
+          withCharIndex: false,
+          withRomIdIndex: false,
+          withTotal: collection.name === WEEKEND_COLLECTION,
+          signal: request.signal,
+        };
+        try {
+          const { data } = await romApi.getRoms(params);
+          let items = data.items;
+          const total = data.total ?? 0;
+          if (collection.name === WEEKEND_COLLECTION && total > SMART_PREVIEW_SIZE) {
+            const day = Math.floor(Date.now() / 86_400_000);
+            const pages = Math.ceil(total / SMART_PREVIEW_SIZE);
+            const offset = (day % pages) * SMART_PREVIEW_SIZE;
+            if (offset > 0) {
+              const rotated = await romApi.getRoms({ ...params, offset, withTotal: false });
+              if (rotated.data.items.length) items = rotated.data.items;
+            }
+          }
+          if (!request.signal.aborted) smartPreviewRoms.value[collection.id] = items;
+        } catch {
+          // The full collection remains available from its tile below.
+        }
+      }),
+    );
+  },
+  { immediate: true },
+);
+
 const fetchingRecent = ref(false);
 const fetchingContinue = ref(false);
 
@@ -572,6 +634,30 @@ function collectionCovers(c: {
             variant="row"
           />
         </CardRow>
+
+        <template v-for="collection in smartPreviewCollections" :key="collection.id">
+          <CardRow
+            v-if="smartPreviewRoms[collection.id]?.length"
+            :title="collection.name"
+            :count="smartPreviewRoms[collection.id]?.length"
+          >
+            <template #icon>
+              <RIcon icon="mdi-flash" size="20" />
+            </template>
+            <template #title>
+              <RouterLink :to="`/collection/smart/${collection.id}`">
+                {{ collection.name }}
+                <RIcon icon="mdi-chevron-right" size="16" />
+              </RouterLink>
+            </template>
+            <GameCard
+              v-for="rom in smartPreviewRoms[collection.id]"
+              :key="rom.id"
+              :rom="rom"
+              :webp="supportsWebp"
+            />
+          </CardRow>
+        </template>
 
         <!-- Smart collections -->
         <CardRow
