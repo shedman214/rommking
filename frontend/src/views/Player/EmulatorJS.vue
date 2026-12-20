@@ -771,6 +771,21 @@ onMounted(async () => {
   const snapshotId = queryId(route.query.snapshot);
   if (snapshotId != null) {
     await bootFromSnapshot(snapshotId, queryId(route.query.state));
+    return;
+  }
+
+  if (
+    route.query.resume === "1" &&
+    selectedCore.value &&
+    bootableRomFiles.value.length === 1 &&
+    (resume.value.save || resume.value.state) &&
+    !newerAsset.value
+  ) {
+    const query = { ...route.query };
+    delete query.resume;
+    await router.replace({ query });
+    await nextTick();
+    void onPlay();
   }
 });
 
