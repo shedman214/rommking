@@ -90,7 +90,12 @@ import {
   formatRelativeDate,
   getSupportedEJSCores,
 } from "@/utils";
-import { emulatorKey, isCoreCompatible, type AssetType } from "@/utils/assets";
+import {
+  emulatorKey,
+  isCoreCompatible,
+  newest,
+  type AssetType,
+} from "@/utils/assets";
 import { joinNames } from "@/utils/lists";
 import {
   resolveBezelHost,
@@ -775,16 +780,37 @@ onMounted(async () => {
     return;
   }
 
+  if (route.query.resume !== "1") return;
+
+  const query = { ...route.query };
+  delete query.resume;
+  await router.replace({ query });
+
+  const state = newest(
+    rom.value.user_states.filter((entry) =>
+      supportedCores.value.some((core) => isCoreCompatible(entry, core)),
+    ),
+  );
   if (
-    route.query.resume === "1" &&
+    state &&
+    (!resume.value.save || state.updated_at >= resume.value.save.updated_at)
+  ) {
+    const core = [selectedCore.value, ...supportedCores.value].find(
+      (candidate) => candidate && isCoreCompatible(state, candidate),
+    );
+    if (core) {
+      selectedCore.value = core;
+      await nextTick();
+      selectState(state);
+    }
+  }
+
+  if (
     selectedCore.value &&
     bootableRomFiles.value.length === 1 &&
     (resume.value.save || resume.value.state) &&
     !newerAsset.value
   ) {
-    const query = { ...route.query };
-    delete query.resume;
-    await router.replace({ query });
     await nextTick();
     void onPlay();
   }
