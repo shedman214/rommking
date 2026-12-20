@@ -21,7 +21,7 @@ import {
   watch,
 } from "vue";
 import { useI18n } from "vue-i18n";
-import { onBeforeRouteLeave, useRoute } from "vue-router";
+import { onBeforeRouteLeave, useRoute, useRouter } from "vue-router";
 import type {
   FirmwareSchema,
   SaveSchema,
@@ -160,6 +160,7 @@ const rom = ref<DetailedRom | null>(null);
 const firmwareOptions = ref<FirmwareSchema[]>([]);
 const resume = ref<ResumeSelection>({ save: null, state: null });
 const route = useRoute();
+const router = useRouter();
 const bootSnapshot = ref<SnapshotSchema | null>(null);
 
 const { romId, heroRom, title, platformLabel } = usePlayerHero(rom);
