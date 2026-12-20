@@ -407,7 +407,11 @@ export function useGameActions(
     return slug ? playerPath(rom.id, slug) : null;
   }
 
-  async function resumeInBrowser() {
+  async function resumePlaying() {
+    if (canPlayStream.value) {
+      await play("stream");
+      return;
+    }
     const rom = getRom();
     if (!rom || !canPlayEJS.value || !(await confirmLaunch())) return;
     await router.push({
@@ -687,8 +691,8 @@ export function useGameActions(
     needsLaunchConfirm,
     play,
     playPath,
-    canResumeInBrowser: canPlayEJS,
-    resumeInBrowser,
+    canResumePlaying: computed(() => canPlayStream.value || canPlayEJS.value),
+    resumePlaying,
     goToPlatform,
     platformPath,
     download,
