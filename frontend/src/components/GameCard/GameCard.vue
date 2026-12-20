@@ -483,11 +483,15 @@ function onCardKeydown(e: KeyboardEvent) {
         <div class="r-gc__overlay">
           <div class="r-gc__overlay-center">
             <RButton
-              v-if="offerResume && actions?.canResumeInBrowser.value"
+              v-if="offerResume && actions?.canResumePlaying.value"
               prepend-icon="mdi-play"
               :title="rom.fs_name_no_ext || rom.fs_name"
-              :aria-label="`${t('play.resume')} · ${t('play.play-in-browser')}`"
-              @click.stop.prevent="actions.resumeInBrowser()"
+              :aria-label="`${t('play.resume')} · ${
+                actions.canPlayStream.value
+                  ? actions.streamActionLabel.value
+                  : t('play.play-in-browser')
+              }`"
+              @click.stop.prevent="actions.resumePlaying()"
             >
               {{ t("play.resume") }}
             </RButton>
