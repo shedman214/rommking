@@ -482,18 +482,15 @@ function onCardKeydown(e: KeyboardEvent) {
         <!-- Hover overlay: action buttons are the shared GameActionButton. -->
         <div class="r-gc__overlay">
           <div class="r-gc__overlay-center">
-            <RTooltip
+            <RButton
               v-if="offerResume && actions?.canResumeInBrowser.value"
-              :text="rom.fs_name_no_ext || rom.fs_name"
+              prepend-icon="mdi-play"
+              :title="rom.fs_name_no_ext || rom.fs_name"
+              :aria-label="`${t('play.resume')} · ${t('play.play-in-browser')}`"
+              @click.stop.prevent="actions.resumeInBrowser()"
             >
-              <RButton
-                prepend-icon="mdi-play"
-                :aria-label="`${t('play.resume')} · ${t('play.play-in-browser')}`"
-                @click.stop.prevent="actions.resumeInBrowser()"
-              >
-                {{ t("play.resume") }}
-              </RButton>
-            </RTooltip>
+              {{ t("play.resume") }}
+            </RButton>
             <GameActionButton
               v-else-if="
                 actions?.canPlayLocally.value || actions?.canPlayStream.value
