@@ -4,7 +4,7 @@
   "count": "{n} juego | {n} juegos",
   "load-more": "Mostrar más ({n} restantes)",
   "manage": "Gestionar en Administración de biblioteca",
-  "nav": "Faltantes",
+  "nav": "Archivos faltantes",
   "none": "No falta nada",
   "none-hint": "Todos los juegos de la biblioteca tienen sus archivos.",
   "platform": "Plataforma",
@@ -19,5 +19,5 @@
   "requested-one": "Solicitado {title}",
   "search": "Buscar juegos faltantes",
   "subtitle": "Juegos de la biblioteca cuyos archivos ya no están en el disco. Al solicitar uno, se vuelve a buscar.",
-  "title": "Juegos faltantes"
+  "title": "Archivos faltantes"
 }

@@ -4,7 +4,7 @@
   "count": "{n} játék | {n} játék",
   "load-more": "Továbbiak megjelenítése ({n} hátra)",
   "manage": "Kezelés a Könyvtárkezelésben",
-  "nav": "Hiányzók",
+  "nav": "Hiányzó fájlok",
   "none": "Nincs hiányzó elem",
   "none-hint": "A könyvtár minden játékának megvannak a fájljai.",
   "platform": "Platform",
@@ -19,5 +19,5 @@
   "requested-one": "Kérve: {title}",
   "search": "Hiányzó játékok keresése",
   "subtitle": "A könyvtárban lévő játékok, amelyek fájljai eltűntek a lemezről. Kérés esetén újra keresésre kerülnek.",
-  "title": "Hiányzó játékok"
+  "title": "Hiányzó fájlok"
 }

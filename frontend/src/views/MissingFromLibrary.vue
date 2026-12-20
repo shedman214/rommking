@@ -282,6 +282,9 @@ const statusIcon: Record<ChecklistStatus, string> = {
         <p class="r-cl__sub">{{ t("checklist.subtitle") }}</p>
       </div>
       <div class="r-cl__head-actions">
+        <RButton :to="{ name: ROUTES.MISSING_GAMES }" variant="outlined" prepend-icon="mdi-file-question-outline">
+          {{ t("missingGames.nav") }}
+        </RButton>
         <RButton v-if="canRequest" variant="outlined" prepend-icon="mdi-gift-outline" @click="openRequest()">
           {{ t("checklist.request-title") }}
         </RButton>

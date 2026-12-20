@@ -4,7 +4,7 @@
   "count": "{n} gra | {n} gry/gier",
   "load-more": "Pokaż więcej (pozostało {n})",
   "manage": "Zarządzaj w zarządzaniu biblioteką",
-  "nav": "Brakujące",
+  "nav": "Brakujące pliki",
   "none": "Brak brakujących gier",
   "none-hint": "Wszystkie gry w bibliotece mają swoje pliki.",
   "platform": "Platforma",
@@ -19,5 +19,5 @@
   "requested-one": "Zażądano {title}",
   "search": "Szukaj brakujących gier",
   "subtitle": "Gry z biblioteki, których pliki zniknęły z dysku. Po wysłaniu żądania gra zostanie ponownie wyszukana.",
-  "title": "Brakujące gry"
+  "title": "Brakujące pliki"
 }

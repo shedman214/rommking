@@ -4,7 +4,7 @@
   "count": "{n} gioco | {n} giochi",
   "load-more": "Mostra altri ({n} rimanenti)",
   "manage": "Gestisci in Gestione libreria",
-  "nav": "Mancanti",
+  "nav": "File mancanti",
   "none": "Nessun gioco mancante",
   "none-hint": "Ogni gioco della libreria ha i suoi file.",
   "platform": "Piattaforma",
@@ -19,5 +19,5 @@
   "requested-one": "Richiesto {title}",
   "search": "Cerca giochi mancanti",
   "subtitle": "Giochi della libreria i cui file non sono più presenti sul disco. Richiedine uno e verrà cercato di nuovo.",
-  "title": "Giochi mancanti"
+  "title": "File mancanti"
 }

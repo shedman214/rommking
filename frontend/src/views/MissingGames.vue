@@ -1,10 +1,5 @@
 <script setup lang="ts">
-// MissingGames (rommking): games in the library whose files are gone from
-// disk, for everyone — the top nav's "Missing" destination. Each game can be
-// requested (ROMarr looks for it again); admins also get a link to Library
-// management to clean entries up. Same data as Library management › Missing
-// games (`/api/roms?missing=true`), read-only here. Phone-first list.
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onMounted, onScopeDispose, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useCan } from "@/composables/useCan";
 import { useConfirm } from "@/composables/useConfirm";
@@ -15,6 +10,7 @@ import { ROUTES } from "@/plugins/router";
 import api from "@/services/api";
 import gameRequestsApi from "@/services/api/gameRequests";
 import storePlatforms from "@/stores/platforms";
+import storeScanning from "@/stores/scanning";
 import { toError } from "@/utils/toError";
 
 interface MissingRom {
@@ -33,10 +29,11 @@ usePageTitle(() => t("missingGames.title"));
 const snackbar = useSnackbar();
 const confirm = useConfirm();
 const platforms = storePlatforms();
+const scan = storeScanning();
 const canManage = useCan("rom.delete");
 
 const items = ref<MissingRom[]>([]);
-const total = ref(0);
+const total = ref<number | null>(null);
 const loading = ref(false);
 const platformId = ref<number | 0>(0);
 const query = ref("");
@@ -70,10 +67,17 @@ const platformOptions = computed(() =>
     .sort((a, b) => (a.display_name || a.name).localeCompare(b.display_name || b.name)),
 );
 
+let pending: AbortController | undefined;
+
 async function load(reset = true) {
+  if (scan.scanning) return;
+  pending?.abort();
+  const request = new AbortController();
+  pending = request;
   loading.value = true;
   try {
     const { data } = await api.get<{ items: MissingRom[]; total: number }>("/roms", {
+      signal: request.signal,
       params: {
         missing: true,
         limit: PAGE,
@@ -85,20 +89,33 @@ async function load(reset = true) {
         ...(query.value.trim() ? { search_term: query.value.trim() } : {}),
       },
     });
+    if (request.signal.aborted) return;
     items.value = reset ? data.items : [...items.value, ...data.items];
     total.value = data.total;
   } catch (e) {
-    snackbar.error(toError(e).message);
+    if (!request.signal.aborted) snackbar.error(toError(e).message);
   } finally {
-    loading.value = false;
+    if (pending === request) loading.value = false;
   }
 }
 
 let searchTimer: ReturnType<typeof setTimeout> | null = null;
+watch(() => scan.scanning, (scanning) => {
+  if (scanning) {
+    pending?.abort();
+  } else {
+    void load();
+  }
+});
 watch(platformId, () => void load(true));
 watch(query, () => {
   if (searchTimer) clearTimeout(searchTimer);
   searchTimer = setTimeout(() => void load(true), 350);
+});
+
+onScopeDispose(() => {
+  pending?.abort();
+  if (searchTimer) clearTimeout(searchTimer);
 });
 
 onMounted(() => {
@@ -168,7 +185,7 @@ async function requestAllShown() {
     </header>
 
     <div class="r-mg__toolbar">
-      <select v-model.number="platformId" class="r-mg__select" :aria-label="t('missingGames.platform')">
+      <select v-model.number="platformId" :disabled="scan.scanning" class="r-mg__select" :aria-label="t('missingGames.platform')">
         <option :value="0">{{ t("missingGames.all-platforms") }}</option>
         <option v-for="p in platformOptions" :key="p.id" :value="p.id">
           {{ p.display_name || p.name }}
@@ -176,14 +193,16 @@ async function requestAllShown() {
       </select>
       <input
         v-model="query"
+        :disabled="scan.scanning"
         type="search"
         class="r-mg__search"
         :placeholder="t('missingGames.search')"
         :aria-label="t('missingGames.search')"
       />
-      <span class="r-mg__count">{{ t("missingGames.count", { n: total }, total) }}</span>
+      <span v-if="total !== null" class="r-mg__count">{{ t("missingGames.count", { n: total }, total) }}</span>
+      <span v-if="scan.scanning" role="status">{{ t("scan.scan-in-progress") }}</span>
       <RButton
-        v-if="canRequest && unrequested.length"
+        v-if="!scan.scanning && canRequest && unrequested.length"
         variant="outlined"
         prepend-icon="mdi-gift-outline"
         :loading="bulkBusy"
@@ -195,13 +214,13 @@ async function requestAllShown() {
 
     <div v-if="loading && !items.length" class="r-mg__loading"><RSpinner /></div>
     <REmptyState
-      v-else-if="!items.length"
+      v-else-if="!items.length && !scan.scanning && total === 0"
       icon="mdi-check-all"
       :title="t('missingGames.none')"
       :hint="t('missingGames.none-hint')"
     />
 
-    <ul v-else class="r-mg__list">
+    <ul v-else-if="items.length" class="r-mg__list">
       <li v-for="r in items" :key="r.id" class="r-mg__row">
         <RouterLink :to="{ name: ROUTES.ROM, params: { rom: r.id } }" class="r-mg__game">
           <img v-if="r.path_cover_small" :src="r.path_cover_small" alt="" loading="lazy" class="r-mg__cover" />
@@ -217,7 +236,7 @@ async function requestAllShown() {
           class="r-mg__req"
           size="small"
           :variant="requested.has(r.id) ? 'text' : 'outlined'"
-          :disabled="requested.has(r.id) || bulkBusy"
+          :disabled="scan.scanning || requested.has(r.id) || bulkBusy"
           :loading="requesting.has(r.id)"
           :prepend-icon="requested.has(r.id) ? 'mdi-check' : 'mdi-gift-outline'"
           @click="request(r)"
@@ -227,7 +246,7 @@ async function requestAllShown() {
       </li>
     </ul>
 
-    <div v-if="items.length < total" class="r-mg__more">
+    <div v-if="!scan.scanning && total !== null && items.length < total" class="r-mg__more">
       <RButton variant="outlined" :loading="loading" @click="load(false)">
         {{ t("missingGames.load-more", { n: total - items.length }) }}
       </RButton>
