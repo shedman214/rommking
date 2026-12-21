@@ -1473,8 +1473,16 @@ watch(
   [autosaveOnExit, autosaveMinutes, playerState],
   () => {
     stopAutosaveTimer();
-    const minutes = Math.min(120, Math.max(0, Math.round(Number(autosaveMinutes.value) || 0)));
-    if (autosaveOnExit.value && minutes > 0 && playerState.value === "playing" && !isJoining) {
+    const minutes = Math.min(
+      120,
+      Math.max(0, Math.round(Number(autosaveMinutes.value) || 0)),
+    );
+    if (
+      autosaveOnExit.value &&
+      minutes > 0 &&
+      playerState.value === "playing" &&
+      !isJoining
+    ) {
       autosaveTimer = window.setInterval(
         () => void runTimedAutosave(),
         minutes * 60_000,
@@ -2573,7 +2581,9 @@ onBeforeUnmount(() => {
                   aria-label="Autosave interval in minutes"
                 />
                 minutes
-                <span class="r-stream__setup-hint">(0 = only when you exit)</span>
+                <span class="r-stream__setup-hint"
+                  >(0 = only when you exit)</span
+                >
               </label>
             </div>
             <!-- Fixed for the session: the backend reads it at claim time. -->
@@ -2826,7 +2836,11 @@ onBeforeUnmount(() => {
             Keep playing
           </RButton>
           <RButton variant="text" @click="exitWithoutSlot">
-            {{ autosaveOnExit ? "Exit (Autosave only)" : "Exit without saving a state" }}
+            {{
+              autosaveOnExit
+                ? "Exit (Autosave only)"
+                : "Exit without saving a state"
+            }}
           </RButton>
         </div>
       </template>

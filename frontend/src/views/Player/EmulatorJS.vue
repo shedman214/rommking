@@ -75,9 +75,11 @@ import {
 } from "@/lib";
 import firmwareApi from "@/services/api/firmware";
 import romApi from "@/services/api/rom";
-import saveApi from "@/services/api/save";
+import saveApi, {
+  AUTOSAVE_SLOT,
+  SAVE_SLOT_MAX_LENGTH,
+} from "@/services/api/save";
 import stateApi from "@/services/api/state";
-import { AUTOSAVE_SLOT, SAVE_SLOT_MAX_LENGTH } from "@/services/api/save";
 import storeAuth from "@/stores/auth";
 import storeConfig from "@/stores/config";
 import storeHeartbeat from "@/stores/heartbeat";

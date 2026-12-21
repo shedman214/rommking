@@ -49,7 +49,8 @@ const matchLabel = (m: string) =>
 
 function start() {
   // Suggest a copy linked to RetroAchievements first.
-  keepId.value = (dupes.value.find((d) => d.ra_id) ?? dupes.value[0])?.rom_id ?? null;
+  keepId.value =
+    (dupes.value.find((d) => d.ra_id) ?? dupes.value[0])?.rom_id ?? null;
   deleteFile.value = false;
   open.value = true;
 }
@@ -126,18 +127,16 @@ async function merge() {
         <p class="r-dupe__p">
           {{ t("rom.duplicate-merge-intro", { name: fsName }) }}
         </p>
-        <label
-          v-for="d in dupes"
-          :key="d.rom_id"
-          class="r-dupe__choice"
-        >
+        <label v-for="d in dupes" :key="d.rom_id" class="r-dupe__choice">
           <input v-model="keepId" type="radio" :value="d.rom_id" />
           <span>
             {{ t("rom.duplicate-keep", { name: d.fs_name }) }}
             <span v-if="d.ra_id" class="r-dupe__ra">🏆 RetroAchievements</span>
           </span>
         </label>
-        <p class="r-dupe__p r-dupe__ra-note">{{ t("settings.duplicates-ra-note") }}</p>
+        <p class="r-dupe__p r-dupe__ra-note">
+          {{ t("settings.duplicates-ra-note") }}
+        </p>
         <RCheckbox
           v-model="deleteFile"
           class="r-dupe__check"

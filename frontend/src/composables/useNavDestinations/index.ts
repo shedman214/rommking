@@ -12,7 +12,8 @@ import type { ComputedRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 
-export type NavDestinationId = "home" | "platforms" | "collections" | "search" | "missing";
+export type NavDestinationId =
+  "home" | "platforms" | "collections" | "search" | "missing";
 
 export interface NavDestination {
   id: NavDestinationId;
