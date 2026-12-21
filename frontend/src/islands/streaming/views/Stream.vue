@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { useAutosavePref } from "@/composables/useAutosavePref";
-import { stateSlotNumber } from "@/utils/stateSlotLabel";
 // Stream: v2 player for containerized emulator streaming. A native
 // emulator runs in a separate container with a Selkies WebRTC stream;
 // RomM claims a session through the `/api/streaming` endpoints and
@@ -40,6 +38,7 @@ import AssetStrip, {
 } from "@/components/shared/AssetStrip.vue";
 import GameCover from "@/components/shared/GameCover.vue";
 import { useActivityPresence } from "@/composables/useActivityPresence";
+import { useAutosavePref } from "@/composables/useAutosavePref";
 import { useBackgroundArt } from "@/composables/useBackgroundArt";
 import { useCoverArt } from "@/composables/useCoverArt";
 import { useFullscreenPref } from "@/composables/useFullscreenPref";
@@ -106,6 +105,7 @@ import {
   streamHasPlaylist,
   streamSwapDiscFiles,
 } from "@/utils/playerDisc";
+import { stateSlotNumber } from "@/utils/stateSlotLabel";
 
 type PlayerState = "idle" | "loading" | "playing" | "error" | "exited";
 type ErrorType =
@@ -1312,6 +1312,9 @@ async function handleSaveAndExit(): Promise<void> {
   backToRom();
 }
 
+// rommking: the bar's save button opens the slot picker now; this one-click
+// save stays for the tests that drive it directly.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 async function handleSaveState(): Promise<void> {
   if (!rom.value || playerState.value !== "playing" || isJoining) return;
   if (isSavingState.value) return;
@@ -2569,9 +2572,14 @@ onBeforeUnmount(() => {
                 Off: exiting keeps only your in-game save. On: saves into one
                 Autosave slot (always overwritten) on exit and on a timer.
               </span>
-              <label v-if="autosaveOnExit" class="rk-autosave-minutes">
+              <label
+                v-if="autosaveOnExit"
+                class="rk-autosave-minutes"
+                for="rk-autosave-minutes"
+              >
                 Autosave every
                 <input
+                  id="rk-autosave-minutes"
                   v-model.number="autosaveMinutes"
                   type="number"
                   min="0"
@@ -3356,9 +3364,9 @@ html[data-bp~="sm-and-down"] .r-stream__bar-platform {
 .rk-autosave-minutes input {
   width: 64px;
   padding: 4px 6px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--r-color-border-strong);
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--r-color-surface);
   color: inherit;
   text-align: center;
 }
@@ -3381,18 +3389,18 @@ html[data-bp~="sm-and-down"] .r-stream__bar-platform {
   gap: 12px;
   width: 100%;
   padding: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--r-color-border);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--r-color-surface);
   color: inherit;
   text-align: left;
   cursor: pointer;
 }
 .rk-slots__slot:hover {
-  background: rgba(255, 255, 255, 0.09);
+  background: var(--r-color-surface-hover);
 }
 .rk-slots__slot--confirm {
-  border-color: #f59e0b;
+  border-color: var(--r-color-warning);
 }
 .rk-slots__thumb {
   width: 96px;
@@ -3400,7 +3408,7 @@ html[data-bp~="sm-and-down"] .r-stream__bar-platform {
   flex: none;
   border-radius: 6px;
   object-fit: contain;
-  background: #000;
+  background: var(--r-color-canvas-bg-deep);
 }
 .rk-slots__thumb--empty {
   display: flex;
@@ -3418,7 +3426,7 @@ html[data-bp~="sm-and-down"] .r-stream__bar-platform {
   font-size: 0.85em;
 }
 .rk-slots__warn {
-  color: #f59e0b;
+  color: var(--r-color-warning);
   font-size: 0.85em;
 }
 </style>

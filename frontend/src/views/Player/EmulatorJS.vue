@@ -86,7 +86,6 @@ import storeHeartbeat from "@/stores/heartbeat";
 import { useNativeStore } from "@/stores/native";
 import type { DetailedRom } from "@/stores/roms";
 import type { Events } from "@/types/emitter";
-import { errorMessage } from "@/utils/errorMessage";
 import {
   areThreadsRequiredForEJSCore,
   formatRelativeDate,
@@ -98,6 +97,7 @@ import {
   newest,
   type AssetType,
 } from "@/utils/assets";
+import { errorMessage } from "@/utils/errorMessage";
 import { joinNames } from "@/utils/lists";
 import {
   resolveBezelHost,
