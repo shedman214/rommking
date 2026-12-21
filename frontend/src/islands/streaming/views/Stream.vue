@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useAutosavePref } from "@/composables/useAutosavePref";
-import { stateSlotLabel, stateSlotNumber } from "@/utils/stateSlotLabel";
+import { stateSlotNumber } from "@/utils/stateSlotLabel";
 // Stream: v2 player for containerized emulator streaming. A native
 // emulator runs in a separate container with a Selkies WebRTC stream;
 // RomM claims a session through the `/api/streaming` endpoints and
@@ -500,12 +500,13 @@ watch(
     }
     if (!statePreselected.value && native.length > 0) {
       statePreselected.value = true;
-      // rommking: resume from the Autosave by default; the player can still
-      // pick any slot. Falls back to the newest state when there is none.
+      // rommking: resume from the most recently saved state (Autosave or any
+      // slot, whichever is newest); the player can still pick another one.
       if (!selectedState.value) {
-        selectedState.value =
-          native.find((st) => stateSlotLabel(st.file_name) === "Autosave") ??
-          native[0]!;
+        const time = (st: UserStateSchema) => Date.parse(st.updated_at) || 0;
+        selectedState.value = native.reduce((newest, st) =>
+          time(st) > time(newest) ? st : newest,
+        );
       }
     }
   },

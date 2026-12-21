@@ -1706,6 +1706,29 @@ describe("Stream state picker", () => {
     expect(selectedStateId(wrapper)).toBe(5);
   });
 
+  it("preselects the most recently saved state, even over an older Autosave", async () => {
+    const wrapper = await launch({
+      picker: false,
+      states: [
+        stateFixture({
+          id: 11,
+          emulator: "retroarch",
+          file_name: "AshGray [autosave].state",
+          updated_at: "2026-12-21T07:26:11Z",
+        }),
+        stateFixture({
+          id: 12,
+          emulator: "retroarch",
+          file_name: "AshGray [slot 1].state",
+          updated_at: "2026-12-21T08:38:57Z",
+        }),
+      ],
+      picks: { native: [11, 12], pickable: [11, 12] },
+    });
+
+    expect(selectedStateId(wrapper)).toBe(12);
+  });
+
   it("offers nothing when the backend can't say", async () => {
     const wrapper = await launch({
       picker: false,
