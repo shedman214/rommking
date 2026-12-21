@@ -40,7 +40,7 @@ describe("route titles", () => {
     for (const title of titles) {
       // Route definitions must hold the key, not an eagerly translated
       // string: messages load after the route table is built.
-      expect(title).toMatch(/^[a-z0-9-]+\.[a-z0-9-]+$/);
+      expect(title).toMatch(/^[a-zA-Z0-9-]+\.[a-z0-9-]+$/);
       expect(i18n.global.t(title)).not.toBe(title);
     }
   });

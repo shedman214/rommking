@@ -76,7 +76,7 @@ describe("saveAndExit", () => {
 
     expect(post).toHaveBeenCalledWith(
       "/streaming/sessions/ps2/save-and-exit",
-      { slot: 0, wait: true },
+      { slot: 0, wait: true, autosave: false },
       {
         params: {
           container: "WEBSTATION-DEV",

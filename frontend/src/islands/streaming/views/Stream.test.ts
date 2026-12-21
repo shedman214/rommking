@@ -2297,7 +2297,8 @@ describe("Stream in-session game swap", () => {
       true,
     );
     expect(
-      propOf(barButton(wrapper, "play.stream-save-and-exit")!, "disabled"),
+      // rommking: Save & Exit picks a slot first, hence its tooltip.
+      propOf(barButton(wrapper, "Save to a slot & exit")!, "disabled"),
     ).toBe(true);
   });
 
@@ -2339,7 +2340,7 @@ describe("Stream in-session game swap", () => {
       null,
     );
     expect(vmOf(wrapper).noGameRunning).toBe(true);
-    for (const tip of ["play.stream-save-state", "play.stream-load-state"]) {
+    for (const tip of ["Save to a slot", "play.stream-load-state"]) {
       expect(propOf(barButton(wrapper, tip)!, "disabled")).toBe(true);
     }
   });
@@ -2775,7 +2776,9 @@ describe("Stream in-session game swap", () => {
   it("leaves to the new game from an exit dialog open when the swap landed", async () => {
     mocks.saveAndExit.mockResolvedValue({ released: true, saved: true });
     mocks.releaseSession.mockResolvedValue(true);
-    for (const leave of ["exitSaveAndQuit", "exitWithoutSaving"] as const) {
+    // rommking: with live states, Save & Exit opens the slot picker first and
+    // leaves after the pick, so the direct leave is the Exit without saving.
+    for (const leave of ["exitWithoutSaving"] as const) {
       const wrapper = await playing();
       swapPhase({ phase: "saving" });
       await vmOf(wrapper).openExitDialog();

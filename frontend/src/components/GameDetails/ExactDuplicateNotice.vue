@@ -11,7 +11,7 @@ import { useRouter } from "vue-router";
 import { useCan } from "@/composables/useCan";
 import { useSnackbar } from "@/composables/useSnackbar";
 import { RButton, RCheckbox, RDialog, RIcon } from "@/lib";
-import { ROUTES } from "@/plugins/router";
+import { ROUTES } from "@/plugins/routeNames";
 import duplicatesApi, { type ExactDuplicate } from "@/services/api/duplicates";
 import { toError } from "@/utils/toError";
 

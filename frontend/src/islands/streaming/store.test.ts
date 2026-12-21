@@ -190,6 +190,7 @@ describe("save-and-exit", () => {
       false,
       "ps2-1",
       "2026-01-01T00:00:00Z",
+      undefined,
     );
   });
 

@@ -40,7 +40,7 @@ const NAV_META: Record<NavDestinationId, { labelKey: string; icon: string }> = {
   // keeps the icon stable across every generic "Collections" surface.
   collections: { labelKey: "common.collections", icon: "mdi-bookmark-outline" },
   search: { labelKey: "common.search", icon: "mdi-magnify" },
-  missing: { labelKey: "missingGames.nav", icon: "mdi-file-question-outline" },
+  missing: { labelKey: "missingGames.nav", icon: "mdi-file-question" },
 };
 
 /** Filled glyphs the bottom tab bar uses, as Apple's tab bar guidance prefers. */
