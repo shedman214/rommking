@@ -79,6 +79,7 @@ interface Props {
    *  shape at that tier's footprint. */
   size?: "xs" | "sm" | "md" | "lg" | "xl";
   focused?: boolean;
+  offerResume?: boolean;
   webp?: boolean;
   showPlatformIcon?: boolean;
   /** Passive mode: root is `<article role="button">` instead of a
@@ -481,8 +482,23 @@ function onCardKeydown(e: KeyboardEvent) {
         <!-- Hover overlay: action buttons are the shared GameActionButton. -->
         <div class="r-gc__overlay">
           <div class="r-gc__overlay-center">
+            <RButton
+              v-if="offerResume && actions?.canResumePlaying.value"
+              prepend-icon="mdi-play"
+              :title="rom.fs_name_no_ext || rom.fs_name"
+              :aria-label="`${t('play.resume')} · ${
+                actions.canPlayStream.value
+                  ? actions.streamActionLabel.value
+                  : t('play.play-in-browser')
+              }`"
+              @click.stop.prevent="actions.resumePlaying()"
+            >
+              {{ t("play.resume") }}
+            </RButton>
             <GameActionButton
-              v-if="actions?.canPlayLocally.value || actions?.canPlayStream.value"
+              v-else-if="
+                actions?.canPlayLocally.value || actions?.canPlayStream.value
+              "
               :rom="rom"
               action="play"
               variant="emphasized"

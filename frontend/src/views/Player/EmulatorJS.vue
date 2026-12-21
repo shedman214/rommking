@@ -21,7 +21,7 @@ import {
   watch,
 } from "vue";
 import { useI18n } from "vue-i18n";
-import { onBeforeRouteLeave, useRoute } from "vue-router";
+import { onBeforeRouteLeave, useRoute, useRouter } from "vue-router";
 import type {
   FirmwareSchema,
   SaveSchema,
@@ -75,22 +75,29 @@ import {
 } from "@/lib";
 import firmwareApi from "@/services/api/firmware";
 import romApi from "@/services/api/rom";
-import saveApi from "@/services/api/save";
+import saveApi, {
+  AUTOSAVE_SLOT,
+  SAVE_SLOT_MAX_LENGTH,
+} from "@/services/api/save";
 import stateApi from "@/services/api/state";
-import { AUTOSAVE_SLOT, SAVE_SLOT_MAX_LENGTH } from "@/services/api/save";
 import storeAuth from "@/stores/auth";
 import storeConfig from "@/stores/config";
 import storeHeartbeat from "@/stores/heartbeat";
 import { useNativeStore } from "@/stores/native";
 import type { DetailedRom } from "@/stores/roms";
 import type { Events } from "@/types/emitter";
-import { errorMessage } from "@/utils/errorMessage";
 import {
   areThreadsRequiredForEJSCore,
   formatRelativeDate,
   getSupportedEJSCores,
 } from "@/utils";
-import { emulatorKey, isCoreCompatible, type AssetType } from "@/utils/assets";
+import {
+  emulatorKey,
+  isCoreCompatible,
+  newest,
+  type AssetType,
+} from "@/utils/assets";
+import { errorMessage } from "@/utils/errorMessage";
 import { joinNames } from "@/utils/lists";
 import {
   resolveBezelHost,
@@ -160,6 +167,7 @@ const rom = ref<DetailedRom | null>(null);
 const firmwareOptions = ref<FirmwareSchema[]>([]);
 const resume = ref<ResumeSelection>({ save: null, state: null });
 const route = useRoute();
+const router = useRouter();
 const bootSnapshot = ref<SnapshotSchema | null>(null);
 
 const { romId, heroRom, title, platformLabel } = usePlayerHero(rom);
@@ -771,6 +779,42 @@ onMounted(async () => {
   const snapshotId = queryId(route.query.snapshot);
   if (snapshotId != null) {
     await bootFromSnapshot(snapshotId, queryId(route.query.state));
+    return;
+  }
+
+  if (route.query.resume !== "1") return;
+
+  const query = { ...route.query };
+  delete query.resume;
+  await router.replace({ query });
+
+  const state = newest(
+    rom.value.user_states.filter((entry) =>
+      supportedCores.value.some((core) => isCoreCompatible(entry, core)),
+    ),
+  );
+  if (
+    state &&
+    (!resume.value.save || state.updated_at >= resume.value.save.updated_at)
+  ) {
+    const core = [selectedCore.value, ...supportedCores.value].find(
+      (candidate) => candidate && isCoreCompatible(state, candidate),
+    );
+    if (core) {
+      selectedCore.value = core;
+      await nextTick();
+      selectState(state);
+    }
+  }
+
+  if (
+    selectedCore.value &&
+    bootableRomFiles.value.length === 1 &&
+    (resume.value.save || resume.value.state) &&
+    !newerAsset.value
+  ) {
+    await nextTick();
+    void onPlay();
   }
 });
 

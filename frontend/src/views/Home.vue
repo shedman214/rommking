@@ -491,6 +491,7 @@ function collectionCovers(c: {
               :webp="supportsWebp"
               :cover-src="rom.screenshot_path"
               cover-pip
+              offer-resume
             />
           </template>
         </CardRow>

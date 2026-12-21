@@ -166,8 +166,9 @@ describe("GameActionsList: playing", () => {
   it("offers each way to play the caller is allowed", () => {
     const wrapper = mountList({ canPlayLocally: true, canPlayStream: true });
     const shown = labels(wrapper);
-    expect(shown).toContain("rom.play");
-    expect(shown).toContain("rom.stream");
+    // rommking: one Play entry; it streams when the platform can.
+    expect(shown.filter((l) => l === "rom.play")).toHaveLength(1);
+    expect(shown).not.toContain("rom.stream");
   });
 
   it("renders the stream label the composable resolved", () => {
@@ -177,8 +178,9 @@ describe("GameActionsList: playing", () => {
       "rom.stream-on",
     );
     const shown = labels(wrapper);
-    expect(shown).toContain("rom.stream-on");
-    expect(shown).not.toContain("rom.play");
+    // rommking: the single Play entry covers stream-only games too.
+    expect(shown).toContain("rom.play");
+    expect(shown).not.toContain("rom.stream-on");
   });
 
   it("offers neither when the ROM cannot be played", () => {

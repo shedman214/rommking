@@ -1706,6 +1706,29 @@ describe("Stream state picker", () => {
     expect(selectedStateId(wrapper)).toBe(5);
   });
 
+  it("preselects the most recently saved state, even over an older Autosave", async () => {
+    const wrapper = await launch({
+      picker: false,
+      states: [
+        stateFixture({
+          id: 11,
+          emulator: "retroarch",
+          file_name: "AshGray [autosave].state",
+          updated_at: "2026-12-21T07:26:11Z",
+        }),
+        stateFixture({
+          id: 12,
+          emulator: "retroarch",
+          file_name: "AshGray [slot 1].state",
+          updated_at: "2026-12-21T08:38:57Z",
+        }),
+      ],
+      picks: { native: [11, 12], pickable: [11, 12] },
+    });
+
+    expect(selectedStateId(wrapper)).toBe(12);
+  });
+
   it("offers nothing when the backend can't say", async () => {
     const wrapper = await launch({
       picker: false,
@@ -2274,7 +2297,8 @@ describe("Stream in-session game swap", () => {
       true,
     );
     expect(
-      propOf(barButton(wrapper, "play.stream-save-and-exit")!, "disabled"),
+      // rommking: Save & Exit picks a slot first, hence its tooltip.
+      propOf(barButton(wrapper, "Save to a slot & exit")!, "disabled"),
     ).toBe(true);
   });
 
@@ -2316,7 +2340,7 @@ describe("Stream in-session game swap", () => {
       null,
     );
     expect(vmOf(wrapper).noGameRunning).toBe(true);
-    for (const tip of ["play.stream-save-state", "play.stream-load-state"]) {
+    for (const tip of ["Save to a slot", "play.stream-load-state"]) {
       expect(propOf(barButton(wrapper, tip)!, "disabled")).toBe(true);
     }
   });
@@ -2752,7 +2776,9 @@ describe("Stream in-session game swap", () => {
   it("leaves to the new game from an exit dialog open when the swap landed", async () => {
     mocks.saveAndExit.mockResolvedValue({ released: true, saved: true });
     mocks.releaseSession.mockResolvedValue(true);
-    for (const leave of ["exitSaveAndQuit", "exitWithoutSaving"] as const) {
+    // rommking: with live states, Save & Exit opens the slot picker first and
+    // leaves after the pick, so the direct leave is the Exit without saving.
+    for (const leave of ["exitWithoutSaving"] as const) {
       const wrapper = await playing();
       swapPhase({ phase: "saving" });
       await vmOf(wrapper).openExitDialog();

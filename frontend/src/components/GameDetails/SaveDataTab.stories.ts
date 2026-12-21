@@ -9,7 +9,7 @@ import {
   mixedCommunityStates,
   storyDetailedRom,
 } from "@/utils/saveStates.fixtures";
-import { downloadButtons, pickSaveDataSubtab } from "@/utils/saveStates.plays";
+import { downloadButtons } from "@/utils/saveStates.plays";
 import { CONTRAST_TODO_PARAMETERS } from "@/utils/storyA11y";
 import { userFixture } from "@/utils/user.fixtures";
 import SaveDataTab from "./SaveDataTab.vue";
@@ -27,18 +27,15 @@ const mine = <T extends { user_id: number }>(xs: T[]) =>
 const theirs = <T extends { user_id: number }>(xs: T[]) =>
   xs.filter((x) => x.user_id !== MY_USER_ID);
 
-const MINE_HEADING: Record<Subtab, string> = {
-  saves: "My saves",
-  states: "My states",
-};
+// rommking: Saves and States are one view (save slots + autosave first,
+// then the in-game save), so both subtab links land on the same headings.
+const MINE_HEADINGS = ["Save slots & autosave", "In-game save"];
 
-// Both panels stay mounted behind v-show, so only the role query, which skips
-// hidden nodes, tells which subtab is on screen.
-async function waitForSubtab(root: HTMLElement, subtab: Subtab) {
+async function waitForSubtab(root: HTMLElement, _subtab: Subtab) {
   await waitFor(async () => {
-    await expect(
-      within(root).getByRole("heading", { name: MINE_HEADING[subtab] }),
-    ).toBeTruthy();
+    for (const name of MINE_HEADINGS) {
+      await expect(within(root).getByRole("heading", { name })).toBeTruthy();
+    }
   });
 }
 
@@ -89,15 +86,12 @@ export const SavesFull: Story = {
   name: "Saves · mine + community",
   play: async ({ canvasElement, step }) => {
     const ui = within(canvasElement);
-    await step("saves subtab shows mine and community sections", async () => {
+    await step("one view shows mine and community sections", async () => {
       await waitForSubtab(canvasElement, "saves");
-      await expect(ui.getByRole("heading", { name: "Community" })).toBeTruthy();
+      await expect(
+        ui.getAllByRole("heading", { name: "Community" }).length,
+      ).toBeGreaterThan(0);
       await expect(downloadButtons(canvasElement).length).toBeGreaterThan(0);
-    });
-    await step("switching to states subtab", async () => {
-      await pickSaveDataSubtab(canvasElement, /^States/i);
-      await waitForSubtab(canvasElement, "states");
-      await expect(ui.queryByRole("heading", { name: "My saves" })).toBeNull();
     });
   },
 };

@@ -407,6 +407,19 @@ export function useGameActions(
     return slug ? playerPath(rom.id, slug) : null;
   }
 
+  async function resumePlaying() {
+    if (canPlayStream.value) {
+      await play("stream");
+      return;
+    }
+    const rom = getRom();
+    if (!rom || !canPlayEJS.value || !(await confirmLaunch())) return;
+    await router.push({
+      path: playerPath(rom.id, "ejs"),
+      query: { resume: "1" },
+    });
+  }
+
   // Joining is its own navigation: the stream view claims a container when it
   // opens normally, so the join intent has to reach it in the URL. Confirming
   // first is what stands in for the start page, which a joiner never sees:
@@ -678,6 +691,8 @@ export function useGameActions(
     needsLaunchConfirm,
     play,
     playPath,
+    canResumePlaying: computed(() => canPlayStream.value || canPlayEJS.value),
+    resumePlaying,
     goToPlatform,
     platformPath,
     download,

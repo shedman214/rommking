@@ -84,7 +84,7 @@ describe("GameActionButton: launch links", () => {
     const wrapper = mountBtn({ link: true });
 
     expect(click(wrapper.get("a").element)).toBe(true);
-    expect(play).toHaveBeenCalledWith("local");
+    expect(play).toHaveBeenCalledWith("auto");
   });
 
   it("leaves a modified click to the browser so the player opens elsewhere", () => {
@@ -107,7 +107,7 @@ describe("GameActionButton: launch links", () => {
 
     expect(wrapper.find("a").exists()).toBe(false);
     click(wrapper.get("button.r-game-btn").element, { ctrlKey: true });
-    expect(play).toHaveBeenCalledWith("local");
+    expect(play).toHaveBeenCalledWith("auto");
   });
 
   it.each([

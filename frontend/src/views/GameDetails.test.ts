@@ -61,7 +61,18 @@ vi.mock("@/islands/streaming/store", () => ({
   useStreamingStore: () => ({ fetchJoinableSessions: vi.fn() }),
 }));
 vi.mock("@/composables/useUISettings", () => ({
-  useUISettings: () => ({ showRecommendations: ref(false) }),
+  // rommking components on this page (backdrop, theme music) read more
+  // settings; any setting not listed here reads as off.
+  useUISettings: () =>
+    new Proxy(
+      { showRecommendations: ref(false), backdropInterval: ref(0) } as Record<
+        string,
+        unknown
+      >,
+      {
+        get: (target, key: string) => (target[key] ??= ref(false)),
+      },
+    ),
 }));
 vi.mock("@/composables/useBackgroundArt", () => ({
   useBackgroundArt: () => vi.fn(),
