@@ -96,3 +96,47 @@ describe("StreamStage controls bar", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 });
+
+describe("StreamStage double Esc", () => {
+  const esc = (init: KeyboardEventInit = {}) =>
+    window.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", ...init }),
+    );
+
+  it("asks to exit on two quick Esc presses, not on one", () => {
+    vi.useFakeTimers();
+    const wrapper = mountStage("http://box:3010/room");
+    esc();
+    expect(wrapper.emitted("exitRequest")).toBeUndefined();
+    vi.advanceTimersByTime(300);
+    esc();
+    expect(wrapper.emitted("exitRequest")).toHaveLength(1);
+    wrapper.unmount();
+    vi.useRealTimers();
+  });
+
+  it("ignores two Esc presses far apart, key repeats and an idle stage", () => {
+    vi.useFakeTimers();
+    const wrapper = mountStage("http://box:3010/room");
+    esc();
+    vi.advanceTimersByTime(2000);
+    esc();
+    esc({ repeat: true });
+    expect(wrapper.emitted("exitRequest")).toBeUndefined();
+    wrapper.unmount();
+
+    const idle = mount(StreamStage, {
+      props: {
+        src: "http://box:3010/room",
+        frameTitle: "Stream",
+        active: false,
+      },
+      global: { stubs: { teleport: true } },
+    });
+    esc();
+    esc();
+    expect(idle.emitted("exitRequest")).toBeUndefined();
+    idle.unmount();
+    vi.useRealTimers();
+  });
+});

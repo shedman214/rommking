@@ -31,6 +31,31 @@ const BAR_REVEAL_BAND_PX = 6;
 // on it can never delay that handling.
 const FRAME_LISTENER_OPTS = { capture: true, passive: true } as const;
 
+const emit = defineEmits<{
+  /** rommking: Esc pressed twice quickly, i.e. "let me out of this game". */
+  exitRequest: [];
+}>();
+
+// rommking: Esc twice opens the exit dialog on desktop. A single Esc still
+// reaches the game (many use it for their own menu). In fullscreen the
+// browser eats the first Esc to leave fullscreen, so that exit counts as the
+// first press.
+const DOUBLE_ESC_MS = 800;
+let lastEscAt = 0;
+function countEsc(): void {
+  const now = Date.now();
+  if (now - lastEscAt <= DOUBLE_ESC_MS) {
+    lastEscAt = 0;
+    emit("exitRequest");
+    return;
+  }
+  lastEscAt = now;
+}
+function handleEscKey(event: KeyboardEvent): void {
+  if (event.key !== "Escape" || event.repeat || !props.active) return;
+  countEsc();
+}
+
 const hotEdgeHeight = `${BAR_REVEAL_BAND_PX}px`;
 
 // The container URL is the broker's own answer, relayed by the backend, so
@@ -212,8 +237,10 @@ function attachIframeListeners(): void {
       FRAME_LISTENER_OPTS,
     );
     win.addEventListener("touchstart", handleTouchStart, FRAME_LISTENER_OPTS);
+    win.addEventListener("keydown", handleEscKey, FRAME_LISTENER_OPTS);
     frameCleanups.push(() => {
       try {
+        win.removeEventListener("keydown", handleEscKey, FRAME_LISTENER_OPTS);
         win.removeEventListener(
           "mousemove",
           handleFrameMouseMove,
@@ -274,6 +301,10 @@ const {
 const resetStageTop = () => {
   stageTop = null;
 };
+useEventListener(window, "keydown", handleEscKey, FRAME_LISTENER_OPTS);
+watch(isFullscreen, (now, before) => {
+  if (before && !now && props.active) countEsc();
+});
 useEventListener(document, "fullscreenchange", resetStageTop);
 useEventListener(window, "resize", resetStageTop);
 useEventListener(window, "message", onFrameAnnounce);
