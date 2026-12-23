@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 
 from decorators.auth import protected_route
 from handler.auth.constants import Scope
-from handler.auth.dependencies import visible_rom_or_404
+from handler.auth.dependencies import visible_platform_or_404, visible_rom_or_404
 from handler.database import db_collection_handler, db_platform_handler, db_rom_handler
 from handler.filesystem.assets_handler import validate_image_upload
 from handler.media import page_art
@@ -22,14 +22,18 @@ from utils.router import APIRouter, RomIdPath
 
 router = APIRouter(tags=["page art"])
 
-IMAGE_FILE = File(description="An image file (PNG, JPEG, WebP or GIF).")
+IMAGE_FILE = File(None, description="An image file (PNG, JPEG, WebP or GIF).")
 MAX_UPLOAD_BYTES = 30 * 1024 * 1024
 
 ROM_LOGO = "custom.png"
 COLLECTION_LOGO = "logo-custom.png"
 
 
-async def _read_image(upload: UploadFile) -> bytes:
+async def _read_image(upload: UploadFile | None) -> bytes:
+    # The file is optional in the signature so the game/platform lookup runs
+    # first: a hidden item answers 404 exactly like a missing one.
+    if upload is None:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Choose an image file")
     validate_image_upload(upload, label="Image")
     data = await upload.read()
     if len(data) > MAX_UPLOAD_BYTES:
@@ -76,7 +80,7 @@ def _process(fn: Callable[..., Any], *args: Any) -> None:
     responses=errors(400, 404, 413),
 )
 async def add_rom_backdrop(
-    request: Request, id: RomIdPath, image: UploadFile = IMAGE_FILE
+    request: Request, id: RomIdPath, image: UploadFile | None = IMAGE_FILE
 ) -> dict[str, str]:
     """Add a backdrop to a game's page. Uploaded backdrops rotate with any fetched one."""
     folder = f"{_rom_folder(request, id)}/fanart"
@@ -111,7 +115,7 @@ async def delete_rom_backdrop(request: Request, id: RomIdPath, file_name: str) -
     responses=errors(400, 404, 413),
 )
 async def set_rom_logo(
-    request: Request, id: RomIdPath, image: UploadFile = IMAGE_FILE
+    request: Request, id: RomIdPath, image: UploadFile | None = IMAGE_FILE
 ) -> None:
     """Set a custom logo for a game's title. It replaces any fetched logo."""
     folder = f"{_rom_folder(request, id)}/logo"
@@ -132,7 +136,7 @@ async def delete_rom_logo(request: Request, id: RomIdPath) -> None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No custom logo")
 
 
-AUDIO_FILE = File(description="An audio file (MP3, OGG, M4A, Opus, FLAC or WAV).")
+AUDIO_FILE = File(None, description="An audio file (MP3, OGG, M4A, Opus, FLAC or WAV).")
 MAX_THEME_BYTES = 40 * 1024 * 1024
 
 
@@ -144,11 +148,14 @@ MAX_THEME_BYTES = 40 * 1024 * 1024
     responses=errors(400, 404, 413),
 )
 async def set_rom_theme(
-    request: Request, id: RomIdPath, audio: UploadFile = AUDIO_FILE
+    request: Request, id: RomIdPath, audio: UploadFile | None = AUDIO_FILE
 ) -> None:
     """Set a game's theme music (like Plex's theme.mp3). It plays before any soundtrack track."""
     import os.path
 
+    folder = f"{_rom_folder(request, id)}/theme"
+    if audio is None:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Choose an audio file")
     ext = os.path.splitext(audio.filename or "")[1].lower()
     if ext not in page_art.THEME_EXTS:
         raise HTTPException(
@@ -160,7 +167,6 @@ async def set_rom_theme(
         raise HTTPException(
             status.HTTP_413_CONTENT_TOO_LARGE, "Theme music is larger than 40 MB"
         )
-    folder = f"{_rom_folder(request, id)}/theme"
     try:
         page_art.save_theme(folder, ext, data)
     except (OSError, ValueError) as exc:
@@ -193,7 +199,7 @@ async def delete_rom_theme(request: Request, id: RomIdPath) -> None:
     responses=errors(400, 404, 413),
 )
 async def add_collection_backdrop(
-    request: Request, id: str, image: UploadFile = IMAGE_FILE
+    request: Request, id: str, image: UploadFile | None = IMAGE_FILE
 ) -> dict[str, str]:
     """Add a backdrop to an auto-generated collection's page."""
     folder = _collection_folder(id)
@@ -228,7 +234,7 @@ async def delete_collection_backdrop(request: Request, id: str, file_name: str) 
     responses=errors(400, 404, 413),
 )
 async def set_collection_logo(
-    request: Request, id: str, image: UploadFile = IMAGE_FILE
+    request: Request, id: str, image: UploadFile | None = IMAGE_FILE
 ) -> None:
     """Set a custom logo for a collection's title."""
     folder = _collection_folder(id)
@@ -253,8 +259,8 @@ async def delete_collection_logo(request: Request, id: str) -> None:
 
 
 class ArtFromUrl(BaseModel):
-    url: str = Field(min_length=8, max_length=2000)
-    kind: Literal["logo", "backdrop", "bezel", "platform_bezel"]
+    url: str = Field(default="", max_length=2000)
+    kind: Literal["logo", "backdrop", "bezel", "platform_bezel"] = "backdrop"
 
 
 async def _download_image(url: str) -> bytes:
@@ -359,10 +365,10 @@ async def add_collection_art_from_url(
 # admin can also set the frame for a whole platform.
 
 
-def _platform_slug_or_404(id: int) -> str:
-    platform = db_platform_handler.get_platform(id)
-    if platform is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Platform not found")
+def _platform_slug_or_404(request: Request, id: int) -> str:
+    platform = visible_platform_or_404(
+        request, db_platform_handler.get_platform(id), id
+    )
     return platform.slug
 
 
@@ -374,7 +380,7 @@ def _platform_slug_or_404(id: int) -> str:
     responses=errors(400, 404, 413),
 )
 async def set_rom_bezel(
-    request: Request, id: RomIdPath, image: UploadFile = IMAGE_FILE
+    request: Request, id: RomIdPath, image: UploadFile | None = IMAGE_FILE
 ) -> None:
     """Set this game's own bezel (a PNG with a transparent window)."""
     rel = page_art.rom_bezel_path(_rom_folder(request, id))
@@ -402,10 +408,10 @@ async def delete_rom_bezel(request: Request, id: RomIdPath) -> None:
     responses=errors(400, 404, 413),
 )
 async def set_platform_bezel(
-    request: Request, id: int, image: UploadFile = IMAGE_FILE
+    request: Request, id: int, image: UploadFile | None = IMAGE_FILE
 ) -> None:
     """Set the frame used for every game on a platform that has no bezel of its own."""
-    rel = page_art.platform_bezel_path(_platform_slug_or_404(id))
+    rel = page_art.platform_bezel_path(_platform_slug_or_404(request, id))
     _process(page_art.save_bezel, rel, await _read_image(image))
 
 
@@ -419,13 +425,13 @@ async def set_platform_bezel(
 async def delete_platform_bezel(request: Request, id: int) -> None:
     """Remove the admin's platform frame; The Bezel Project's frame shows again."""
     if not page_art.delete_bezel(
-        page_art.platform_bezel_path(_platform_slug_or_404(id))
+        page_art.platform_bezel_path(_platform_slug_or_404(request, id))
     ):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No custom platform bezel")
 
 
 class BezelFromUrl(BaseModel):
-    url: str = Field(min_length=8, max_length=2000)
+    url: str = Field(default="", max_length=2000)
     platform: bool = False
 
 
