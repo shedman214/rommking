@@ -447,6 +447,43 @@ def _player_remap(user: User, rom: dict[str, Any]) -> dict[str, str] | None:
     return clean or None
 
 
+def _game_bezel(rom: dict[str, Any]) -> str | None:
+    """rommking: the game's border as base64 PNG (same order as the game page:
+    its own upload, ScreenScraper's, the admin's platform frame, The Bezel
+    Project's platform frame), or None."""
+    import base64
+    import os
+
+    from config import RESOURCES_BASE_PATH
+    from handler.database import db_rom_handler
+
+    rom_id = rom.get("id")
+    db_rom = db_rom_handler.get_rom(rom_id) if rom_id else None
+    if db_rom is None:
+        return None
+    slug = db_rom.platform_slug
+    candidates = [
+        f"roms/{db_rom.platform_id}/{db_rom.id}/bezel/custom.png",
+        (db_rom.ss_metadata or {}).get("bezel_path") or "",
+        f"platform-bezels/{slug}-custom.png",
+        f"platform-bezels/{slug}.png",
+    ]
+    for rel in candidates:
+        if not rel:
+            continue
+        path = os.path.join(RESOURCES_BASE_PATH, rel)
+        try:
+            if os.path.getsize(path) > 12 * 1024 * 1024:
+                continue
+            with open(path, "rb") as fh:
+                data = fh.read()
+        except OSError:
+            continue
+        if data.startswith(b"\x89PNG"):
+            return base64.b64encode(data).decode("ascii")
+    return None
+
+
 def _game_body(
     container: ResolvedContainer,
     *,
@@ -486,6 +523,9 @@ def _game_body(
         # rommking: this player's button layout for RetroArch (per game, else per platform).
         if fresh and (remap := _player_remap(fresh, rom)):
             body["remap"] = remap
+        # rommking: the game's border, drawn as a RetroArch overlay.
+        if emulator == "retroarch" and (bezel := _game_bezel(rom)):
+            body["bezel"] = bezel
     if gui_language:
         # Describes the player, not the rom, so it goes alongside `rom` rather
         # than inside it and is sent for a romless launch too.
