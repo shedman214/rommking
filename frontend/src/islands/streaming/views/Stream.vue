@@ -1356,12 +1356,18 @@ function slotTime(iso: string | null | undefined): string {
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleString();
 }
 
+// rommking: set when a slot save failed, e.g. a ScummVM engine (Backyard
+// Baseball) that can't save from its menu. The picker reopens with a hint so
+// the player can still exit, keeping the game's own in-game saves.
+const slotSaveFailed = ref(false);
+
 async function openSlotPicker(mode: "save" | "exit" = "save"): Promise<void> {
   if (!rom.value || playerState.value !== "playing" || isJoining) return;
   // As for the exit dialog: a dialog opened over a fullscreen stage is hidden.
   await stage.value?.leaveFullscreen();
   slotPickerMode.value = mode;
   slotOverwrite.value = null;
+  slotSaveFailed.value = false;
   slotPickerOpen.value = true;
 }
 
@@ -1429,6 +1435,13 @@ async function saveToSlot(n: number): Promise<void> {
   } catch (err) {
     console.error("[streaming] Could not save to slot:", err);
     snackbar.error(t("play.stream-save-state-failed"), { timeout: 6000 });
+    if (slotPickerMode.value === "exit") {
+      // Don't strand the player in a game they asked to leave: reopen the
+      // picker, whose exit button still keeps the in-game saves.
+      exitLeave = leave;
+      slotSaveFailed.value = true;
+      slotPickerOpen.value = true;
+    }
   } finally {
     isSavingState.value = false;
   }
@@ -2808,6 +2821,10 @@ onBeforeUnmount(() => {
         }}</span>
       </template>
       <template #content>
+        <p v-if="slotSaveFailed" class="rk-slots__warn rk-slots__failed">
+          This game can't save to a slot from the menu. Use the game's own save,
+          then choose Exit below: in-game saves are kept.
+        </p>
         <div class="rk-slots">
           <button
             v-for="slot in slotStates"
@@ -3425,6 +3442,9 @@ html[data-bp~="sm-and-down"] .r-stream__bar-platform {
 .rk-slots__meta {
   opacity: 0.7;
   font-size: 0.85em;
+}
+.rk-slots__failed {
+  margin: 0 0 12px;
 }
 .rk-slots__warn {
   color: var(--r-color-warning);

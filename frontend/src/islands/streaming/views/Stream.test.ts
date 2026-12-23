@@ -694,6 +694,10 @@ type StreamVm = {
   noGameRunning: boolean;
   performSaveAndExit: () => Promise<void>;
   handleSaveState: () => Promise<void>;
+  openSlotPicker: (mode?: "save" | "exit") => Promise<void>;
+  saveToSlot: (n: number) => Promise<void>;
+  slotPickerOpen: boolean;
+  slotSaveFailed: boolean;
   handleLoadState: () => Promise<void>;
   claimedAt: string | null;
   playerState: string;
@@ -1245,6 +1249,25 @@ describe("Stream claim hygiene", () => {
     const claim = [CLAIM.container, CLAIM.claimed_at];
     expect(mocks.saveState.mock.calls[0]?.slice(2)).toEqual(claim);
     expect(mocks.loadState.mock.calls[0]?.slice(2)).toEqual(claim);
+  });
+
+  it("reopens the exit slot picker with a hint when the slot save fails", async () => {
+    // A ScummVM engine like Backyard Baseball can't save from its menu: the
+    // player must still be able to leave, keeping the in-game saves.
+    mocks.saveState.mockRejectedValue(new Error("save state slot 1: failed"));
+    const wrapper = await launch({ picker: false });
+    await vmOf(wrapper).onPlay();
+    await launchReady();
+    const vm = vmOf(wrapper);
+
+    await vm.openSlotPicker("exit");
+    await vm.saveToSlot(1);
+    await flushPromises();
+
+    expect(vm.slotPickerOpen).toBe(true);
+    expect(vm.slotSaveFailed).toBe(true);
+    expect(vm.playerState).toBe("playing");
+    expect(mocks.saveAndExit).not.toHaveBeenCalled();
   });
 
   it("names the claim it releases when the tab closes while loading", async () => {
