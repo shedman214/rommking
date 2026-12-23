@@ -19,6 +19,11 @@ describe("RAWelcome", () => {
     setActivePinia(createPinia());
     localStorage.clear();
     vi.useFakeTimers();
+    // jsdom reports itself as automated; the guide skips automated browsers.
+    Object.defineProperty(navigator, "webdriver", {
+      value: false,
+      configurable: true,
+    });
   });
 
   it("guides a user with no RetroAchievements account", async () => {
