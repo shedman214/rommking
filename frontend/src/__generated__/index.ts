@@ -108,6 +108,8 @@ export type { ConversionTaskStatusResponse } from './models/ConversionTaskStatus
 export type { ConvertoConfig } from './models/ConvertoConfig';
 export type { ConvertoDict } from './models/ConvertoDict';
 export type { ConvertoSettingsPayload } from './models/ConvertoSettingsPayload';
+export type { CopyRequest } from './models/CopyRequest';
+export type { CopyResult } from './models/CopyResult';
 export type { CoverResource } from './models/CoverResource';
 export type { CsdbCredit } from './models/CsdbCredit';
 export type { CustomLimitOffsetPage_SimpleRomSchema_ } from './models/CustomLimitOffsetPage_SimpleRomSchema_';
@@ -322,6 +324,7 @@ export type { SessionTerminationSchema } from './models/SessionTerminationSchema
 export type { SetupExistingPlatform } from './models/SetupExistingPlatform';
 export type { SetupLibraryResponse } from './models/SetupLibraryResponse';
 export type { SetupPlatformsResponse } from './models/SetupPlatformsResponse';
+export type { ShareTarget } from './models/ShareTarget';
 export type { SiblingRomSchema } from './models/SiblingRomSchema';
 export type { SimilarityReasonSchema } from './models/SimilarityReasonSchema';
 export type { SimilarRomSchema } from './models/SimilarRomSchema';
