@@ -17,6 +17,9 @@ import { useUserLocalStorage } from "@/composables/useUserLocalStorage";
 const BackendStatusBanner = defineAsyncComponent(
   () => import("@/components/AppShell/BackendStatusBanner.vue"),
 );
+const LanHintBanner = defineAsyncComponent(
+  () => import("@/components/AppShell/LanHintBanner.vue"),
+);
 
 useBrowserLocale();
 
@@ -75,6 +78,8 @@ watch(
            auth layout (login/setup) and the main shell, and owns the app-wide
            connection poll + auto-recovery. -->
       <BackendStatusBanner />
+      <!-- rommking: at home, offer the faster LAN address. -->
+      <LanHintBanner />
     </div>
   </div>
 </template>

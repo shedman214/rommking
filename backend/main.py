@@ -39,6 +39,7 @@ from endpoints.library_health import router as library_health_router
 from endpoints.game_requests import router as game_requests_router
 from endpoints.duplicates import router as duplicates_router
 from endpoints.page_art import router as page_art_router
+from endpoints.lan_hint import router as lan_hint_router
 from endpoints.configs import router as configs_router
 from endpoints.device import router as device_router
 from endpoints.device.auth import router as device_auth_router
@@ -241,6 +242,7 @@ app.include_router(screenshots_router, prefix="/api")
 app.include_router(firmware_router, prefix="/api")
 app.include_router(collections_router, prefix="/api")
 app.include_router(page_art_router, prefix="/api")
+app.include_router(lan_hint_router, prefix="/api")
 app.include_router(duplicates_router, prefix="/api")
 app.include_router(checklists_router, prefix="/api")
 app.include_router(wrapped_router, prefix="/api")
