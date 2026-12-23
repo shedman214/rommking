@@ -63,7 +63,7 @@ def load_saved() -> dict[str, str]:
 
 
 def effective(key: str, saved: dict[str, str] | None = None) -> str | None:
-    """The value in use: the saved one, else the environment's."""
+    """The value in use: the saved one, or otherwise the environment's."""
     if saved is None:
         saved = load_saved()
     return saved.get(key) or env_value(key)

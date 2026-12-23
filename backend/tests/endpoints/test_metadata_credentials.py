@@ -19,6 +19,8 @@ def _store_in_tmp(tmp_path, monkeypatch):
     monkeypatch.setenv("ROMM_BASE_PATH", str(tmp_path))
     for key in creds.KEYS:
         monkeypatch.delenv(key, raising=False)
+    # An empty store puts every loaded module on the (now empty) environment.
+    creds.save({})
     yield
     if os.path.exists(creds.store_path()):
         os.remove(creds.store_path())
@@ -89,7 +91,7 @@ def test_a_key_of_another_source_is_rejected(client, admin_user: User):
         json={"values": {"IGDB_CLIENT_SECRET": "x"}},
     )
     assert resp.status_code == status.HTTP_400_BAD_REQUEST
-    assert not os.path.exists(creds.store_path())
+    assert creds.load_saved() == {}
 
 
 def test_an_unknown_source_is_not_found(client, admin_user: User):
@@ -115,4 +117,4 @@ def test_only_admins_can_read_or_change_keys(client, editor_user: User):
         ).status_code
         == status.HTTP_403_FORBIDDEN
     )
-    assert not os.path.exists(creds.store_path())
+    assert creds.load_saved() == {}
