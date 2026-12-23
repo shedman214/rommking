@@ -68,6 +68,13 @@ type ManualEntry = {
   kind: DocumentViewerKind;
 };
 
+// rommking: Prima / BradyGames / Nintendo Power / "official guide" PDFs.
+const GUIDE_RE =
+  /(strategy|guide|walkthrough|player'?s|prima|brady|versus books|nintendo power|official)/i;
+function isStrategyGuide(name: string): boolean {
+  return GUIDE_RE.test(name) && !/instruction|manual/i.test(name);
+}
+
 const manualEntries = computed<ManualEntry[]>(() => {
   const entries: ManualEntry[] = [];
   if (props.rom.has_manual && props.rom.path_manual) {
@@ -83,9 +90,11 @@ const manualEntries = computed<ManualEntry[]>(() => {
   }
   for (const file of props.rom.files ?? []) {
     if (file.category === "manual") {
+      const name = file.file_name.replace(/\.[^.]+$/, "");
       entries.push({
         id: `file-${file.id}`,
-        label: file.file_name.replace(/\.[^.]+$/, ""),
+        // rommking: tell strategy guides apart from instruction manuals.
+        label: `${isStrategyGuide(name) ? "Strategy guide" : "Manual"}: ${name}`,
         url: versionedRomFileUrl(file),
         isPrimary: false,
         fileName: file.file_name,

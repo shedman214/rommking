@@ -32,6 +32,8 @@ vi.mock("@/utils", () => ({
   isNintendoDSFile: () => true,
   getNintendoDSFiles: () => [],
   getDownloadLink: ({ rom }: { rom: SimpleRom }) => `link-${rom.id}`,
+  // rommking: rom 3 stands for a non-DS game (QR opens its page).
+  isNintendoDSRom: (r: SimpleRom) => r.id !== 3,
 }));
 
 function mountDialog(): { wrapper: VueWrapper; emitter: Emitter<Events> } {
@@ -76,5 +78,16 @@ describe("ShowQRCodeDialog", () => {
     releaseQR();
     await flushPromises();
     expect(wrapper.get(".r-qr__code").attributes("src")).toBe("qr:link-2");
+  });
+
+  it("encodes the game page for a non-DS game", async () => {
+    const { wrapper, emitter } = mountDialog();
+    emitter.emit("showQRCodeDialog", rom({ id: 3 }));
+    await flushPromises();
+    releaseQR();
+    await flushPromises();
+    expect(wrapper.get(".r-qr__code").attributes("src")).toBe(
+      `qr:${window.location.origin}/rom/3`,
+    );
   });
 });

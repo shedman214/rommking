@@ -23,12 +23,7 @@ import storeRoms from "@/stores/roms";
 import type { DetailedRom, SimpleRom } from "@/stores/roms";
 import type { Events } from "@/types/emitter";
 import type { PlayingStatus } from "@/utils";
-import {
-  getDownloadLink,
-  getDownloadPath,
-  getSoleRomFile,
-  isNintendoDSRom,
-} from "@/utils";
+import { getDownloadLink, getDownloadPath, getSoleRomFile } from "@/utils";
 import { playerPath, type PlayerSlug } from "@/utils/playerPath";
 
 export interface GameActionsOptions {
@@ -294,7 +289,8 @@ export function useGameActions(
 
   const canShareQR = computed(() => {
     const rom = getRom();
-    return Boolean(rom && rom.has_file_on_disk && isNintendoDSRom(rom));
+    // rommking: every game gets a QR to its page; DS games keep the download QR too.
+    return Boolean(rom);
   });
 
   const canInstallOnDevice = computed(() => {

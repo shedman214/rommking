@@ -404,6 +404,7 @@ def _statuses_below(status: RomUserStatus) -> tuple[RomUserStatus, ...]:
         return ()
     return _STATUS_PROGRESS_ORDER[: _STATUS_PROGRESS_ORDER.index(status)]
 
+
 # The strings the status column binds: each status's value or its member name.
 _ROM_USER_STATUS_NAMES = frozenset(
     {*(status.value for status in RomUserStatus), *RomUserStatus.__members__}
@@ -726,6 +727,18 @@ def _zero_unset_folded(column: Any) -> Any:
     if getattr(column, "info", {}).get("zero_is_unset"):
         return func.nullif(column, 0)
     return column
+
+
+def _streamable_platform_slugs() -> list[str]:
+    """rommking: platform slugs a configured streaming container can play."""
+    try:
+        from islands.streaming.config import resolve_containers, streaming_enabled
+
+        if not streaming_enabled():
+            return []
+        return sorted({c.platform for c in resolve_containers()})
+    except Exception:  # streaming misconfigured: no extra platforms
+        return []
 
 
 def _resolve_gallery_sort_key(order_by: str, user_id: int | None) -> _GallerySortKey:
@@ -1631,6 +1644,8 @@ class DBRomsHandler(DBBaseHandler):
         predicate = or_(
             Platform.slug.in_(EJS_SUPPORTED_PLATFORMS),
             Platform.slug.in_(RUFFLE_SUPPORTED_PLATFORMS),
+            # rommking: platforms a streaming container serves play too.
+            Platform.slug.in_(_streamable_platform_slugs()),
         )
         if not value:
             predicate = not_(predicate)
@@ -3255,9 +3270,11 @@ class DBRomsHandler(DBBaseHandler):
                         RomUser.rom_id.in_(chunk),
                         or_(
                             RomUser.status.is_(None),
-                            RomUser.status.in_(_statuses_below(status))
-                            if _statuses_below(status)
-                            else false(),
+                            (
+                                RomUser.status.in_(_statuses_below(status))
+                                if _statuses_below(status)
+                                else false()
+                            ),
                         ),
                     )
                     .values(status=status)

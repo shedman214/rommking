@@ -68,6 +68,25 @@ const { refetchRom } = useRomSync();
 const { uploadFiles } = useRomFileUpload();
 const { t } = useI18n();
 
+// rommking: PDF strategy guides live in the Manual tab's files; list them
+// here too, since this is where players look for help.
+const GUIDE_RE =
+  /(strategy|guide|walkthrough|player'?s|prima|brady|versus books|nintendo power|official)/i;
+const strategyGuides = computed(() =>
+  (props.rom.files ?? [])
+    .filter(
+      (f) =>
+        f.category === "manual" &&
+        GUIDE_RE.test(f.file_name) &&
+        !/instruction|manual/i.test(f.file_name),
+    )
+    .map((f) => ({
+      id: f.id,
+      name: f.file_name.replace(/\.[^.]+$/, ""),
+      url: versionedRomFileUrl(f),
+    })),
+);
+
 // Adding and removing walkthroughs both ride the ROMS write grant, matching
 // the sibling manual routes.
 const canEdit = useCan("rom.edit");
@@ -199,6 +218,22 @@ async function requestDelete() {
 
 <template>
   <div class="r-wt">
+    <nav
+      v-if="strategyGuides.length"
+      class="r-wt__guides"
+      aria-label="Strategy guides"
+    >
+      <span class="r-wt__guides-title">Strategy guides (PDF):</span>
+      <a
+        v-for="g in strategyGuides"
+        :key="g.id"
+        :href="g.url"
+        target="_blank"
+        rel="noopener"
+        class="r-wt__guide"
+        >{{ g.name }}</a
+      >
+    </nav>
     <header class="r-wt__head">
       <RSelect
         v-if="entries.length > 1"
@@ -320,6 +355,21 @@ async function requestDelete() {
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--r-color-border-strong) transparent;
+}
+.r-wt__guides {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+.r-wt__guides-title {
+  color: var(--r-color-fg-secondary);
+}
+.r-wt__guide {
+  color: var(--r-color-brand-primary);
+  word-break: break-word;
 }
 .r-wt__head {
   display: flex;
