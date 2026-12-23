@@ -2,6 +2,7 @@
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { REmptyState, RSegmentedControl } from "@/lib";
+import api from "@/services/api";
 import { toBrowserLocale } from "@/utils";
 import type { AchievementRow } from "@/utils/achievements";
 
@@ -17,7 +18,72 @@ const { t, locale } = useI18n();
 
 const props = defineProps<{
   sources: AchievementSource[];
+  /** rommking: the game, for "Players on this server" (RetroAchievements). */
+  romId?: number;
 }>();
+
+// ---- rommking: other players on this server ----
+interface RAPlayer {
+  user_id: number;
+  username: string;
+  is_me: boolean;
+  num_awarded: number;
+  num_awarded_hardcore: number;
+  max_possible: number | null;
+  highest_award_kind: string | null;
+  most_recent_awarded_date: string | null;
+  earned_ra_ids: number[];
+}
+const players = ref<RAPlayer[]>([]);
+watch(
+  () => props.romId,
+  async (id) => {
+    players.value = [];
+    if (!id) return;
+    try {
+      const { data } = await api.get<RAPlayer[]>(
+        `/roms/${id}/achievements/players`,
+      );
+      if (props.romId === id) players.value = data;
+    } catch {
+      // No list is fine: the tab still shows your own progress.
+    }
+  },
+  { immediate: true },
+);
+const showPlayers = computed(
+  () =>
+    source.value?.id === "retroachievements" &&
+    players.value.some((p) => !p.is_me),
+);
+// Who holds each achievement, keyed like the rows ("ra:<id>").
+const holders = computed(() => {
+  const map = new Map<string, RAPlayer[]>();
+  for (const p of players.value) {
+    for (const id of p.earned_ra_ids) {
+      const key = `ra:${id}`;
+      map.set(key, [...(map.get(key) ?? []), p]);
+    }
+  }
+  return map;
+});
+function playerPercent(p: RAPlayer): number {
+  const max = p.max_possible || achievements.value.length || 0;
+  return max ? Math.min(100, Math.round((p.num_awarded / max) * 100)) : 0;
+}
+function awardLabel(kind: string | null): string {
+  if (!kind) return "";
+  if (kind.includes("mastered")) return "Mastered";
+  if (kind.includes("completed")) return "Completed";
+  if (kind.includes("beaten")) return "Beaten";
+  return "";
+}
+function avatarUrl(p: RAPlayer): string {
+  return `/api/users/${p.user_id}/avatar`;
+}
+function initial(p: RAPlayer): string {
+  return (p.username[0] ?? "?").toUpperCase();
+}
 
 type TypeFilter = "all" | "progression" | "missable" | "win_condition";
 type StatusFilter = "all" | "earned" | "locked";
@@ -196,6 +262,63 @@ function achievementTypeLabel(type: string | null | undefined): string {
         </div>
       </header>
 
+      <!-- rommking: everyone on this server who plays this game. -->
+      <section v-if="showPlayers" class="r-det-ach__players">
+        <h3 class="r-det-ach__players-title">Players on this server</h3>
+        <ul class="r-det-ach__players-list">
+          <li
+            v-for="p in players"
+            :key="p.user_id"
+            class="r-det-ach__player"
+            :class="{ 'r-det-ach__player--me': p.is_me }"
+          >
+            <span class="r-det-ach__avatar" :title="p.username">
+              <img
+                :src="avatarUrl(p)"
+                alt=""
+                loading="lazy"
+                @error="($event.target as HTMLImageElement).remove()"
+              />
+              <span aria-hidden="true">{{ initial(p) }}</span>
+            </span>
+            <span class="r-det-ach__player-main">
+              <span class="r-det-ach__player-name">
+                {{ p.username }}{{ p.is_me ? " (you)" : "" }}
+                <span
+                  v-if="awardLabel(p.highest_award_kind)"
+                  class="r-det-ach__award"
+                  >{{ awardLabel(p.highest_award_kind) }}</span
+                >
+              </span>
+              <span
+                class="r-det-ach__bar"
+                role="progressbar"
+                :aria-valuenow="playerPercent(p)"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                :aria-label="`${p.username}: ${playerPercent(p)}%`"
+              >
+                <span :style="{ width: `${playerPercent(p)}%` }" />
+              </span>
+              <span class="r-det-ach__player-meta">
+                {{ p.num_awarded }} /
+                {{ p.max_possible ?? achievements.length }} ·
+                {{ playerPercent(p) }}%
+                <template v-if="p.num_awarded_hardcore">
+                  · {{ p.num_awarded_hardcore }} hardcore</template
+                >
+                <template v-if="p.most_recent_awarded_date">
+                  · last
+                  {{
+                    unlockedOn(Date.parse(p.most_recent_awarded_date) / 1000)
+                  }}</template
+                >
+              </span>
+            </span>
+          </li>
+        </ul>
+      </section>
+
       <div class="r-det-ach__filters">
         <template v-if="hasTypes">
           <button
@@ -262,6 +385,34 @@ function achievementTypeLabel(type: string | null | undefined): string {
                   : a.description
               }}
             </div>
+            <div
+              v-if="showPlayers && holders.get(a.key)?.length"
+              class="r-det-ach__holders"
+              :aria-label="`Unlocked by ${holders
+                .get(a.key)!
+                .map((p) => p.username)
+                .join(', ')}`"
+            >
+              <span
+                v-for="p in holders.get(a.key)!.slice(0, 6)"
+                :key="p.user_id"
+                class="r-det-ach__avatar r-det-ach__avatar--sm"
+                :title="p.username"
+              >
+                <img
+                  :src="avatarUrl(p)"
+                  alt=""
+                  loading="lazy"
+                  @error="($event.target as HTMLImageElement).remove()"
+                />
+                <span aria-hidden="true">{{ initial(p) }}</span>
+              </span>
+              <span
+                v-if="holders.get(a.key)!.length > 6"
+                class="r-det-ach__holders-more"
+                >+{{ holders.get(a.key)!.length - 6 }}</span
+              >
+            </div>
             <div v-if="a.unlockedAt !== null" class="r-det-ach__meta">
               {{
                 t("rom.achievements-unlocked-on", {
@@ -302,6 +453,112 @@ function achievementTypeLabel(type: string | null | undefined): string {
 }
 
 /* ── Summary ─────────────────────────────────────────── */
+.r-det-ach__players {
+  margin: 12px 0;
+  padding: 12px 14px;
+  background: var(--r-color-bg-elevated);
+  border: 1px solid var(--r-color-border);
+  border-radius: var(--r-radius-lg);
+}
+.r-det-ach__players-title {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+.r-det-ach__players-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.r-det-ach__player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.r-det-ach__player-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.r-det-ach__player-name {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.r-det-ach__player--me .r-det-ach__player-name {
+  color: var(--r-color-brand-primary);
+}
+.r-det-ach__award {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--r-color-warning) 25%, transparent);
+  color: var(--r-color-fg);
+  font-size: 11px;
+}
+.r-det-ach__bar {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--r-color-surface);
+}
+.r-det-ach__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--r-color-brand-primary);
+}
+.r-det-ach__player-meta {
+  color: var(--r-color-fg-secondary);
+  font-size: 11px;
+}
+.r-det-ach__avatar {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--r-color-surface);
+  color: var(--r-color-fg-secondary);
+  font-size: 13px;
+  font-weight: 700;
+}
+.r-det-ach__avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.r-det-ach__avatar--sm {
+  width: 20px;
+  height: 20px;
+  margin-right: -4px;
+  border: 1px solid var(--r-color-bg-elevated);
+  font-size: 10px;
+}
+.r-det-ach__holders {
+  display: flex;
+  align-items: center;
+  margin: 4px 0 2px;
+}
+.r-det-ach__holders-more {
+  margin-left: 8px;
+  color: var(--r-color-fg-secondary);
+  font-size: 11px;
+}
 .r-det-ach__summary {
   display: flex;
   gap: 0;

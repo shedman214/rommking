@@ -89,6 +89,8 @@ export const UI_SETTINGS_KEYS = {
   gamepadNavigation: { key: "settings.gamepadNavigation", default: true },
   // rommking: system icon on game covers: "always" | "hover" | "never".
   platformIcon: { key: "settings.platformIcon", default: "always" },
+  // rommking: let other users on this server see my RetroAchievements progress.
+  shareAchievements: { key: "settings.shareAchievements", default: true },
   showActionBar: { key: "settings.showActionBar", default: false },
   showGameTitle: { key: "settings.showGameTitle", default: false },
   similarGamesSource: { key: "settings.similarGamesSource", default: "romm" },

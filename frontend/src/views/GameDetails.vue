@@ -491,6 +491,7 @@ watch(
           <AchievementsTab
             v-if="activeTab === 'achievements'"
             :sources="achievementSources"
+            :rom-id="currentRom.id"
           />
           <ArcadeTab
             v-if="activeTab === 'arcade' && arcadeMetadata"

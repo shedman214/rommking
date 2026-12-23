@@ -83,6 +83,7 @@ const {
   enableExperimentalCache,
   gamepadNavigation,
   platformIcon,
+  shareAchievements,
   boxartStyle,
   boxartStyleDetails,
   boxartStylePlayer,
@@ -506,6 +507,11 @@ function onVirtualCollectionTypeChange(value: unknown) {
           v-model="disableAnimations"
           :title="t('settings.disable-animations')"
           :description="t('settings.disable-animations-desc')"
+        />
+        <SettingsToggleRow
+          v-model="shareAchievements"
+          title="Share my achievement progress"
+          description="Other players on this server can see your RetroAchievements progress on game pages. Turn off to keep it to yourself."
         />
         <SettingsToggleRow
           v-model="gamepadNavigation"
