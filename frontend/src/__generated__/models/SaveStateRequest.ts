@@ -4,5 +4,6 @@
 /* eslint-disable */
 export type SaveStateRequest = {
     slot?: number;
+    label?: (string | null);
 };
 

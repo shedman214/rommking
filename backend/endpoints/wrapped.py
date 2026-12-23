@@ -21,6 +21,7 @@ from models.platform import Platform
 from models.play_session import PlaySession
 from models.rom import Rom
 from utils.router import APIRouter
+from utils.rommking_responses import errors
 
 router = APIRouter(prefix="/wrapped", tags=["wrapped"])
 
@@ -147,7 +148,7 @@ def _wrapped(
     }
 
 
-@protected_route(router.get, "", [Scope.ROMS_USER_READ])
+@protected_route(router.get, "", [Scope.ROMS_USER_READ], responses=errors(400))
 def get_wrapped(
     request: Request,
     year: int = Query(default=0, description="Calendar year; 0 = this year."),

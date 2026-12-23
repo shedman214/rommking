@@ -16,6 +16,7 @@ from decorators.auth import protected_route
 from handler.auth.constants import Scope
 from logger.logger import log
 from utils.router import APIRouter
+from utils.rommking_responses import errors
 
 router = APIRouter(prefix="/game-requests", tags=["game requests"])
 
@@ -40,7 +41,7 @@ def game_requests_config(request: Request) -> dict[str, bool]:
     return {"enabled": _enabled()}
 
 
-@protected_route(router.post, "", [Scope.ROMS_READ])
+@protected_route(router.post, "", [Scope.ROMS_READ], responses=errors(400, 502, 503))
 async def request_game(request: Request, data: GameRequestIn) -> dict[str, object]:
     """Ask ROMarr to find a game: it's added to the wanted list, monitored, and searched."""
     if not _enabled():

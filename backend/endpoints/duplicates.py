@@ -15,6 +15,7 @@ from handler.database.duplicates_handler import DBDuplicatesHandler
 from logger.formatter import highlight as hl
 from logger.logger import log
 from utils.router import APIRouter, RomIdPath
+from utils.rommking_responses import errors
 
 router = APIRouter(tags=["duplicates"])
 duplicates = DBDuplicatesHandler()
@@ -37,7 +38,7 @@ class MergeResult(BaseModel):
 
 @protected_route(
     router.get, "/roms/{id}/exact-duplicates", [Scope.ROMS_READ]
-)
+, responses=errors(404))
 def get_exact_duplicates(request: Request, id: RomIdPath) -> list[ExactDuplicate]:
     """Other ROMs on the same platform whose file is byte-identical to this one."""
     visible_rom_or_404(request, db_rom_handler.get_rom(id), id)
@@ -65,7 +66,7 @@ def get_duplicate_groups(request: Request) -> list[list[int]]:
     router.post,
     "/roms/{id}/merge-into/{target_id}",
     [Scope.ROMS_WRITE],
-    responses={
+    responses={**errors(400, 404), 
         status.HTTP_409_CONFLICT: {
             "description": "The two ROMs are not exact duplicates of each other."
         }

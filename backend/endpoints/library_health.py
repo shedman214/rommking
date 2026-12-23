@@ -6,6 +6,7 @@ description, no page logo/background, and files missing from disk, plus a
 """
 
 import asyncio
+from collections.abc import Sequence
 from typing import Any
 
 from fastapi import HTTPException, Request, status
@@ -22,11 +23,12 @@ from logger.logger import log
 from models.platform import Platform
 from models.rom import Rom
 from utils.router import APIRouter
+from utils.rommking_responses import errors
 
 router = APIRouter(tags=["library health"])
 
 LIST_MAX = 60
-_bulk_task: asyncio.Task | None = None
+_bulk_task: asyncio.Task[None] | None = None
 _bulk_state: dict[str, Any] = {"running": False, "done": 0, "total": 0, "saved": 0}
 
 
@@ -40,7 +42,7 @@ def _row(rom: Rom, platform: Platform) -> dict[str, Any]:
     }
 
 
-def _bucket(rows: list[tuple[Rom, Platform]]) -> dict[str, Any]:
+def _bucket(rows: Sequence[Any]) -> dict[str, Any]:
     return {"count": len(rows), "items": [_row(r, p) for r, p in rows[:LIST_MAX]]}
 
 
@@ -109,7 +111,7 @@ async def _fix_art(rom: Rom) -> dict[str, bool]:
     return {**saved, "matched": bool(sgdb_id)}
 
 
-@protected_route(router.post, "/roms/{id}/fetch-page-art", [Scope.ROMS_WRITE])
+@protected_route(router.post, "/roms/{id}/fetch-page-art", [Scope.ROMS_WRITE], responses=errors(404))
 async def fetch_rom_page_art(request: Request, id: int) -> dict[str, bool]:
     """Fetch a game's missing logo and background from SteamGridDB now."""
     rom = db_rom_handler.get_rom(id)

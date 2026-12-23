@@ -2,7 +2,8 @@
 
 import asyncio
 import ipaddress
-from typing import Literal
+from collections.abc import Callable
+from typing import Any, Literal
 from urllib.parse import urlparse
 
 import httpx
@@ -17,6 +18,7 @@ from handler.filesystem.assets_handler import validate_image_upload
 from handler.media import page_art
 from models.collection import VirtualCollection
 from utils.router import APIRouter, RomIdPath
+from utils.rommking_responses import errors
 
 router = APIRouter(tags=["page art"])
 
@@ -53,7 +55,7 @@ def _collection_folder(id: str) -> str:
     return page_art.virtual_collection_folder(type_, name)
 
 
-def _process(fn, *args) -> None:
+def _process(fn: Callable[..., Any], *args: Any) -> None:
     try:
         fn(*args)
     except (OSError, ValueError) as exc:
@@ -71,7 +73,7 @@ def _process(fn, *args) -> None:
     "/roms/{id}/page-art/backdrops",
     [Scope.ROMS_WRITE],
     status_code=status.HTTP_201_CREATED,
-)
+ responses=errors(400, 404, 413))
 async def add_rom_backdrop(
     request: Request, id: RomIdPath, image: UploadFile = IMAGE_FILE
 ) -> dict[str, str]:
@@ -90,7 +92,7 @@ async def add_rom_backdrop(
     "/roms/{id}/page-art/backdrops/{file_name}",
     [Scope.ROMS_WRITE],
     status_code=status.HTTP_204_NO_CONTENT,
-)
+ responses=errors(404))
 async def delete_rom_backdrop(request: Request, id: RomIdPath, file_name: str) -> None:
     """Remove an uploaded backdrop from a game's page."""
     if not page_art.delete_backdrop(f"{_rom_folder(request, id)}/fanart", file_name):
@@ -102,7 +104,7 @@ async def delete_rom_backdrop(request: Request, id: RomIdPath, file_name: str) -
     "/roms/{id}/page-art/logo",
     [Scope.ROMS_WRITE],
     status_code=status.HTTP_204_NO_CONTENT,
-)
+ responses=errors(400, 404, 413))
 async def set_rom_logo(
     request: Request, id: RomIdPath, image: UploadFile = IMAGE_FILE
 ) -> None:
@@ -117,7 +119,7 @@ async def set_rom_logo(
     "/roms/{id}/page-art/logo",
     [Scope.ROMS_WRITE],
     status_code=status.HTTP_204_NO_CONTENT,
-)
+ responses=errors(404))
 async def delete_rom_logo(request: Request, id: RomIdPath) -> None:
     """Remove a game's custom logo; a fetched logo, if any, shows again."""
     if not page_art.delete_logo(f"{_rom_folder(request, id)}/logo", ROM_LOGO):
@@ -133,7 +135,7 @@ MAX_THEME_BYTES = 40 * 1024 * 1024
     "/roms/{id}/page-art/theme",
     [Scope.ROMS_WRITE],
     status_code=status.HTTP_204_NO_CONTENT,
-)
+ responses=errors(400, 404, 413))
 async def set_rom_theme(
     request: Request, id: RomIdPath, audio: UploadFile = AUDIO_FILE
 ) -> None:
@@ -161,7 +163,7 @@ async def set_rom_theme(
     "/roms/{id}/page-art/theme",
     [Scope.ROMS_WRITE],
     status_code=status.HTTP_204_NO_CONTENT,
-)
+ responses=errors(404))
 async def delete_rom_theme(request: Request, id: RomIdPath) -> None:
     """Remove a game's uploaded theme music."""
     if not page_art.delete_theme(f"{_rom_folder(request, id)}/theme"):
@@ -176,7 +178,7 @@ async def delete_rom_theme(request: Request, id: RomIdPath) -> None:
     "/collections/virtual/{id}/page-art/backdrops",
     [Scope.ROMS_WRITE],
     status_code=status.HTTP_201_CREATED,
-)
+ responses=errors(400, 404, 413))
 async def add_collection_backdrop(
     request: Request, id: str, image: UploadFile = IMAGE_FILE
 ) -> dict[str, str]:
@@ -195,7 +197,7 @@ async def add_collection_backdrop(
     "/collections/virtual/{id}/page-art/backdrops/{file_name}",
     [Scope.ROMS_WRITE],
     status_code=status.HTTP_204_NO_CONTENT,
-)
+ responses=errors(404))
 async def delete_collection_backdrop(request: Request, id: str, file_name: str) -> None:
     """Remove an uploaded backdrop from a collection's page."""
     if not page_art.delete_backdrop(_collection_folder(id), file_name):
@@ -207,7 +209,7 @@ async def delete_collection_backdrop(request: Request, id: str, file_name: str) 
     "/collections/virtual/{id}/page-art/logo",
     [Scope.ROMS_WRITE],
     status_code=status.HTTP_204_NO_CONTENT,
-)
+ responses=errors(400, 404, 413))
 async def set_collection_logo(
     request: Request, id: str, image: UploadFile = IMAGE_FILE
 ) -> None:
@@ -222,7 +224,7 @@ async def set_collection_logo(
     "/collections/virtual/{id}/page-art/logo",
     [Scope.ROMS_WRITE],
     status_code=status.HTTP_204_NO_CONTENT,
-)
+ responses=errors(404))
 async def delete_collection_logo(request: Request, id: str) -> None:
     """Remove a collection's custom logo."""
     if not page_art.delete_logo(_collection_folder(id), COLLECTION_LOGO):
@@ -290,14 +292,14 @@ async def _save_from_url(logo_folder: str, logo_name: str, backdrop_folder: str,
         ) from exc
 
 
-@protected_route(router.post, "/roms/{id}/page-art/from-url", [Scope.ROMS_WRITE])
+@protected_route(router.post, "/roms/{id}/page-art/from-url", [Scope.ROMS_WRITE], responses=errors(400, 404, 413))
 async def add_rom_art_from_url(request: Request, id: RomIdPath, data: ArtFromUrl) -> dict[str, str]:
     """Set a game's logo, or add a background, from an image link."""
     folder = _rom_folder(request, id)
     return await _save_from_url(f"{folder}/logo", ROM_LOGO, f"{folder}/fanart", data)
 
 
-@protected_route(router.post, "/collections/virtual/{id}/page-art/from-url", [Scope.ROMS_WRITE])
+@protected_route(router.post, "/collections/virtual/{id}/page-art/from-url", [Scope.ROMS_WRITE], responses=errors(400, 404, 413))
 async def add_collection_art_from_url(request: Request, id: str, data: ArtFromUrl) -> dict[str, str]:
     """Set a collection's logo, or add a background, from an image link."""
     folder = _collection_folder(id)
@@ -322,7 +324,7 @@ def _platform_slug_or_404(id: int) -> str:
     "/roms/{id}/page-art/bezel",
     [Scope.ROMS_WRITE],
     status_code=status.HTTP_204_NO_CONTENT,
-)
+ responses=errors(400, 404, 413))
 async def set_rom_bezel(
     request: Request, id: RomIdPath, image: UploadFile = IMAGE_FILE
 ) -> None:
@@ -336,7 +338,7 @@ async def set_rom_bezel(
     "/roms/{id}/page-art/bezel",
     [Scope.ROMS_WRITE],
     status_code=status.HTTP_204_NO_CONTENT,
-)
+ responses=errors(404))
 async def delete_rom_bezel(request: Request, id: RomIdPath) -> None:
     """Remove this game's own bezel; ScreenScraper's or the platform frame shows again."""
     if not page_art.delete_bezel(page_art.rom_bezel_path(_rom_folder(request, id))):
@@ -348,7 +350,7 @@ async def delete_rom_bezel(request: Request, id: RomIdPath) -> None:
     "/platforms/{id}/page-art/bezel",
     [Scope.PLATFORMS_WRITE],
     status_code=status.HTTP_204_NO_CONTENT,
-)
+ responses=errors(400, 404, 413))
 async def set_platform_bezel(
     request: Request, id: int, image: UploadFile = IMAGE_FILE
 ) -> None:
@@ -362,7 +364,7 @@ async def set_platform_bezel(
     "/platforms/{id}/page-art/bezel",
     [Scope.PLATFORMS_WRITE],
     status_code=status.HTTP_204_NO_CONTENT,
-)
+ responses=errors(404))
 async def delete_platform_bezel(request: Request, id: int) -> None:
     """Remove the admin's platform frame; The Bezel Project's frame shows again."""
     if not page_art.delete_bezel(page_art.platform_bezel_path(_platform_slug_or_404(id))):
@@ -374,7 +376,7 @@ class BezelFromUrl(BaseModel):
     platform: bool = False
 
 
-@protected_route(router.post, "/roms/{id}/page-art/bezel/from-url", [Scope.ROMS_WRITE])
+@protected_route(router.post, "/roms/{id}/page-art/bezel/from-url", [Scope.ROMS_WRITE], responses=errors(400, 404, 413))
 async def set_rom_bezel_from_url(
     request: Request, id: RomIdPath, data: BezelFromUrl
 ) -> dict[str, str]:
@@ -383,7 +385,7 @@ async def set_rom_bezel_from_url(
     if data.platform:
         if Scope.PLATFORMS_WRITE not in request.auth.scopes:
             raise HTTPException(status.HTTP_403_FORBIDDEN, "Only admins can set a platform frame")
-        rom = db_rom_handler.get_rom(id)
+        rom = visible_rom_or_404(request, db_rom_handler.get_rom(id), id)
         rel = page_art.platform_bezel_path(rom.platform_slug)
     else:
         rel = page_art.rom_bezel_path(folder)

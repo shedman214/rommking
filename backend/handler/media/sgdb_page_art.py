@@ -11,6 +11,7 @@ title. Every failure is logged and swallowed: art never breaks a scan.
 from __future__ import annotations
 
 import asyncio
+from typing import Any
 import os
 import re
 from io import BytesIO
@@ -39,7 +40,7 @@ def _norm(t: str | None) -> str:
     return " ".join(words)
 
 
-def _best(items: list[dict]) -> dict | None:
+def _best(items: list[dict[str, Any]]) -> dict[str, Any] | None:
     items = [
         i for i in items if i.get("url") and not i.get("nsfw") and not i.get("humor")
     ]
@@ -47,7 +48,7 @@ def _best(items: list[dict]) -> dict | None:
     return items[0] if items else None
 
 
-async def _get(client: httpx.AsyncClient, path: str, **params) -> list[dict]:
+async def _get(client: httpx.AsyncClient, path: str, **params: Any) -> list[dict[str, Any]]:
     try:
         r = await client.get(API + path, params=params)
     except httpx.HTTPError:

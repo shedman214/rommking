@@ -9,6 +9,7 @@ removing the copy never loses saves, states, notes or play history.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any, cast
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -35,7 +36,7 @@ class MoveResult:
     collections: int = 0
 
 
-def _match_kind(a, b) -> str | None:
+def _match_kind(a: Any, b: Any) -> str | None:
     """How two rows (sha1, md5, crc, size) match, or None."""
     sha1_a, md5_a, crc_a, size_a = a
     sha1_b, md5_b, crc_b, size_b = b
@@ -114,9 +115,10 @@ class DBDuplicatesHandler:
         p = {"src": src, "dst": dst}
 
         def update(table: str) -> int:
-            return session.execute(
+            result = session.execute(
                 text(f"UPDATE {table} SET rom_id = :dst WHERE rom_id = :src"), p
-            ).rowcount
+            )
+            return int(cast(Any, result).rowcount or 0)
 
         res.saves = update("saves")
         res.states = update("states")

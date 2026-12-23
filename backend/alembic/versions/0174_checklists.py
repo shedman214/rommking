@@ -50,7 +50,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.drop_index("idx_checklist_items_checklist", table_name="checklist_items")
+    # Dropping a table drops its indexes; MySQL/MariaDB refuse to drop an
+    # index a foreign key still needs, so the tables go without index drops.
     op.drop_table("checklist_items")
-    op.drop_index("ix_checklists_user_id", table_name="checklists")
     op.drop_table("checklists")

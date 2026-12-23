@@ -5,5 +5,6 @@
 export type SaveAndExitRequest = {
     slot?: number;
     wait?: boolean;
+    autosave?: boolean;
 };
 

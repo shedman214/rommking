@@ -15,6 +15,7 @@ from handler.auth.dependencies import get_rom_visibility_filter
 from handler.checklists import compare, parse_lines
 from models.checklist import Checklist, ChecklistItem
 from utils.router import APIRouter
+from utils.rommking_responses import errors
 
 router = APIRouter(prefix="/checklists", tags=["checklists"])
 
@@ -111,7 +112,7 @@ def _delete(user_id: int, id: int, session: Session = INJECTED_SESSION) -> None:
 
 
 @begin_session
-def _compare(user_id: int, id: int, visibility, session: Session = INJECTED_SESSION) -> dict[str, Any]:
+def _compare(user_id: int, id: int, visibility: Any, session: Session = INJECTED_SESSION) -> dict[str, Any]:
     c = _get_own(session, user_id, id)
     results = compare(session, visibility, [(i.id, i.title, i.platform, i.igdb_id) for i in c.items])
     summary = {"owned": 0, "other_platform": 0, "missing": 0}
@@ -139,19 +140,19 @@ def create_checklist(request: Request, data: ChecklistIn) -> ChecklistOut:
     return _create(request.user.id, data)
 
 
-@protected_route(router.put, "/{id}", [Scope.COLLECTIONS_WRITE])
+@protected_route(router.put, "/{id}", [Scope.COLLECTIONS_WRITE], responses=errors(404))
 def update_checklist(request: Request, id: int, data: ChecklistIn) -> ChecklistOut:
     """Rename a checklist; with `text`, replace its games."""
     return _update(request.user.id, id, data)
 
 
-@protected_route(router.delete, "/{id}", [Scope.COLLECTIONS_WRITE], status_code=204)
+@protected_route(router.delete, "/{id}", [Scope.COLLECTIONS_WRITE], status_code=204, responses=errors(404))
 def delete_checklist(request: Request, id: int) -> None:
     """Delete a checklist (never touches the library)."""
     _delete(request.user.id, id)
 
 
-@protected_route(router.get, "/{id}/compare", [Scope.COLLECTIONS_READ, Scope.ROMS_READ])
+@protected_route(router.get, "/{id}/compare", [Scope.COLLECTIONS_READ, Scope.ROMS_READ], responses=errors(404))
 def compare_checklist(request: Request, id: int) -> dict[str, Any]:
     """Each game's library status: owned, owned on another platform, or missing."""
     return _compare(request.user.id, id, get_rom_visibility_filter(request))
@@ -204,7 +205,7 @@ class CatalogueImport(BaseModel):
     size: int = Field(default=50)
 
 
-@protected_route(router.post, "/catalogue/{platform_id}", [Scope.COLLECTIONS_WRITE], status_code=201)
+@protected_route(router.post, "/catalogue/{platform_id}", [Scope.COLLECTIONS_WRITE], status_code=201, responses=errors(400, 404))
 async def import_catalogue(request: Request, platform_id: int, data: CatalogueImport) -> ChecklistOut:
     """Create a checklist of the top-rated games on IGDB for one platform."""
     from handler.database import db_platform_handler
@@ -215,7 +216,7 @@ async def import_catalogue(request: Request, platform_id: int, data: CatalogueIm
     platform = db_platform_handler.get_platform(platform_id)
     if platform is None or not platform.igdb_id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Platform not found on IGDB")
-    games: list[dict[str, Any]] = []
+    games: list[Any] = []
     # Popular platforms: require a real number of ratings; fall back for small ones.
     for min_count in (MIN_RATINGS, 10):
         games = await meta_igdb_handler.igdb_service.list_games(

@@ -57,6 +57,7 @@ async def _public_ip() -> str | None:
 
 @router.get("/lan-hint")
 async def lan_hint(request: Request) -> LanHint:
+    """Whether this browser is on the server's home network, and the LAN address to offer it."""
     if not LAN_URL:
         return LanHint(lan_url=None, at_home=False)
     client = _client_ip(request)

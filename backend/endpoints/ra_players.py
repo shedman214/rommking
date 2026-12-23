@@ -10,6 +10,8 @@ achievement progress (ui_settings.shareAchievements == False) is left out for
 everyone but themselves.
 """
 
+from typing import Any
+
 from fastapi import Request
 from pydantic import BaseModel
 
@@ -18,6 +20,7 @@ from handler.auth.constants import Scope
 from handler.auth.dependencies import visible_rom_or_404
 from handler.database import db_rom_handler, db_user_handler
 from utils.router import APIRouter, RomIdPath
+from utils.rommking_responses import errors
 
 router = APIRouter(tags=["rommking"])
 
@@ -34,14 +37,15 @@ class RAPlayer(BaseModel):
     earned_ra_ids: list[int]
 
 
-def _shares(user) -> bool:
+def _shares(user: Any) -> bool:
     settings = user.ui_settings or {}
     value = settings.get("shareAchievements") if isinstance(settings, dict) else None
     return value not in (False, "false", "0")
 
 
-@protected_route(router.get, "/roms/{id}/achievements/players", [Scope.ROMS_READ])
+@protected_route(router.get, "/roms/{id}/achievements/players", [Scope.ROMS_READ], responses=errors(404))
 def rom_ra_players(request: Request, id: RomIdPath) -> list[RAPlayer]:
+    """Every player on this server with RetroAchievements progress in this game, most unlocks first."""
     rom = visible_rom_or_404(request, db_rom_handler.get_rom(id), id)
     if not rom.ra_id:
         return []
@@ -81,7 +85,7 @@ from endpoints.responses.play_session import PlaySessionSchema  # noqa: E402
 from handler.database import db_play_session_handler  # noqa: E402
 
 
-@protected_route(router.get, "/roms/{id}/play-history", [Scope.ROMS_USER_READ])
+@protected_route(router.get, "/roms/{id}/play-history", [Scope.ROMS_USER_READ], responses=errors(404))
 def rom_play_history(request: Request, id: RomIdPath) -> list[PlaySessionSchema]:
     """The caller's own play sessions for this game, newest first (all devices)."""
     visible_rom_or_404(request, db_rom_handler.get_rom(id), id)

@@ -36,6 +36,8 @@ PUBLIC_API_HANDLERS: frozenset[str] = frozenset(
         "endpoints.heartbeat.heartbeat",
         "endpoints.heartbeat.heartbeat_live",
         "endpoints.heartbeat.metadata_heartbeat",
+        # rommking: answers only "is this browser at home" and the LAN address.
+        "endpoints.lan_hint.lan_hint",
         "endpoints.user.create_user_from_invite",
         # Steam's return hop reads nothing; it only sends the browser on to a guarded route.
         "endpoints.user.steam_login_return",
@@ -104,7 +106,7 @@ _ENTITY_PATH = re.compile(
     rf"^/api/({'|'.join(map(re.escape, _ROM_SEGMENTS + _PLATFORM_SEGMENTS))})"
     r"/\{(id|rom_id|file_id)\}"
 )
-_OTHER_PARAMS = {"note_id": "1", "file_name": "x", "path": "x"}
+_OTHER_PARAMS = {"note_id": "1", "file_name": "x", "path": "x", "target_id": "1"}
 # Answers that come before the entity lookup, so hidden and missing match vacuously.
 _NOT_REACHED = frozenset(
     {
