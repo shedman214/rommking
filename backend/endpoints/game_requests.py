@@ -15,8 +15,8 @@ from pydantic import BaseModel, Field
 from decorators.auth import protected_route
 from handler.auth.constants import Scope
 from logger.logger import log
-from utils.router import APIRouter
 from utils.rommking_responses import errors
+from utils.router import APIRouter
 
 router = APIRouter(prefix="/game-requests", tags=["game requests"])
 
@@ -45,7 +45,9 @@ def game_requests_config(request: Request) -> dict[str, bool]:
 async def request_game(request: Request, data: GameRequestIn) -> dict[str, object]:
     """Ask ROMarr to find a game: it's added to the wanted list, monitored, and searched."""
     if not _enabled():
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Game requests aren't set up")
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "Game requests aren't set up"
+        )
     candidates = [data.platform]
     if data.platform_slug and data.platform_slug != data.platform:
         candidates.append(data.platform_slug)
@@ -57,15 +59,33 @@ async def request_game(request: Request, data: GameRequestIn) -> dict[str, objec
             try:
                 r = await client.post(
                     "/api/v1/wanted/add",
-                    json={"game": data.title.strip(), "platform": platform, "monitored": True, "search": True},
+                    json={
+                        "game": data.title.strip(),
+                        "platform": platform,
+                        "monitored": True,
+                        "search": True,
+                    },
                 )
             except httpx.HTTPError as exc:
                 log.warning(f"Game request to ROMarr failed: {exc}")
-                raise HTTPException(status.HTTP_502_BAD_GATEWAY, "ROMarr isn't reachable right now") from exc
-            body = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
+                raise HTTPException(
+                    status.HTTP_502_BAD_GATEWAY, "ROMarr isn't reachable right now"
+                ) from exc
+            body = (
+                r.json()
+                if r.headers.get("content-type", "").startswith("application/json")
+                else {}
+            )
             if r.status_code == 200 and body.get("ok", True) is not False:
-                log.info(f"{request.user.username} requested {data.title} ({platform}) via ROMarr")
-                return {"ok": True, "title": data.title, "platform": platform, "romarr": body}
+                log.info(
+                    f"{request.user.username} requested {data.title} ({platform}) via ROMarr"
+                )
+                return {
+                    "ok": True,
+                    "title": data.title,
+                    "platform": platform,
+                    "romarr": body,
+                }
             last_error = str(body.get("error") or body.get("message") or last_error)
             if "unknown platform" not in last_error:
                 break

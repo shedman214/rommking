@@ -20,8 +20,8 @@ from handler.auth.constants import Scope
 from models.platform import Platform
 from models.play_session import PlaySession
 from models.rom import Rom
-from utils.router import APIRouter
 from utils.rommking_responses import errors
+from utils.router import APIRouter
 
 router = APIRouter(prefix="/wrapped", tags=["wrapped"])
 
@@ -152,7 +152,9 @@ def _wrapped(
 def get_wrapped(
     request: Request,
     year: int = Query(default=0, description="Calendar year; 0 = this year."),
-    month: int = Query(default=0, ge=0, le=12, description="1-12, or 0 for the whole year."),
+    month: int = Query(
+        default=0, ge=0, le=12, description="1-12, or 0 for the whole year."
+    ),
 ) -> dict[str, Any]:
     """Your playtime summary for a year or month, from your play sessions."""
     if year == 0:

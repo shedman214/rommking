@@ -11,10 +11,10 @@ title. Every failure is logged and swallowed: art never breaks a scan.
 from __future__ import annotations
 
 import asyncio
-from typing import Any
 import os
 import re
 from io import BytesIO
+from typing import Any
 from urllib.parse import quote
 
 import httpx
@@ -48,7 +48,9 @@ def _best(items: list[dict[str, Any]]) -> dict[str, Any] | None:
     return items[0] if items else None
 
 
-async def _get(client: httpx.AsyncClient, path: str, **params: Any) -> list[dict[str, Any]]:
+async def _get(
+    client: httpx.AsyncClient, path: str, **params: Any
+) -> list[dict[str, Any]]:
     try:
         r = await client.get(API + path, params=params)
     except httpx.HTTPError:
@@ -86,7 +88,9 @@ def _save_hero(data: bytes, folder: str) -> None:
             (1920, round(im.height * 1920 / im.width)), Image.Resampling.LANCZOS
         )
     os.makedirs(folder, exist_ok=True)
-    im.save(os.path.join(folder, "fanart.jpg"), quality=86, optimize=True, progressive=True)
+    im.save(
+        os.path.join(folder, "fanart.jpg"), quality=86, optimize=True, progressive=True
+    )
     im.save(os.path.join(folder, "fanart.webp"), quality=82)
     im.close()
 
@@ -132,17 +136,28 @@ async def fetch_page_art(
             ) as client:
                 if force or not have_logo:
                     logo = _best(
-                        await _get(client, f"logos/game/{sgdb_id}", types="static", mimes="image/png")
+                        await _get(
+                            client,
+                            f"logos/game/{sgdb_id}",
+                            types="static",
+                            mimes="image/png",
+                        )
                     )
                     data = logo and await _download(client, logo["url"])
                     if data:
-                        await asyncio.to_thread(_save_logo, data, os.path.join(base, "logo"))
+                        await asyncio.to_thread(
+                            _save_logo, data, os.path.join(base, "logo")
+                        )
                         saved["logo"] = True
                 if force or not have_hero:
-                    hero = _best(await _get(client, f"heroes/game/{sgdb_id}", types="static"))
+                    hero = _best(
+                        await _get(client, f"heroes/game/{sgdb_id}", types="static")
+                    )
                     data = hero and await _download(client, hero["url"])
                     if data:
-                        await asyncio.to_thread(_save_hero, data, os.path.join(base, "fanart"))
+                        await asyncio.to_thread(
+                            _save_hero, data, os.path.join(base, "fanart")
+                        )
                         saved["background"] = True
         except Exception as exc:  # art must never break a scan
             log.warning(f"Page art for rom {rom_id} failed: {exc}")

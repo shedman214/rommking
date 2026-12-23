@@ -14,8 +14,8 @@ from handler.auth.constants import Scope
 from handler.auth.dependencies import get_rom_visibility_filter
 from handler.checklists import compare, parse_lines
 from models.checklist import Checklist, ChecklistItem
-from utils.router import APIRouter
 from utils.rommking_responses import errors
+from utils.router import APIRouter
 
 router = APIRouter(prefix="/checklists", tags=["checklists"])
 
@@ -81,7 +81,9 @@ def _list(user_id: int, session: Session = INJECTED_SESSION) -> list[ChecklistOu
 
 
 @begin_session
-def _create(user_id: int, data: ChecklistIn, session: Session = INJECTED_SESSION) -> ChecklistOut:
+def _create(
+    user_id: int, data: ChecklistIn, session: Session = INJECTED_SESSION
+) -> ChecklistOut:
     c = Checklist(user_id=user_id, name=data.name, description=data.description)
     _set_items(c, data)
     session.add(c)
@@ -97,7 +99,9 @@ def _get_own(session: Session, user_id: int, id: int) -> Checklist:
 
 
 @begin_session
-def _update(user_id: int, id: int, data: ChecklistIn, session: Session = INJECTED_SESSION) -> ChecklistOut:
+def _update(
+    user_id: int, id: int, data: ChecklistIn, session: Session = INJECTED_SESSION
+) -> ChecklistOut:
     c = _get_own(session, user_id, id)
     c.name, c.description = data.name, data.description
     if data.text is not None:
@@ -112,9 +116,13 @@ def _delete(user_id: int, id: int, session: Session = INJECTED_SESSION) -> None:
 
 
 @begin_session
-def _compare(user_id: int, id: int, visibility: Any, session: Session = INJECTED_SESSION) -> dict[str, Any]:
+def _compare(
+    user_id: int, id: int, visibility: Any, session: Session = INJECTED_SESSION
+) -> dict[str, Any]:
     c = _get_own(session, user_id, id)
-    results = compare(session, visibility, [(i.id, i.title, i.platform, i.igdb_id) for i in c.items])
+    results = compare(
+        session, visibility, [(i.id, i.title, i.platform, i.igdb_id) for i in c.items]
+    )
     summary = {"owned": 0, "other_platform": 0, "missing": 0}
     for r in results:
         summary[r.status] += 1
@@ -146,13 +154,24 @@ def update_checklist(request: Request, id: int, data: ChecklistIn) -> ChecklistO
     return _update(request.user.id, id, data)
 
 
-@protected_route(router.delete, "/{id}", [Scope.COLLECTIONS_WRITE], status_code=204, responses=errors(404))
+@protected_route(
+    router.delete,
+    "/{id}",
+    [Scope.COLLECTIONS_WRITE],
+    status_code=204,
+    responses=errors(404),
+)
 def delete_checklist(request: Request, id: int) -> None:
     """Delete a checklist (never touches the library)."""
     _delete(request.user.id, id)
 
 
-@protected_route(router.get, "/{id}/compare", [Scope.COLLECTIONS_READ, Scope.ROMS_READ], responses=errors(404))
+@protected_route(
+    router.get,
+    "/{id}/compare",
+    [Scope.COLLECTIONS_READ, Scope.ROMS_READ],
+    responses=errors(404),
+)
 def compare_checklist(request: Request, id: int) -> dict[str, Any]:
     """Each game's library status: owned, owned on another platform, or missing."""
     return _compare(request.user.id, id, get_rom_visibility_filter(request))
@@ -176,7 +195,6 @@ class CatalogueEntry(BaseModel):
 @begin_session
 def _catalogue(session: Session = INJECTED_SESSION) -> list[CatalogueEntry]:
     from models.platform import Platform
-
     from models.rom import Rom
 
     has_games = select(Rom.id).where(Rom.platform_id == Platform.id).exists()
@@ -205,8 +223,16 @@ class CatalogueImport(BaseModel):
     size: int = Field(default=50)
 
 
-@protected_route(router.post, "/catalogue/{platform_id}", [Scope.COLLECTIONS_WRITE], status_code=201, responses=errors(400, 404))
-async def import_catalogue(request: Request, platform_id: int, data: CatalogueImport) -> ChecklistOut:
+@protected_route(
+    router.post,
+    "/catalogue/{platform_id}",
+    [Scope.COLLECTIONS_WRITE],
+    status_code=201,
+    responses=errors(400, 404),
+)
+async def import_catalogue(
+    request: Request, platform_id: int, data: CatalogueImport
+) -> ChecklistOut:
     """Create a checklist of the top-rated games on IGDB for one platform."""
     from handler.database import db_platform_handler
     from handler.metadata import meta_igdb_handler
@@ -230,7 +256,9 @@ async def import_catalogue(request: Request, platform_id: int, data: CatalogueIm
         if len(games) >= min(data.size, 20):
             break
     if not games:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "IGDB has no rated games for this platform")
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND, "IGDB has no rated games for this platform"
+        )
     name = platform.custom_name or platform.name
     lines = [
         f"{str(g['name']).replace('|', '/')} | {name} | {int(g['id'])}"

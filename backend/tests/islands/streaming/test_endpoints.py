@@ -4405,7 +4405,11 @@ def test_save_and_exit_releases_session_once_the_state_is_pulled(
         ):
             r = client.post(
                 f"/api/streaming/sessions/{rom.platform_slug}/save-and-exit",
-                json={"slot": 0, "wait": True, "autosave": True}  # rommking: exit autosave is opt-in,
+                json={
+                    "slot": 0,
+                    "wait": True,
+                    "autosave": True,
+                },  # rommking: exit autosave is opt-in
                 headers=bearer(access_token),
             )
             # Still held: the state has not come back out of the container yet.
@@ -4850,7 +4854,11 @@ def test_save_and_exit_pulls_broker_effective_slot(client, access_token, rom: Ro
         ):
             r = client.post(
                 f"/api/streaming/sessions/{rom.platform_slug}/save-and-exit",
-                json={"slot": 0, "wait": True, "autosave": True}  # rommking: exit autosave is opt-in,
+                json={
+                    "slot": 0,
+                    "wait": True,
+                    "autosave": True,
+                },  # rommking: exit autosave is opt-in
                 headers=bearer(access_token),
             )
     assert r.status_code == 200
@@ -4917,7 +4925,11 @@ def test_save_and_exit_holds_the_container_until_the_state_is_pulled(
         ):
             r = client.post(
                 f"/api/streaming/sessions/{rom.platform_slug}/save-and-exit",
-                json={"slot": 0, "wait": False, "autosave": True}  # rommking: exit autosave is opt-in,
+                json={
+                    "slot": 0,
+                    "wait": False,
+                    "autosave": True,
+                },  # rommking: exit autosave is opt-in
                 headers=bearer(access_token),
             )
         # The drain key briefly holds the container.

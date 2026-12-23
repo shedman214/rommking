@@ -17,13 +17,14 @@ from config import FRONTEND_RESOURCES_PATH
 from decorators.auth import protected_route
 from decorators.database import INJECTED_SESSION, begin_session
 from handler.auth.constants import Scope
+from handler.auth.dependencies import visible_rom_or_404
 from handler.database import db_rom_handler
 from handler.media.sgdb_page_art import fetch_page_art, find_sgdb_id, has_page_art
 from logger.logger import log
 from models.platform import Platform
 from models.rom import Rom
-from utils.router import APIRouter
 from utils.rommking_responses import errors
+from utils.router import APIRouter
 
 router = APIRouter(tags=["library health"])
 
@@ -38,7 +39,11 @@ def _row(rom: Rom, platform: Platform) -> dict[str, Any]:
         "name": rom.name or rom.fs_name_no_ext,
         "fs_name": rom.fs_name,
         "platform": platform.custom_name or platform.name,
-        "cover": f"{FRONTEND_RESOURCES_PATH}/{rom.path_cover_s}" if rom.path_cover_s else None,
+        "cover": (
+            f"{FRONTEND_RESOURCES_PATH}/{rom.path_cover_s}"
+            if rom.path_cover_s
+            else None
+        ),
     }
 
 
@@ -111,12 +116,13 @@ async def _fix_art(rom: Rom) -> dict[str, bool]:
     return {**saved, "matched": bool(sgdb_id)}
 
 
-@protected_route(router.post, "/roms/{id}/fetch-page-art", [Scope.ROMS_WRITE], responses=errors(404))
+@protected_route(
+    router.post, "/roms/{id}/fetch-page-art", [Scope.ROMS_WRITE], responses=errors(404)
+)
 async def fetch_rom_page_art(request: Request, id: int) -> dict[str, bool]:
     """Fetch a game's missing logo and background from SteamGridDB now."""
-    rom = db_rom_handler.get_rom(id)
-    if rom is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Game not found")
+    # Hidden games answer like missing ones (visible_rom_or_404).
+    rom = visible_rom_or_404(request, db_rom_handler.get_rom(id), id)
     return await _fix_art(rom)
 
 

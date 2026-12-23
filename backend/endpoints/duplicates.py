@@ -14,8 +14,8 @@ from handler.database import db_rom_handler
 from handler.database.duplicates_handler import DBDuplicatesHandler
 from logger.formatter import highlight as hl
 from logger.logger import log
-from utils.router import APIRouter, RomIdPath
 from utils.rommking_responses import errors
+from utils.router import APIRouter, RomIdPath
 
 router = APIRouter(tags=["duplicates"])
 duplicates = DBDuplicatesHandler()
@@ -37,8 +37,8 @@ class MergeResult(BaseModel):
 
 
 @protected_route(
-    router.get, "/roms/{id}/exact-duplicates", [Scope.ROMS_READ]
-, responses=errors(404))
+    router.get, "/roms/{id}/exact-duplicates", [Scope.ROMS_READ], responses=errors(404)
+)
 def get_exact_duplicates(request: Request, id: RomIdPath) -> list[ExactDuplicate]:
     """Other ROMs on the same platform whose file is byte-identical to this one."""
     visible_rom_or_404(request, db_rom_handler.get_rom(id), id)
@@ -66,10 +66,11 @@ def get_duplicate_groups(request: Request) -> list[list[int]]:
     router.post,
     "/roms/{id}/merge-into/{target_id}",
     [Scope.ROMS_WRITE],
-    responses={**errors(400, 404), 
+    responses={
+        **errors(400, 404),
         status.HTTP_409_CONFLICT: {
             "description": "The two ROMs are not exact duplicates of each other."
-        }
+        },
     },
 )
 async def merge_duplicate(
@@ -90,7 +91,9 @@ async def merge_duplicate(
     a user made is ever attached to a different game.
     """
     if id == target_id:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "A ROM can't be merged into itself")
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, "A ROM can't be merged into itself"
+        )
     rom = visible_rom_or_404(request, db_rom_handler.get_rom(id), id)
     target = visible_rom_or_404(request, db_rom_handler.get_rom(target_id), target_id)
     if rom.platform_id != target.platform_id or target_id not in {
@@ -109,10 +112,10 @@ async def merge_duplicate(
         db_rom_handler.update_rom(
             target_id, {"ra_id": rom.ra_id, "ra_metadata": rom.ra_metadata or {}}
         )
-        log.info(f"Carried RetroAchievements id {rom.ra_id} over to {hl(target.fs_name)}")
-    log.info(
-        f"Merged duplicate {hl(rom.fs_name)} into {hl(target.fs_name)}: {moved}"
-    )
+        log.info(
+            f"Carried RetroAchievements id {rom.ra_id} over to {hl(target.fs_name)}"
+        )
+    log.info(f"Merged duplicate {hl(rom.fs_name)} into {hl(target.fs_name)}: {moved}")
     deleted = await delete_roms(
         request, roms=[id], delete_from_fs=[id] if delete_file else []
     )

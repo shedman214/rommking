@@ -89,9 +89,7 @@ class DBDuplicatesHandler:
         return found
 
     @begin_session
-    def duplicate_groups(
-        self, session: Session = INJECTED_SESSION
-    ) -> list[list[int]]:
+    def duplicate_groups(self, session: Session = INJECTED_SESSION) -> list[list[int]]:
         """Every set of exact copies in the library (same platform and SHA-1)."""
         rows = session.execute(
             text(
