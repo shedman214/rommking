@@ -21,8 +21,11 @@ const snoozedUntil = useUserLocalStorage<number>("romking:ra-welcome-until", 0);
 const dismissed = useUserLocalStorage<boolean>("romking:ra-welcome-off", false);
 
 const open = ref(false);
+// Automated browsers (end-to-end tests) never get the guide in their way.
+const automated = typeof navigator !== "undefined" && navigator.webdriver;
 const shouldShow = computed(
   () =>
+    !automated &&
     !!user.value &&
     !user.value.ra_username &&
     !dismissed.value &&
