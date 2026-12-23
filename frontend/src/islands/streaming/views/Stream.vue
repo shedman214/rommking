@@ -495,11 +495,12 @@ const streamQuality = useUserLocalStorage<StreamQuality>(
   "romm:v2:stream:quality",
   "auto",
 );
-const streamQualityItems: SegmentedControlItem<StreamQuality>[] = [
-  { id: "auto", label: "Auto" },
-  { id: "smooth", label: "Smooth" },
-  { id: "sharp", label: "Sharp" },
-];
+const streamQualityItems: { id: StreamQuality; label: string; hint: string }[] =
+  [
+    { id: "auto", label: "Auto", hint: "Adjusts itself" },
+    { id: "smooth", label: "Smooth", hint: "Less data" },
+    { id: "sharp", label: "Sharp", hint: "Best picture" },
+  ];
 function applyStreamQuality(): boolean {
   const kbps = STREAM_QUALITY_BITRATE[streamQuality.value] ?? null;
   if (kbps === null) return true;
@@ -2651,15 +2652,30 @@ onBeforeUnmount(() => {
             </div>
             <!-- rommking: stream quality (bitrate) for this device. -->
             <div class="r-stream__setup-item">
-              <span class="rk-quality__label">Stream quality</span>
-              <RSegmentedControl
-                v-model="streamQuality"
-                :items="streamQualityItems"
-                aria-label="Stream quality"
-              />
+              <span id="rk-quality-label" class="rk-quality__label"
+                >Stream quality</span
+              >
+              <div
+                class="rk-quality"
+                role="radiogroup"
+                aria-labelledby="rk-quality-label"
+              >
+                <button
+                  v-for="q in streamQualityItems"
+                  :key="q.id"
+                  type="button"
+                  role="radio"
+                  class="rk-quality__opt"
+                  :class="{ 'rk-quality__opt--on': streamQuality === q.id }"
+                  :aria-checked="streamQuality === q.id"
+                  @click="streamQuality = q.id"
+                >
+                  <span class="rk-quality__name">{{ q.label }}</span>
+                  <span class="rk-quality__hint">{{ q.hint }}</span>
+                </button>
+              </div>
               <span class="r-stream__setup-hint">
-                Smooth uses less data (phones, busy Wi-Fi). Sharp looks best on
-                a wired PC at home.
+                Smooth for phones or busy Wi-Fi. Sharp for a wired PC at home.
               </span>
             </div>
             <!-- Fixed for the session: the backend reads it at claim time. -->
@@ -3436,8 +3452,52 @@ html[data-bp~="sm-and-down"] .r-stream__bar-platform {
 }
 .rk-quality__label {
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   font-weight: 600;
+}
+.rk-quality {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.rk-quality__opt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 48px;
+  padding: 6px 4px;
+  border: 1px solid var(--r-color-border-strong);
+  border-radius: 10px;
+  background: var(--r-color-surface);
+  color: var(--r-color-fg);
+  cursor: pointer;
+  text-align: center;
+}
+.rk-quality__opt:hover {
+  background: var(--r-color-surface-hover);
+}
+.rk-quality__opt--on {
+  border-color: var(--r-color-brand-primary);
+  background: color-mix(
+    in srgb,
+    var(--r-color-brand-primary) 22%,
+    var(--r-color-surface)
+  );
+}
+.rk-quality__opt:focus-visible {
+  outline: 2px solid var(--r-color-brand-primary);
+  outline-offset: 2px;
+}
+.rk-quality__name {
+  font-size: 13px;
+  font-weight: 700;
+}
+.rk-quality__hint {
+  color: var(--r-color-fg-secondary);
+  font-size: 11px;
+  line-height: 1.2;
 }
 .rk-autosave-minutes input {
   width: 64px;
