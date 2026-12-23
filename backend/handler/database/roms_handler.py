@@ -389,6 +389,21 @@ _ROM_FILES_PAGE_SIZE = 2000
 # Statuses only the user sets, which the RetroAchievements sync never replaces.
 _USER_OWNED_ROM_USER_STATUSES = (RomUserStatus.RETIRED, RomUserStatus.NEVER_PLAYING)
 
+# rommking: automatic statuses (RetroAchievements / Steam awards) only move a
+# game forward along incomplete -> finished -> 100%, so a sync never undoes
+# a status the user set higher by hand.
+_STATUS_PROGRESS_ORDER = (
+    RomUserStatus.INCOMPLETE,
+    RomUserStatus.FINISHED,
+    RomUserStatus.COMPLETED_100,
+)
+
+
+def _statuses_below(status: RomUserStatus) -> tuple[RomUserStatus, ...]:
+    if status not in _STATUS_PROGRESS_ORDER:
+        return ()
+    return _STATUS_PROGRESS_ORDER[: _STATUS_PROGRESS_ORDER.index(status)]
+
 # The strings the status column binds: each status's value or its member name.
 _ROM_USER_STATUS_NAMES = frozenset(
     {*(status.value for status in RomUserStatus), *RomUserStatus.__members__}
@@ -3240,9 +3255,9 @@ class DBRomsHandler(DBBaseHandler):
                         RomUser.rom_id.in_(chunk),
                         or_(
                             RomUser.status.is_(None),
-                            RomUser.status.not_in(
-                                (status, *_USER_OWNED_ROM_USER_STATUSES)
-                            ),
+                            RomUser.status.in_(_statuses_below(status))
+                            if _statuses_below(status)
+                            else false(),
                         ),
                     )
                     .values(status=status)

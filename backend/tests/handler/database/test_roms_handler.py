@@ -1295,6 +1295,19 @@ class TestRomUserStatusWrites:
                 1,
             ),
             (RomUserStatus.FINISHED, RomUserStatus.FINISHED, RomUserStatus.FINISHED, 0),
+            # rommking: never moves a status backwards.
+            (
+                RomUserStatus.COMPLETED_100,
+                RomUserStatus.FINISHED,
+                RomUserStatus.COMPLETED_100,
+                0,
+            ),
+            (
+                RomUserStatus.FINISHED,
+                RomUserStatus.INCOMPLETE,
+                RomUserStatus.FINISHED,
+                0,
+            ),
             (RomUserStatus.RETIRED, RomUserStatus.FINISHED, RomUserStatus.RETIRED, 0),
             (
                 RomUserStatus.NEVER_PLAYING,

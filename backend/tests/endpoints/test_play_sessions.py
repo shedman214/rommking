@@ -613,7 +613,7 @@ class TestPlaySessionRomUserUpdates:
         assert rom_user is not None
         assert rom_user.status == RomUserStatus.INCOMPLETE
 
-    def test_finished_status_rewound_to_incomplete(
+    def test_finished_status_kept_on_replay(
         self, client, access_token: str, admin_user: User, rom: Rom
     ):
         _prime_rom_user(rom.id, admin_user.id, status=RomUserStatus.FINISHED)
@@ -624,9 +624,10 @@ class TestPlaySessionRomUserUpdates:
             headers={"Authorization": f"Bearer {access_token}"},
         )
 
+        # rommking: replaying a finished game keeps it finished.
         rom_user = db_rom_handler.get_rom_user(rom_id=rom.id, user_id=admin_user.id)
         assert rom_user is not None
-        assert rom_user.status == RomUserStatus.INCOMPLETE
+        assert rom_user.status == RomUserStatus.FINISHED
 
     @pytest.mark.parametrize(
         "protected_status",

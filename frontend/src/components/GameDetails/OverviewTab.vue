@@ -35,6 +35,7 @@ import HowToPlay from "@/components/GameDetails/HowToPlay.vue";
 import type { InfoGridSection } from "@/components/GameDetails/InfoGrid.vue";
 import InfoGrid from "@/components/GameDetails/InfoGrid.vue";
 import MediaShelf from "@/components/GameDetails/MediaShelf.vue";
+import PlayHistory from "@/components/GameDetails/PlayHistory.vue";
 import PlayerCountBadge from "@/components/GameDetails/PlayerCountBadge.vue";
 import type { RelatedGameSource } from "@/components/GameDetails/RelatedGameCard.vue";
 import RelatedGamesGrid from "@/components/GameDetails/RelatedGamesGrid.vue";
@@ -291,6 +292,8 @@ const coverSource = computed(() => {
     <InfoGrid :sections="sections" />
     <!-- rommking: basics + platform notes. -->
     <HowToPlay :platform-slug="rom.platform_slug" />
+    <!-- rommking: your sessions with this game. -->
+    <PlayHistory :rom-id="rom.id" />
 
     <!-- Media. Unpinning everything keeps the heading so the reset stays
          reachable. -->

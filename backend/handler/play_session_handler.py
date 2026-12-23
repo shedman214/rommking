@@ -60,10 +60,10 @@ def _apply_play_to_rom_user(
             continue
 
         updates: dict[str, Any] = {"last_played": latest_end_time, "now_playing": True}
-        # Playing again counts as active: rewind an empty or "finished" status
-        # to "incomplete", but leave statuses the user set on purpose
-        # (completed_100 / retired / never_playing) untouched.
-        if rom_user.status in (None, RomUserStatus.FINISHED):
+        # Playing marks the game active. rommking: a first play sets "incomplete";
+        # replaying a finished game keeps "finished" (the replay shows in the
+        # play history), and statuses the user set on purpose are untouched.
+        if rom_user.status is None:
             updates["status"] = RomUserStatus.INCOMPLETE
         db_rom_handler.update_rom_user(rom_user.id, updates)
 
