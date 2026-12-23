@@ -44,7 +44,8 @@ import { useSnackbar } from "@/composables/useSnackbar";
 import { useSubtabQuery } from "@/composables/useSubtabQuery";
 import ChannelsPanel from "@/islands/snapshots/components/ChannelsPanel.vue";
 import { isBackup, saveDataCounts } from "@/islands/snapshots/utils";
-import { RButton, RDropzone } from "@/lib";
+import { RButton, RDialog, RDropzone } from "@/lib";
+import api from "@/services/api";
 import saveApi from "@/services/api/save";
 import stateApi from "@/services/api/state";
 import storeAuth from "@/stores/auth";
@@ -283,6 +284,68 @@ function downloadAsset(asset: { download_path: string; file_name: string }) {
   a.click();
   a.remove();
 }
+
+// ---------- rommking: share saves and states between players ----------
+type ShareKind = "saves" | "states";
+const copyingId = ref<string | null>(null);
+async function copyToMine(kind: ShareKind, asset: { id: number }) {
+  copyingId.value = `${kind}:${asset.id}`;
+  try {
+    await api.post(`/rommking/${kind}/${asset.id}/copy`, {});
+    snackbar.success(
+      kind === "saves" ? "Copied to your saves" : "Copied to your states",
+      { timeout: 3000 },
+    );
+    await refreshRom();
+  } catch (err) {
+    snackbar.error(errorMessage(err) || "Couldn't copy it");
+  } finally {
+    copyingId.value = null;
+  }
+}
+const sendTarget = ref<{ kind: ShareKind; id: number; name: string } | null>(
+  null,
+);
+const sendUsers = ref<{ id: number; username: string }[]>([]);
+const sendingTo = ref<number | null>(null);
+async function openSend(
+  kind: ShareKind,
+  asset: { id: number; file_name: string },
+) {
+  sendTarget.value = { kind, id: asset.id, name: asset.file_name };
+  if (!sendUsers.value.length) {
+    try {
+      const { data } = await api.get<{ id: number; username: string }[]>(
+        "/rommking/share-targets",
+      );
+      sendUsers.value = data;
+    } catch {
+      sendUsers.value = [];
+    }
+  }
+}
+async function sendTo(userId: number, username: string) {
+  const target = sendTarget.value;
+  if (!target) return;
+  sendingTo.value = userId;
+  try {
+    await api.post(`/rommking/${target.kind}/${target.id}/copy`, {
+      to_user_id: userId,
+    });
+    snackbar.success(`Sent to ${username}`, { timeout: 3000 });
+    sendTarget.value = null;
+  } catch (err) {
+    snackbar.error(errorMessage(err) || "Couldn't send it");
+  } finally {
+    sendingTo.value = null;
+  }
+}
+const sendOpen = computed({
+  get: () => sendTarget.value !== null,
+  set: (v: boolean) => {
+    if (!v) sendTarget.value = null;
+  },
+});
 
 async function deleteSave(save: SaveSchema) {
   const ok = await confirm({
@@ -625,9 +688,7 @@ const labelSuggestions = computed(() =>
         <div class="r-saves__section">
           <header class="r-saves__section-head">
             <div class="r-saves__section-head-text">
-              <h3 class="r-saves__section-title">
-                Save slots &amp; autosave
-              </h3>
+              <h3 class="r-saves__section-title">Save slots &amp; autosave</h3>
             </div>
             <RButton
               v-if="myBackupStates.length > 0 && !smAndDown"
@@ -690,7 +751,9 @@ const labelSuggestions = computed(() =>
                   :asset="asset"
                   type="state"
                   own
+                  sendable
                   :favoriting="isFavoriting('state', asset)"
+                  @send="openSend('states', asset)"
                   @download="downloadAsset(asset)"
                   @edit="openEdit('state', asset)"
                   @toggle-favorite="toggleFavorite('state', asset)"
@@ -722,6 +785,9 @@ const labelSuggestions = computed(() =>
               <AssetActions
                 :asset="asset"
                 type="state"
+                copyable
+                :copying="copyingId === `states:${asset.id}`"
+                @copy="copyToMine('states', asset)"
                 @download="downloadAsset(asset)"
               />
             </template>
@@ -732,9 +798,7 @@ const labelSuggestions = computed(() =>
       <section class="r-saves__panel">
         <!-- Mine -->
         <div class="r-saves__section">
-          <h3 class="r-saves__section-title">
-            In-game save
-          </h3>
+          <h3 class="r-saves__section-title">In-game save</h3>
           <ChannelsPanel
             :rom="rom"
             :channels="myChannels"
@@ -811,7 +875,9 @@ const labelSuggestions = computed(() =>
                   :asset="asset"
                   type="save"
                   own
+                  sendable
                   :favoriting="isFavoriting('save', asset)"
+                  @send="openSend('saves', asset)"
                   @download="downloadAsset(asset)"
                   @edit="openEdit('save', asset)"
                   @toggle-favorite="toggleFavorite('save', asset)"
@@ -856,6 +922,9 @@ const labelSuggestions = computed(() =>
               <AssetActions
                 :asset="asset"
                 type="save"
+                copyable
+                :copying="copyingId === `saves:${asset.id}`"
+                @copy="copyToMine('saves', asset)"
                 @download="downloadAsset(asset)"
               />
             </template>
@@ -894,10 +963,54 @@ const labelSuggestions = computed(() =>
       @update:model-value="!$event && (editTarget = null)"
       @submit="submitEdit"
     />
+    <!-- rommking: send a save/state to another player -->
+    <RDialog v-model="sendOpen" width="420">
+      <template #header>
+        <span>Send to another player</span>
+      </template>
+      <template #content>
+        <p class="r-saves__send-file">{{ sendTarget?.name }}</p>
+        <p class="r-saves__send-hint">
+          They get their own copy in their saves for this game. Nothing of
+          theirs is overwritten.
+        </p>
+        <div v-if="sendUsers.length" class="r-saves__send-users">
+          <RButton
+            v-for="u in sendUsers"
+            :key="u.id"
+            variant="outlined"
+            prepend-icon="mdi-account"
+            :loading="sendingTo === u.id"
+            :disabled="sendingTo !== null"
+            @click="sendTo(u.id, u.username)"
+          >
+            {{ u.username }}
+          </RButton>
+        </div>
+        <p v-else class="r-saves__send-hint">
+          No other players on this server.
+        </p>
+      </template>
+    </RDialog>
   </div>
 </template>
 
 <style scoped>
+.r-saves__send-file {
+  margin: 0 0 6px;
+  font-weight: 600;
+  word-break: break-all;
+}
+.r-saves__send-hint {
+  margin: 0 0 12px;
+  color: var(--r-color-fg-secondary);
+  font-size: 13px;
+}
+.r-saves__send-users {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .r-saves {
   display: flex;
   align-items: stretch;

@@ -31,39 +31,40 @@ from config import (
 from endpoints.activity import router as activity_router
 from endpoints.audit_events import router as audit_events_router
 from endpoints.auth import router as auth_router
+from endpoints.checklists import router as checklists_router
 from endpoints.client_tokens import router as client_tokens_router
 from endpoints.collections import router as collections_router
-from endpoints.checklists import router as checklists_router
-from endpoints.wrapped import router as wrapped_router
-from endpoints.library_health import router as library_health_router
-from endpoints.game_requests import router as game_requests_router
-from endpoints.duplicates import router as duplicates_router
-from endpoints.page_art import router as page_art_router
-from endpoints.lan_hint import router as lan_hint_router
-from endpoints.ra_players import router as ra_players_router
 from endpoints.configs import router as configs_router
 from endpoints.device import router as device_router
 from endpoints.device.auth import router as device_auth_router
+from endpoints.duplicates import router as duplicates_router
 from endpoints.export import router as export_router
 from endpoints.feeds import router as feeds_router
 from endpoints.firmware import router as firmware_router
+from endpoints.game_requests import router as game_requests_router
 from endpoints.heartbeat import router as heartbeat_router
+from endpoints.lan_hint import router as lan_hint_router
+from endpoints.library_health import router as library_health_router
 from endpoints.logs import router as logs_router
 from endpoints.memory_cards import router as memory_cards_router
 from endpoints.notifications import router as notifications_router
+from endpoints.page_art import router as page_art_router
 from endpoints.permissions import router as permissions_router
 from endpoints.platform import router as platform_router
 from endpoints.play_sessions import router as play_sessions_router
+from endpoints.ra_players import router as ra_players_router
 from endpoints.recommendations import router as recommendations_router
 from endpoints.roms import router as rom_router
 from endpoints.saves import router as saves_router
 from endpoints.screenshots import router as screenshots_router
 from endpoints.search import router as search_router
+from endpoints.share_saves import router as share_saves_router
 from endpoints.states import router as states_router
 from endpoints.stats import router as stats_router
 from endpoints.sync import router as sync_router
 from endpoints.tasks import router as tasks_router
 from endpoints.user import router as user_router
+from endpoints.wrapped import router as wrapped_router
 from handler.activity_handler import activity_handler
 from handler.auth.constants import SESSION_COOKIE_NAME
 from handler.auth.hybrid_auth import HybridAuthBackend
@@ -245,6 +246,7 @@ app.include_router(collections_router, prefix="/api")
 app.include_router(page_art_router, prefix="/api")
 app.include_router(lan_hint_router, prefix="/api")
 app.include_router(ra_players_router, prefix="/api")
+app.include_router(share_saves_router, prefix="/api")
 app.include_router(duplicates_router, prefix="/api")
 app.include_router(checklists_router, prefix="/api")
 app.include_router(wrapped_router, prefix="/api")

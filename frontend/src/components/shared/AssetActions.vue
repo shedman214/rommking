@@ -15,8 +15,19 @@ const props = withDefaults(
     /** Own items also get edit, the heart and delete. */
     own?: boolean;
     favoriting?: boolean;
+    /** rommking: someone else's shared file: offer "Copy to my saves". */
+    copyable?: boolean;
+    /** rommking: your own file: offer "Send to…" another user. */
+    sendable?: boolean;
+    copying?: boolean;
   }>(),
-  { own: false, favoriting: false },
+  {
+    own: false,
+    favoriting: false,
+    copyable: false,
+    sendable: false,
+    copying: false,
+  },
 );
 
 const emit = defineEmits<{
@@ -24,6 +35,8 @@ const emit = defineEmits<{
   edit: [];
   toggleFavorite: [];
   delete: [];
+  copy: [];
+  send: [];
 }>();
 
 const { t } = useI18n();
@@ -48,6 +61,25 @@ const editLabel = computed(() =>
       :tooltip="t('common.download')"
       :aria-label="t('rom.download-named', { name: asset.file_name })"
       @click="emit('download')"
+    />
+    <RButton
+      v-if="copyable"
+      icon="mdi-content-copy"
+      variant="text"
+      size="small"
+      :loading="copying"
+      tooltip="Copy to my saves"
+      :aria-label="`Copy ${asset.file_name} to my saves`"
+      @click="emit('copy')"
+    />
+    <RButton
+      v-if="sendable"
+      icon="mdi-account-arrow-right-outline"
+      variant="text"
+      size="small"
+      tooltip="Send to another player"
+      :aria-label="`Send ${asset.file_name} to another player`"
+      @click="emit('send')"
     />
     <RButton
       v-if="own"
