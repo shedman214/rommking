@@ -6,6 +6,6 @@ export type Body_set_collection_logo_api_collections_virtual__id__page_art_logo_
     /**
      * An image file (PNG, JPEG, WebP or GIF).
      */
-    image: Blob;
+    image?: (Blob | null);
 };
 

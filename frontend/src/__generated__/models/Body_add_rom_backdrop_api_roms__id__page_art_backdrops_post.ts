@@ -6,6 +6,6 @@ export type Body_add_rom_backdrop_api_roms__id__page_art_backdrops_post = {
     /**
      * An image file (PNG, JPEG, WebP or GIF).
      */
-    image: Blob;
+    image?: (Blob | null);
 };
 

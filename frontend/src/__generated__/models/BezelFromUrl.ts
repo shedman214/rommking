@@ -3,7 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export type BezelFromUrl = {
-    url: string;
+    url?: string;
     platform?: boolean;
 };
 

@@ -6,6 +6,6 @@ export type Body_set_rom_theme_api_roms__id__page_art_theme_put = {
     /**
      * An audio file (MP3, OGG, M4A, Opus, FLAC or WAV).
      */
-    audio: Blob;
+    audio?: (Blob | null);
 };
 

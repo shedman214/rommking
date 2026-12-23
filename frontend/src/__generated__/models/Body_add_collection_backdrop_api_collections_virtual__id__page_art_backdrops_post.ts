@@ -6,6 +6,6 @@ export type Body_add_collection_backdrop_api_collections_virtual__id__page_art_b
     /**
      * An image file (PNG, JPEG, WebP or GIF).
      */
-    image: Blob;
+    image?: (Blob | null);
 };
 

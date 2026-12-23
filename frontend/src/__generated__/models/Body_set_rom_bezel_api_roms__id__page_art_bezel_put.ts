@@ -6,6 +6,6 @@ export type Body_set_rom_bezel_api_roms__id__page_art_bezel_put = {
     /**
      * An image file (PNG, JPEG, WebP or GIF).
      */
-    image: Blob;
+    image?: (Blob | null);
 };
 

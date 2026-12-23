@@ -3,7 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export type ArtFromUrl = {
-    url: string;
-    kind: 'logo' | 'backdrop' | 'bezel' | 'platform_bezel';
+    url?: string;
+    kind?: 'logo' | 'backdrop' | 'bezel' | 'platform_bezel';
 };
 
