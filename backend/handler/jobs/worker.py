@@ -11,6 +11,7 @@ from rq.executions import Execution
 from rq.job import Job
 
 from tasks.tasks import report_task_failure
+from utils.metadata_credentials import refresh_if_changed
 
 if TYPE_CHECKING:
     from redis.client import Pipeline
@@ -100,6 +101,8 @@ class RomMWorker(Worker):
             pipeline.execute()
 
     def perform_job(self, job: Job, queue: Queue, execution: Execution) -> bool:
+        # rommking: metadata keys saved in Settings since this worker started
+        refresh_if_changed()
         engine = _database_engine()
         if engine is not None:
             # The forked pool holds the worker's connections. Closing them, or letting

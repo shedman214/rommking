@@ -20,7 +20,10 @@ vi.mock("@/lib", () => ({
     template:
       '<div class="alert"><slot name="title" /><slot /><slot name="append" /></div>',
   }),
-  RButton: defineComponent({ template: "<button><slot /></button>" }),
+  RButton: defineComponent({
+    emits: ["click"],
+    template: "<button @click=\"$emit('click')\"><slot /></button>",
+  }),
   RIcon: defineComponent({ template: "<i />" }),
   RImage: defineComponent({
     props: { src: { type: String, default: "" } },
@@ -29,6 +32,19 @@ vi.mock("@/lib", () => ({
   RTag: defineComponent({
     props: { text: { type: String, default: "" } },
     template: "<span>{{ text }}</span>",
+  }),
+}));
+
+const admin = vi.hoisted(() => ({ value: false }));
+vi.mock("@/composables/useCan", async () => {
+  const { ref: vueRef } = await import("vue");
+  return { useCan: () => vueRef(admin.value) };
+});
+
+vi.mock("@/components/Settings/MetadataKeysDialog.vue", () => ({
+  default: defineComponent({
+    props: { modelValue: Boolean, name: { type: String, default: "" } },
+    template: '<div v-if="modelValue" class="keys-dialog">{{ name }}</div>',
   }),
 }));
 
@@ -88,5 +104,31 @@ describe("MetadataSources", () => {
       expect(tileNames(section!)).toContain(name);
       expect(elsewhere).not.toContain(name);
     }
+  });
+
+  it("lets admins open a key form on key-based sources only", async () => {
+    admin.value = true;
+    try {
+      const wrapper = mountWith(true);
+      const keys = (provider: string) =>
+        wrapper
+          .find(`[data-provider="${provider}"]`)
+          .findAll("button")
+          .filter((b) => b.text() === "Keys");
+      expect(keys("launchbox")).toHaveLength(0);
+      const ss = keys("ss");
+      expect(ss).toHaveLength(1);
+      await ss[0]!.trigger("click");
+      expect(wrapper.find(".keys-dialog").text()).toBe("ScreenScraper");
+    } finally {
+      admin.value = false;
+    }
+  });
+
+  it("hides the key form from non-admins", () => {
+    const wrapper = mountWith(true);
+    expect(wrapper.findAll("button").some((b) => b.text() === "Keys")).toBe(
+      false,
+    );
   });
 });

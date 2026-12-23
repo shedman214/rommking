@@ -48,6 +48,7 @@ from endpoints.lan_hint import router as lan_hint_router
 from endpoints.library_health import router as library_health_router
 from endpoints.logs import router as logs_router
 from endpoints.memory_cards import router as memory_cards_router
+from endpoints.metadata_credentials import router as metadata_credentials_router
 from endpoints.notifications import router as notifications_router
 from endpoints.page_art import router as page_art_router
 from endpoints.permissions import router as permissions_router
@@ -71,6 +72,9 @@ from handler.auth.constants import SESSION_COOKIE_NAME
 from handler.auth.hybrid_auth import HybridAuthBackend
 from handler.auth.middleware.csrf_middleware import CSRFMiddleware
 from handler.auth.middleware.redis_session_middleware import RedisSessionMiddleware
+from handler.middleware.credentials_refresh_middleware import (
+    CredentialsRefreshMiddleware,
+)
 from handler.middleware.upload_size_middleware import UploadSizeLimitMiddleware
 from handler.socket_handler import netplay_socket_handler, socket_handler
 from islands.music.endpoints.playlists import router as music_playlists_router
@@ -155,6 +159,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# rommking: metadata keys saved in Settings apply on this process's next request
+app.add_middleware(CredentialsRefreshMiddleware)
 
 # Bounds asset upload requests before their multipart body is spooled to disk
 app.add_middleware(
@@ -249,6 +256,7 @@ app.include_router(lan_hint_router, prefix="/api")
 app.include_router(ra_players_router, prefix="/api")
 app.include_router(share_saves_router, prefix="/api")
 app.include_router(age_exceptions_router, prefix="/api")
+app.include_router(metadata_credentials_router, prefix="/api")
 app.include_router(duplicates_router, prefix="/api")
 app.include_router(checklists_router, prefix="/api")
 app.include_router(wrapped_router, prefix="/api")

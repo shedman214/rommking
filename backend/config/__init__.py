@@ -7,6 +7,7 @@ import yarl
 from dotenv import load_dotenv
 
 from utils import safe_int, safe_str_to_bool
+from utils.metadata_credentials import effective as _saved_or_env
 
 load_dotenv()
 
@@ -123,24 +124,28 @@ REDIS_URL: Final[str] = str(
 )
 
 # IGDB
-IGDB_CLIENT_ID: Final[str | None] = _get_env("IGDB_CLIENT_ID")
-IGDB_CLIENT_SECRET: Final[str | None] = _get_env("IGDB_CLIENT_SECRET")
+IGDB_CLIENT_ID: Final[str | None] = _saved_or_env("IGDB_CLIENT_ID")
+IGDB_CLIENT_SECRET: Final[str | None] = _saved_or_env("IGDB_CLIENT_SECRET")
 
 # MOBYGAMES
-MOBYGAMES_API_KEY: Final[str | None] = _get_env("MOBYGAMES_API_KEY")
+MOBYGAMES_API_KEY: Final[str | None] = _saved_or_env("MOBYGAMES_API_KEY")
 
 # SCREENSCRAPER
-SCREENSCRAPER_USER: Final[str | None] = _get_env("SCREENSCRAPER_USER")
-SCREENSCRAPER_PASSWORD: Final[str | None] = _get_env("SCREENSCRAPER_PASSWORD")
+SCREENSCRAPER_USER: Final[str | None] = _saved_or_env("SCREENSCRAPER_USER")
+SCREENSCRAPER_PASSWORD: Final[str | None] = _saved_or_env("SCREENSCRAPER_PASSWORD")
 # Developer credentials, injected at build time.
-SCREENSCRAPER_DEV_ID: Final[str | None] = _get_env("SCREENSCRAPER_DEV_ID")
-SCREENSCRAPER_DEV_PASSWORD: Final[str | None] = _get_env("SCREENSCRAPER_DEV_PASSWORD")
+SCREENSCRAPER_DEV_ID: Final[str | None] = _saved_or_env("SCREENSCRAPER_DEV_ID")
+SCREENSCRAPER_DEV_PASSWORD: Final[str | None] = _saved_or_env(
+    "SCREENSCRAPER_DEV_PASSWORD"
+)
 
 # STEAMGRIDDB
-STEAMGRIDDB_API_KEY: Final[str | None] = _get_env("STEAMGRIDDB_API_KEY")
+STEAMGRIDDB_API_KEY: Final[str | None] = _saved_or_env("STEAMGRIDDB_API_KEY")
 
 # RETROACHIEVEMENTS
-RETROACHIEVEMENTS_API_KEY: Final[str | None] = _get_env("RETROACHIEVEMENTS_API_KEY")
+RETROACHIEVEMENTS_API_KEY: Final[str | None] = _saved_or_env(
+    "RETROACHIEVEMENTS_API_KEY"
+)
 REFRESH_RETROACHIEVEMENTS_CACHE_DAYS: Final[int] = safe_int(
     _get_env("REFRESH_RETROACHIEVEMENTS_CACHE_DAYS"), 30
 )
@@ -176,7 +181,7 @@ FLASHPOINT_API_ENABLED: Final[bool] = safe_str_to_bool(
 HLTB_API_ENABLED: Final[bool] = safe_str_to_bool(_get_env("HLTB_API_ENABLED"))
 
 # DEMOZOO
-DEMOZOO_API_KEY: Final[str | None] = _get_env("DEMOZOO_API_KEY")
+DEMOZOO_API_KEY: Final[str | None] = _saved_or_env("DEMOZOO_API_KEY")
 
 # POUET (public JSON, no API key)
 POUET_API_ENABLED: Final[bool] = safe_str_to_bool(_get_env("POUET_API_ENABLED"))

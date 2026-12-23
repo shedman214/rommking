@@ -16,9 +16,11 @@
 // can explain why a valid account still gets refused.
 import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import MetadataKeysDialog from "@/components/Settings/MetadataKeysDialog.vue";
 import SettingsSection from "@/components/Settings/SettingsSection.vue";
 import MetadataProviderCard from "@/components/shared/MetadataProviderCard/MetadataProviderCard.vue";
 import type { ProviderCardStatus } from "@/components/shared/MetadataProviderCard/types";
+import { useCan } from "@/composables/useCan";
 import { RAlert, RButton } from "@/lib";
 import storeConfig from "@/stores/config";
 import storeHeartbeat from "@/stores/heartbeat";
@@ -37,6 +39,37 @@ defineOptions({ inheritAttrs: false });
 const { t } = useI18n();
 const heartbeat = storeHeartbeat();
 const configStore = storeConfig();
+
+// rommking: admins enter keys right here (MetadataKeysDialog).
+const KEYED_SOURCES: ReadonlySet<string> = new Set([
+  "igdb",
+  "ss",
+  "moby",
+  "ra",
+  "sgdb",
+  "demozoo",
+]);
+const isAdmin = useCan("app.admin");
+const keysFor = ref<Source | null>(null);
+const keysOpen = ref(false);
+
+function openKeys(source: Source) {
+  keysFor.value = source;
+  keysOpen.value = true;
+}
+
+async function onKeysSaved(key: string) {
+  await heartbeat.fetchHeartbeat();
+  const source = sources.value.find((item) => item.key === key);
+  if (!source || source.disabled) {
+    delete heartbeatStatus.value[key as MetadataProviderKey];
+    return;
+  }
+  delete heartbeatStatus.value[source.key];
+  heartbeatStatus.value[source.key] = await heartbeat.fetchMetadataHeartbeat(
+    source.key,
+  );
+}
 
 const heartbeatStatus = ref<Partial<Record<MetadataProviderKey, boolean>>>({});
 
@@ -177,6 +210,16 @@ onMounted(() => {
         >
           <template #actions>
             <RButton
+              v-if="isAdmin && KEYED_SOURCES.has(source.key)"
+              variant="translucent"
+              size="small"
+              prepend-icon="mdi-form-textbox-password"
+              :aria-label="`Enter ${source.name} keys`"
+              @click="openKeys(source)"
+            >
+              Keys
+            </RButton>
+            <RButton
               v-if="source.requiresKey"
               variant="translucent"
               size="small"
@@ -201,6 +244,13 @@ onMounted(() => {
         </MetadataProviderCard>
       </div>
     </SettingsSection>
+
+    <MetadataKeysDialog
+      v-model="keysOpen"
+      :source="keysFor?.key ?? null"
+      :name="keysFor?.name ?? ''"
+      @saved="onKeysSaved"
+    />
   </div>
 </template>
 
