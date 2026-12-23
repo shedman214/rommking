@@ -2,8 +2,7 @@
 import api from "@/services/api";
 
 export type PageArtTarget =
-  | { kind: "rom"; id: number }
-  | { kind: "collection"; id: string };
+  { kind: "rom"; id: number } | { kind: "collection"; id: string };
 
 function base(target: PageArtTarget): string {
   return target.kind === "rom"
@@ -48,11 +47,41 @@ async function deleteTheme(target: PageArtTarget) {
   return api.delete(`${base(target)}/theme`);
 }
 
-async function addFromUrl(target: PageArtTarget, url: string, kind: "logo" | "backdrop") {
+async function addFromUrl(
+  target: PageArtTarget,
+  url: string,
+  kind: "logo" | "backdrop",
+) {
   return api.post(`${base(target)}/from-url`, { url, kind });
 }
 
+// rommking: bezels (the frame around the game picture).
+async function setBezel(target: PageArtTarget, file: File) {
+  return api.put(`${base(target)}/bezel`, imageForm(file));
+}
+async function deleteBezel(target: PageArtTarget) {
+  return api.delete(`${base(target)}/bezel`);
+}
+async function setBezelFromUrl(
+  target: PageArtTarget,
+  url: string,
+  platform: boolean,
+) {
+  return api.post(`${base(target)}/bezel/from-url`, { url, platform });
+}
+async function setPlatformBezel(platformId: number, file: File) {
+  return api.put(`/platforms/${platformId}/page-art/bezel`, imageForm(file));
+}
+async function deletePlatformBezel(platformId: number) {
+  return api.delete(`/platforms/${platformId}/page-art/bezel`);
+}
+
 export default {
+  setBezel,
+  deleteBezel,
+  setBezelFromUrl,
+  setPlatformBezel,
+  deletePlatformBezel,
   addFromUrl,
   addBackdrop,
   deleteBackdrop,

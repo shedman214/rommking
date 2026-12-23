@@ -296,8 +296,12 @@ const coverRef = ref<InstanceType<typeof GameCover> | null>(null);
 
 // Scraped bezel drawn around the running game. `bezel_path` is stored relative
 // to the resources folder, so prefix it like every other resource URL (#3939).
-const bezelUrl = computed(() =>
-  resolveBezelUrl(rom.value?.ss_metadata?.bezel_path),
+// rommking: the resolved bezel slot (this game's upload, ScreenScraper's,
+// the admin's platform frame, then The Bezel Project's platform frame).
+const bezelUrl = computed(
+  () =>
+    rom.value?.resolved_artwork?.find((a) => a.slot === "bezel")?.url ??
+    resolveBezelUrl(rom.value?.ss_metadata?.bezel_path),
 );
 
 // Per-game bezel visibility. Bezels default on, but a bad / misaligned one can

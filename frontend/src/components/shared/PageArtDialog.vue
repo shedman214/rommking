@@ -2,12 +2,13 @@
 // PageArtDialog: manage the logo and backdrops a game or collection page
 // shows. Uploaded art wins over fetched art; only uploads can be removed
 // here (fetched art is replaced by the nightly fetch, not deleted).
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useSnackbar } from "@/composables/useSnackbar";
 import { useWebpSupport } from "@/composables/useWebpSupport";
 import { RButton, RDialog, RIcon } from "@/lib";
 import pageArtApi, { type PageArtTarget } from "@/services/api/pageArt";
+import storeAuth from "@/stores/auth";
 import { toError } from "@/utils/toError";
 
 export interface PageArtBackdrop {
@@ -24,6 +25,10 @@ const props = defineProps<{
   backdrops: PageArtBackdrop[];
   /** Game pages only: the current theme music (uploaded, or theme.mp3 in the game's folder). */
   theme?: { url: string; file_name?: string | null } | null;
+  /** rommking, game pages only: the resolved bezel and the game's platform. */
+  bezel?: { url: string; file_name?: string | null } | null;
+  platformId?: number;
+  platformName?: string;
 }>();
 
 const emit = defineEmits<{
@@ -39,6 +44,61 @@ const backdropInput = ref<HTMLInputElement | null>(null);
 const logoInput = ref<HTMLInputElement | null>(null);
 const themeInput = ref<HTMLInputElement | null>(null);
 
+// ---- bezel (rommking) ----
+const auth = storeAuth();
+const isPlatformAdmin = computed(() =>
+  (auth.scopes ?? []).includes("platforms.write"),
+);
+const bezelInput = ref<HTMLInputElement | null>(null);
+const bezelForPlatform = ref(false);
+const bezelUrl = ref("");
+const BEZEL_SOURCE: Record<string, string> = {
+  custom: "This game's own border (uploaded)",
+  "platform-custom": "Your border for this platform",
+  platform: "Platform border (The Bezel Project)",
+};
+const bezelSource = computed(() =>
+  props.bezel
+    ? (BEZEL_SOURCE[props.bezel.file_name ?? ""] ?? "ScreenScraper border")
+    : "",
+);
+async function uploadBezel(file: File) {
+  if (bezelForPlatform.value && props.platformId) {
+    const id = props.platformId;
+    await run(
+      () => pageArtApi.setPlatformBezel(id, file),
+      "Platform border set",
+    );
+  } else {
+    await run(() => pageArtApi.setBezel(props.target, file), "Border set");
+  }
+}
+async function onBezelFile(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = "";
+  if (file) await uploadBezel(file);
+}
+async function submitBezelUrl() {
+  const u = bezelUrl.value.trim();
+  if (!looksLikeUrl(u)) return;
+  await run(
+    () => pageArtApi.setBezelFromUrl(props.target, u, bezelForPlatform.value),
+    bezelForPlatform.value ? "Platform border set" : "Border set",
+  );
+  bezelUrl.value = "";
+}
+function removeBezel() {
+  if (props.bezel?.file_name === "platform-custom" && props.platformId) {
+    const id = props.platformId;
+    return run(
+      () => pageArtApi.deletePlatformBezel(id),
+      "Platform border removed",
+    );
+  }
+  return run(() => pageArtApi.deleteBezel(props.target), "Border removed");
+}
+
 // ---- add by link (rommking) ----
 const logoUrl = ref("");
 const backdropUrl = ref("");
@@ -52,10 +112,15 @@ async function addUrl(kind: "logo" | "backdrop", url: string) {
     return false;
   }
   let ok = false;
-  await run(async () => {
-    await pageArtApi.addFromUrl(props.target, u, kind);
-    ok = true;
-  }, kind === "logo" ? t("rom.page-art-logo-set") : t("rom.page-art-backdrops-added", { count: 1 }));
+  await run(
+    async () => {
+      await pageArtApi.addFromUrl(props.target, u, kind);
+      ok = true;
+    },
+    kind === "logo"
+      ? t("rom.page-art-logo-set")
+      : t("rom.page-art-backdrops-added", { count: 1 }),
+  );
   return ok;
 }
 async function submitUrl(kind: "logo" | "backdrop") {
@@ -77,7 +142,10 @@ function onDragLeave(zone: string, e: DragEvent) {
   }
 }
 function droppedUrl(dt: DataTransfer): string | null {
-  const uri = dt.getData("text/uri-list").split("\n").find((l) => l && !l.startsWith("#"));
+  const uri = dt
+    .getData("text/uri-list")
+    .split("\n")
+    .find((l) => l && !l.startsWith("#"));
   if (uri && looksLikeUrl(uri)) return uri.trim();
   const html = dt.getData("text/html");
   const src = html && /<img[^>]+src=["']([^"']+)["']/i.exec(html)?.[1];
@@ -85,26 +153,51 @@ function droppedUrl(dt: DataTransfer): string | null {
   const text = dt.getData("text/plain");
   return text && looksLikeUrl(text) ? text.trim() : null;
 }
-async function onDrop(zone: "logo" | "backdrop" | "theme", e: DragEvent) {
+async function onDrop(
+  zone: "logo" | "backdrop" | "theme" | "bezel",
+  e: DragEvent,
+) {
+  if (zone === "bezel") {
+    e.preventDefault();
+    dragOver.value = null;
+    const file = [...(e.dataTransfer?.files ?? [])].find((f) =>
+      f.type.startsWith("image/"),
+    );
+    if (file) await uploadBezel(file);
+    return;
+  }
   e.preventDefault();
   dragOver.value = null;
   const dt = e.dataTransfer;
   if (!dt || busy.value) return;
   const files = Array.from(dt.files ?? []);
   if (zone === "theme") {
-    const audio = files.find((f) => f.type.startsWith("audio/") || /\.(mp3|ogg|m4a|opus|flac|wav)$/i.test(f.name));
+    const audio = files.find(
+      (f) =>
+        f.type.startsWith("audio/") ||
+        /\.(mp3|ogg|m4a|opus|flac|wav)$/i.test(f.name),
+    );
     if (!audio) return snackbar.error(t("rom.page-art-drop-audio"));
-    await run(() => pageArtApi.setTheme(props.target, audio), t("rom.page-art-theme-set"));
+    await run(
+      () => pageArtApi.setTheme(props.target, audio),
+      t("rom.page-art-theme-set"),
+    );
     return;
   }
   const images = files.filter((f) => f.type.startsWith("image/"));
   if (images.length) {
     if (zone === "logo") {
-      await run(() => pageArtApi.setLogo(props.target, images[0]!), t("rom.page-art-logo-set"));
+      await run(
+        () => pageArtApi.setLogo(props.target, images[0]!),
+        t("rom.page-art-logo-set"),
+      );
     } else {
-      await run(async () => {
-        for (const f of images) await pageArtApi.addBackdrop(props.target, f);
-      }, t("rom.page-art-backdrops-added", { count: images.length }));
+      await run(
+        async () => {
+          for (const f of images) await pageArtApi.addBackdrop(props.target, f);
+        },
+        t("rom.page-art-backdrops-added", { count: images.length }),
+      );
     }
     return;
   }
@@ -149,9 +242,13 @@ async function onBackdropFiles(event: Event) {
   const files = Array.from(input.files ?? []);
   input.value = "";
   if (!files.length) return;
-  await run(async () => {
-    for (const file of files) await pageArtApi.addBackdrop(props.target, file);
-  }, t("rom.page-art-backdrops-added", { count: files.length }));
+  await run(
+    async () => {
+      for (const file of files)
+        await pageArtApi.addBackdrop(props.target, file);
+    },
+    t("rom.page-art-backdrops-added", { count: files.length }),
+  );
 }
 
 async function onLogoFile(event: Event) {
@@ -226,7 +323,9 @@ function removeLogo() {
         </div>
         <div class="r-pa__logo">
           <img v-if="logoUrl" :src="toWebp(logoUrl)" alt="" />
-          <span v-else class="r-pa__muted">{{ t("rom.page-art-no-logo") }}</span>
+          <span v-else class="r-pa__muted">{{
+            t("rom.page-art-no-logo")
+          }}</span>
         </div>
         <form class="r-pa__url" @submit.prevent="submitUrl('logo')">
           <input
@@ -237,7 +336,13 @@ function removeLogo() {
             :aria-label="t('rom.page-art-url-ph')"
             :disabled="busy"
           />
-          <RButton type="submit" size="small" variant="outlined" prepend-icon="mdi-link-variant" :disabled="busy || !logoUrl.trim()">
+          <RButton
+            type="submit"
+            size="small"
+            variant="outlined"
+            prepend-icon="mdi-link-variant"
+            :disabled="busy || !logoUrl.trim()"
+          >
             {{ t("rom.page-art-url-add") }}
           </RButton>
         </form>
@@ -273,7 +378,13 @@ function removeLogo() {
             :aria-label="t('rom.page-art-url-ph')"
             :disabled="busy"
           />
-          <RButton type="submit" size="small" variant="outlined" prepend-icon="mdi-link-variant" :disabled="busy || !backdropUrl.trim()">
+          <RButton
+            type="submit"
+            size="small"
+            variant="outlined"
+            prepend-icon="mdi-link-variant"
+            :disabled="busy || !backdropUrl.trim()"
+          >
             {{ t("rom.page-art-url-add") }}
           </RButton>
         </form>
@@ -299,6 +410,90 @@ function removeLogo() {
           </figure>
         </div>
         <p v-else class="r-pa__muted">{{ t("rom.page-art-no-backdrops") }}</p>
+      </section>
+
+      <section
+        v-if="target.kind === 'rom'"
+        class="r-pa__section"
+        :class="{ 'r-pa__section--drop': dragOver === 'bezel' }"
+        @dragover="onDragOver('bezel', $event)"
+        @dragleave="onDragLeave('bezel', $event)"
+        @drop="onDrop('bezel', $event)"
+      >
+        <div class="r-pa__head">
+          <h3>Border</h3>
+          <div class="r-pa__actions">
+            <RButton
+              size="small"
+              variant="outlined"
+              prepend-icon="mdi-image-frame"
+              :loading="busy"
+              @click="bezelInput?.click()"
+            >
+              Upload border
+            </RButton>
+            <RButton
+              v-if="
+                bezel?.file_name === 'custom' ||
+                (bezel?.file_name === 'platform-custom' && isPlatformAdmin)
+              "
+              size="small"
+              variant="text"
+              prepend-icon="mdi-delete-outline"
+              :disabled="busy"
+              @click="removeBezel"
+            >
+              Remove
+            </RButton>
+          </div>
+        </div>
+        <div v-if="bezel" class="r-pa__bezel">
+          <img :src="bezel.url" alt="" />
+          <span class="r-pa__muted">{{ bezelSource }}</span>
+        </div>
+        <p v-else class="r-pa__muted">No border for this game yet.</p>
+        <label
+          v-if="isPlatformAdmin && platformId"
+          class="r-pa__check"
+          for="r-pa-bezel-platform"
+        >
+          <input
+            id="r-pa-bezel-platform"
+            v-model="bezelForPlatform"
+            type="checkbox"
+          />
+          Use for every {{ platformName || "platform" }} game without its own
+          border
+        </label>
+        <form class="r-pa__url" @submit.prevent="submitBezelUrl">
+          <input
+            v-model="bezelUrl"
+            type="url"
+            inputmode="url"
+            placeholder="https://… link to a PNG border"
+            aria-label="Border image link"
+          />
+          <RButton
+            type="submit"
+            size="small"
+            variant="outlined"
+            :disabled="busy || !looksLikeUrl(bezelUrl)"
+          >
+            Add
+          </RButton>
+        </form>
+        <p class="r-pa__hint">
+          A 16:9 PNG with a see-through middle, drawn around the game in the
+          browser player and streams. Drop an image here too. You can hide it
+          per game while playing.
+        </p>
+        <input
+          ref="bezelInput"
+          type="file"
+          accept="image/png,image/webp"
+          hidden
+          @change="onBezelFile"
+        />
       </section>
 
       <section
@@ -333,9 +528,17 @@ function removeLogo() {
             </RButton>
           </div>
         </div>
-        <audio v-if="theme" class="r-pa__audio" :src="theme.url" controls preload="none" />
+        <audio
+          v-if="theme"
+          class="r-pa__audio"
+          :src="theme.url"
+          controls
+          preload="none"
+        />
         <p v-else class="r-pa__muted">{{ t("rom.page-art-no-theme") }}</p>
-        <p v-if="theme?.file_name === 'preludarr'" class="r-pa__hint">{{ t("rom.page-art-theme-preludarr") }}</p>
+        <p v-if="theme?.file_name === 'preludarr'" class="r-pa__hint">
+          {{ t("rom.page-art-theme-preludarr") }}
+        </p>
         <p class="r-pa__hint">{{ t("rom.page-art-theme-hint") }}</p>
         <input
           ref="themeInput"
@@ -384,6 +587,27 @@ function removeLogo() {
   display: flex;
   gap: 6px;
 }
+.r-pa__bezel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.r-pa__bezel img {
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  border-radius: 8px;
+  background: var(--r-color-canvas-bg-deep);
+}
+.r-pa__check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 8px;
+  font-size: 13px;
+}
 .r-pa__logo {
   margin-top: 10px;
   min-height: 90px;
@@ -391,7 +615,11 @@ function removeLogo() {
   align-items: center;
   justify-content: center;
   border-radius: var(--r-radius-md, 8px);
-  background: repeating-conic-gradient(rgb(128 128 128 / 0.18) 0 25%, transparent 0 50%) 0 0 / 16px 16px;
+  background: repeating-conic-gradient(
+      rgb(128 128 128 / 0.18) 0 25%,
+      transparent 0 50%
+    )
+    0 0 / 16px 16px;
   padding: 10px;
 }
 .r-pa__logo img {
@@ -450,7 +678,9 @@ function removeLogo() {
 }
 .r-pa__section {
   border-radius: 12px;
-  transition: box-shadow 0.12s ease, background 0.12s ease;
+  transition:
+    box-shadow 0.12s ease,
+    background 0.12s ease;
 }
 .r-pa__section--drop {
   background: color-mix(in srgb, var(--r-color-brand-primary) 12%, transparent);

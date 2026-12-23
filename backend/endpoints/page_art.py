@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 from decorators.auth import protected_route
 from handler.auth.constants import Scope
 from handler.auth.dependencies import visible_rom_or_404
-from handler.database import db_collection_handler, db_rom_handler
+from handler.database import db_collection_handler, db_platform_handler, db_rom_handler
 from handler.filesystem.assets_handler import validate_image_upload
 from handler.media import page_art
 from models.collection import VirtualCollection
@@ -234,7 +234,7 @@ async def delete_collection_logo(request: Request, id: str) -> None:
 
 class ArtFromUrl(BaseModel):
     url: str = Field(min_length=8, max_length=2000)
-    kind: Literal["logo", "backdrop"]
+    kind: Literal["logo", "backdrop", "bezel", "platform_bezel"]
 
 
 async def _download_image(url: str) -> bytes:
@@ -278,6 +278,8 @@ async def _download_image(url: str) -> bytes:
 async def _save_from_url(logo_folder: str, logo_name: str, backdrop_folder: str, data: ArtFromUrl) -> dict[str, str]:
     raw = await _download_image(data.url)
     try:
+        if data.kind in ("bezel", "platform_bezel"):
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Use the bezel link endpoint")
         if data.kind == "logo":
             page_art.save_logo(logo_folder, logo_name, raw)
             return {"kind": "logo"}
@@ -300,3 +302,91 @@ async def add_collection_art_from_url(request: Request, id: str, data: ArtFromUr
     """Set a collection's logo, or add a background, from an image link."""
     folder = _collection_folder(id)
     return await _save_from_url(folder, COLLECTION_LOGO, folder, data)
+
+
+
+# ---------------- bezels (rommking) ----------------
+# A game's own bezel overrides ScreenScraper's and the platform frame; an
+# admin can also set the frame for a whole platform.
+
+
+def _platform_slug_or_404(id: int) -> str:
+    platform = db_platform_handler.get_platform(id)
+    if platform is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Platform not found")
+    return platform.slug
+
+
+@protected_route(
+    router.put,
+    "/roms/{id}/page-art/bezel",
+    [Scope.ROMS_WRITE],
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def set_rom_bezel(
+    request: Request, id: RomIdPath, image: UploadFile = IMAGE_FILE
+) -> None:
+    """Set this game's own bezel (a PNG with a transparent window)."""
+    rel = page_art.rom_bezel_path(_rom_folder(request, id))
+    _process(page_art.save_bezel, rel, await _read_image(image))
+
+
+@protected_route(
+    router.delete,
+    "/roms/{id}/page-art/bezel",
+    [Scope.ROMS_WRITE],
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def delete_rom_bezel(request: Request, id: RomIdPath) -> None:
+    """Remove this game's own bezel; ScreenScraper's or the platform frame shows again."""
+    if not page_art.delete_bezel(page_art.rom_bezel_path(_rom_folder(request, id))):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No custom bezel")
+
+
+@protected_route(
+    router.put,
+    "/platforms/{id}/page-art/bezel",
+    [Scope.PLATFORMS_WRITE],
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def set_platform_bezel(
+    request: Request, id: int, image: UploadFile = IMAGE_FILE
+) -> None:
+    """Set the frame used for every game on a platform that has no bezel of its own."""
+    rel = page_art.platform_bezel_path(_platform_slug_or_404(id))
+    _process(page_art.save_bezel, rel, await _read_image(image))
+
+
+@protected_route(
+    router.delete,
+    "/platforms/{id}/page-art/bezel",
+    [Scope.PLATFORMS_WRITE],
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def delete_platform_bezel(request: Request, id: int) -> None:
+    """Remove the admin's platform frame; The Bezel Project's frame shows again."""
+    if not page_art.delete_bezel(page_art.platform_bezel_path(_platform_slug_or_404(id))):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No custom platform bezel")
+
+
+class BezelFromUrl(BaseModel):
+    url: str = Field(min_length=8, max_length=2000)
+    platform: bool = False
+
+
+@protected_route(router.post, "/roms/{id}/page-art/bezel/from-url", [Scope.ROMS_WRITE])
+async def set_rom_bezel_from_url(
+    request: Request, id: RomIdPath, data: BezelFromUrl
+) -> dict[str, str]:
+    """Set this game's bezel, or (admins, platform=true) its platform's frame, from a link."""
+    folder = _rom_folder(request, id)
+    if data.platform:
+        if Scope.PLATFORMS_WRITE not in request.auth.scopes:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "Only admins can set a platform frame")
+        rom = db_rom_handler.get_rom(id)
+        rel = page_art.platform_bezel_path(rom.platform_slug)
+    else:
+        rel = page_art.rom_bezel_path(folder)
+    raw = await _download_image(data.url)
+    _process(page_art.save_bezel, rel, raw)
+    return {"kind": "platform_bezel" if data.platform else "bezel"}

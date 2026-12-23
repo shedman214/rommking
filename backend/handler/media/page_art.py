@@ -221,3 +221,33 @@ def preludarr_theme_url(rom_id: int) -> str | None:
     if rel.startswith(".."):
         return None  # outside resources: not served by RomM
     return f"{FRONTEND_RESOURCES_PATH}/{quote(rel)}?ts={int(st.st_mtime)}"
+
+
+# ---------------- bezels (rommking) ----------------
+# A bezel is the frame around the game picture: a 16:9 PNG with a transparent
+# window. Kept as PNG (the transparency is the point), fitted into 1920x1080.
+BEZEL_BOX = (1920, 1080)
+
+
+def save_bezel(rel_path: str, data: bytes) -> None:
+    im = _open(data).convert("RGBA")
+    im.thumbnail(BEZEL_BOX, Image.Resampling.LANCZOS)
+    full = os.path.join(RESOURCES_BASE_PATH, rel_path)
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    im.save(full, optimize=True)
+
+
+def delete_bezel(rel_path: str) -> bool:
+    try:
+        os.remove(os.path.join(RESOURCES_BASE_PATH, rel_path))
+        return True
+    except FileNotFoundError:
+        return False
+
+
+def rom_bezel_path(folder: str) -> str:
+    return f"{folder}/bezel/custom.png"
+
+
+def platform_bezel_path(slug: str) -> str:
+    return f"platform-bezels/{slug}-custom.png"

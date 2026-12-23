@@ -818,6 +818,36 @@ class RomArtworkSchema(BaseModel):
             ]
         return found
 
+    # rommking: the frame drawn around the game (browser player and streams).
+    # First match wins: this game's upload, ScreenScraper's bezel (picked
+    # above), the admin's frame for the platform, The Bezel Project's
+    # platform frame. `file_name` says which, so the UI can label it.
+    @classmethod
+    def _with_bezel(
+        cls, db_rom: Rom, artwork: list[RomArtworkSchema]
+    ) -> list[RomArtworkSchema]:
+        from handler.media import page_art
+
+        folder = page_art.rom_folder(db_rom.platform_id, db_rom.id)
+        custom = page_art.first_url(f"{folder}/bezel/custom.png")
+        if custom:
+            rest = [a for a in artwork if a.slot != "bezel"]
+            return [*rest, cls(slot="bezel", url=custom, file_name="custom")]
+        if any(a.slot == "bezel" for a in artwork):
+            return artwork
+        slug = db_rom.platform_slug
+        platform_custom = page_art.first_url(f"platform-bezels/{slug}-custom.png")
+        platform = platform_custom or page_art.first_url(f"platform-bezels/{slug}.png")
+        if platform:
+            artwork.append(
+                cls(
+                    slot="bezel",
+                    url=platform,
+                    file_name="platform-custom" if platform_custom else "platform",
+                )
+            )
+        return artwork
+
     @classmethod
     def for_rom(cls, db_rom: Rom) -> list[RomArtworkSchema]:
         from handler.media.artwork import (
@@ -844,6 +874,7 @@ class RomArtworkSchema(BaseModel):
             for pick in pick_artwork(db_rom)
         ]
         artwork += cls._downloaded_art(db_rom, {entry.slot for entry in artwork})
+        artwork = cls._with_bezel(db_rom, artwork)
         library = [
             (file, is_video)
             for file, is_video in library_media(db_rom.files)
