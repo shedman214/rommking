@@ -20,6 +20,9 @@ const BackendStatusBanner = defineAsyncComponent(
 const LanHintBanner = defineAsyncComponent(
   () => import("@/components/AppShell/LanHintBanner.vue"),
 );
+const RAWelcome = defineAsyncComponent(
+  () => import("@/components/AppShell/RAWelcome.vue"),
+);
 
 useBrowserLocale();
 
@@ -94,6 +97,8 @@ watch(
       <BackendStatusBanner />
       <!-- rommking: at home, offer the faster LAN address. -->
       <LanHintBanner />
+      <!-- rommking: first-time guide to linking RetroAchievements -->
+      <RAWelcome />
     </div>
   </div>
 </template>

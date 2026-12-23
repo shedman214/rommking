@@ -1,0 +1,42 @@
+import { flushPromises, mount } from "@vue/test-utils";
+import { createPinia, setActivePinia } from "pinia";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import storeAuth from "@/stores/auth";
+import RAWelcome from "./RAWelcome.vue";
+
+vi.mock("vue-router", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+
+const stubs = {
+  RDialog: {
+    props: { modelValue: { type: Boolean, default: false } },
+    template:
+      '<div v-if="modelValue" class="dlg"><slot name="content" /><slot name="footer" /></div>',
+  },
+};
+
+describe("RAWelcome", () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    localStorage.clear();
+    vi.useFakeTimers();
+  });
+
+  it("guides a user with no RetroAchievements account", async () => {
+    storeAuth().setCurrentUser({ id: 5, ra_username: null } as never);
+    const wrapper = mount(RAWelcome, { global: { stubs } });
+    vi.advanceTimersByTime(2000);
+    await flushPromises();
+    expect(wrapper.find(".dlg").exists()).toBe(true);
+    expect(wrapper.text()).toContain("Why set it up?");
+    vi.useRealTimers();
+  });
+
+  it("stays away once an account is linked", async () => {
+    storeAuth().setCurrentUser({ id: 5, ra_username: "ash" } as never);
+    const wrapper = mount(RAWelcome, { global: { stubs } });
+    vi.advanceTimersByTime(2000);
+    await flushPromises();
+    expect(wrapper.find(".dlg").exists()).toBe(false);
+    vi.useRealTimers();
+  });
+});

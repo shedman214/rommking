@@ -350,7 +350,10 @@ onMounted(reset);
         </div>
       </SettingsSection>
 
-      <RetroAchievementsSection />
+      <!-- rommking: anchor for the RetroAchievements welcome guide -->
+      <div id="retroachievements" class="r-ra-anchor">
+        <RetroAchievementsSection />
+      </div>
       <SteamLibrarySection
         v-if="heartbeat.value.METADATA_SOURCES.STEAM_LIBRARY_ENABLED"
       />
