@@ -20,9 +20,9 @@ watch(
     loaded.value = false;
     sessions.value = [];
     try {
-      const { data } = await api.get<PlaySessionSchema[]>("/play-sessions", {
-        params: { rom_id: id, limit: 200 },
-      });
+      const { data } = await api.get<PlaySessionSchema[]>(
+        `/roms/${id}/play-history`,
+      );
       if (props.romId !== id) return;
       sessions.value = [...data].sort(
         (a, b) => Date.parse(b.start_time) - Date.parse(a.start_time),

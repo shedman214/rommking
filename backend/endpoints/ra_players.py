@@ -74,3 +74,20 @@ def rom_ra_players(request: Request, id: RomIdPath) -> list[RAPlayer]:
         )
     players.sort(key=lambda p: (-(p.num_awarded or 0), p.username.lower()))
     return players
+
+
+# ---------------- play history (rommking) ----------------
+from endpoints.responses.play_session import PlaySessionSchema  # noqa: E402
+from handler.database import db_play_session_handler  # noqa: E402
+
+
+@protected_route(router.get, "/roms/{id}/play-history", [Scope.ROMS_USER_READ])
+def rom_play_history(request: Request, id: RomIdPath) -> list[PlaySessionSchema]:
+    """The caller's own play sessions for this game, newest first (all devices)."""
+    visible_rom_or_404(request, db_rom_handler.get_rom(id), id)
+    sessions = db_play_session_handler.get_sessions(
+        user_id=request.user.id, rom_id=id, limit=500
+    )
+    out = [PlaySessionSchema.model_validate(s) for s in sessions]
+    out.sort(key=lambda s: s.start_time, reverse=True)
+    return out
