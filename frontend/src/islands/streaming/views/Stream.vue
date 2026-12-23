@@ -482,6 +482,48 @@ const STATE_LAYOUTS = [
   { value: "list", icon: "mdi-view-list" },
 ] as const satisfies readonly { value: AssetLayout; icon: string }[];
 
+// rommking: stream quality. Auto leaves the encoder's congestion control in
+// charge; Smooth caps the bitrate (phones on mobile data, busy Wi-Fi); Sharp
+// raises it (wired PC at home). Sent to the stream page once it is up.
+type StreamQuality = "auto" | "smooth" | "sharp";
+const STREAM_QUALITY_BITRATE: Record<StreamQuality, number | null> = {
+  auto: null,
+  smooth: 3000,
+  sharp: 14000,
+};
+const streamQuality = useUserLocalStorage<StreamQuality>(
+  "romm:v2:stream:quality",
+  "auto",
+);
+const streamQualityItems: SegmentedControlItem<StreamQuality>[] = [
+  { id: "auto", label: "Auto" },
+  { id: "smooth", label: "Smooth" },
+  { id: "sharp", label: "Sharp" },
+];
+function applyStreamQuality(): boolean {
+  const kbps = STREAM_QUALITY_BITRATE[streamQuality.value] ?? null;
+  if (kbps === null) return true;
+  return (
+    stage.value?.postToStream({
+      type: "settings",
+      settings: { video_bitrate: kbps },
+    }) ?? false
+  );
+}
+// The stream page attaches a moment after the game starts, so try a few
+// times; a change mid-game applies straight away.
+watch(gameRunning, (running) => {
+  if (!running) return;
+  for (const ms of [1500, 4000, 9000]) {
+    window.setTimeout(() => {
+      if (gameRunning.value) applyStreamQuality();
+    }, ms);
+  }
+});
+watch(streamQuality, () => {
+  if (gameRunning.value) applyStreamQuality();
+});
+
 const stateLayout = useUserLocalStorage<AssetLayout>(
   "romm:v2:stream:states-layout",
   "strip",
@@ -2607,6 +2649,19 @@ onBeforeUnmount(() => {
                 >
               </label>
             </div>
+            <!-- rommking: stream quality (bitrate) for this device. -->
+            <div class="r-stream__setup-item">
+              <span class="rk-quality__label">Stream quality</span>
+              <RSegmentedControl
+                v-model="streamQuality"
+                :items="streamQualityItems"
+                aria-label="Stream quality"
+              />
+              <span class="r-stream__setup-hint">
+                Smooth uses less data (phones, busy Wi-Fi). Sharp looks best on
+                a wired PC at home.
+              </span>
+            </div>
             <!-- Fixed for the session: the backend reads it at claim time. -->
             <div class="r-stream__setup-item">
               <RSwitch
@@ -3378,6 +3433,11 @@ html[data-bp~="sm-and-down"] .r-stream__bar-platform {
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 6px;
+}
+.rk-quality__label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
 }
 .rk-autosave-minutes input {
   width: 64px;

@@ -31,6 +31,7 @@ import CollectionTile, {
 } from "@/components/Collections/CollectionTile.vue";
 import AgeRatingBadges from "@/components/GameDetails/AgeRatingBadges.vue";
 import HLTBStrip from "@/components/GameDetails/HLTBStrip.vue";
+import HowToPlay from "@/components/GameDetails/HowToPlay.vue";
 import type { InfoGridSection } from "@/components/GameDetails/InfoGrid.vue";
 import InfoGrid from "@/components/GameDetails/InfoGrid.vue";
 import MediaShelf from "@/components/GameDetails/MediaShelf.vue";
@@ -288,6 +289,8 @@ const coverSource = computed(() => {
 
     <!-- Info grid -->
     <InfoGrid :sections="sections" />
+    <!-- rommking: basics + platform notes. -->
+    <HowToPlay :platform-slug="rom.platform_slug" />
 
     <!-- Media. Unpinning everything keeps the heading so the reset stays
          reachable. -->

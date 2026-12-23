@@ -38,6 +38,7 @@ import setupApi from "@/services/api/setup";
 import storeCollections from "@/stores/collections";
 import storePlatforms from "@/stores/platforms";
 import storeRoms, { type SimpleRom } from "@/stores/roms";
+import { formatRelativeDate } from "@/utils";
 import { collectionCoverList } from "@/utils/collectionCovers";
 
 const { t } = useI18n();
@@ -139,6 +140,34 @@ watch(
     );
   },
   { immediate: true },
+);
+
+// rommking: favourites first in Continue playing (stable otherwise), a
+// "played … ago" line under each, and a "new this week" count on Recently
+// added.
+const continueSorted = computed(() => {
+  const list = [...continuePlayingRoms.value];
+  return list.sort(
+    (a, b) =>
+      Number(collectionsStore.isFavorite(b)) -
+      Number(collectionsStore.isFavorite(a)),
+  );
+});
+function playedAgo(rom: { rom_user?: { last_played?: string | null } }) {
+  const at = rom.rom_user?.last_played;
+  return at ? `Played ${formatRelativeDate(at)}` : "";
+}
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const newThisWeek = computed(
+  () =>
+    recentRoms.value.filter(
+      (r) => Date.now() - new Date(r.created_at).getTime() < WEEK_MS,
+    ).length,
+);
+const recentTitle = computed(() =>
+  newThisWeek.value > 0
+    ? `${t("home.recently-added")} · ${newThisWeek.value} new this week`
+    : t("home.recently-added"),
 );
 
 const fetchingRecent = ref(false);
@@ -482,17 +511,30 @@ function collectionCovers(c: {
             />
           </template>
           <template v-else>
-            <GameCard
-              v-for="(rom, i) in continuePlayingRoms"
+            <div
+              v-for="(rom, i) in continueSorted"
               :key="`cont-${rom.id}`"
-              class="r-card-fade"
-              :style="{ '--card-fade-i': i }"
-              :rom="rom"
-              :webp="supportsWebp"
-              :cover-src="rom.screenshot_path"
-              cover-pip
-              offer-resume
-            />
+              class="r-home__rec"
+            >
+              <GameCard
+                class="r-card-fade"
+                :style="{ '--card-fade-i': i }"
+                :rom="rom"
+                :webp="supportsWebp"
+                :cover-src="rom.screenshot_path"
+                cover-pip
+                offer-resume
+              />
+              <span v-if="playedAgo(rom)" class="r-home__played">
+                <RIcon
+                  v-if="collectionsStore.isFavorite(rom)"
+                  icon="mdi-heart"
+                  size="11"
+                  aria-label="Favourite"
+                />
+                {{ playedAgo(rom) }}
+              </span>
+            </div>
           </template>
         </CardRow>
 
@@ -543,7 +585,7 @@ function collectionCovers(c: {
         <!-- Recently added -->
         <CardRow
           v-if="showRecentRoms"
-          :title="t('home.recently-added')"
+          :title="recentTitle"
           :count="knownCount(fetchingRecent, recentRoms)"
         >
           <template #icon>
@@ -765,6 +807,17 @@ html[data-bp~="xs"] .r-home {
 
 /* Only the recommended placeholders carry a caption, so only they reserve it
    (RecommendationReason's 10.5px line box at the app's 1.4 line-height). */
+.r-home__played {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--r-color-fg-secondary);
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 .r-home__rec-caption {
   height: 15px;
   display: flex;
