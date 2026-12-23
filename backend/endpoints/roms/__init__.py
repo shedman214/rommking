@@ -1108,6 +1108,9 @@ def get_random_rom(
             collection_id=collection_id,
             virtual_collection_id=virtual_collection_id,
             smart_collection_id=smart_collection_id,
+            # rommking: never suggest a game the user retired or won't play.
+            statuses=["retired", "never_playing"],
+            statuses_logic="none",
         ),
         user_id=request.user.id,
         visibility=perms.rom_visibility,

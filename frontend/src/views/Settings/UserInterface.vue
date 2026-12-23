@@ -11,22 +11,22 @@
 //   6. Gameplay          (launch-confirmation toggle)
 //   7. Desktop shell     (only inside it; opens its own settings)
 //   8. Virtual collections (RSelect prefix-label)
-import ControllerLayoutSection from "@/components/Settings/ControllerLayoutSection.vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import CrtWarmup from "@/components/AppShell/CrtWarmup.vue";
 import WidgetReorderList from "@/components/Home/Widgets/WidgetReorderList.vue";
+import ControllerLayoutSection from "@/components/Settings/ControllerLayoutSection.vue";
 import SettingsSection from "@/components/Settings/SettingsSection.vue";
 import SettingsSubsection from "@/components/Settings/SettingsSubsection.vue";
 import SettingsToggleRow from "@/components/Settings/SettingsToggleRow.vue";
 import LanguageSelector from "@/components/shared/LanguageSelector.vue";
+import { useBreakpoint } from "@/composables/useBreakpoint";
 import { isBoxartStyle } from "@/composables/useCoverArt";
 import { useCrtMode } from "@/composables/useCrtMode";
 import { useDebugMode } from "@/composables/useDebugMode";
 import { useReducedMotion } from "@/composables/useReducedMotion";
 import { useSnackbar } from "@/composables/useSnackbar";
 import { useUISettings } from "@/composables/useUISettings";
-import { useBreakpoint } from "@/composables/useBreakpoint";
 import { RButton, RIcon, RSelect, RSegmentedControl } from "@/lib";
 import { canOpenNativeSettings, openNativeSettings } from "@/services/native";
 import storeCollections from "@/stores/collections";
@@ -81,6 +81,8 @@ const {
   themeMusicVolume,
   disableAnimations,
   enableExperimentalCache,
+  gamepadNavigation,
+  platformIcon,
   boxartStyle,
   boxartStyleDetails,
   boxartStylePlayer,
@@ -178,6 +180,11 @@ const backdropIntervalItems = computed(() => [
   })),
 ]);
 
+const platformIconItems = [
+  { title: "Always", value: "always" },
+  { title: "Only on hover", value: "hover" },
+  { title: "Never", value: "never" },
+];
 const boxartStyleItems = computed(() => [
   { title: t("settings.boxart-cover"), value: "cover_path" },
   { title: t("settings.boxart-box3d"), value: "box3d_path" },
@@ -501,10 +508,32 @@ function onVirtualCollectionTypeChange(value: unknown) {
           :description="t('settings.disable-animations-desc')"
         />
         <SettingsToggleRow
+          v-model="gamepadNavigation"
+          title="Controller navigation"
+          description="Use a gamepad to move around RomKing's menus. It only reacts while the RomKing window is in front, so a game in another window can't trigger it."
+        />
+        <SettingsToggleRow
           v-model="enableExperimentalCache"
           :title="t('settings.enable-experimental-cache')"
           :description="t('settings.enable-experimental-cache-desc')"
         />
+      </div>
+      <div class="r-ui__field r-ui__field--bordered">
+        <RSelect
+          v-model="platformIcon"
+          :items="platformIconItems"
+          prefix-label="stacked"
+          hide-details
+        >
+          <template #prefix-label>
+            <RIcon icon="mdi-gamepad-square-outline" size="14" />
+            System icon on game covers
+          </template>
+        </RSelect>
+        <p class="r-backdrop-interval__desc">
+          Clicking the icon still opens that system. "Only on hover" keeps it
+          visible on phones and tablets.
+        </p>
       </div>
       <div class="r-ui__field r-ui__field--bordered">
         <RSelect

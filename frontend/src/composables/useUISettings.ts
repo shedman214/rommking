@@ -85,6 +85,10 @@ export const UI_SETTINGS_KEYS = {
   themeMusicVolume: { key: "settings.themeMusicVolume", default: "30" },
   // rommking: per-platform button layouts for streamed RetroArch games (JSON).
   controllerRemaps: { key: "settings.controllerRemaps", default: "{}" },
+  // rommking: let a gamepad drive the RomKing menus (off = mouse/touch only).
+  gamepadNavigation: { key: "settings.gamepadNavigation", default: true },
+  // rommking: system icon on game covers: "always" | "hover" | "never".
+  platformIcon: { key: "settings.platformIcon", default: "always" },
   showActionBar: { key: "settings.showActionBar", default: false },
   showGameTitle: { key: "settings.showGameTitle", default: false },
   similarGamesSource: { key: "settings.similarGamesSource", default: "romm" },

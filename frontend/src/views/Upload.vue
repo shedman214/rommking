@@ -108,8 +108,77 @@ const selectedPlatform = computed<Platform | null>(() => {
 });
 
 // ── File handling ───────────────────────────────────────────────
+// rommking: pick the platform from unambiguous file extensions (.gba, .nds,
+// .sfc…) when none is chosen yet. Shared extensions (.iso, .bin, .zip, .7z,
+// .chd…) say nothing, so the user still picks for those.
+const EXTENSION_PLATFORM: Record<string, string> = {
+  gba: "gba",
+  gbc: "gbc",
+  gb: "gb",
+  nds: "nds",
+  "3ds": "3ds",
+  cia: "3ds",
+  nes: "nes",
+  fds: "fds",
+  sfc: "snes",
+  smc: "snes",
+  n64: "n64",
+  z64: "n64",
+  v64: "n64",
+  vb: "virtualboy",
+  gcm: "ngc",
+  rvz: "ngc",
+  wbfs: "wii",
+  wad: "wii",
+  nsp: "switch",
+  xci: "switch",
+  md: "genesis",
+  gen: "genesis",
+  smd: "genesis",
+  sms: "sms",
+  gg: "gamegear",
+  "32x": "sega32",
+  pce: "tg16",
+  ngp: "neo-geo-pocket",
+  ngc: "neo-geo-pocket-color",
+  ws: "wonderswan",
+  wsc: "wonderswan-color",
+  a26: "atari2600",
+  a78: "atari7800",
+  lnx: "lynx",
+  j64: "jaguar",
+  col: "colecovision",
+  int: "intellivision",
+  pbp: "psx",
+  cso: "psp",
+  min: "pokemon-mini",
+  vec: "vectrex",
+};
+function guessPlatform(picked: File[]): string | null {
+  const slugs = new Set<string>();
+  for (const f of picked) {
+    const ext = f.name.split(".").pop()?.toLowerCase() ?? "";
+    const slug = EXTENSION_PLATFORM[ext];
+    if (!slug) return null;
+    slugs.add(slug);
+  }
+  if (slugs.size !== 1) return null;
+  const [slug] = [...slugs];
+  return supportedPlatforms.value.some((p) => p.slug === slug) ? slug! : null;
+}
+
 function addFiles(picked: File[]) {
   if (!picked.length) return;
+  if (selectedPlatformSlug.value === null) {
+    const guess = guessPlatform(picked);
+    if (guess) {
+      selectedPlatformSlug.value = guess;
+      snackbar.info(
+        `Platform set to ${selectedPlatform.value?.name ?? guess} from the file type. Change it if that's wrong.`,
+        { timeout: 4000 },
+      );
+    }
+  }
   // De-dupe by name, matches v1 behaviour.
   const seen = new Set(files.value.map((f) => f.name));
   const fresh = picked.filter((f) => !seen.has(f.name));

@@ -50,6 +50,40 @@ const openHandler = (romsToDelete: SimpleRom[]) => {
   roms.value = romsToDelete;
   show.value = true;
 };
+
+// rommking: other versions of the game(s) being deleted (e.g. USA / Europe /
+// Rev 1), offered as checkboxes so several can go in one step.
+const addingVersion = ref<number | null>(null);
+const otherVersions = computed(() => {
+  const inList = new Set(roms.value.map((r) => r.id));
+  const seen = new Map<number, { id: number; label: string }>();
+  for (const rom of roms.value) {
+    for (const sib of rom.sibling_roms ?? []) {
+      if (inList.has(sib.id) || seen.has(sib.id)) continue;
+      seen.set(sib.id, {
+        id: sib.id,
+        label: sib.fs_name_no_ext || sib.name || `#${sib.id}`,
+      });
+    }
+  }
+  return [...seen.values()];
+});
+async function addVersion(id: number) {
+  if (addingVersion.value !== null) return;
+  addingVersion.value = id;
+  try {
+    const { data } = await romApi.getRomSimple({ romId: id });
+    if (!roms.value.some((r) => r.id === data.id))
+      roms.value = [...roms.value, data];
+  } catch {
+    snackbar.error("Couldn't load that version");
+  } finally {
+    addingVersion.value = null;
+  }
+}
+async function addAllVersions() {
+  for (const v of otherVersions.value) await addVersion(v.id);
+}
 useEmitterEvent("showDeleteRomDialog", openHandler);
 
 const fsCount = computed(() => romsToDeleteFromFs.value.length);
@@ -277,6 +311,26 @@ function closeDialog() {
       </RVirtualScroller>
     </template>
     <template #append>
+      <div v-if="otherVersions.length" class="r-del-rom__versions">
+        <p class="r-del-rom__versions-title">
+          Other versions of this game
+          <RButton size="small" variant="text" @click="addAllVersions">
+            Add all ({{ otherVersions.length }})
+          </RButton>
+        </p>
+        <RButton
+          v-for="v in otherVersions"
+          :key="v.id"
+          size="small"
+          variant="outlined"
+          prepend-icon="mdi-plus"
+          class="r-del-rom__version"
+          :loading="addingVersion === v.id"
+          @click="addVersion(v.id)"
+        >
+          {{ v.label }}
+        </RButton>
+      </div>
       <div class="r-del-rom__append">
         <RCheckbox
           v-model="excludeOnDelete"
@@ -446,6 +500,24 @@ function closeDialog() {
   color: var(--r-color-danger-fg);
 }
 
+.r-del-rom__versions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 4px 10px;
+}
+.r-del-rom__versions-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin: 0;
+  color: var(--r-color-fg-secondary);
+  font-size: 13px;
+}
+.r-del-rom__version {
+  max-width: 100%;
+}
 .r-del-rom__append {
   padding: 10px 14px 12px;
   display: flex;

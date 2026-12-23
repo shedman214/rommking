@@ -117,6 +117,9 @@ async function load() {
     const { data } = await romApi.getRoms({
       releasedDays: query.days,
       releasedBeforeYear: query.beforeYear,
+      // rommking: skip games the user retired or won't play.
+      selectedStatuses: ["retired", "never_playing"],
+      statusesLogic: "none",
       orderBy: "first_release_date",
       orderDir: "asc",
       limit: PAGE_SIZE,

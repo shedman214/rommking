@@ -180,6 +180,18 @@ describe("useGamepad", () => {
       expect(router.push).toHaveBeenCalledWith("/collections");
     });
 
+    it("ignores the pad while another window has focus", () => {
+      // rommking: a game in another window must not drive RomKing.
+      const focus = vi.spyOn(document, "hasFocus").mockReturnValue(false);
+      route.path = "/";
+      installOnMouse(padHolding(PAD_BUTTON.lb));
+
+      step();
+
+      expect(router.push).not.toHaveBeenCalled();
+      focus.mockRestore();
+    });
+
     it("wraps from the first section back to the last", () => {
       route.path = "/";
       installOnMouse(padHolding(PAD_BUTTON.lb));

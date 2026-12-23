@@ -40,6 +40,7 @@ import {
   navDestinationAt,
 } from "@/composables/useNavDestinations";
 import { usePadRafFn } from "@/composables/usePadRafFn";
+import { useUISettings } from "@/composables/useUISettings";
 import { hasOpenEscapable } from "@/lib/overlays/RDialog/escapeStack.js";
 import storePlaying from "@/stores/playing";
 import {
@@ -240,6 +241,7 @@ export function useGamepad() {
     installed = true;
 
     const states: Record<string, PadState> = {};
+    const { gamepadNavigation } = useUISettings();
     const { setModality } = useInputModality();
     let chordHeldSince: number | null = null;
     // Cleared only on release, so a chord still held after its dialog is
@@ -269,7 +271,13 @@ export function useGamepad() {
       // B index) quit the game. The exception is an open escapable overlay
       // (the player's exit dialog): translation resumes so the dialog is
       // navigable by pad, and closing it hands the pad back to the game.
-      const gameOwnsInput = playingStore.playing && !hasOpenEscapable();
+      // rommking: a RomKing window in the background (another window or app
+      // has focus, e.g. a game being played elsewhere) must not act on the
+      // pad, and the user can turn pad navigation off. Presses are still
+      // tracked, so a button held when focus comes back doesn't fire.
+      const away = !document.hasFocus() || gamepadNavigation.value === false;
+      const gameOwnsInput =
+        away || (playingStore.playing && !hasOpenEscapable());
       // In that overlay-over-game state only OVERLAY_SAFE_BUTTONS (and
       // the dpad/stick synthetic arrows) translate.
       const overlayOverGame = playingStore.playing && !gameOwnsInput;
@@ -351,7 +359,7 @@ export function useGamepad() {
       if (!chordHeld) {
         chordHeldSince = null;
         chordFired = false;
-      } else if (!gameOwnsInput) {
+      } else if (!gameOwnsInput || away) {
         chordHeldSince = null;
       } else if (!chordFired) {
         chordHeldSince ??= t;

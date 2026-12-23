@@ -696,6 +696,22 @@ function onCardKeydown(e: KeyboardEvent) {
 .r-gc__platform-icon :deep(.r-button__content) {
   line-height: 0;
 }
+/* rommking: Settings › User interface › System icon on covers. "On hover"
+   still shows it on touch screens (no hover there) and for pad/keyboard focus. */
+html[data-platform-icon="never"] .r-gc__platform-icon {
+  display: none !important;
+}
+html[data-platform-icon="hover"][data-input="mouse"] .r-gc__platform-icon {
+  opacity: 0 !important;
+}
+html[data-platform-icon="hover"][data-input="mouse"]
+  .r-gc:hover
+  .r-gc__platform-icon,
+html[data-platform-icon="hover"][data-input="mouse"]
+  .r-gc:focus-within
+  .r-gc__platform-icon {
+  opacity: 1 !important;
+}
 .r-gc__platform-icon:hover {
   background: color-mix(in srgb, black 90%, transparent) !important;
   border-color: var(--r-color-overlay-border-strong) !important;

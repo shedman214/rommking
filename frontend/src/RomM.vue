@@ -31,6 +31,20 @@ const themeSetting = useUserLocalStorage<"auto" | "dark" | "light">(
   "dark",
 );
 
+// rommking: system icon on game covers (always / on hover / never), applied
+// as a data attribute on <html> so every card's CSS follows it for free.
+const platformIconSetting = useUserLocalStorage<"always" | "hover" | "never">(
+  "settings.platformIcon",
+  "always",
+);
+watch(
+  platformIconSetting,
+  (mode) => {
+    document.documentElement.dataset.platformIcon = mode || "always";
+  },
+  { immediate: true },
+);
+
 // Centralized theme resolution: the colour story is driven by tokens on the
 // .r-* classes below.
 const mediaMatch = window.matchMedia("(prefers-color-scheme: dark)");
