@@ -24,6 +24,7 @@ import type { Events } from "@/types/emitter";
 import type { UserItem } from "@/types/user";
 import { needsCurrentPassword } from "@/utils/currentPassword";
 import { userAvatarUrl } from "@/utils/userAvatar";
+import AgeExceptionsPicker from "./AgeExceptionsPicker.vue";
 import AgeLimitFields from "./AgeLimitFields.vue";
 import HiddenGamesPicker from "./HiddenGamesPicker.vue";
 import HiddenPlatformsPicker from "./HiddenPlatformsPicker.vue";
@@ -521,6 +522,8 @@ function close() {
             v-model:hide-unrated="age.hideUnrated"
             :inherited="inheritedAgeSettings"
           />
+          <!-- rommking: games allowed despite the age limit -->
+          <AgeExceptionsPicker v-if="user" :user-id="user.id" />
 
           <RButton
             block

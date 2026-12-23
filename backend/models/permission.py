@@ -204,3 +204,22 @@ class HiddenEntity(BaseModel):
         nullable=True,
         index=True,
     )
+
+
+class AgeException(BaseModel):
+    """rommking: a ROM an admin allows for one user despite their age limit
+    (e.g. Mortal Kombat for a kid's account limited to Teen)."""
+
+    __tablename__ = "rommking_age_exceptions"
+    __table_args__ = (
+        UniqueConstraint("user_id", "rom_id", name="uq_rommking_age_exception"),
+        {"extend_existing": True},
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    rom_id: Mapped[int] = mapped_column(
+        ForeignKey("roms.id", ondelete="CASCADE"), index=True
+    )

@@ -5,6 +5,7 @@ from typing import Any
 
 _DESCRIPTIONS = {
     400: "The request or the uploaded file could not be used.",
+    403: "The caller is not an admin.",
     404: "The item does not exist or is hidden from the caller.",
     413: "The uploaded file is too large.",
     502: "An upstream service answered with an error.",

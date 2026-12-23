@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from functools import cached_property
 from typing import TYPE_CHECKING
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from config import KIOSK_MODE
@@ -53,6 +54,8 @@ class ResolvedPermissions:
     hidden_rom_ids: frozenset[int]
     age_limit: int | None = None
     hide_unrated_roms: bool = False
+    # rommking: ROMs allowed for this user despite the age rule.
+    age_exempt_rom_ids: frozenset[int] = frozenset()
 
     def allows(
         self, entity: PermEntity, action: PermAction, *, owned: bool | None = None
@@ -80,6 +83,7 @@ class ResolvedPermissions:
             hidden_rom_ids=self.hidden_rom_ids,
             age_limit=self.age_limit,
             hide_unrated_roms=self.hide_unrated_roms,
+            age_exempt_rom_ids=self.age_exempt_rom_ids,
         )
 
     @cached_property
@@ -170,6 +174,13 @@ def _resolve_non_admin(
         else group.hide_unrated_roms
     )
 
+    # rommking: games an admin allowed for this user despite the age limit.
+    from models.permission import AgeException
+
+    exempt = session.scalars(
+        select(AgeException.rom_id).where(AgeException.user_id == user.id)
+    ).all()
+
     return ResolvedPermissions(
         is_admin=False,
         user_id=user.id,
@@ -178,6 +189,7 @@ def _resolve_non_admin(
         hidden_rom_ids=frozenset(hidden_roms),
         age_limit=age_limit,
         hide_unrated_roms=hide_unrated_roms,
+        age_exempt_rom_ids=frozenset(exempt),
     )
 
 

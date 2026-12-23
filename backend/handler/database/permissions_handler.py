@@ -192,6 +192,15 @@ class DBPermissionsHandler(DBBaseHandler):
             elif hide.group_id is not None:
                 hidden_by_group[hide.group_id].append((hide.entity, hide.entity_id))
 
+        # rommking: per-user age-limit exceptions.
+        from models.permission import AgeException
+
+        exempt_by_user: dict[int, list[int]] = defaultdict(list)
+        for user_id, rom_id in session.execute(
+            select(AgeException.user_id, AgeException.rom_id)
+        ).all():
+            exempt_by_user[user_id].append(rom_id)
+
         visibilities: dict[int, RomVisibilityFilter] = {}
         for user in users:
             if user.role == Role.ADMIN:
@@ -226,6 +235,7 @@ class DBPermissionsHandler(DBBaseHandler):
                     if user.hide_unrated_roms is not None
                     else bool(group and group.hide_unrated_roms)
                 ),
+                age_exempt_rom_ids=frozenset(exempt_by_user.get(user.id, ())),
             )
         return visibilities
 

@@ -559,7 +559,9 @@ class DBCollectionsHandler(DBBaseHandler):
             return
         hidden = set(visibility.hidden_rom_ids)
         row_hidden = visibility.row_hidden_clause(
-            platform_id_col=RomFacets.platform_id, min_age_col=RomFacets.min_age
+            platform_id_col=RomFacets.platform_id,
+            min_age_col=RomFacets.min_age,
+            rom_id_col=RomFacets.rom_id,
         )
         if row_hidden is not None:
             hidden.update(

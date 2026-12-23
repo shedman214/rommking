@@ -41,6 +41,8 @@ class RomVisibilityFilter:
     age_limit: int | None = None
     # Whether a ROM no rating covers is hidden while an age rule applies.
     hide_unrated_roms: bool = False
+    # rommking: ROMs an admin allowed for this user despite the age rule.
+    age_exempt_rom_ids: frozenset[int] = frozenset()
 
     @property
     def has_age_rule(self) -> bool:
@@ -61,7 +63,7 @@ class RomVisibilityFilter:
     ) -> list[ColumnElement[bool]]:
         """WHERE clauses keeping only visible ROMs, on columns a query on the
         `roms_facets` mirror overrides to skip a join to `roms`."""
-        clauses = self._row_clauses(platform_id_col, min_age_col)
+        clauses = self._row_clauses(platform_id_col, min_age_col, rom_id_col)
         if self.hidden_rom_ids:
             clauses.append(rom_id_col.not_in(self.hidden_rom_ids))
         return clauses
@@ -98,10 +100,11 @@ class RomVisibilityFilter:
         *,
         platform_id_col: InstrumentedAttribute[int] = Rom.platform_id,
         min_age_col: InstrumentedAttribute[int | None] = Rom.min_age,
+        rom_id_col: InstrumentedAttribute[int] = Rom.id,
     ) -> ColumnElement[bool] | None:
         """WHERE clause matching the rows a rule other than a direct hide keeps
         out, or None when no such rule applies."""
-        clauses = self._row_clauses(platform_id_col, min_age_col)
+        clauses = self._row_clauses(platform_id_col, min_age_col, rom_id_col)
         return not_(and_(*clauses)) if clauses else None
 
     def hidden_on_visible_platforms_clause(self) -> ColumnElement[bool] | None:
@@ -111,13 +114,14 @@ class RomVisibilityFilter:
         if self.hidden_rom_ids:
             clauses.append(Rom.id.in_(self.hidden_rom_ids))
         if self.has_age_rule:
-            clauses.append(self._age_hidden_clause(Rom.min_age))
+            clauses.append(self._age_hidden_clause(Rom.min_age, Rom.id))
         return or_(*clauses) if clauses else None
 
     def _row_clauses(
         self,
         platform_id_col: InstrumentedAttribute[int],
         min_age_col: InstrumentedAttribute[int | None],
+        rom_id_col: InstrumentedAttribute[int] = Rom.id,
     ) -> list[ColumnElement[bool]]:
         """The rules decided by a ROM's row rather than by its id alone, each true
         or false and never NULL so `row_hidden_clause` can negate it."""
@@ -125,10 +129,21 @@ class RomVisibilityFilter:
         if self.hidden_platform_ids:
             clauses.append(platform_id_col.not_in(self.hidden_platform_ids))
         if self.has_age_rule:
-            clauses.append(self._age_clause(min_age_col))
+            clauses.append(self._age_clause(min_age_col, rom_id_col))
         return clauses
 
     def _age_clause(
+        self,
+        min_age_col: InstrumentedAttribute[int | None],
+        rom_id_col: InstrumentedAttribute[int] = Rom.id,
+    ) -> ColumnElement[bool]:
+        clause = self._age_rule_clause(min_age_col)
+        # rommking: an admin's per-user exceptions pass whatever their rating.
+        if self.age_exempt_rom_ids:
+            return or_(clause, rom_id_col.in_(self.age_exempt_rom_ids))
+        return clause
+
+    def _age_rule_clause(
         self, min_age_col: InstrumentedAttribute[int | None]
     ) -> ColumnElement[bool]:
         if self.age_limit is None:
@@ -138,9 +153,19 @@ class RomVisibilityFilter:
         return or_(min_age_col.is_(None), min_age_col <= self.age_limit)
 
     def _age_hidden_clause(
-        self, min_age_col: InstrumentedAttribute[int | None]
+        self,
+        min_age_col: InstrumentedAttribute[int | None],
+        rom_id_col: InstrumentedAttribute[int] = Rom.id,
     ) -> ColumnElement[bool]:
         """The negation of `_age_clause`, spelled as ranges an index on `min_age` serves."""
+        hidden = self._age_rule_hidden_clause(min_age_col)
+        if self.age_exempt_rom_ids:
+            return and_(hidden, rom_id_col.not_in(self.age_exempt_rom_ids))
+        return hidden
+
+    def _age_rule_hidden_clause(
+        self, min_age_col: InstrumentedAttribute[int | None]
+    ) -> ColumnElement[bool]:
         if self.age_limit is None:
             return min_age_col.is_(None)
         if self.hide_unrated_roms:
@@ -163,6 +188,8 @@ class RomVisibilityFilter:
     def _allows_with_age(self, rom: VisibilityColumns) -> bool:
         if not self._allows(rom):
             return False
+        if rom.id in self.age_exempt_rom_ids:
+            return True
         min_age = rom.min_age
         if min_age is None:
             return not self.hide_unrated_roms
