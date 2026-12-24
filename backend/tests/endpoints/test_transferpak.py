@@ -56,3 +56,12 @@ def test_stadium_offers_the_picker_and_refuses_foreign_saves(
     assert resp.status_code == 400
     ok = client.put(url, headers=user_headers(admin_user), json={"save_id": None})
     assert ok.status_code == 200
+
+
+def test_links_are_empty_for_other_games(client, admin_user: User, rom: Rom):
+    resp = client.get(
+        f"/api/rommking/roms/{rom.id}/transferpak/links",
+        headers=user_headers(admin_user),
+    )
+    assert resp.status_code == 200
+    assert resp.json() == []

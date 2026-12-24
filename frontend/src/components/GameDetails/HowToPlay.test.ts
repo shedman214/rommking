@@ -1,6 +1,14 @@
-import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { flushPromises, mount } from "@vue/test-utils";
+import { describe, expect, it, vi } from "vitest";
 import HowToPlay from "./HowToPlay.vue";
+
+vi.mock("@/services/api", () => ({
+  default: {
+    get: vi.fn().mockResolvedValue({
+      data: [{ rom_id: 932, name: "Pokémon Stadium" }],
+    }),
+  },
+}));
 
 describe("HowToPlay", () => {
   it("shows the basics for every game", () => {
@@ -115,5 +123,24 @@ describe("HowToPlay", () => {
       props: { platformSlug: "gb", gameName: "Pokémon Pinball" },
     });
     expect(wrapper.find("[data-guide=transferpak]").exists()).toBe(false);
+  });
+
+  it("links the paired games", async () => {
+    const wrapper = mount(HowToPlay, {
+      props: {
+        platformSlug: "gb",
+        gameName: "Pokémon Yellow Version",
+        romId: 971,
+      },
+      global: {
+        stubs: {
+          RouterLink: { props: ["to"], template: '<a :href="to"><slot /></a>' },
+        },
+      },
+    });
+    await flushPromises();
+    const link = wrapper.find('[data-guide=transferpak] a[href="/rom/932"]');
+    expect(link.exists()).toBe(true);
+    expect(link.text()).toBe("Pokémon Stadium");
   });
 });

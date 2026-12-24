@@ -24,6 +24,7 @@ from models.rom import Rom, RomFile
 
 CHOICE_TTL_SECONDS = 1800
 _STADIUM = re.compile(r"pok[eé]mon stadium", re.IGNORECASE)
+_HACK = re.compile(r"redux|8bitreloaded|hack", re.IGNORECASE)
 GEN1 = ("red", "blue", "yellow")
 GEN2 = ("gold", "silver", "crystal")
 
@@ -143,3 +144,61 @@ def payload_for(
         "save": base64.b64encode(data).decode("ascii"),
         "game": match["game"],
     }
+
+
+def linked_games(rom: Rom) -> list[dict[str, Any]]:
+    """The games on the other side of the Transfer Pak: Stadium for a Game Boy
+    Pokémon game, the Game Boy games for Stadium. One entry per game, the USA
+    one first, plain files over archives."""
+    generation = stadium_generation(rom)
+    kind = cartridge_kind(rom) if generation is None else None
+    if generation is None and kind is None:
+        return []
+    with sync_session.begin() as s:
+        rows = (
+            s.query(Rom)
+            .filter(Rom.missing_from_fs.is_(False), Rom.name.ilike("%pok%mon%"))
+            .all()
+        )
+        candidates = []
+        for other in rows:
+            if generation is not None:
+                ok = (k := cartridge_kind(other)) is not None and compatible(
+                    generation, k
+                )
+            else:
+                g = stadium_generation(other)
+                ok = g is not None and compatible(g, kind or "")
+            # Hacks (Redux and friends) may not be accepted by Stadium: originals only.
+            if ok and not _HACK.search(f"{other.name} {other.fs_name}"):
+                candidates.append(
+                    (
+                        other.id,
+                        other.name or "",
+                        other.fs_name or "",
+                        other.platform_slug,
+                    )
+                )
+    best: dict[str, tuple[int, str, str, str]] = {}
+    for rid, name, fs, slug in candidates:
+        score = (("(usa" in fs.lower()) * 2) + (
+            not fs.lower().endswith((".zip", ".7z"))
+        )
+        current = best.get(name)
+        if current is None or score > (
+            ("(usa" in current[2].lower()) * 2
+            + (not current[2].lower().endswith((".zip", ".7z")))
+        ):
+            best[name] = (rid, name, fs, slug)
+    order = {k: i for i, k in enumerate(GEN1 + GEN2)}
+    out = [{"rom_id": v[0], "name": v[1], "platform": v[3]} for v in best.values()]
+    out.sort(
+        key=lambda g: (
+            min(
+                (order[k] for k in order if re.search(rf"\b{k}\b", g["name"].lower())),
+                default=99,
+            ),
+            g["name"],
+        )
+    )
+    return out

@@ -85,3 +85,30 @@ def set_transferpak(
         )
     transferpak.set_choice(request.user.id, id, body.save_id)
     return get_transferpak(request, id)
+
+
+class TransferPakLink(BaseModel):
+    rom_id: int
+    name: str
+    platform: str
+
+
+@protected_route(
+    router.get,
+    "/roms/{id}/transferpak/links",
+    [Scope.ROMS_READ],
+    responses=errors(404),
+)
+def get_transferpak_links(request: Request, id: RomIdPath) -> list[TransferPakLink]:
+    """The games this one pairs with over the Transfer Pak, that you can see."""
+    rom = visible_rom_or_404(request, db_rom_handler.get_rom(id), id)
+    out: list[TransferPakLink] = []
+    for game in transferpak.linked_games(rom):
+        try:
+            visible_rom_or_404(
+                request, db_rom_handler.get_rom(game["rom_id"]), game["rom_id"]
+            )
+        except HTTPException:
+            continue
+        out.append(TransferPakLink(**game))
+    return out

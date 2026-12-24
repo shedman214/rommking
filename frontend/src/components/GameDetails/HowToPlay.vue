@@ -4,8 +4,9 @@
 // (mouse-driven ScummVM games, touch screens, arcade coins), and two guides
 // shown only where they apply: playing together (2+ players) and changing
 // discs (multi-disc games).
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import { RIcon } from "@/lib";
+import api from "@/services/api";
 
 const props = defineProps<{
   platformSlug: string | null | undefined;
@@ -17,6 +18,8 @@ const props = defineProps<{
   fileNames?: readonly string[] | undefined;
   /** The game's name, for the Pokémon Stadium Transfer Pak note. */
   gameName?: string | null | undefined;
+  /** The game's id, to link the games it pairs with. */
+  romId?: number | null | undefined;
 }>();
 
 const PLATFORM_NOTES: Record<string, string[]> = {
@@ -59,6 +62,29 @@ const cartridge = computed<"gen1" | "gen2" | null>(() => {
   if (/\b(gold|silver|crystal)\b/.test(name.value)) return "gen2";
   return null;
 });
+
+// The games on the other side of the Transfer Pak, as links into the library.
+interface PakLink {
+  rom_id: number;
+  name: string;
+}
+const pakLinks = ref<PakLink[]>([]);
+watch(
+  () => [props.romId, stadium.value, cartridge.value] as const,
+  async ([id, s, c]) => {
+    pakLinks.value = [];
+    if (!id || (!s && !c)) return;
+    try {
+      const { data } = await api.get<PakLink[]>(
+        `/rommking/roms/${id}/transferpak/links`,
+      );
+      if (props.romId === id) pakLinks.value = data;
+    } catch {
+      pakLinks.value = [];
+    }
+  },
+  { immediate: true },
+);
 
 const DISC_FILE = /\.(cue|chd|iso|bin|gdi|cdi|ccd|img|pbp|cso|rvz|gcm)$/i;
 const DISC_TAG = /\b(disc|disk|cd)\s*\d/i;
@@ -216,6 +242,19 @@ const multiDisc = computed(
         on the Nintendo 64: open Stadium, and in stream setup pick this game's
         save under <strong>Transfer Pak</strong>.
       </p>
+      <div v-if="pakLinks.length" class="r-howto__links">
+        <span class="r-howto__links-label">
+          {{ stadium ? "Your Game Boy games:" : "Open:" }}
+        </span>
+        <router-link
+          v-for="g in pakLinks"
+          :key="g.rom_id"
+          :to="`/rom/${g.rom_id}`"
+          class="r-howto__chip"
+        >
+          {{ g.name }}
+        </router-link>
+      </div>
     </div>
 
     <router-link to="/guide" class="r-howto__more">
@@ -260,6 +299,29 @@ const multiDisc = computed(
 }
 .r-howto__guide ol.r-howto__list li + li {
   margin-top: 4px;
+}
+.r-howto__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.r-howto__links-label {
+  color: var(--r-color-fg-secondary);
+  font-size: 13px;
+}
+.r-howto__chip {
+  padding: 4px 10px;
+  border: 1px solid var(--r-color-brand-primary);
+  border-radius: 999px;
+  color: var(--r-color-fg);
+  font-size: 13px;
+  text-decoration: none;
+}
+.r-howto__chip:hover,
+.r-howto__chip:focus-visible {
+  background: color-mix(in srgb, var(--r-color-brand-primary) 18%, transparent);
 }
 .r-howto__plain {
   margin: 0;

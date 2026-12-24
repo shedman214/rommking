@@ -297,6 +297,7 @@ const coverSource = computed(() => {
       :fs-name="rom.fs_name"
       :file-names="rom.files.map((f) => f.file_name)"
       :game-name="rom.name"
+      :rom-id="rom.id"
     />
     <!-- rommking: your sessions with this game. -->
     <PlayHistory :rom-id="rom.id" />
