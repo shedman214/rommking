@@ -38,6 +38,23 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         Everything you need to find a game, play it on any screen, save your
         progress and play with family and friends.
       </p>
+      <ol class="r-guide__quick" aria-label="Quick start">
+        <li>
+          <span class="r-guide__quick-emoji" aria-hidden="true">🔎</span>
+          <b>Find a game</b>
+          <span>Browse Home or Platforms, or search by name.</span>
+        </li>
+        <li>
+          <span class="r-guide__quick-emoji" aria-hidden="true">▶️</span>
+          <b>Press Play</b>
+          <span>Use a controller, the keyboard or the on-screen buttons.</span>
+        </li>
+        <li>
+          <span class="r-guide__quick-emoji" aria-hidden="true">💾</span>
+          <b>Your progress is saved</b>
+          <span>Press Play again any time to pick up where you left off.</span>
+        </li>
+      </ol>
       <nav class="r-guide__toc" aria-label="Guide sections">
         <a
           v-for="s in SECTIONS"
@@ -69,16 +86,14 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
     <section id="find" class="r-guide__section">
       <h2><span aria-hidden="true">🔎</span> Finding games</h2>
       <ul class="r-guide__list">
+        <li><b>Home</b>: what you played last, new games and suggestions.</li>
         <li>
-          🏠 <b>Home</b>: what you played last, new games and suggestions.
+          <b>Platforms</b>: browse by console (SNES, PlayStation, Game Boy…).
         </li>
+        <li><b>Collections</b>: hand-picked lists, and your own.</li>
+        <li><b>Search</b>: type any part of a name.</li>
         <li>
-          🎮 <b>Platforms</b>: browse by console (SNES, PlayStation, Game Boy…).
-        </li>
-        <li>🔖 <b>Collections</b>: hand-picked lists, and your own.</li>
-        <li>🔍 <b>Search</b>: type any part of a name.</li>
-        <li>
-          ❓ <b>Missing files</b>: games we know about but don't have yet. Press
+          <b>Missing files</b>: games we know about but don't have yet. Press
           <b>Request</b> if you want one.
         </li>
       </ul>
@@ -119,18 +134,18 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h2><span aria-hidden="true">🎮</span> Controls</h2>
       <ul class="r-guide__list">
         <li>
-          🕹️ <b>Controller</b>: plug in or pair any gamepad (Xbox, PlayStation,
+          <b>Controller</b>: plug in or pair any gamepad (Xbox, PlayStation,
           Switch Pro…) and press a button once so the browser sees it.
         </li>
-        <li>⌨️ <b>Keyboard</b>: works too, on a computer.</li>
+        <li><b>Keyboard</b>: works too, on a computer.</li>
         <li>
-          📱 <b>Phone or tablet</b>: on-screen buttons appear by themselves. Tap
+          <b>Phone or tablet</b>: on-screen buttons appear by themselves. Tap
           <b>Size</b> (M or L) to resize them and <b>Buttons</b> to keep them
           showing or let them fade away.
         </li>
         <li>
-          🗺️ Every game page has a <b>How to play</b> card with tips for that
-          game: touch screens, mouse games, arcade coins and more.
+          Every game page has a <b>How to play</b> card with tips for that game:
+          touch screens, mouse games, arcade coins and more.
         </li>
       </ul>
       <figure>
@@ -147,19 +162,19 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h2><span aria-hidden="true">💾</span> Saving & continuing</h2>
       <ul class="r-guide__list">
         <li>
-          💾 <b>In-game saves</b> (save points, the game's Save menu) are kept
-          for you automatically and come back every time.
+          <b>In-game saves</b> (save points, the game's Save menu) are kept for
+          you automatically and come back every time.
         </li>
         <li>
-          📌 <b>Save to a slot</b> (in the top bar) saves exactly where you are,
+          <b>Save to a slot</b> (in the top bar) saves exactly where you are,
           any time. <b>Save to a slot &amp; exit</b> saves and leaves in one go.
         </li>
         <li>
-          ⏩ Press <b>Play</b> again and stream setup picks your newest save, or
+          Press <b>Play</b> again and stream setup picks your newest save, or
           use <b>Continue playing</b> on Home.
         </li>
         <li>
-          📤 On a game's <b>Save data</b> tab you can copy someone's shared save
+          On a game's <b>Save data</b> tab you can copy someone's shared save
           into yours, or send one of yours to another player.
         </li>
       </ul>
@@ -251,12 +266,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       </ol>
       <ul class="r-guide__list">
         <li>
-          🏆 While playing, press the <b>trophy</b> button to see your progress.
+          While playing, press the <b>trophy</b> button to see your progress.
           The game pauses while you look.
         </li>
         <li>
-          👪 A game's <b>Achievements</b> tab shows how other players on the
-          server are doing.
+          A game's <b>Achievements</b> tab shows how other players on the server
+          are doing.
         </li>
       </ul>
       <figure>
@@ -283,14 +298,14 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h2><span aria-hidden="true">📖</span> Manuals & walkthroughs</h2>
       <ul class="r-guide__list">
         <li>
-          📘 Many games have their original <b>instruction manual</b> on the
+          Many games have their original <b>instruction manual</b> on the
           <b>Manual</b> tab (under Media), plus strategy guides when we have
           them. New manuals are added automatically every night.
         </li>
         <li>
-          🧭 The <b>Walkthrough</b> tab has step-by-step guides for many games.
+          The <b>Walkthrough</b> tab has step-by-step guides for many games.
         </li>
-        <li>🎵 Some games have their soundtrack in the <b>Jukebox</b>.</li>
+        <li>Some games have their soundtrack in the <b>Jukebox</b>.</li>
       </ul>
       <figure>
         <img :src="img('manual')" alt="Manual tab" loading="lazy" />
@@ -314,15 +329,14 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h2><span aria-hidden="true">📱</span> Phones & tablets</h2>
       <ul class="r-guide__list">
         <li>
-          📷 Every game has a <b>QR code</b> button: scan it with your phone to
+          Every game has a <b>QR code</b> button: scan it with your phone to
           open that game there.
         </li>
         <li>
-          🔄 Turn your phone sideways for the biggest picture. Portrait works
-          too.
+          Turn your phone sideways for the biggest picture. Portrait works too.
         </li>
         <li>
-          🏠 At home? If RomKing offers a faster home-network address, take it:
+          At home? If RomKing offers a faster home-network address, take it:
           games run smoother.
         </li>
       </ul>
@@ -348,22 +362,22 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h2><span aria-hidden="true">🛟</span> Something not working?</h2>
       <ul class="r-guide__list">
         <li>
-          🔁 <b>Page looks old or broken</b>: refresh it (on a computer
+          <b>Page looks old or broken</b>: refresh it (on a computer
           <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd>).
         </li>
         <li>
-          👆 <b>On-screen buttons don't respond</b>: tap <b>Size</b> until it
-          says M or L.
+          <b>On-screen buttons don't respond</b>: tap <b>Size</b> until it says
+          M or L.
         </li>
         <li>
-          🐢 <b>Stream is laggy</b>: choose <b>Smooth</b> quality, or move
-          closer to the Wi-Fi.
+          <b>Stream is laggy</b>: choose <b>Smooth</b> quality, or move closer
+          to the Wi-Fi.
         </li>
         <li>
-          🚪 <b>Can't get out of a game</b>: press <kbd>Esc</kbd> twice, or hold
+          <b>Can't get out of a game</b>: press <kbd>Esc</kbd> twice, or hold
           <b>Select + Start</b>.
         </li>
-        <li>💬 Still stuck? Ask the server owner.</li>
+        <li>Still stuck? Ask the server owner.</li>
       </ul>
     </section>
   </div>
@@ -457,6 +471,55 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
   padding: 0;
   list-style: none;
 }
+.r-guide__list li {
+  position: relative;
+  padding-left: 18px;
+}
+.r-guide__list li::before {
+  position: absolute;
+  top: 0.62em;
+  left: 2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--r-color-brand-primary);
+  content: "";
+}
+.r-guide__quick {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  counter-reset: quick;
+}
+.r-guide__quick li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--r-color-panel-border);
+  border-radius: 12px;
+  background: var(--r-color-panel);
+  counter-increment: quick;
+}
+.r-guide__quick li b {
+  font-size: 15px;
+}
+.r-guide__quick li b::before {
+  margin-right: 6px;
+  color: var(--r-color-brand-primary);
+  content: counter(quick) ".";
+}
+.r-guide__quick li span:last-child {
+  color: var(--r-color-fg-secondary);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.r-guide__quick-emoji {
+  font-size: 22px;
+}
 .r-guide__steps {
   padding-left: 22px;
   list-style: decimal;
@@ -499,6 +562,9 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
 }
 .r-guide a:not(.r-guide__chip) {
   color: var(--r-color-brand-primary);
+}
+html[data-bp~="xs"] .r-guide__quick {
+  grid-template-columns: minmax(0, 1fr);
 }
 html[data-bp~="xs"] .r-guide__pair {
   grid-template-columns: minmax(0, 1fr);
