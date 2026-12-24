@@ -537,6 +537,7 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
 }
 .r-guide figure img {
   display: block;
+  width: auto;
   max-width: 100%;
   border: 1px solid var(--r-color-panel-border);
   border-radius: 10px;
@@ -545,8 +546,9 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
   color: var(--r-color-fg-secondary);
   font-size: 13px;
 }
-.r-guide__phone img {
-  max-width: 320px;
+.r-guide .r-guide__phone img {
+  width: 100%;
+  max-width: 300px;
 }
 .r-guide__pair {
   display: grid;
