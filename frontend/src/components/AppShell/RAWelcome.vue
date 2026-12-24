@@ -6,6 +6,7 @@
 import { storeToRefs } from "pinia";
 import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
+import { useGuideGate } from "@/composables/useGuideGate";
 import { useUserLocalStorage } from "@/composables/useUserLocalStorage";
 import { RButton, RDialog, RIcon } from "@/lib";
 import { ROUTES } from "@/plugins/routeNames";
@@ -17,6 +18,8 @@ const auth = storeAuth();
 const { user } = storeToRefs(auth);
 const { playing } = storeToRefs(storePlaying());
 const router = useRouter();
+// The guide comes first for a new user; this welcome waits until it's read.
+const { mustReadGuide } = useGuideGate();
 const snoozedUntil = useUserLocalStorage<number>("romking:ra-welcome-until", 0);
 const dismissed = useUserLocalStorage<boolean>("romking:ra-welcome-off", false);
 
@@ -30,7 +33,8 @@ const shouldShow = computed(
     !user.value.ra_username &&
     !dismissed.value &&
     Number(snoozedUntil.value || 0) < Date.now() &&
-    !playing.value,
+    !playing.value &&
+    !mustReadGuide.value,
 );
 watch(
   shouldShow,

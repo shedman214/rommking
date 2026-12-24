@@ -3,7 +3,37 @@
 // the Guide tab in the main menu. Plain content with screenshots served from
 // /rommking-guide/; each section has an anchor so it can be linked directly
 // (e.g. /guide#together from a game's How to play card).
+import { onBeforeUnmount, onMounted, ref } from "vue";
+import { useRouter } from "vue-router";
+import { useGuideGate } from "@/composables/useGuideGate";
+import { RButton, RCheckbox } from "@/lib";
+
 defineOptions({ inheritAttrs: false });
+
+// First login: the user scrolls to the end, ticks the box and continues.
+const router = useRouter();
+const { mustReadGuide, acknowledge } = useGuideGate();
+const reachedEnd = ref(false);
+const confirmed = ref(false);
+const endMarker = ref<HTMLElement | null>(null);
+let observer: IntersectionObserver | null = null;
+onMounted(() => {
+  if (!endMarker.value || typeof IntersectionObserver === "undefined") {
+    reachedEnd.value = true;
+    return;
+  }
+  observer = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) reachedEnd.value = true;
+  });
+  observer.observe(endMarker.value);
+});
+onBeforeUnmount(() => observer?.disconnect());
+
+function finish(): void {
+  if (!confirmed.value) return;
+  acknowledge();
+  void router.push("/");
+}
 
 interface Section {
   id: string;
@@ -380,6 +410,41 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <li>Still stuck? Ask the server owner.</li>
       </ul>
     </section>
+
+    <div ref="endMarker" class="r-guide__end" aria-hidden="true" />
+
+    <div
+      v-if="mustReadGuide"
+      class="r-guide__gate"
+      role="region"
+      aria-label="Confirm you read the guide"
+    >
+      <div class="r-guide__gate-text">
+        <b>👋 Welcome to RomKing!</b>
+        <span>
+          {{
+            reachedEnd
+              ? "Thanks for reading. Confirm below to start playing."
+              : "Please read through the guide first. Scroll to the end to continue."
+          }}
+        </span>
+      </div>
+      <div class="r-guide__gate-actions">
+        <RCheckbox
+          v-model="confirmed"
+          :disabled="!reachedEnd"
+          label="I've read the RomKing guide"
+        />
+        <RButton
+          variant="flat"
+          :disabled="!confirmed"
+          prepend-icon="mdi-arrow-right"
+          @click="finish"
+        >
+          Continue to RomKing
+        </RButton>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -387,7 +452,7 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
 .r-guide {
   max-width: 960px;
   margin: 0 auto;
-  padding: 24px 16px 64px;
+  padding: 24px 16px 160px;
   color: var(--r-color-fg);
 }
 .r-guide__hero {
@@ -564,6 +629,45 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
 }
 .r-guide a:not(.r-guide__chip) {
   color: var(--r-color-brand-primary);
+}
+.r-guide__end {
+  height: 1px;
+}
+.r-guide__gate {
+  position: fixed;
+  right: max(16px, var(--r-safe-r));
+  bottom: calc(var(--r-bottom-nav-h, 0px) + 12px + var(--r-safe-b));
+  left: max(16px, var(--r-safe-l));
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  max-width: 928px;
+  margin: 0 auto;
+  padding: 14px 18px;
+  border: 1px solid var(--r-color-brand-primary);
+  border-radius: 14px;
+  background: var(--r-color-panel);
+  box-shadow: 0 10px 30px var(--r-color-overlay-scrim-strong);
+}
+.r-guide__gate-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 14px;
+}
+.r-guide__gate-text span {
+  color: var(--r-color-fg-secondary);
+  font-size: 13px;
+}
+.r-guide__gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
 }
 html[data-bp~="xs"] .r-guide__quick {
   grid-template-columns: minmax(0, 1fr);

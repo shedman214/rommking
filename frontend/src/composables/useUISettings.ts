@@ -91,6 +91,8 @@ export const UI_SETTINGS_KEYS = {
   platformIcon: { key: "settings.platformIcon", default: "always" },
   // rommking: let other users on this server see my RetroAchievements progress.
   shareAchievements: { key: "settings.shareAchievements", default: true },
+  // rommking: the user confirmed they read the RomKing guide (first login).
+  guideAcknowledged: { key: "settings.guideAcknowledged", default: false },
   showActionBar: { key: "settings.showActionBar", default: false },
   showGameTitle: { key: "settings.showGameTitle", default: false },
   similarGamesSource: { key: "settings.similarGamesSource", default: "romm" },

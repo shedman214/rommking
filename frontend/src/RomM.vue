@@ -23,6 +23,9 @@ const LanHintBanner = defineAsyncComponent(
 const RAWelcome = defineAsyncComponent(
   () => import("@/components/AppShell/RAWelcome.vue"),
 );
+const GuideGate = defineAsyncComponent(
+  () => import("@/components/AppShell/GuideGate.vue"),
+);
 
 useBrowserLocale();
 
@@ -98,6 +101,7 @@ watch(
       <!-- rommking: at home, offer the faster LAN address. -->
       <LanHintBanner />
       <!-- rommking: first-time guide to linking RetroAchievements -->
+      <GuideGate />
       <RAWelcome />
     </div>
   </div>

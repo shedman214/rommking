@@ -4,6 +4,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import storeAuth from "@/stores/auth";
 import RAWelcome from "./RAWelcome.vue";
 
+// The guide gate reads per-user UI settings; here the guide is already read.
+vi.mock("@/composables/useGuideGate", async () => {
+  const { ref } = await import("vue");
+  return {
+    useGuideGate: () => ({ mustReadGuide: ref(false), acknowledge: () => {} }),
+  };
+});
+
 vi.mock("vue-router", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 const stubs = {
