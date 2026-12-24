@@ -1,0 +1,509 @@
+<script setup lang="ts">
+// Guide (rommking): the illustrated "how to use RomKing" page, opened from
+// the Guide tab in the main menu. Plain content with screenshots served from
+// /rommking-guide/; each section has an anchor so it can be linked directly
+// (e.g. /guide#together from a game's How to play card).
+defineOptions({ inheritAttrs: false });
+
+interface Section {
+  id: string;
+  emoji: string;
+  title: string;
+}
+
+const SECTIONS: Section[] = [
+  { id: "start", emoji: "👋", title: "Welcome" },
+  { id: "find", emoji: "🔎", title: "Finding games" },
+  { id: "play", emoji: "▶️", title: "Playing a game" },
+  { id: "controls", emoji: "🎮", title: "Controls" },
+  { id: "saving", emoji: "💾", title: "Saving & continuing" },
+  { id: "together", emoji: "👥", title: "Playing together" },
+  { id: "discs", emoji: "💿", title: "Multi-disc games" },
+  { id: "achievements", emoji: "🏆", title: "RetroAchievements" },
+  { id: "manuals", emoji: "📖", title: "Manuals & walkthroughs" },
+  { id: "look", emoji: "🖼️", title: "Borders & CRT look" },
+  { id: "phone", emoji: "📱", title: "Phones & tablets" },
+  { id: "help", emoji: "🛟", title: "Something not working?" },
+];
+
+const img = (name: string) => `/rommking-guide/${name}.webp`;
+</script>
+
+<template>
+  <div class="r-guide">
+    <header class="r-guide__hero">
+      <p class="r-guide__eyebrow">📖 RomKing guide</p>
+      <h1 class="r-guide__title">How to use RomKing</h1>
+      <p class="r-guide__lead">
+        Everything you need to find a game, play it on any screen, save your
+        progress and play with family and friends.
+      </p>
+      <nav class="r-guide__toc" aria-label="Guide sections">
+        <a
+          v-for="s in SECTIONS"
+          :key="s.id"
+          :href="`#${s.id}`"
+          class="r-guide__chip"
+        >
+          <span aria-hidden="true">{{ s.emoji }}</span> {{ s.title }}
+        </a>
+      </nav>
+    </header>
+
+    <section id="start" class="r-guide__section">
+      <h2><span aria-hidden="true">👋</span> Welcome</h2>
+      <p>
+        RomKing is your family's retro game library: thousands of classic games
+        from Nintendo, PlayStation, Sega and more, ready to play in your browser
+        on a computer, TV, phone or tablet. No downloads, no setup.
+      </p>
+      <figure>
+        <img :src="img('home')" alt="RomKing home page" loading="lazy" />
+        <figcaption>
+          The Home page: a random pick, anniversaries, your recent achievements,
+          and <b>Continue playing</b> to jump back in.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="find" class="r-guide__section">
+      <h2><span aria-hidden="true">🔎</span> Finding games</h2>
+      <ul class="r-guide__list">
+        <li>
+          🏠 <b>Home</b>: what you played last, new games and suggestions.
+        </li>
+        <li>
+          🎮 <b>Platforms</b>: browse by console (SNES, PlayStation, Game Boy…).
+        </li>
+        <li>🔖 <b>Collections</b>: hand-picked lists, and your own.</li>
+        <li>🔍 <b>Search</b>: type any part of a name.</li>
+        <li>
+          ❓ <b>Missing files</b>: games we know about but don't have yet. Press
+          <b>Request</b> if you want one.
+        </li>
+      </ul>
+      <figure>
+        <img :src="img('game-page')" alt="A game page" loading="lazy" />
+        <figcaption>
+          Click any game to open its page: <b>Play</b>, the number of players,
+          and tabs for files, media, achievements and saves.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="play" class="r-guide__section">
+      <h2><span aria-hidden="true">▶️</span> Playing a game</h2>
+      <ol class="r-guide__steps">
+        <li>Open the game and press <b>Play</b>.</li>
+        <li>
+          Big games (PlayStation 2, GameCube, Wii, Dreamcast…) and many others
+          <b>stream</b> from the server. Pick your save and a
+          <b>Stream quality</b>: <i>Auto</i>, <i>Smooth</i> for phones and busy
+          Wi-Fi, or <i>Sharp</i> for a wired PC. Your choice is remembered.
+        </li>
+        <li>
+          To leave, press <kbd>Esc</kbd> twice (or hold <b>Select + Start</b> on
+          a controller) for the exit menu, or use the buttons in the bar at the
+          top of the screen.
+        </li>
+      </ol>
+      <figure>
+        <img :src="img('stream-setup')" alt="Stream setup" loading="lazy" />
+        <figcaption>
+          Stream setup: your saves, quality, and <b>Multiplayer mode</b>.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="controls" class="r-guide__section">
+      <h2><span aria-hidden="true">🎮</span> Controls</h2>
+      <ul class="r-guide__list">
+        <li>
+          🕹️ <b>Controller</b>: plug in or pair any gamepad (Xbox, PlayStation,
+          Switch Pro…) and press a button once so the browser sees it.
+        </li>
+        <li>⌨️ <b>Keyboard</b>: works too, on a computer.</li>
+        <li>
+          📱 <b>Phone or tablet</b>: on-screen buttons appear by themselves. Tap
+          <b>Size</b> (M or L) to resize them and <b>Buttons</b> to keep them
+          showing or let them fade away.
+        </li>
+        <li>
+          🗺️ Every game page has a <b>How to play</b> card with tips for that
+          game: touch screens, mouse games, arcade coins and more.
+        </li>
+      </ul>
+      <figure>
+        <img
+          :src="img('howto-card')"
+          alt="The How to play card"
+          loading="lazy"
+        />
+        <figcaption>The How to play card on a game page.</figcaption>
+      </figure>
+    </section>
+
+    <section id="saving" class="r-guide__section">
+      <h2><span aria-hidden="true">💾</span> Saving & continuing</h2>
+      <ul class="r-guide__list">
+        <li>
+          💾 <b>In-game saves</b> (save points, the game's Save menu) are kept
+          for you automatically and come back every time.
+        </li>
+        <li>
+          📌 <b>Save to a slot</b> (in the top bar) saves exactly where you are,
+          any time. <b>Save to a slot &amp; exit</b> saves and leaves in one go.
+        </li>
+        <li>
+          ⏩ Press <b>Play</b> again and stream setup picks your newest save, or
+          use <b>Continue playing</b> on Home.
+        </li>
+        <li>
+          📤 On a game's <b>Save data</b> tab you can copy someone's shared save
+          into yours, or send one of yours to another player.
+        </li>
+      </ul>
+    </section>
+
+    <section id="together" class="r-guide__section">
+      <h2><span aria-hidden="true">👥</span> Playing together</h2>
+      <p>
+        Games for 2 or more players (look for "1-2 players" or "1-4 players" on
+        the game page) can be played with family and friends:
+      </p>
+      <ol class="r-guide__steps">
+        <li>
+          <b>One screen</b>: connect one controller per player to the computer
+          or TV. Each one becomes the next player (P1, P2…), like a real
+          console.
+        </li>
+        <li>
+          <b>Each on their own device</b>: turn on <b>Multiplayer mode</b> in
+          stream setup before you start. Others open the same game in RomKing
+          and press <b>Join</b>, and each gets their own player.
+        </li>
+        <li>
+          <b>Phones and tablets</b>: one device's on-screen buttons are one
+          player. Each player joins from their own phone, or pair Bluetooth
+          controllers to one tablet, one per player.
+        </li>
+        <li>
+          Pick the 2-player mode in the game's menu. The host saves and exits.
+        </li>
+      </ol>
+      <figure class="r-guide__phone">
+        <img
+          :src="img('phone-guide')"
+          alt="Playing together guide on a phone"
+          loading="lazy"
+        />
+        <figcaption>Each 2+ player game shows this on its page.</figcaption>
+      </figure>
+    </section>
+
+    <section id="discs" class="r-guide__section">
+      <h2><span aria-hidden="true">💿</span> Multi-disc games</h2>
+      <p>
+        Games like Final Fantasy VII, VIII and IX came on several discs. Your
+        in-game saves live on <b>your own memory card</b>, which every disc
+        shares, so nothing is lost:
+      </p>
+      <ol class="r-guide__steps">
+        <li>When the game asks for the next disc, save at a save point.</li>
+        <li>Exit and start the next disc's entry (for example "Disc 2").</li>
+        <li>
+          Choose <b>Continue / Load</b> on the title screen and pick that save.
+        </li>
+      </ol>
+      <p class="r-guide__tip">
+        💡 When a game's discs are combined into one entry, just press
+        <b>Swap disc</b> in the top bar instead.
+      </p>
+      <figure>
+        <img
+          :src="img('discs-card')"
+          alt="Changing discs guide"
+          loading="lazy"
+        />
+        <figcaption>
+          Multi-disc games show these steps on their page.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="achievements" class="r-guide__section">
+      <h2><span aria-hidden="true">🏆</span> RetroAchievements</h2>
+      <p>
+        Earn trophies in classic games, like on Xbox and PlayStation. It's free:
+      </p>
+      <ol class="r-guide__steps">
+        <li>
+          Make an account at
+          <a href="https://retroachievements.org" target="_blank" rel="noopener"
+            >retroachievements.org</a
+          >.
+        </li>
+        <li>
+          In RomKing open your <b>Profile</b>, enter your RetroAchievements name
+          and password in the RetroAchievements section, and save.
+        </li>
+        <li>Play! Achievements pop up as you unlock them.</li>
+      </ol>
+      <ul class="r-guide__list">
+        <li>
+          🏆 While playing, press the <b>trophy</b> button to see your progress.
+          The game pauses while you look.
+        </li>
+        <li>
+          👪 A game's <b>Achievements</b> tab shows how other players on the
+          server are doing.
+        </li>
+      </ul>
+      <figure>
+        <img
+          :src="img('achievements-panel')"
+          alt="Achievements panel in a game"
+          loading="lazy"
+        />
+        <figcaption>The achievements panel, over a paused game.</figcaption>
+      </figure>
+      <figure>
+        <img
+          :src="img('players')"
+          alt="Players on this server"
+          loading="lazy"
+        />
+        <figcaption>
+          Players on this server, on the Achievements tab.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="manuals" class="r-guide__section">
+      <h2><span aria-hidden="true">📖</span> Manuals & walkthroughs</h2>
+      <ul class="r-guide__list">
+        <li>
+          📘 Many games have their original <b>instruction manual</b> on the
+          <b>Manual</b> tab (under Media), plus strategy guides when we have
+          them. New manuals are added automatically every night.
+        </li>
+        <li>
+          🧭 The <b>Walkthrough</b> tab has step-by-step guides for many games.
+        </li>
+        <li>🎵 Some games have their soundtrack in the <b>Jukebox</b>.</li>
+      </ul>
+      <figure>
+        <img :src="img('manual')" alt="Manual tab" loading="lazy" />
+        <figcaption>
+          Pick a manual or strategy guide on the Manual tab.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="look" class="r-guide__section">
+      <h2><span aria-hidden="true">🖼️</span> Borders & CRT look</h2>
+      <p>
+        Many games are framed by a <b>border</b> (like the edges of the original
+        console), and you can switch on an old-TV <b>CRT</b> look with
+        scanlines. Both buttons sit at the top left while you play, and your
+        choice is remembered per game.
+      </p>
+    </section>
+
+    <section id="phone" class="r-guide__section">
+      <h2><span aria-hidden="true">📱</span> Phones & tablets</h2>
+      <ul class="r-guide__list">
+        <li>
+          📷 Every game has a <b>QR code</b> button: scan it with your phone to
+          open that game there.
+        </li>
+        <li>
+          🔄 Turn your phone sideways for the biggest picture. Portrait works
+          too.
+        </li>
+        <li>
+          🏠 At home? If RomKing offers a faster home-network address, take it:
+          games run smoother.
+        </li>
+      </ul>
+      <div class="r-guide__pair">
+        <figure class="r-guide__phone">
+          <img
+            :src="img('phone-stream')"
+            alt="Stream setup on a phone"
+            loading="lazy"
+          />
+          <figcaption>Stream setup on a phone.</figcaption>
+        </figure>
+        <figure>
+          <img :src="img('qr')" alt="QR code" loading="lazy" />
+          <figcaption>
+            The QR code button opens the game on your phone.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="help" class="r-guide__section">
+      <h2><span aria-hidden="true">🛟</span> Something not working?</h2>
+      <ul class="r-guide__list">
+        <li>
+          🔁 <b>Page looks old or broken</b>: refresh it (on a computer
+          <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd>).
+        </li>
+        <li>
+          👆 <b>On-screen buttons don't respond</b>: tap <b>Size</b> until it
+          says M or L.
+        </li>
+        <li>
+          🐢 <b>Stream is laggy</b>: choose <b>Smooth</b> quality, or move
+          closer to the Wi-Fi.
+        </li>
+        <li>
+          🚪 <b>Can't get out of a game</b>: press <kbd>Esc</kbd> twice, or hold
+          <b>Select + Start</b>.
+        </li>
+        <li>💬 Still stuck? Ask the server owner.</li>
+      </ul>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.r-guide {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+  color: var(--r-color-fg);
+}
+.r-guide__hero {
+  margin-bottom: 28px;
+}
+.r-guide__eyebrow {
+  margin: 0 0 4px;
+  color: var(--r-color-brand-primary);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.r-guide__title {
+  margin: 0 0 8px;
+  font-size: clamp(26px, 5vw, 36px);
+  text-wrap: balance;
+}
+.r-guide__lead {
+  max-width: 62ch;
+  margin: 0 0 18px;
+  color: var(--r-color-fg-secondary);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.r-guide__toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.r-guide__chip {
+  padding: 6px 12px;
+  border: 1px solid var(--r-color-panel-border);
+  border-radius: 999px;
+  background: var(--r-color-panel);
+  color: var(--r-color-fg);
+  font-size: 13px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.r-guide__chip:hover,
+.r-guide__chip:focus-visible {
+  border-color: var(--r-color-brand-primary);
+}
+.r-guide__section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 20px;
+  border: 1px solid var(--r-color-panel-border);
+  border-radius: 14px;
+  background: var(--r-color-panel);
+  scroll-margin-top: 80px;
+}
+.r-guide__section h2 {
+  margin: 0;
+  font-size: 21px;
+}
+.r-guide__section p {
+  max-width: 70ch;
+  margin: 0;
+  color: var(--r-color-fg-secondary);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.r-guide__section b {
+  color: var(--r-color-fg);
+}
+.r-guide__list,
+.r-guide__steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 72ch;
+  margin: 0;
+  color: var(--r-color-fg-secondary);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.r-guide__list {
+  padding: 0;
+  list-style: none;
+}
+.r-guide__steps {
+  padding-left: 22px;
+  list-style: decimal;
+}
+.r-guide__tip {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--r-color-brand-primary) 12%, transparent);
+}
+.r-guide figure {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px 0 0;
+}
+.r-guide figure img {
+  display: block;
+  max-width: 100%;
+  border: 1px solid var(--r-color-panel-border);
+  border-radius: 10px;
+}
+.r-guide figcaption {
+  color: var(--r-color-fg-secondary);
+  font-size: 13px;
+}
+.r-guide__phone img {
+  max-width: 320px;
+}
+.r-guide__pair {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.r-guide kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--r-color-panel-border);
+  border-radius: 4px;
+  font-size: 12px;
+}
+.r-guide a:not(.r-guide__chip) {
+  color: var(--r-color-brand-primary);
+}
+html[data-bp~="xs"] .r-guide__pair {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-bp~="xs"] .r-guide__section {
+  padding: 16px;
+}
+</style>

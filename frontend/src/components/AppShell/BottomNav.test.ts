@@ -124,6 +124,7 @@ describe("BottomNav", () => {
       "page",
       undefined,
       undefined,
+      undefined,
     ]);
 
     await tabs[1]?.trigger("click");

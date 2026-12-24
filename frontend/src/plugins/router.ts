@@ -383,6 +383,12 @@ const routes = [
         component: routeComponent(ROUTES.MISSING_GAMES),
       },
       {
+        path: "guide",
+        name: ROUTES.GUIDE,
+        meta: { title: "common.guide" },
+        component: routeComponent(ROUTES.GUIDE),
+      },
+      {
         path: "wrapped",
         name: ROUTES.WRAPPED,
         meta: { title: "wrapped.title" },

@@ -198,7 +198,7 @@ describe("useGamepad", () => {
 
       step();
 
-      expect(router.push).toHaveBeenCalledWith("/missing-games");
+      expect(router.push).toHaveBeenCalledWith("/guide");
     });
 
     it("lands on Home from a page outside the sections", () => {

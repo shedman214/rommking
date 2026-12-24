@@ -149,6 +149,10 @@ const multiDisc = computed(
         </li>
       </ol>
     </div>
+
+    <router-link to="/guide" class="r-howto__more">
+      📖 Open the full RomKing guide
+    </router-link>
   </section>
 </template>
 
@@ -188,6 +192,17 @@ const multiDisc = computed(
 }
 .r-howto__guide ol.r-howto__list li + li {
   margin-top: 4px;
+}
+.r-howto__more {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--r-color-brand-primary);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.r-howto__more:hover {
+  text-decoration: underline;
 }
 .r-howto__subtitle {
   display: flex;

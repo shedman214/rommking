@@ -41,6 +41,8 @@ export const ROUTES = {
   MISSING_FROM_LIBRARY: "missing-from-library",
   WRAPPED: "wrapped",
   MISSING_GAMES: "missing-games",
+  // rommking: the illustrated user guide.
+  GUIDE: "guide",
   CONTROLLER_DEBUG: "controller-debug",
   NOT_FOUND: "404",
 } as const;

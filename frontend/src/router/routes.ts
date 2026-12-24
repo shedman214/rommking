@@ -64,6 +64,7 @@ export const routeComponents: Partial<Record<RouteName, RouteViewLoader>> = {
   [ROUTES.MISSING_FROM_LIBRARY]: () => import("@/views/MissingFromLibrary.vue"),
   [ROUTES.WRAPPED]: () => import("@/views/Wrapped.vue"),
   [ROUTES.MISSING_GAMES]: () => import("@/views/MissingGames.vue"),
+  [ROUTES.GUIDE]: () => import("@/views/Guide.vue"),
   // Dev tool: live gamepad input inspector.
   [ROUTES.CONTROLLER_DEBUG]: () => import("@/views/ControllerDebug.vue"),
 };

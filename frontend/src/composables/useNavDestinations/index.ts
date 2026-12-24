@@ -13,7 +13,7 @@ import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 
 export type NavDestinationId =
-  "home" | "platforms" | "collections" | "search" | "missing";
+  "home" | "platforms" | "collections" | "search" | "missing" | "guide";
 
 export interface NavDestination {
   id: NavDestinationId;
@@ -32,6 +32,8 @@ export const NAV_TARGETS: readonly { id: NavDestinationId; to: string }[] = [
   { id: "search", to: "/search" },
   // rommking: games whose files are gone, with Request for everyone.
   { id: "missing", to: "/missing-games" },
+  // rommking: how to use RomKing, with pictures.
+  { id: "guide", to: "/guide" },
 ];
 
 const NAV_META: Record<NavDestinationId, { labelKey: string; icon: string }> = {
@@ -42,6 +44,7 @@ const NAV_META: Record<NavDestinationId, { labelKey: string; icon: string }> = {
   collections: { labelKey: "common.collections", icon: "mdi-bookmark-outline" },
   search: { labelKey: "common.search", icon: "mdi-magnify" },
   missing: { labelKey: "missingGames.nav", icon: "mdi-file-question" },
+  guide: { labelKey: "common.guide", icon: "mdi-book-open-variant" },
 };
 
 /** Filled glyphs the bottom tab bar uses, as Apple's tab bar guidance prefers. */
@@ -66,6 +69,7 @@ export function navDestinationAt(path: string): NavDestinationId | null {
   }
   if (isUnder(path, "/search")) return "search";
   if (isUnder(path, "/missing-games")) return "missing";
+  if (isUnder(path, "/guide")) return "guide";
   return null;
 }
 
