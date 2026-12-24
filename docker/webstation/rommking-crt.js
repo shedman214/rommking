@@ -140,7 +140,6 @@
 
   // rommking: trophy button. The achievements panel lives in RomKing (around
   // this room), so the button only asks the page that embeds us to open it.
-  // Shown on touch screens, where RomKing's own bar is out of reach.
   var tbtn = document.createElement("button");
   tbtn.id = "rk-trophy";
   tbtn.type = "button";
@@ -153,8 +152,8 @@
   });
   function showTrophy() {
     var embedded = window.parent && window.parent !== window;
-    var touch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-    if (embedded && touch) tbtn.style.display = "inline-flex";
+    // Desktop too: RomKing's own bar hides in fullscreen, so the row keeps it in reach.
+    if (embedded) tbtn.style.display = "inline-flex";
   }
 
   // Find out whether this player controls a RetroArch game; retry while the session starts.
