@@ -182,6 +182,13 @@ const multiDisc = computed(
   padding-top: 10px;
   border-top: 1px solid var(--r-color-border);
 }
+.r-howto__guide ol.r-howto__list {
+  padding-left: 22px;
+  list-style: decimal;
+}
+.r-howto__guide ol.r-howto__list li + li {
+  margin-top: 4px;
+}
 .r-howto__subtitle {
   display: flex;
   align-items: center;
