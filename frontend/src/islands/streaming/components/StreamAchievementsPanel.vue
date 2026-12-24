@@ -349,6 +349,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
   position: absolute;
   inset: 0;
   z-index: 9;
+  /* The stage hides an idle mouse pointer over the game; never over the panel. */
+  cursor: default;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -467,6 +469,9 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
 .r-sach__tabs {
   display: flex;
   gap: 6px;
+}
+.r-sach__panel :is(button, a) {
+  cursor: pointer;
 }
 .r-sach__tabs button {
   flex: 1;
