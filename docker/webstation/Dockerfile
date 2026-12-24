@@ -36,3 +36,7 @@ COPY rommking_bezel.py /lsiopy/lib/python3.14/site-packages/webstation_broker/ro
 COPY patch_bezel.py /tmp/patch_bezel.py
 RUN /lsiopy/bin/python3 /tmp/patch_bezel.py && rm /tmp/patch_bezel.py \
  && /lsiopy/bin/python3 -c "import webstation_broker.api as a, webstation_broker.rommking_bezel as b; assert 'bezel' in a.ActivateIn.model_fields; assert any(getattr(r,'path','')=='/api/session/bezel' for r in a.router.routes); print('bezel ok')"
+# rommking: pause/resume for RetroArch (RomM pauses while the achievements panel is open).
+COPY patch_pause.py /tmp/patch_pause.py
+RUN /lsiopy/bin/python3 /tmp/patch_pause.py && rm /tmp/patch_pause.py \
+ && /lsiopy/bin/python3 -c "import webstation_broker.api as a; assert any(getattr(r,'path','')=='/api/session/pause' for r in a.router.routes); print('pause ok')"
