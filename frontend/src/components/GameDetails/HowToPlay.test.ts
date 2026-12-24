@@ -80,4 +80,40 @@ describe("HowToPlay", () => {
     });
     expect(wrapper.find("[data-guide=discs]").exists()).toBe(false);
   });
+
+  it("tells Pokémon Red players it works with both Stadiums", () => {
+    const text = mount(HowToPlay, {
+      props: { platformSlug: "gb", gameName: "Pokémon Red Version" },
+    })
+      .find("[data-guide=transferpak]")
+      .text();
+    expect(text).toContain("Pokémon Stadium & Stadium 2");
+  });
+
+  it("tells Gold players it works with Stadium 2 only", () => {
+    const text = mount(HowToPlay, {
+      props: { platformSlug: "gbc", gameName: "Pokémon Gold Version" },
+    })
+      .find("[data-guide=transferpak]")
+      .text();
+    expect(text).toContain("Pokémon Stadium 2");
+    expect(text).not.toContain("Stadium &");
+  });
+
+  it("explains the Transfer Pak on Stadium itself", () => {
+    const text = mount(HowToPlay, {
+      props: { platformSlug: "n64", gameName: "Pokémon Stadium 2" },
+    })
+      .find("[data-guide=transferpak]")
+      .text();
+    expect(text).toContain("Gold, Silver or Crystal");
+    expect(text).toContain("Transfer Pak");
+  });
+
+  it("adds nothing for other games", () => {
+    const wrapper = mount(HowToPlay, {
+      props: { platformSlug: "gb", gameName: "Pokémon Pinball" },
+    });
+    expect(wrapper.find("[data-guide=transferpak]").exists()).toBe(false);
+  });
 });

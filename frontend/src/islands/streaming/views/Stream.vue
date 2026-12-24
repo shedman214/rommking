@@ -71,6 +71,7 @@ import GameSwapDialog from "@/islands/streaming/components/GameSwapDialog.vue";
 import MemoryCardImportDialog from "@/islands/streaming/components/MemoryCardImportDialog.vue";
 import StreamAchievementsPanel from "@/islands/streaming/components/StreamAchievementsPanel.vue";
 import StreamStage from "@/islands/streaming/components/StreamStage.vue";
+import TransferPakPicker from "@/islands/streaming/components/TransferPakPicker.vue";
 import {
   type SessionStatus,
   type SessionTermination,
@@ -2754,6 +2755,12 @@ onBeforeUnmount(() => {
                 Smooth for phones or busy Wi-Fi. Sharp for a wired PC at home.
               </span>
             </div>
+            <!-- rommking: Pokémon Stadium's Transfer Pak cartridge. -->
+            <TransferPakPicker
+              v-if="rom"
+              class="r-stream__setup-item"
+              :rom-id="rom.id"
+            />
             <!-- Fixed for the session: the backend reads it at claim time. -->
             <div class="r-stream__setup-item">
               <RSwitch

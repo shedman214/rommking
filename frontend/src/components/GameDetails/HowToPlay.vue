@@ -15,6 +15,8 @@ const props = defineProps<{
   fsName?: string | null | undefined;
   /** The names of the entry's files. */
   fileNames?: readonly string[] | undefined;
+  /** The game's name, for the Pokémon Stadium Transfer Pak note. */
+  gameName?: string | null | undefined;
 }>();
 
 const PLATFORM_NOTES: Record<string, string[]> = {
@@ -38,6 +40,24 @@ const notes = computed(() => PLATFORM_NOTES[props.platformSlug ?? ""] ?? []);
 const maxPlayers = computed(() => {
   const counts = (props.playerCount ?? "").match(/\d+/g)?.map(Number) ?? [];
   return counts.length ? Math.max(...counts) : 1;
+});
+
+// rommking: Pokémon Stadium's Transfer Pak, noted on both sides.
+const name = computed(() => (props.gameName ?? "").toLowerCase());
+const isPokemon = computed(() => /pok[eé]mon/.test(name.value));
+const stadium = computed<1 | 2 | null>(() => {
+  if (props.platformSlug !== "n64" || !/pok[eé]mon stadium/.test(name.value)) {
+    return null;
+  }
+  return /stadium\s*2/.test(name.value) ? 2 : 1;
+});
+const cartridge = computed<"gen1" | "gen2" | null>(() => {
+  if (!isPokemon.value || !["gb", "gbc"].includes(props.platformSlug ?? "")) {
+    return null;
+  }
+  if (/\b(red|blue|yellow)\b/.test(name.value)) return "gen1";
+  if (/\b(gold|silver|crystal)\b/.test(name.value)) return "gen2";
+  return null;
 });
 
 const DISC_FILE = /\.(cue|chd|iso|bin|gdi|cdi|ccd|img|pbp|cso|rvz|gcm)$/i;
@@ -150,6 +170,54 @@ const multiDisc = computed(
       </ol>
     </div>
 
+    <div
+      v-if="stadium || cartridge"
+      class="r-howto__guide"
+      data-guide="transferpak"
+    >
+      <h4 class="r-howto__subtitle">
+        <RIcon icon="mdi-swap-horizontal" size="16" />
+        Works with
+        {{
+          stadium
+            ? "your Game Boy Pokémon games"
+            : cartridge === "gen1"
+              ? "Pokémon Stadium & Stadium 2"
+              : "Pokémon Stadium 2"
+        }}
+        (Transfer Pak)
+      </h4>
+      <ol v-if="stadium" class="r-howto__list">
+        <li>
+          Play Pokémon
+          {{
+            stadium === 2
+              ? "Red, Blue, Yellow, Gold, Silver or Crystal"
+              : "Red, Blue or Yellow"
+          }}
+          in RomKing so you have a save.
+        </li>
+        <li>
+          In stream setup, pick that save under
+          <strong>Transfer Pak</strong>, then start the stream.
+        </li>
+        <li>
+          Your own Pokémon are now in Stadium, just like plugging the cartridge
+          in back in the day.
+        </li>
+      </ol>
+      <p v-else class="r-howto__note r-howto__plain">
+        Your Pokémon from this game can battle in
+        {{
+          cartridge === "gen1"
+            ? "Pokémon Stadium and Stadium 2"
+            : "Pokémon Stadium 2"
+        }}
+        on the Nintendo 64: open Stadium, and in stream setup pick this game's
+        save under <strong>Transfer Pak</strong>.
+      </p>
+    </div>
+
     <router-link to="/guide" class="r-howto__more">
       📖 Open the full RomKing guide
     </router-link>
@@ -192,6 +260,11 @@ const multiDisc = computed(
 }
 .r-howto__guide ol.r-howto__list li + li {
   margin-top: 4px;
+}
+.r-howto__plain {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
 }
 .r-howto__more {
   display: inline-block;

@@ -40,3 +40,8 @@ RUN /lsiopy/bin/python3 /tmp/patch_bezel.py && rm /tmp/patch_bezel.py \
 COPY patch_pause.py /tmp/patch_pause.py
 RUN /lsiopy/bin/python3 /tmp/patch_pause.py && rm /tmp/patch_pause.py \
  && /lsiopy/bin/python3 -c "import webstation_broker.api as a; assert any(getattr(r,'path','')=='/api/session/pause' for r in a.router.routes); print('pause ok')"
+# rommking: N64 Transfer Pak for Pokemon Stadium 1/2 (cartridge + save sent by RomM).
+COPY rommking_tpak.py /lsiopy/lib/python3.14/site-packages/webstation_broker/rommking_tpak.py
+COPY patch_tpak.py /tmp/patch_tpak.py
+RUN /lsiopy/bin/python3 /tmp/patch_tpak.py && rm /tmp/patch_tpak.py \
+ && /lsiopy/bin/python3 -c "import webstation_broker.api as a, webstation_broker.rommking_tpak as t; assert 'transferpak' in a.ActivateIn.model_fields; print('tpak ok')"

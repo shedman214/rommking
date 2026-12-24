@@ -65,6 +65,7 @@ from endpoints.states import router as states_router
 from endpoints.stats import router as stats_router
 from endpoints.sync import router as sync_router
 from endpoints.tasks import router as tasks_router
+from endpoints.transferpak import router as transferpak_router
 from endpoints.user import router as user_router
 from endpoints.wrapped import router as wrapped_router
 from handler.activity_handler import activity_handler
@@ -257,6 +258,7 @@ app.include_router(ra_players_router, prefix="/api")
 app.include_router(share_saves_router, prefix="/api")
 app.include_router(age_exceptions_router, prefix="/api")
 app.include_router(metadata_credentials_router, prefix="/api")
+app.include_router(transferpak_router, prefix="/api")
 app.include_router(duplicates_router, prefix="/api")
 app.include_router(checklists_router, prefix="/api")
 app.include_router(wrapped_router, prefix="/api")

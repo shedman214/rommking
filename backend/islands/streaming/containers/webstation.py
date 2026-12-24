@@ -422,7 +422,9 @@ def _log_firmware_report(
         )
 
 
-_REMAP_BUTTONS = frozenset({"a", "b", "x", "y", "l", "r", "l2", "r2", "l3", "r3", "start", "select"})
+_REMAP_BUTTONS = frozenset(
+    {"a", "b", "x", "y", "l", "r", "l2", "r2", "l3", "r3", "start", "select"}
+)
 
 
 def _player_remap(user: User, rom: dict[str, Any]) -> dict[str, str] | None:
@@ -436,13 +438,17 @@ def _player_remap(user: User, rom: dict[str, Any]) -> dict[str, str] | None:
         return None
     if not isinstance(layouts, dict):
         return None
-    layout = layouts.get(f"rom:{rom.get('id')}") or layouts.get(str(rom.get("platform")))
+    layout = layouts.get(f"rom:{rom.get('id')}") or layouts.get(
+        str(rom.get("platform"))
+    )
     if not isinstance(layout, dict):
         return None
     clean = {
         str(k).lower(): str(v).lower()
         for k, v in layout.items()
-        if str(k).lower() in _REMAP_BUTTONS and str(v).lower() in _REMAP_BUTTONS and str(k).lower() != str(v).lower()
+        if str(k).lower() in _REMAP_BUTTONS
+        and str(v).lower() in _REMAP_BUTTONS
+        and str(k).lower() != str(v).lower()
     }
     return clean or None
 
@@ -526,6 +532,14 @@ def _game_body(
         # rommking: the game's border, drawn as a RetroArch overlay.
         if emulator == "retroarch" and (bezel := _game_bezel(rom)):
             body["bezel"] = bezel
+        # rommking: Pokémon Stadium's Transfer Pak, with the cartridge the player picked.
+        if emulator == "retroarch":
+            from islands.streaming import transferpak
+
+            if tpak := transferpak.payload_for(
+                user.id, rom.get("id"), container.library_path
+            ):
+                body["transferpak"] = tpak
     if gui_language:
         # Describes the player, not the rom, so it goes alongside `rom` rather
         # than inside it and is sent for a romless launch too.
