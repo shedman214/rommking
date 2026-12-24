@@ -242,6 +242,8 @@ export type { OIDCDict } from './models/OIDCDict';
 export type { OIDCLogoutResponse } from './models/OIDCLogoutResponse';
 export type { OrphanedResourcesCleanupStats } from './models/OrphanedResourcesCleanupStats';
 export type { OverrideSchemaIO } from './models/OverrideSchemaIO';
+export type { PauseRequest } from './models/PauseRequest';
+export type { PauseResponse } from './models/PauseResponse';
 export type { PermAction } from './models/PermAction';
 export type { PermEntity } from './models/PermEntity';
 export type { PermissionCatalogSchema } from './models/PermissionCatalogSchema';
@@ -260,7 +262,9 @@ export type { PlaySessionIngestResponse } from './models/PlaySessionIngestRespon
 export type { PlaySessionIngestResult } from './models/PlaySessionIngestResult';
 export type { PlaySessionSchema } from './models/PlaySessionSchema';
 export type { PouetCredit } from './models/PouetCredit';
+export type { RAEarned } from './models/RAEarned';
 export type { RAGameRomAchievement } from './models/RAGameRomAchievement';
+export type { RALiveProgress } from './models/RALiveProgress';
 export type { RALoginPayload } from './models/RALoginPayload';
 export type { RAPlayer } from './models/RAPlayer';
 export type { RAProgression } from './models/RAProgression';
