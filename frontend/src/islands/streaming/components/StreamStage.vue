@@ -34,6 +34,8 @@ const FRAME_LISTENER_OPTS = { capture: true, passive: true } as const;
 const emit = defineEmits<{
   /** rommking: Esc pressed twice quickly, i.e. "let me out of this game". */
   exitRequest: [];
+  /** rommking: the room's trophy button (touch screens) asked for the achievements panel. */
+  achievementsRequest: [];
 }>();
 
 // rommking: Esc twice opens the exit dialog on desktop. A single Esc still
@@ -196,6 +198,12 @@ function postToStream(message: unknown): boolean {
 // than one parsed off a src that may have redirected.
 function onFrameAnnounce(event: MessageEvent): void {
   if (event.source !== streamFrame.value?.contentWindow) return;
+  if (
+    (event.data as { type?: string } | null)?.type === "rommking:achievements"
+  ) {
+    emit("achievementsRequest");
+    return;
+  }
   if ((event.data as { type?: string } | null)?.type !== "roomReady") return;
   roomOrigin.value = event.origin;
 }

@@ -27,21 +27,22 @@
 
   var css = document.createElement("style");
   css.textContent =
-    "#rk-crt{position:fixed;left:12px;top:12px;z-index:2147483000;display:none;align-items:center;gap:6px;" +
+    // rommking: CRT, Border and the trophy share one row at the top left, so
+    // they never sit on top of each other (or the touch controller's pills).
+    "#rk-tools{position:fixed;left:12px;top:12px;z-index:2147483000;display:flex;flex-wrap:wrap;gap:8px;" +
+    "max-width:calc(100vw - 84px);pointer-events:none}" +
+    "#rk-tools button{pointer-events:auto;display:none;align-items:center;gap:6px;" +
     "min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.3);" +
     "background:rgba(10,10,18,.62);color:#fff;font:600 13px/1 system-ui,sans-serif;cursor:pointer;" +
-    "backdrop-filter:blur(6px);-webkit-tap-highlight-color:transparent;opacity:.85}" +
-    "#rk-crt:hover{opacity:1}#rk-crt.on{background:rgba(124,92,255,.78);border-color:rgba(190,170,255,.9)}" +
-    "#rk-crt[disabled]{opacity:.5;cursor:wait}" +
-    "@media (pointer:coarse){#rk-crt{min-height:40px;font-size:12px;top:8px;left:8px}}" +
-    "#rk-bezel{position:fixed;top:12px;z-index:2147483000;display:none;align-items:center;gap:6px;" +
-    "min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.3);" +
-    "background:rgba(10,10,18,.62);color:#fff;font:600 13px/1 system-ui,sans-serif;cursor:pointer;" +
-    "backdrop-filter:blur(6px);-webkit-tap-highlight-color:transparent;opacity:.85}" +
-    "#rk-bezel:hover{opacity:1}#rk-bezel.on{background:rgba(124,92,255,.78);border-color:rgba(190,170,255,.9)}" +
-    "#rk-bezel[disabled]{opacity:.5;cursor:wait}" +
-    "@media (pointer:coarse){#rk-bezel{min-height:40px;font-size:12px;top:8px}}";
+    "backdrop-filter:blur(6px);-webkit-tap-highlight-color:transparent;opacity:.85;white-space:nowrap}" +
+    "#rk-tools button:hover{opacity:1}" +
+    "#rk-tools button.on{background:rgba(124,92,255,.78);border-color:rgba(190,170,255,.9)}" +
+    "#rk-tools button[disabled]{opacity:.5;cursor:wait}" +
+    "@media (pointer:coarse){#rk-tools{top:8px;left:8px}#rk-tools button{min-height:40px;font-size:12px}}";
   document.head.appendChild(css);
+  var tools = document.createElement("div");
+  tools.id = "rk-tools";
+  document.body.appendChild(tools);
 
   var btn = document.createElement("button");
   btn.id = "rk-crt";
@@ -49,7 +50,7 @@
   btn.title = "CRT look (scanlines)";
   btn.setAttribute("aria-pressed", "false");
   btn.innerHTML = '<span aria-hidden="true">📺</span><span>CRT</span>';
-  document.body.appendChild(btn);
+  tools.appendChild(btn);
 
   var state = { on: false, game: "", tok: null, ready: false, busy: false };
   function show(on) {
@@ -90,17 +91,13 @@
   bbtn.title = "Game border";
   bbtn.setAttribute("aria-pressed", "false");
   bbtn.innerHTML = '<span aria-hidden="true">🖼️</span><span>Border</span>';
-  document.body.appendChild(bbtn);
+  tools.appendChild(bbtn);
   var bstate = { on: false, busy: false, ready: false };
   function bshow(on) {
     bstate.on = on;
     bbtn.classList.toggle("on", on);
     bbtn.setAttribute("aria-pressed", on ? "true" : "false");
     bbtn.lastChild.textContent = on ? "Border on" : "Border";
-  }
-  function bplace() {
-    var r = btn.getBoundingClientRect();
-    bbtn.style.left = Math.round((r.width ? r.right : 12) + 8) + "px";
   }
   function bwantedOff(game) {
     try { return localStorage.getItem(BKEY + game) === "0"; } catch (e) { return false; }
@@ -136,11 +133,28 @@
       if (!d.available) return;
       bstate.ready = true;
       bshow(!!d.on);
-      bplace();
       bbtn.style.display = "inline-flex";
-      window.addEventListener("resize", bplace);
       if (bwantedOff(state.game)) setTimeout(function () { if (bstate.on) btoggle(); }, 6000);
     } catch (e) { /* not ready */ }
+  }
+
+  // rommking: trophy button. The achievements panel lives in RomKing (around
+  // this room), so the button only asks the page that embeds us to open it.
+  // Shown on touch screens, where RomKing's own bar is out of reach.
+  var tbtn = document.createElement("button");
+  tbtn.id = "rk-trophy";
+  tbtn.type = "button";
+  tbtn.title = "Achievements";
+  tbtn.setAttribute("aria-label", "Achievements");
+  tbtn.innerHTML = '<span aria-hidden="true">🏆</span>';
+  tools.appendChild(tbtn);
+  tbtn.addEventListener("click", function () {
+    try { window.parent.postMessage({ type: "rommking:achievements" }, "*"); } catch (e) { /* ignore */ }
+  });
+  function showTrophy() {
+    var embedded = window.parent && window.parent !== window;
+    var touch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    if (embedded && touch) tbtn.style.display = "inline-flex";
   }
 
   // Find out whether this player controls a RetroArch game; retry while the session starts.
@@ -153,6 +167,8 @@
       var r = await fetch("api/session/context?" + new URLSearchParams({ token: state.tok }));
       if (r.ok) {
         var c = await r.json();
+        // The trophy works for any emulator (only RetroArch can pause, though).
+        if (c.userRole === "controller" && c.phase !== "ended") showTrophy();
         if (c.userRole === "controller" && c.emulator === "retroarch" && c.phase !== "ended") {
           state.game = String(c.gameName || c.sessionId || "game");
           btn.style.display = "inline-flex";

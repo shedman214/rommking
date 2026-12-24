@@ -42,6 +42,9 @@
     "{opacity:0 !important;pointer-events:none !important;}" +
     "#rk-touch-bar{position:fixed;top:22px;right:78px;z-index:16;display:flex;gap:6px;transition:opacity .3s;}" +
     "#rk-touch-bar.rk-faded{opacity:0;pointer-events:none;}" +
+    // rommking: in portrait the room's CRT/Border/trophy row owns the top edge,
+    // so Size/Buttons drop to a second row on the right instead of overlapping.
+    "@media (orientation:portrait){#rk-touch-bar{top:70px;right:12px;}}" +
     ".rk-pill{padding:7px 12px;border-radius:16px;border:1px solid rgba(255,255,255,.35);background:rgba(30,30,30,.45);" +
     "color:#fff;font:600 12px system-ui,sans-serif;opacity:.6;-webkit-tap-highlight-color:transparent;}" +
     // The floating virtual-keyboard button covered the controller; retro games don't need it.

@@ -2760,6 +2760,7 @@ onBeforeUnmount(() => {
       :frame-title="t('play.stream-frame-title')"
       :active="gameRunning"
       @exit-request="openExitDialog"
+      @achievements-request="openAchievements"
     >
       <template #bar="{ isFullscreen, toggleFullscreen }">
         <span class="r-stream__bar-title">{{ title }}</span>
