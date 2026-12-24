@@ -56,11 +56,17 @@
   // Button size, chosen per player: zoom applied to every control, so the
   // layout keeps its proportions and each control stays in its corner.
   var SIZE_KEY = "rommking_touch_size";
-  var SIZES = { small: 0.52, medium: 0.68, large: 0.86 };
-  var SIZE_ORDER = ["small", "medium", "large"];
-  var SIZE_LABEL = { small: "Size: S", medium: "Size: M", large: "Size: L" };
+  // Below about 0.6 the touch library's tap maths no longer matches the zoomed
+  // buttons (only Up answered at 0.52), so the smallest size is M.
+  var SIZES = { medium: 0.68, large: 0.86 };
+  var SIZE_ORDER = ["medium", "large"];
+  var SIZE_LABEL = { medium: "Size: M", large: "Size: L" };
   var size = "medium";
-  try { var saved = localStorage.getItem(SIZE_KEY); if (SIZES[saved]) size = saved; } catch (e) {}
+  try {
+    var saved = localStorage.getItem(SIZE_KEY);
+    if (SIZES[saved]) size = saved;
+    else if (saved === "small") localStorage.setItem(SIZE_KEY, size);
+  } catch (e) {}
   function applySize() {
     document.documentElement.style.setProperty("--rk-size", String(SIZES[size]));
     if (sizePill) sizePill.textContent = SIZE_LABEL[size];

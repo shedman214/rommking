@@ -7,7 +7,7 @@ RUN /lsiopy/bin/python3 /tmp/patch_api.py && rm /tmp/patch_api.py \
  && /lsiopy/bin/python3 -c "import webstation_broker.api, webstation_broker.rommking_ra; print('import ok')"
 # rommking: auto-show the touch controller on phones/tablets.
 COPY touch_gamepad.js /usr/share/selkies/web/rommking-touch-gamepad.js
-RUN sed -i 's#</body>#<script src="rommking-touch-gamepad.js?v=rk8portrait"></script></body>#' /usr/share/selkies/web/index.html \
+RUN sed -i 's#</body>#<script src="rommking-touch-gamepad.js?v=rk9nosmall"></script></body>#' /usr/share/selkies/web/index.html \
  && grep -q rommking-touch-gamepad /usr/share/selkies/web/index.html
 ENV SELKIES_WEB_BUNDLE=/usr/share/selkies/web
 # rommking: Azahar always boots as a New 3DS.
