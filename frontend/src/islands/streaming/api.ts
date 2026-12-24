@@ -1,4 +1,3 @@
-import { useAutosavePref } from "@/composables/useAutosavePref";
 import type {
   AdminContainerSchema,
   AdminContainersResponse,
@@ -32,7 +31,7 @@ import type {
   SwapGameResponse,
   VolumeResponse,
 } from "@/__generated__";
-
+import { useAutosavePref } from "@/composables/useAutosavePref";
 import api, { keepaliveHeaders } from "@/services/api";
 
 // rommking: every exit tells the backend whether to keep an Autosave state.
@@ -116,10 +115,9 @@ function claimParams(
 
 /** Free streaming slots per platform (counts only), for game-card hints. */
 async function fetchAvailability() {
-  return api.get<{ platform: string; total: number; free: number; online: number }[]>(
-    "/streaming/availability",
-    { headers: { "Cache-Control": "no-cache" } },
-  );
+  return api.get<
+    { platform: string; total: number; free: number; online: number }[]
+  >("/streaming/availability", { headers: { "Cache-Control": "no-cache" } });
 }
 
 async function fetchConfig() {
@@ -246,6 +244,20 @@ async function setMute(
   return api.post<MuteResponse>(
     `/streaming/sessions/${platform}/mute`,
     mute !== undefined ? { mute } : {},
+    { params: claimParams(container, claimedAt) },
+  );
+}
+
+// rommking: pause/resume while the achievements panel is open (RetroArch only).
+async function setPaused(
+  platform: string,
+  paused: boolean,
+  container?: string | null,
+  claimedAt?: string | null,
+) {
+  return api.post<{ status: "ok"; paused: boolean; platform: string }>(
+    `/streaming/sessions/${platform}/pause`,
+    { paused },
     { params: claimParams(container, claimedAt) },
   );
 }
@@ -409,6 +421,7 @@ export default {
   sessionStatus,
   setVolume,
   setMute,
+  setPaused,
   saveState,
   loadState,
   swapDisc,

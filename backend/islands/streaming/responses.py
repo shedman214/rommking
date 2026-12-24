@@ -204,6 +204,14 @@ class MuteResponse(BaseModel):
     platform: str
 
 
+class PauseResponse(BaseModel):
+    """rommking: whether the game is paused now."""
+
+    status: Literal["ok"]
+    paused: bool
+    platform: str
+
+
 class SaveStateResponse(BaseModel):
     status: Literal["saving"]
     slot: int

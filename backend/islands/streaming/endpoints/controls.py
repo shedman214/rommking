@@ -34,6 +34,7 @@ from islands.streaming.responses import (
     JoinedSessionSchema,
     LoadStateResponse,
     MuteResponse,
+    PauseResponse,
     ReleaseSessionResponse,
     SaveAndExitResponse,
     SaveStateResponse,
@@ -81,6 +82,10 @@ class VolumeRequest(BaseModel):
 
 class MuteRequest(BaseModel):
     mute: bool | None = None  # None = toggle, True/False = explicit set
+
+
+class PauseRequest(BaseModel):
+    paused: bool
 
 
 class SaveStateRequest(BaseModel):
@@ -253,9 +258,7 @@ async def _save_and_exit(
             disc_file_id=session_disc_id(session),
             label="autosave",
         )
-        if req.autosave
-        and isinstance(rom_id, int)
-        and (saved or not effective_wait)
+        if req.autosave and isinstance(rom_id, int) and (saved or not effective_wait)
         else None
     )
 
@@ -580,6 +583,38 @@ async def set_mute(
 
     await refresh_session(session_key)
     return MuteResponse(status="ok", mute=confirmed, platform=platform)
+
+
+@protected_route(
+    router.post,
+    "/sessions/{platform}/pause",
+    [Scope.ROMS_USER_WRITE],
+    responses={
+        **CLAIM_ERRORS,
+        status.HTTP_404_NOT_FOUND: _CONTROL_NOT_FOUND,
+        status.HTTP_502_BAD_GATEWAY: {
+            "description": "The emulator cannot pause, or the broker failed to."
+        },
+    },
+)
+async def set_paused(
+    request: Request,
+    platform: str,
+    req: Annotated[PauseRequest, Body()],
+    container_key: ContainerQuery = None,
+    claimed_at: ClaimedAtQuery = None,
+) -> PauseResponse:
+    """rommking: pause or resume the game, e.g. while the achievements panel is open."""
+    container, session_key, _ = await access.require_claim(
+        platform, request, container_key, claimed_at
+    )
+
+    confirmed = await asyncio.to_thread(commands.set_paused, container, req.paused)
+    if confirmed is None:
+        raise HTTPException(status_code=502, detail="The game could not be paused")
+
+    await refresh_session(session_key)
+    return PauseResponse(status="ok", paused=confirmed, platform=platform)
 
 
 @protected_route(

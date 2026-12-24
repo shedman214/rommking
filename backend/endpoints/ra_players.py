@@ -102,3 +102,81 @@ def rom_play_history(request: Request, id: RomIdPath) -> list[PlaySessionSchema]
     out = [PlaySessionSchema.model_validate(s) for s in sessions]
     out.sort(key=lambda s: s.start_time, reverse=True)
     return out
+
+
+# ---------------- live progress while playing (rommking) ----------------
+from typing import Literal  # noqa: E402
+
+from handler.metadata import meta_ra_handler  # noqa: E402
+from logger.logger import log  # noqa: E402
+
+
+class RAEarned(BaseModel):
+    ra_id: int
+    date: str | None
+    hardcore: bool
+
+
+class RALiveProgress(BaseModel):
+    available: bool
+    # Why there is no live progress: no RetroAchievements account linked, the
+    # game has no RetroAchievements set, or RetroAchievements did not answer.
+    reason: Literal["no_account", "no_game", "unavailable"] | None = None
+    num_achievements: int = 0
+    num_awarded: int = 0
+    num_awarded_hardcore: int = 0
+    completion: str | None = None
+    highest_award_kind: str | None = None
+    earned: list[RAEarned] = []
+
+
+@protected_route(
+    router.get,
+    "/roms/{id}/achievements/live",
+    [Scope.ROMS_USER_READ],
+    responses=errors(404),
+)
+async def rom_ra_live_progress(request: Request, id: RomIdPath) -> RALiveProgress:
+    """The caller's RetroAchievements progress in this game, straight from RetroAchievements.
+
+    The stored progress only syncs now and then; this is for the in-game panel,
+    where an achievement unlocked a minute ago should already show.
+    """
+    rom = visible_rom_or_404(request, db_rom_handler.get_rom(id), id)
+    username = getattr(request.user, "ra_username", None)
+    if not username:
+        return RALiveProgress(available=False, reason="no_account")
+    if not rom.ra_id:
+        return RALiveProgress(available=False, reason="no_game")
+    if not meta_ra_handler.is_enabled():
+        return RALiveProgress(available=False, reason="unavailable")
+    try:
+        data = await meta_ra_handler.ra_service.get_user_game_progress(
+            username, rom.ra_id
+        )
+    except Exception as exc:  # RetroAchievements down or rate limited
+        log.warning(f"Live RetroAchievements progress failed for rom {id}: {exc}")
+        data = None
+    if not data:
+        return RALiveProgress(available=False, reason="unavailable")
+    earned: list[RAEarned] = []
+    for achievement in (data.get("Achievements") or {}).values():
+        date = achievement.get("DateEarnedHardcore") or achievement.get("DateEarned")
+        if date:
+            earned.append(
+                RAEarned(
+                    ra_id=int(achievement["ID"]),
+                    date=date,
+                    hardcore=bool(achievement.get("DateEarnedHardcore")),
+                )
+            )
+    earned.sort(key=lambda e: e.date or "", reverse=True)
+    return RALiveProgress(
+        available=True,
+        num_achievements=int(data.get("NumAchievements") or 0),
+        num_awarded=int(data.get("NumAwardedToUser") or 0),
+        num_awarded_hardcore=int(data.get("NumAwardedToUserHardcore") or 0),
+        completion=data.get("UserCompletion"),
+        highest_award_kind=data.get("HighestAwardKind"),
+        earned=earned,
+    )

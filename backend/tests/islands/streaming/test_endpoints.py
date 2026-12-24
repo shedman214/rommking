@@ -2244,6 +2244,7 @@ def test_an_admin_names_which_of_two_sessions_to_control(
     [
         ("volume", {"level": 42}, "set_volume"),
         ("mute", {"mute": True}, "set_mute"),
+        ("pause", {"paused": True}, "set_paused"),
         ("save-state", {"slot": 1}, "save_state"),
         ("load-state", {"slot": 1}, "load_state"),
         ("swap-disc", {"file_id": 1}, "swap_disc"),
@@ -2264,6 +2265,26 @@ def test_a_control_for_a_replaced_claim_never_reaches_the_broker(
             )
     assert r.status_code == 404
     broker.assert_not_called()
+
+
+def test_pause_reports_what_the_emulator_confirmed(client, access_token, rom: Rom):
+    """rommking: the achievements panel pauses the game and resumes it on close."""
+    with _streaming(_container_for(rom)):
+        _claim_ok(client, access_token, rom.id)
+        url = f"/api/streaming/sessions/{rom.platform_slug}/pause"
+        with patch(
+            "islands.streaming.containers.commands.set_paused", return_value=True
+        ) as broker:
+            r = client.post(url, json={"paused": True}, headers=bearer(access_token))
+        assert r.status_code == 200
+        assert r.json()["paused"] is True
+        assert broker.call_args.args[1] is True
+        # An emulator that cannot pause (only RetroArch can) is a 502.
+        with patch(
+            "islands.streaming.containers.commands.set_paused", return_value=None
+        ):
+            r = client.post(url, json={"paused": True}, headers=bearer(access_token))
+        assert r.status_code == 502
 
 
 def test_admin_release_names_the_container(
@@ -13253,6 +13274,7 @@ def test_summarize_memory_card_handles_unparsable_content():
         ("post", "/api/streaming/sessions/ps2/heartbeat", {}),
         ("post", "/api/streaming/sessions/ps2/volume", {"level": 50}),
         ("post", "/api/streaming/sessions/ps2/mute", {"mute": True}),
+        ("post", "/api/streaming/sessions/ps2/pause", {"paused": True}),
         ("post", "/api/streaming/sessions/ps2/save-state", {"slot": 1}),
         ("post", "/api/streaming/sessions/ps2/load-state", {"slot": 1}),
         ("delete", "/api/streaming/sessions/ps2", None),

@@ -69,6 +69,7 @@ import streamingApi, {
 } from "@/islands/streaming/api";
 import GameSwapDialog from "@/islands/streaming/components/GameSwapDialog.vue";
 import MemoryCardImportDialog from "@/islands/streaming/components/MemoryCardImportDialog.vue";
+import StreamAchievementsPanel from "@/islands/streaming/components/StreamAchievementsPanel.vue";
 import StreamStage from "@/islands/streaming/components/StreamStage.vue";
 import {
   type SessionStatus,
@@ -1056,6 +1057,64 @@ function toggleMute(): void {
       .setMute(platform, isMuted.value, claimedContainer.value, claimedAt.value)
       .catch((err) => console.error("[streaming] Could not set mute:", err));
 }
+
+// ── rommking: achievements panel ───────────────────────────────────
+// The trophy in the bar opens the player's RetroAchievements progress over
+// the game and pauses it (RetroArch only); closing resumes it.
+const achievementsOpen = ref(false);
+const achievementsPause = ref<"paused" | "running" | "pending" | "none">(
+  "none",
+);
+const hasAchievements = computed(
+  () =>
+    Boolean(rom.value?.ra_id) ||
+    (rom.value?.merged_ra_metadata?.achievements?.length ?? 0) > 0,
+);
+
+async function sendPause(paused: boolean): Promise<boolean | null> {
+  const platform = sessionPlatform.value;
+  if (!platform || isJoining) return null;
+  try {
+    const { data } = await streamingApi.setPaused(
+      platform,
+      paused,
+      claimedContainer.value,
+      claimedAt.value,
+    );
+    return data.paused;
+  } catch {
+    return null;
+  }
+}
+
+async function openAchievements(): Promise<void> {
+  if (achievementsOpen.value) return;
+  achievementsOpen.value = true;
+  achievementsPause.value = "pending";
+  const paused = await sendPause(true);
+  if (!achievementsOpen.value) {
+    // Closed before the pause landed: undo it.
+    if (paused) void sendPause(false);
+    return;
+  }
+  achievementsPause.value = paused ? "paused" : "running";
+}
+
+function closeAchievements(): void {
+  if (!achievementsOpen.value) return;
+  const wasPaused = achievementsPause.value === "paused";
+  achievementsOpen.value = false;
+  achievementsPause.value = "none";
+  if (wasPaused) void sendPause(false);
+  focusStream();
+}
+
+watch(gameRunning, (running) => {
+  if (!running && achievementsOpen.value) {
+    achievementsOpen.value = false;
+    achievementsPause.value = "none";
+  }
+});
 
 // ── Session lifecycle ──────────────────────────────────────────────
 
@@ -2725,6 +2784,18 @@ onBeforeUnmount(() => {
           :aria-label="t('play.stream-volume')"
         />
 
+        <RButton
+          v-if="hasAchievements"
+          class="r-stream__achievements"
+          icon="mdi-trophy-outline"
+          variant="text"
+          density="compact"
+          tooltip="Achievements"
+          aria-label="Achievements"
+          :disabled="noGameRunning"
+          @click="openAchievements"
+        />
+
         <!-- States and the save-and-exit belong to the claim holder. An
              exit-state emulator has an autosave slot but refuses both. -->
         <template v-if="container?.supports_live_states && !isJoining">
@@ -2815,6 +2886,12 @@ onBeforeUnmount(() => {
       </template>
       <!-- Overlay for the swap in progress, whichever of the host's tabs started it. -->
       <template #overlay>
+        <StreamAchievementsPanel
+          :open="achievementsOpen"
+          :rom="rom"
+          :pause-state="achievementsPause"
+          @close="closeAchievements"
+        />
         <div
           v-if="swapPhase"
           class="r-stream__swap-overlay"

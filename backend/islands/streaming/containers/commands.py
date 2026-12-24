@@ -128,6 +128,21 @@ def set_mute(container: ResolvedContainer, mute: bool | None) -> bool | None:
     return body.get("mute") if body is not None else None
 
 
+def set_paused(container: ResolvedContainer, paused: bool) -> bool | None:
+    """rommking: pause or resume the game. Returns the confirmed state, or None
+    when the emulator cannot pause (only RetroArch can) or the broker errors."""
+    body = broker.request_safe(
+        container,
+        container.protocol.session_route("/pause"),
+        "pause",
+        body={"paused": paused},
+        timeout=ACK_TIMEOUT,
+    )
+    if not body or body.get("status") != "ok":
+        return None
+    return bool(body.get("paused"))
+
+
 def save_state(container: ResolvedContainer, slot: int) -> bool:
     """POST /save-state to the broker. Returns True if the request was accepted.
 
