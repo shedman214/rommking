@@ -369,7 +369,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
   display: flex;
   flex-direction: column;
   gap: 12px;
-  width: min(560px, 100%);
+  width: min(760px, 100%);
   max-height: 100%;
   padding: 16px;
   overflow: hidden;
@@ -394,13 +394,13 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
   min-width: 0;
 }
 .r-sach__title {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
 }
 .r-sach__game {
   overflow: hidden;
   color: var(--r-color-fg-secondary);
-  font-size: 12px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -501,8 +501,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
 .r-sach__row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px;
+  gap: 14px;
+  padding: 10px 12px;
   border-radius: 8px;
   background: color-mix(in srgb, var(--r-color-fg) 5%, transparent);
 }
@@ -512,9 +512,9 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
 }
 .r-sach__badge {
   flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 6px;
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
   object-fit: cover;
 }
 .r-sach__badge--blank {
@@ -528,12 +528,12 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
   min-width: 0;
 }
 .r-sach__name {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
 }
 .r-sach__desc {
   color: var(--r-color-fg-secondary);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.4;
 }
 .r-sach__meta {
@@ -542,7 +542,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
   flex-direction: column;
   align-items: flex-end;
   gap: 2px;
-  font-size: 11px;
+  font-size: 13px;
 }
 .r-sach__points {
   font-weight: 600;
@@ -561,7 +561,13 @@ html[data-bp~="xs"] .r-sach {
   padding: 48px 8px 8px;
 }
 html[data-bp~="xs"] .r-sach__badge {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
+}
+html[data-bp~="xs"] .r-sach__name {
+  font-size: 14px;
+}
+html[data-bp~="xs"] .r-sach__desc {
+  font-size: 13px;
 }
 </style>

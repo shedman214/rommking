@@ -150,11 +150,25 @@
   tbtn.addEventListener("click", function () {
     try { window.parent.postMessage({ type: "rommking:achievements" }, "*"); } catch (e) { /* ignore */ }
   });
+  // Shown on every device (RomKing's own bar hides in fullscreen), but only
+  // once RomKing says this game has a RetroAchievements set.
+  var trophy = { controller: false, available: false };
   function showTrophy() {
-    var embedded = window.parent && window.parent !== window;
-    // Desktop too: RomKing's own bar hides in fullscreen, so the row keeps it in reach.
-    if (embedded) tbtn.style.display = "inline-flex";
+    trophy.controller = true;
+    updateTrophy();
   }
+  function updateTrophy() {
+    var embedded = window.parent && window.parent !== window;
+    tbtn.style.display = embedded && trophy.controller && trophy.available ? "inline-flex" : "none";
+  }
+  window.addEventListener("message", function (e) {
+    if (e.source !== window.parent) return;
+    var d = e.data;
+    if (d && d.type === "rommking:achievements-available") {
+      trophy.available = !!d.value;
+      updateTrophy();
+    }
+  });
 
   // Find out whether this player controls a RetroArch game; retry while the session starts.
   var tries = 0;

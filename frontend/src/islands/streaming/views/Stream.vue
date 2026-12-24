@@ -1065,11 +1065,28 @@ const achievementsOpen = ref(false);
 const achievementsPause = ref<"paused" | "running" | "pending" | "none">(
   "none",
 );
+// Only games with a RetroAchievements set get the trophy (bar and room).
 const hasAchievements = computed(
-  () =>
-    Boolean(rom.value?.ra_id) ||
-    (rom.value?.merged_ra_metadata?.achievements?.length ?? 0) > 0,
+  () => (rom.value?.merged_ra_metadata?.achievements?.length ?? 0) > 0,
 );
+
+// The room's own trophy button (shown in fullscreen and on phones) waits to be
+// told whether this game has achievements. The room attaches a moment after
+// the game starts, so say it a few times, and again if the game changes.
+function announceAchievements(): void {
+  stage.value?.postToStream({
+    type: "rommking:achievements-available",
+    value: hasAchievements.value,
+  });
+}
+watch([gameRunning, hasAchievements], ([running]) => {
+  if (!running) return;
+  for (const ms of [1500, 4000, 9000, 20000]) {
+    window.setTimeout(() => {
+      if (gameRunning.value) announceAchievements();
+    }, ms);
+  }
+});
 
 async function sendPause(paused: boolean): Promise<boolean | null> {
   const platform = sessionPlatform.value;
