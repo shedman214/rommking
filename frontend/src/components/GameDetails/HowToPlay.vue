@@ -1,11 +1,21 @@
 <script setup lang="ts">
 // HowToPlay (rommking): a short "how to play" card on the game page: the
-// basics every game shares, plus a note for platforms that play differently
-// (mouse-driven ScummVM games, touch screens, arcade coins, multi-disc).
+// basics every game shares, a note for platforms that play differently
+// (mouse-driven ScummVM games, touch screens, arcade coins), and two guides
+// shown only where they apply: playing together (2+ players) and changing
+// discs (multi-disc games).
 import { computed } from "vue";
 import { RIcon } from "@/lib";
 
-const props = defineProps<{ platformSlug: string | null | undefined }>();
+const props = defineProps<{
+  platformSlug: string | null | undefined;
+  /** The game's player count from its metadata, e.g. "1-4" or "2". */
+  playerCount?: string | null | undefined;
+  /** The entry's file name, e.g. "Final Fantasy IX (USA) (Disc 2).chd". */
+  fsName?: string | null | undefined;
+  /** The names of the entry's files. */
+  fileNames?: readonly string[] | undefined;
+}>();
 
 const PLATFORM_NOTES: Record<string, string[]> = {
   scummvm: [
@@ -17,18 +27,32 @@ const PLATFORM_NOTES: Record<string, string[]> = {
   nds: ["The bottom screen is a touch screen: click or tap it."],
   "nintendo-dsi": ["The bottom screen is a touch screen: click or tap it."],
   "3ds": ["The bottom screen is a touch screen: click or tap it."],
-  psx: [
-    "Multi-disc game? Use Swap disc on the stream bar when the game asks for the next disc.",
-  ],
-  ps2: [
-    "Multi-disc game? Use Swap disc on the stream bar when the game asks for the next disc.",
-  ],
   dc: ["Analog stick and triggers work best with a controller."],
   n64: ["Analog stick works best with a controller."],
   wii: ["The pointer follows your mouse or right stick."],
 };
 
 const notes = computed(() => PLATFORM_NOTES[props.platformSlug ?? ""] ?? []);
+
+// Highest number in the player count ("1-4" -> 4, "2" -> 2).
+const maxPlayers = computed(() => {
+  const counts = (props.playerCount ?? "").match(/\d+/g)?.map(Number) ?? [];
+  return counts.length ? Math.max(...counts) : 1;
+});
+
+const DISC_FILE = /\.(cue|chd|iso|bin|gdi|cdi|ccd|img|pbp|cso|rvz|gcm)$/i;
+const DISC_TAG = /\b(disc|disk|cd)\s*\d/i;
+// One entry holding a playlist of several discs: Swap disc works mid-game.
+const hasPlaylist = computed(() =>
+  (props.fileNames ?? []).some((f) => f.toLowerCase().endsWith(".m3u")),
+);
+const multiDisc = computed(
+  () =>
+    DISC_TAG.test(props.fsName ?? "") ||
+    hasPlaylist.value ||
+    (props.fileNames ?? []).filter((f) => DISC_FILE.test(f) && DISC_TAG.test(f))
+      .length > 1,
+);
 </script>
 
 <template>
@@ -55,6 +79,76 @@ const notes = computed(() => PLATFORM_NOTES[props.platformSlug ?? ""] ?? []);
         {{ note }}
       </li>
     </ul>
+
+    <div v-if="maxPlayers >= 2" class="r-howto__guide" data-guide="multiplayer">
+      <h4 class="r-howto__subtitle">
+        <RIcon icon="mdi-account-multiple-outline" size="16" />
+        Playing together ({{
+          maxPlayers === 2 ? "2 players" : `up to ${maxPlayers} players`
+        }})
+      </h4>
+      <ol class="r-howto__list">
+        <li>
+          <strong>On one screen:</strong> connect one controller per player to
+          the computer or TV showing the game. Each controller becomes the next
+          player (P1, P2…), just like a real console.
+        </li>
+        <li>
+          <strong>Each on their own device:</strong> before you start the
+          stream, turn on <strong>Multiplayer mode</strong> in stream setup.
+          Family or friends open this game in RomKing and press
+          <strong>Join</strong>. Each gets their own player slot, with a
+          controller or the on-screen buttons on a phone.
+        </li>
+        <li>
+          <strong>Phones and tablets:</strong> the on-screen buttons on one
+          device are for one player only. So each player joins from their own
+          phone or tablet (Multiplayer mode, then Join), or you pair Bluetooth
+          controllers to one tablet, one per player, and play on that screen.
+        </li>
+        <li>
+          Choose the 2-player (or more) mode in the game's own menu. The host
+          saves and exits for everyone.
+        </li>
+      </ol>
+    </div>
+
+    <div v-if="multiDisc" class="r-howto__guide" data-guide="discs">
+      <h4 class="r-howto__subtitle">
+        <RIcon icon="mdi-disc" size="16" />
+        Changing discs
+      </h4>
+      <ol v-if="hasPlaylist" class="r-howto__list">
+        <li>
+          When the game asks for the next disc, press
+          <strong>Swap disc</strong> on the stream bar and pick it. The game
+          carries on from where you are.
+        </li>
+        <li>
+          Your in-game saves are on your own memory card, which every disc of
+          this game shares.
+        </li>
+      </ol>
+      <ol v-else class="r-howto__list">
+        <li>
+          When the game asks for the next disc, save at a save point (the game's
+          own save, not a save slot).
+        </li>
+        <li>
+          Exit the stream and start the next disc's entry of this game (for
+          example "Disc 2").
+        </li>
+        <li>
+          On the title screen choose <strong>Continue</strong> or
+          <strong>Load</strong> and pick that save. In-game saves are on your
+          own memory card, which every disc shares, so nothing is lost.
+        </li>
+        <li>
+          Save slots and the autosave belong to one disc only, so always use the
+          game's own save to change discs.
+        </li>
+      </ol>
+    </div>
   </section>
 </template>
 
@@ -82,5 +176,17 @@ const notes = computed(() => PLATFORM_NOTES[props.platformSlug ?? ""] ?? []);
 }
 .r-howto__note {
   color: var(--r-color-fg);
+}
+.r-howto__guide {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--r-color-border);
+}
+.r-howto__subtitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  font-size: 14px;
 }
 </style>

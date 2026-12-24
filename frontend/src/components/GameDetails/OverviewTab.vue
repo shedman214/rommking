@@ -291,7 +291,12 @@ const coverSource = computed(() => {
     <!-- Info grid -->
     <InfoGrid :sections="sections" />
     <!-- rommking: basics + platform notes. -->
-    <HowToPlay :platform-slug="rom.platform_slug" />
+    <HowToPlay
+      :platform-slug="rom.platform_slug"
+      :player-count="rom.metadatum?.player_count"
+      :fs-name="rom.fs_name"
+      :file-names="rom.files.map((f) => f.file_name)"
+    />
     <!-- rommking: your sessions with this game. -->
     <PlayHistory :rom-id="rom.id" />
 

@@ -17,4 +17,67 @@ describe("HowToPlay", () => {
     expect(text).toContain("Point-and-click");
     expect(text).toContain("game's own menu");
   });
+
+  it("explains playing together only for games with 2 or more players", () => {
+    const solo = mount(HowToPlay, {
+      props: { platformSlug: "snes", playerCount: "1" },
+    });
+    expect(solo.find("[data-guide=multiplayer]").exists()).toBe(false);
+    const party = mount(HowToPlay, {
+      props: { platformSlug: "n64", playerCount: "1-4" },
+    });
+    const guide = party.find("[data-guide=multiplayer]");
+    expect(guide.text()).toContain("up to 4 players");
+    expect(guide.text()).toContain("Multiplayer mode");
+    expect(guide.text()).toContain("Join");
+    expect(guide.text()).toContain("Phones and tablets");
+  });
+
+  it("covers games for exactly two players", () => {
+    const text = mount(HowToPlay, {
+      props: { platformSlug: "snes", playerCount: "1-2" },
+    })
+      .find("[data-guide=multiplayer]")
+      .text();
+    expect(text).toContain("(2 players)");
+  });
+
+  it("explains changing discs for a separate-disc entry", () => {
+    const text = mount(HowToPlay, {
+      props: {
+        platformSlug: "psx",
+        fsName: "Final Fantasy IX (USA) (Disc 2)",
+        fileNames: ["Final Fantasy IX (USA) (Disc 2).chd"],
+      },
+    })
+      .find("[data-guide=discs]")
+      .text();
+    expect(text).toContain("next disc's entry");
+    expect(text).toContain("memory card");
+    expect(text).not.toContain("Swap disc");
+  });
+
+  it("points to Swap disc when the discs share one playlist", () => {
+    const text = mount(HowToPlay, {
+      props: {
+        platformSlug: "psx",
+        fsName: "Final Fantasy VII",
+        fileNames: [
+          "Final Fantasy VII.m3u",
+          "Final Fantasy VII (Disc 1).chd",
+          "Final Fantasy VII (Disc 2).chd",
+        ],
+      },
+    })
+      .find("[data-guide=discs]")
+      .text();
+    expect(text).toContain("Swap disc");
+  });
+
+  it("shows no disc guide for single-disc games", () => {
+    const wrapper = mount(HowToPlay, {
+      props: { platformSlug: "psx", fsName: "Crash Bandicoot (USA)" },
+    });
+    expect(wrapper.find("[data-guide=discs]").exists()).toBe(false);
+  });
 });
