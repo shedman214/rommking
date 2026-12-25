@@ -641,14 +641,9 @@ class FSHandler:
         # Async thread-safe directory listing
         lock = await self._get_file_lock(str(target_directory))
         async with lock:
-            if not target_directory.is_dir():
-                raise FileNotFoundError(
-                    f"Path does not exist or is not a directory: {str(target_directory)}"
-                )
-
-            return [
-                d for _, d in iter_directories(str(target_directory), recursive=False)
-            ]
+            # rommking: on a busy array this listing can take many seconds, so
+            # it runs in a thread to keep every other request moving meanwhile.
+            return await asyncio.to_thread(_list_directories_sync, target_directory)
 
     async def remove_directory(self, path: str) -> None:
         """
@@ -1119,3 +1114,11 @@ class FSHandler:
                 raise FileNotFoundError(f"File not found: {full_path}")
 
             return full_path.stat().st_size
+
+
+def _list_directories_sync(target_directory: Path) -> list[str]:
+    if not target_directory.is_dir():
+        raise FileNotFoundError(
+            f"Path does not exist or is not a directory: {str(target_directory)}"
+        )
+    return [d for _, d in iter_directories(str(target_directory), recursive=False)]

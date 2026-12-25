@@ -17,6 +17,7 @@ from utils import get_git_branch, get_version
 @pytest.fixture(autouse=True)
 def _fresh_fs_platforms_cache(monkeypatch):
     monkeypatch.setattr(heartbeat_endpoint, "_fs_platforms_cache", None)
+    monkeypatch.setattr(heartbeat_endpoint, "_fs_platforms_refresh", None)
 
 
 def test_heartbeat_reuses_the_platform_folder_listing(client):
@@ -30,6 +31,18 @@ def test_heartbeat_reuses_the_platform_folder_listing(client):
 
     assert response.json()["FILESYSTEM"]["FS_PLATFORMS"] == ["n64"]
     assert mock_get_platforms.await_count == 1
+
+
+def test_heartbeat_answers_from_the_old_listing_while_it_refreshes(client, monkeypatch):
+    monkeypatch.setattr(heartbeat_endpoint, "_fs_platforms_cache", (0.0, ["gba"]))
+    with patch(
+        "endpoints.heartbeat.fs_platform_handler.get_platforms",
+        new_callable=AsyncMock,
+        return_value=["gba", "n64"],
+    ):
+        response = client.get("/api/heartbeat")
+
+    assert response.json()["FILESYSTEM"]["FS_PLATFORMS"] == ["gba"]
 
 
 def test_heartbeat_live_answers_ok_without_auth(client):

@@ -110,20 +110,32 @@ router = APIRouter(
 
 # rommking: the platform folders rarely change, but listing them touches every
 # disk in the array. While the disks are busy (a torrent re-check, a scan) that
-# listing took up to 17 s and every page load waited for it, so it is kept for
-# a minute per API process.
+# listing took up to 17 s and every page load waited for it. The last listing
+# is served straight away and refreshed in the background once it is a minute
+# old; only the very first heartbeat of a process waits for the disks.
 _FS_PLATFORMS_TTL = 60.0
 _fs_platforms_cache: tuple[float, list[str]] | None = None
+_fs_platforms_refresh: asyncio.Task[list[str]] | None = None
+
+
+async def _refresh_fs_platforms() -> list[str]:
+    global _fs_platforms_cache
+    platforms = await fs_platform_handler.get_platforms()
+    _fs_platforms_cache = (time.monotonic(), platforms)
+    return platforms
 
 
 async def _cached_fs_platforms() -> list[str]:
-    global _fs_platforms_cache
-    now = time.monotonic()
-    if _fs_platforms_cache and now - _fs_platforms_cache[0] < _FS_PLATFORMS_TTL:
-        return _fs_platforms_cache[1]
-    platforms = await fs_platform_handler.get_platforms()
-    _fs_platforms_cache = (now, platforms)
-    return platforms
+    global _fs_platforms_refresh
+    cached = _fs_platforms_cache
+    fresh = cached and time.monotonic() - cached[0] < _FS_PLATFORMS_TTL
+    if fresh:
+        return cached[1]
+    if _fs_platforms_refresh is None or _fs_platforms_refresh.done():
+        _fs_platforms_refresh = asyncio.create_task(_refresh_fs_platforms())
+    if cached:
+        return cached[1]
+    return await asyncio.shield(_fs_platforms_refresh)
 
 
 @router.get("/heartbeat")
