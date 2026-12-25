@@ -23,6 +23,7 @@ missing here is volume, mute and whole-card sync.
 
 import hashlib
 import http.client
+import io
 import json
 import logging
 import time
@@ -560,6 +561,43 @@ def _game_body(
     return body, core
 
 
+_LEFTOVER_SESSION = "already active"
+
+
+def _activate_over_leftover(
+    container: ResolvedContainer,
+    path: str,
+    body: dict[str, Any],
+    refusal: urllib.error.HTTPError,
+) -> Any:
+    """Close a game RomM lost track of, then activate again.
+
+    rommking: activate only runs once RomM has won the claim on this container,
+    so a broker still running a session is one RomM forgot, typically because
+    RomM restarted mid-stream. Left alone it refuses every launch until someone
+    ends it by hand.
+    """
+    detail = broker.broker_error_body(refusal)
+    if _LEFTOVER_SESSION not in detail:
+        raise urllib.error.HTTPError(
+            refusal.url,
+            refusal.code,
+            refusal.msg,
+            refusal.hdrs,
+            io.BytesIO(detail.encode()),
+        )
+    log.warning(
+        "broker %s still runs a session RomM no longer tracks, closing it",
+        container.key,
+    )
+    exited = exit_session(container, 0, save=False)
+    if exited:
+        dump = exited.get("save_dump")
+        archive = dump.get("archive_path") if isinstance(dump, dict) else None
+        log.warning("closed leftover session, its saves are kept at %s", archive)
+    return broker.request(container, path, body=body, timeout=STREAMING_LAUNCH_TIMEOUT)
+
+
 def _post_launch(
     container: ResolvedContainer,
     route: str,
@@ -573,12 +611,17 @@ def _post_launch(
     """
     path = container.protocol.session_route(route)
     try:
-        resp = broker.request(
-            container,
-            path,
-            body=body,
-            timeout=STREAMING_LAUNCH_TIMEOUT,
-        )
+        try:
+            resp = broker.request(
+                container,
+                path,
+                body=body,
+                timeout=STREAMING_LAUNCH_TIMEOUT,
+            )
+        except urllib.error.HTTPError as exc:
+            if route != "/activate" or exc.code != 409:
+                raise
+            resp = _activate_over_leftover(container, path, body, exc)
     except urllib.error.HTTPError as exc:
         # The body can carry the user's RA token, which a broker may echo back.
         broker.raise_http_error(exc, show_detail="retroachievements" not in body)

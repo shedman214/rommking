@@ -19,6 +19,7 @@ BASE_MODULES = {
     "protocol",
     "responses",
     "session_store",
+    "transferpak",
 }
 
 

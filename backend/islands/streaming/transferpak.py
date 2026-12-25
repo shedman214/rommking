@@ -191,7 +191,9 @@ def linked_games(rom: Rom) -> list[dict[str, Any]]:
         ):
             best[name] = (rid, name, fs, slug)
     order = {k: i for i, k in enumerate(GEN1 + GEN2)}
-    out = [{"rom_id": v[0], "name": v[1], "platform": v[3]} for v in best.values()]
+    out: list[dict[str, Any]] = [
+        {"rom_id": v[0], "name": v[1], "platform": v[3]} for v in best.values()
+    ]
     out.sort(
         key=lambda g: (
             min(

@@ -16586,3 +16586,58 @@ def test_exit_after_a_swap_files_the_second_games_archive_under_its_rom(
             asyncio.run(_run_spawned(spawned))
     assert r.status_code == 200, r.text
     assert stored == [(game_b.id, f"{room}-g1-1700000100.zip".encode())]
+
+
+def _activate_snes(user: User):
+    return webstation.activate(
+        _snes("retroarch"),
+        session_id="s",
+        user=user,
+        emulator="retroarch",
+        rom={"id": 1, "name": "Game", "platform": "snes"},
+    )
+
+
+def test_activate_closes_a_session_romm_forgot_and_starts_the_game(
+    admin_user: User,
+):
+    user = db_user_handler.get_user(admin_user.id)
+    assert user is not None
+    leftover = _http_error(409)
+    busy = (
+        b'{"detail":"a session is already active; exit it before activating a new one"}'
+    )
+    with (
+        patch.object(leftover, "read", side_effect=_reads(busy)),
+        patch(
+            "islands.streaming.containers.broker.request",
+            side_effect=[leftover, {"url": "/room"}],
+        ) as request,
+        patch(
+            "islands.streaming.containers.webstation.exit_session",
+            return_value={"status": "exited"},
+        ) as exit_session,
+    ):
+        result = _activate_snes(user)
+
+    assert result["url"] == "/room"
+    assert request.call_count == 2
+    exit_session.assert_called_once()
+    assert exit_session.call_args.kwargs == {"save": False}
+
+
+def test_activate_reports_any_other_broker_conflict(admin_user: User):
+    user = db_user_handler.get_user(admin_user.id)
+    assert user is not None
+    conflict = _http_error(409)
+    with (
+        patch.object(conflict, "read", side_effect=_reads(b'{"detail":"swap busy"}')),
+        patch("islands.streaming.containers.broker.request", side_effect=conflict),
+        patch("islands.streaming.containers.webstation.exit_session") as exit_session,
+        pytest.raises(HTTPException) as raised,
+    ):
+        _activate_snes(user)
+
+    assert raised.value.status_code == 502
+    assert "swap busy" in str(raised.value.detail)
+    exit_session.assert_not_called()
