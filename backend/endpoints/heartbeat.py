@@ -1,5 +1,6 @@
 import asyncio
 import os
+import time
 from collections import defaultdict
 from typing import Annotated, Final
 
@@ -107,13 +108,31 @@ router = APIRouter(
 )
 
 
+# rommking: the platform folders rarely change, but listing them touches every
+# disk in the array. While the disks are busy (a torrent re-check, a scan) that
+# listing took up to 17 s and every page load waited for it, so it is kept for
+# a minute per API process.
+_FS_PLATFORMS_TTL = 60.0
+_fs_platforms_cache: tuple[float, list[str]] | None = None
+
+
+async def _cached_fs_platforms() -> list[str]:
+    global _fs_platforms_cache
+    now = time.monotonic()
+    if _fs_platforms_cache and now - _fs_platforms_cache[0] < _FS_PLATFORMS_TTL:
+        return _fs_platforms_cache[1]
+    platforms = await fs_platform_handler.get_platforms()
+    _fs_platforms_cache = (now, platforms)
+    return platforms
+
+
 @router.get("/heartbeat")
 async def heartbeat() -> HeartbeatResponse:
     """Return the server's version and the configuration a client reads at startup."""
     title_id_extraction_enabled = (
         SigilService.is_enabled() and not cm.get_config().SKIP_TITLE_ID_EXTRACTION
     )
-    fs_platforms = await fs_platform_handler.get_platforms()
+    fs_platforms = await _cached_fs_platforms()
 
     igdb_enabled = meta_igdb_handler.is_enabled()
     flashpoint_enabled = meta_flashpoint_handler.is_enabled()

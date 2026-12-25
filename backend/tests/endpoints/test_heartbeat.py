@@ -6,11 +6,30 @@ import pytest
 from fastapi import status
 from main import app
 
+import endpoints.heartbeat as heartbeat_endpoint
 from endpoints.heartbeat import METADATA_HEARTBEAT_RATE_LIMIT
 from exceptions.fs_exceptions import PlatformAlreadyExistsException
 from handler.metadata.launchbox_handler.handler import LaunchboxHandler
 from handler.redis_handler import sync_cache
 from utils import get_git_branch, get_version
+
+
+@pytest.fixture(autouse=True)
+def _fresh_fs_platforms_cache(monkeypatch):
+    monkeypatch.setattr(heartbeat_endpoint, "_fs_platforms_cache", None)
+
+
+def test_heartbeat_reuses_the_platform_folder_listing(client):
+    with patch(
+        "endpoints.heartbeat.fs_platform_handler.get_platforms",
+        new_callable=AsyncMock,
+        return_value=["n64"],
+    ) as mock_get_platforms:
+        client.get("/api/heartbeat")
+        response = client.get("/api/heartbeat")
+
+    assert response.json()["FILESYSTEM"]["FS_PLATFORMS"] == ["n64"]
+    assert mock_get_platforms.await_count == 1
 
 
 def test_heartbeat_live_answers_ok_without_auth(client):
