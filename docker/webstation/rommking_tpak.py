@@ -1,4 +1,6 @@
-"""rommking: the N64 Transfer Pak (Pokémon Stadium 1/2) for RetroArch's Mupen64Plus-Next.
+"""rommking: N64 launches for RetroArch's Mupen64Plus-Next: a local copy of the
+game (the core hangs reading it off the library share) and the Transfer Pak
+(Pokémon Stadium 1/2).
 
 RomM sends `transferpak` = {"gb_rom": <library path of the Game Boy ROM>,
 "save": <base64 .sav>, "game": <name>} with activate. Mupen64Plus-Next reads the
@@ -45,7 +47,18 @@ def stage(rom_path: Path, core: Path) -> Path:
         return rom_path
     if not raw:
         _set_pak("memory")
-        return rom_path
+        # Mupen64Plus-Next hangs reading a game straight off the library share
+        # (it stops at "Loading content"); a local copy boots normally.
+        try:
+            shutil.rmtree(STAGE, ignore_errors=True)
+            STAGE.mkdir(parents=True)
+            target = STAGE / rom_path.name
+            shutil.copyfile(rom_path, target)
+            log.info("n64: booting a local copy of %s", rom_path.name)
+            return target
+        except Exception as exc:
+            log.error("n64: could not copy %s locally (%s); booting it in place", rom_path.name, exc)
+            return rom_path
     try:
         gb = Path(raw["gb_rom"])
         save = base64.b64decode(raw["save"])
