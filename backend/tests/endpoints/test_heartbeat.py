@@ -58,6 +58,24 @@ def test_heartbeat_starts_from_the_listing_another_process_saved(client):
     assert response.json()["FILESYSTEM"]["FS_PLATFORMS"] == ["psx"]
 
 
+def test_heartbeat_answers_when_redis_times_out(client):
+    from redis.exceptions import TimeoutError as RedisTimeout
+
+    with (
+        patch(
+            "endpoints.heartbeat.fs_platform_handler.get_platforms",
+            new_callable=AsyncMock,
+            return_value=["gb"],
+        ),
+        patch("endpoints.heartbeat.async_cache.get", side_effect=RedisTimeout),
+        patch("endpoints.heartbeat.async_cache.set", side_effect=RedisTimeout),
+    ):
+        response = client.get("/api/heartbeat")
+
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json()["FILESYSTEM"]["FS_PLATFORMS"] == ["gb"]
+
+
 def test_heartbeat_live_answers_ok_without_auth(client):
     response = client.get("/api/heartbeat/live")
 

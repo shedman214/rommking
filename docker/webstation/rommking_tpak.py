@@ -18,6 +18,10 @@ from typing import Any, Optional
 
 log = logging.getLogger(__name__)
 STAGE = Path("/tmp/rommking-transferpak")
+# Copies of N64 games kept on the slot's own disk. Reading a 32-64 MB game off
+# the library share took minutes while the array was busy, every launch.
+CACHE = Path("/config/rommking-n64-cache")
+CACHE_KEEP = 12
 PAK_KEY = "mupen64plus-pak1"
 _pending: Optional[dict[str, Any]] = None
 state: dict[str, Any] = {"active": False, "game": None}
@@ -38,6 +42,39 @@ def _set_pak(value: str) -> None:
     cfg.write_text("\n".join(lines) + "\n")
 
 
+def _cached(rom_path: Path) -> Path:
+    """A local copy of `rom_path`, copied again only when the library file changed."""
+    CACHE.mkdir(parents=True, exist_ok=True)
+    src = rom_path.stat()
+    copy = CACHE / rom_path.name
+    try:
+        have = copy.stat()
+        if have.st_size == src.st_size and int(have.st_mtime) == int(src.st_mtime):
+            return copy
+    except FileNotFoundError:
+        pass
+    partial = copy.with_name(copy.name + ".part")
+    shutil.copyfile(rom_path, partial)
+    shutil.copystat(rom_path, partial)
+    partial.replace(copy)
+    games = sorted(
+        (f for f in CACHE.iterdir() if not f.name.endswith(".part")),
+        key=lambda f: f.stat().st_atime,
+        reverse=True,
+    )
+    for old in games[CACHE_KEEP:]:
+        old.unlink(missing_ok=True)
+    return copy
+
+
+def _stage_game(rom_path: Path) -> Path:
+    shutil.rmtree(STAGE, ignore_errors=True)
+    STAGE.mkdir(parents=True)
+    target = STAGE / rom_path.name
+    shutil.copyfile(_cached(rom_path), target)
+    return target
+
+
 def stage(rom_path: Path, core: Path) -> Path:
     """The path RetroArch should boot: a staged copy with the cartridge beside it, or `rom_path`."""
     global _pending
@@ -50,10 +87,7 @@ def stage(rom_path: Path, core: Path) -> Path:
         # Mupen64Plus-Next hangs reading a game straight off the library share
         # (it stops at "Loading content"); a local copy boots normally.
         try:
-            shutil.rmtree(STAGE, ignore_errors=True)
-            STAGE.mkdir(parents=True)
-            target = STAGE / rom_path.name
-            shutil.copyfile(rom_path, target)
+            target = _stage_game(rom_path)
             log.info("n64: booting a local copy of %s", rom_path.name)
             return target
         except Exception as exc:
@@ -62,10 +96,7 @@ def stage(rom_path: Path, core: Path) -> Path:
     try:
         gb = Path(raw["gb_rom"])
         save = base64.b64decode(raw["save"])
-        shutil.rmtree(STAGE, ignore_errors=True)
-        STAGE.mkdir(parents=True)
-        target = STAGE / rom_path.name
-        shutil.copyfile(rom_path, target)
+        target = _stage_game(rom_path)
         shutil.copyfile(gb, STAGE / (rom_path.name + ".gb"))
         (STAGE / (rom_path.name + ".sav")).write_bytes(save)
         _set_pak("transfer")

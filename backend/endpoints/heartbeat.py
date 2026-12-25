@@ -9,6 +9,7 @@ from anyio import Path as AnyioPath
 from fastapi import HTTPException
 from fastapi import Path as PathVar
 from fastapi import Request, status
+from redis.exceptions import RedisError
 
 from adapters.services.rom_converto import rom_converto_service
 from adapters.services.sigil import SigilService
@@ -125,7 +126,10 @@ async def _refresh_fs_platforms() -> list[str]:
     global _fs_platforms_cache
     platforms = await fs_platform_handler.get_platforms()
     _fs_platforms_cache = (time.monotonic(), platforms)
-    await async_cache.set(_FS_PLATFORMS_KEY, json.dumps(platforms))
+    try:
+        await async_cache.set(_FS_PLATFORMS_KEY, json.dumps(platforms))
+    except RedisError:
+        log.warning("could not share the platform folder list", exc_info=True)
     return platforms
 
 
@@ -134,7 +138,7 @@ async def _shared_fs_platforms() -> list[str] | None:
     try:
         saved = await async_cache.get(_FS_PLATFORMS_KEY)
         return json.loads(saved) if saved else None
-    except ValueError, TypeError:
+    except ValueError, TypeError, RedisError:
         return None
 
 
