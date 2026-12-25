@@ -56,6 +56,7 @@ import storePlaying from "@/stores/playing";
 import storeRoms, { type DetailedRom } from "@/stores/roms";
 import type { Events } from "@/types/emitter";
 import { leaveFullscreen } from "@/utils/playerFullscreen";
+import { toCoreState } from "@/utils/retroarchState";
 import { browserDeviceId } from "@/utils/saveSync/browserDevice";
 import { bytesEqual, saveContentHash } from "@/utils/saveSync/hash";
 import { createRetryBackoff } from "@/utils/saveSync/retryBackoff";
@@ -875,7 +876,8 @@ window.EJS_onSaveSave = (args) => void syncSaveOnDemand(args);
 async function applyState(state: Uint8Array) {
   holdBackUntilStateApplied();
   try {
-    loadEmulatorJSState(state);
+    // rommking: states saved while streaming arrive wrapped by RetroArch.
+    loadEmulatorJSState(await toCoreState(state));
     await new Promise((resolve) => setTimeout(resolve, STATE_APPLY_SETTLE_MS));
     baselineSaveTrackerFromEmulator();
   } finally {

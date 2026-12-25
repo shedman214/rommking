@@ -298,6 +298,10 @@ const coverRef = ref<InstanceType<typeof GameCover> | null>(null);
 // to the resources folder, so prefix it like every other resource URL (#3939).
 // rommking: the resolved bezel slot (this game's upload, ScreenScraper's,
 // the admin's platform frame, then The Bezel Project's platform frame).
+// rommking: phones and tablets get EmulatorJS's on-screen buttons (it shows
+// them on any touch screen), and those sit in the same side strips as the
+// border art, which drew over them. Touch screens play without the border.
+const touchScreen = navigator.maxTouchPoints > 0;
 const bezelUrl = computed(
   () =>
     rom.value?.resolved_artwork?.find((a) => a.slot === "bezel")?.url ??
@@ -366,7 +370,7 @@ const nativeBrowserOnlyControls = computed(() => {
   if (firmwareOptions.value.length > 0) {
     browserOnly.push(t("common.firmware"));
   }
-  if (bezelUrl.value) browserOnly.push(t("play.show-bezel"));
+  if (bezelUrl.value && !touchScreen) browserOnly.push(t("play.show-bezel"));
   return browserOnly;
 });
 
@@ -1303,7 +1307,7 @@ const saveSlot = computed(() => chosenSlot(slotChoice.value, customSlot.value));
           <!-- Only offered when this game actually has a bezel, so the user can
                hide a bad / misaligned one that obscures the game (#3939). -->
           <RSwitch
-            v-if="bezelUrl"
+            v-if="bezelUrl && !touchScreen"
             v-model="showBezel"
             :label="t('play.show-bezel')"
           />
@@ -1363,7 +1367,7 @@ const saveSlot = computed(() => chosenSlot(slotChoice.value, customSlot.value));
            keeps framing the game; otherwise it renders here over the stage. -->
       <Teleport :to="bezelHost" :disabled="!bezelHost">
         <img
-          v-if="bezelUrl && showBezel"
+          v-if="bezelUrl && showBezel && !touchScreen"
           :src="bezelUrl"
           class="r-ejs__bezel"
           alt=""
@@ -1718,6 +1722,7 @@ html[data-bp~="md-and-up"]
   user-select: none;
   z-index: 2;
 }
+
 
 /* ── Initial ROM fetch ───────────────────────────────────── */
 .r-ejs__loading {
