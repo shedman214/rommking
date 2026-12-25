@@ -1,4 +1,5 @@
 import asyncio
+import json
 import os
 import time
 from collections import defaultdict
@@ -77,7 +78,7 @@ from handler.metadata import (
     meta_steam_handler,
     meta_tgdb_handler,
 )
-from handler.redis_handler import sync_cache
+from handler.redis_handler import async_cache, sync_cache
 from handler.scan.sources import MetadataSource
 from logger.logger import log
 from utils import get_git_branch, get_version
@@ -112,29 +113,43 @@ router = APIRouter(
 # disk in the array. While the disks are busy (a torrent re-check, a scan) that
 # listing took up to 17 s and every page load waited for it. The last listing
 # is served straight away and refreshed in the background once it is a minute
-# old; only the very first heartbeat of a process waits for the disks.
+# old. A fresh API process starts from the listing saved in Redis, so only
+# the first heartbeat after the cache is emptied waits for the disks.
 _FS_PLATFORMS_TTL = 60.0
 _fs_platforms_cache: tuple[float, list[str]] | None = None
 _fs_platforms_refresh: asyncio.Task[list[str]] | None = None
+_FS_PLATFORMS_KEY = "rommking:heartbeat:fs_platforms"
 
 
 async def _refresh_fs_platforms() -> list[str]:
     global _fs_platforms_cache
     platforms = await fs_platform_handler.get_platforms()
     _fs_platforms_cache = (time.monotonic(), platforms)
+    await async_cache.set(_FS_PLATFORMS_KEY, json.dumps(platforms))
     return platforms
+
+
+async def _shared_fs_platforms() -> list[str] | None:
+    """The listing another API process saved, so a fresh process needn't wait."""
+    try:
+        saved = await async_cache.get(_FS_PLATFORMS_KEY)
+        return json.loads(saved) if saved else None
+    except ValueError, TypeError:
+        return None
 
 
 async def _cached_fs_platforms() -> list[str]:
     global _fs_platforms_refresh
     cached = _fs_platforms_cache
-    fresh = cached and time.monotonic() - cached[0] < _FS_PLATFORMS_TTL
-    if fresh:
+    if cached is not None and time.monotonic() - cached[0] < _FS_PLATFORMS_TTL:
         return cached[1]
     if _fs_platforms_refresh is None or _fs_platforms_refresh.done():
         _fs_platforms_refresh = asyncio.create_task(_refresh_fs_platforms())
-    if cached:
+    if cached is not None:
         return cached[1]
+    shared = await _shared_fs_platforms()
+    if shared is not None:
+        return shared
     return await asyncio.shield(_fs_platforms_refresh)
 
 

@@ -18,6 +18,7 @@ from utils import get_git_branch, get_version
 def _fresh_fs_platforms_cache(monkeypatch):
     monkeypatch.setattr(heartbeat_endpoint, "_fs_platforms_cache", None)
     monkeypatch.setattr(heartbeat_endpoint, "_fs_platforms_refresh", None)
+    sync_cache.delete(heartbeat_endpoint._FS_PLATFORMS_KEY)
 
 
 def test_heartbeat_reuses_the_platform_folder_listing(client):
@@ -43,6 +44,18 @@ def test_heartbeat_answers_from_the_old_listing_while_it_refreshes(client, monke
         response = client.get("/api/heartbeat")
 
     assert response.json()["FILESYSTEM"]["FS_PLATFORMS"] == ["gba"]
+
+
+def test_heartbeat_starts_from_the_listing_another_process_saved(client):
+    sync_cache.set(heartbeat_endpoint._FS_PLATFORMS_KEY, '["psx"]')
+    with patch(
+        "endpoints.heartbeat.fs_platform_handler.get_platforms",
+        new_callable=AsyncMock,
+        return_value=["psx", "snes"],
+    ):
+        response = client.get("/api/heartbeat")
+
+    assert response.json()["FILESYSTEM"]["FS_PLATFORMS"] == ["psx"]
 
 
 def test_heartbeat_live_answers_ok_without_auth(client):
