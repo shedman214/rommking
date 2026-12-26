@@ -541,6 +541,7 @@
   "status-now-playing": "Joc acum",
   "status-owned-physical": "Deținut fizic",
   "status-retired": "Abandonat",
+  "status-wishlist": "Listă de dorințe",
   "stream": "Redare în flux",
   "stream-on": "Redare în flux pe {container}",
   "summary": "Rezumat",
@@ -604,6 +605,8 @@
   "walkthrough-remove-failed": "Failed to remove walkthrough: {error}",
   "walkthrough-removed": "Walkthrough removed",
   "walkthrough-url-label": "GameFAQs guide URL",
+  "wishlist-no": "Adaugă la dorințe",
+  "wishlist-yes": "În lista mea de dorințe",
   "your-progress": "Your progress",
   "youtube-video-id": "ID video YouTube"
 }

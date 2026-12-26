@@ -1896,6 +1896,8 @@ class RomUser(BaseModel):
     owned_region: Mapped[str | None] = mapped_column(
         String(length=OWNED_REGION_MAX_LENGTH), default=None, nullable=True
     )
+    # rommking: the user wants a physical copy of this game.
+    wishlist: Mapped[bool] = mapped_column(default=False)
 
     rom_id: Mapped[int] = mapped_column(ForeignKey("roms.id", ondelete="CASCADE"))
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))

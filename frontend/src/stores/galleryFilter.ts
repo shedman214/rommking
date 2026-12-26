@@ -1,6 +1,10 @@
 import { defineStore } from "pinia";
 import { romStatusMap } from "@/utils";
-import { NO_STATUS_FILTER, OWNED_PHYSICAL_FILTER } from "@/utils/romStatus";
+import {
+  NO_STATUS_FILTER,
+  OWNED_PHYSICAL_FILTER,
+  WISHLIST_FILTER,
+} from "@/utils/romStatus";
 import type { Platform } from "./platforms";
 
 export type FilterType =
@@ -48,6 +52,7 @@ const buildDefaultFilterState = () => ({
     ...Object.keys(romStatusMap),
     NO_STATUS_FILTER,
     OWNED_PHYSICAL_FILTER,
+    WISHLIST_FILTER,
   ],
   filterMatched: null as boolean | null, // null = all, true = matched, false = unmatched
   filterFavorites: null as boolean | null, // null = all, true = favorites, false = not favorites

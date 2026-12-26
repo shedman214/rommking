@@ -541,6 +541,7 @@
   "status-now-playing": "プレイ中",
   "status-owned-physical": "実物を所有",
   "status-retired": "中断",
+  "status-wishlist": "ほしいものリスト",
   "stream": "ストリーミング",
   "stream-on": "{container} でストリーミング",
   "summary": "結果",
@@ -604,6 +605,8 @@
   "walkthrough-remove-failed": "Failed to remove walkthrough: {error}",
   "walkthrough-removed": "Walkthrough removed",
   "walkthrough-url-label": "GameFAQs guide URL",
+  "wishlist-no": "ほしいものに追加",
+  "wishlist-yes": "ほしいものリストにあります",
   "your-progress": "Your progress",
   "youtube-video-id": "YouTube動画ID"
 }

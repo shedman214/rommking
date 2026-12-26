@@ -29,6 +29,8 @@ export const NO_STATUS_FILTER = "no_status";
 
 // rommking: the status filter value matching games the user owns physically.
 export const OWNED_PHYSICAL_FILTER = "owned_physical";
+// rommking: the status filter value matching games on the user's wishlist.
+export const WISHLIST_FILTER = "wishlist";
 
 // Enum statuses: single-pick (radio-like) on a single ROM.
 export const ENUM_KEYS: RomUserStatus[] = [

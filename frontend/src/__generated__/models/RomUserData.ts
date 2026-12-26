@@ -48,5 +48,9 @@ export type RomUserData = {
      * The region of the user's physical copy. Empty clears it.
      */
     owned_region?: (string | null);
+    /**
+     * Whether the user wants a physical copy. Marking a game owned clears it.
+     */
+    wishlist?: (boolean | null);
 };
 

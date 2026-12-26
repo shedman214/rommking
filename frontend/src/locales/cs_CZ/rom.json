@@ -541,6 +541,7 @@
   "status-now-playing": "Právě hraji",
   "status-owned-physical": "Vlastním fyzicky",
   "status-retired": "Opuštěno",
+  "status-wishlist": "Seznam přání",
   "stream": "Streamovat",
   "stream-on": "Streamovat na {container}",
   "summary": "Souhrn",
@@ -604,6 +605,8 @@
   "walkthrough-remove-failed": "Failed to remove walkthrough: {error}",
   "walkthrough-removed": "Walkthrough removed",
   "walkthrough-url-label": "GameFAQs guide URL",
+  "wishlist-no": "Přidat do přání",
+  "wishlist-yes": "Na mém seznamu přání",
   "your-progress": "Your progress",
   "youtube-video-id": "ID YouTube videa"
 }

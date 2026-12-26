@@ -241,7 +241,9 @@ router.include_router(patch_router)
 
 
 # RomUser fields the statuses filter branches on.
-STATUS_MEMBERSHIP_FIELDS = frozenset({"status", "now_playing", "backlogged", "hidden"})
+STATUS_MEMBERSHIP_FIELDS = frozenset(
+    {"status", "now_playing", "backlogged", "hidden", "owned_physical", "wishlist"}
+)
 
 
 def refresh_affected_smart_collections(
@@ -472,6 +474,8 @@ class RomUserData(BaseModel):
     """Whether the user also owns this game physically (cartridge or disc)."""
     owned_region: str | None = Field(default=None, max_length=OWNED_REGION_MAX_LENGTH)
     """The region of the user's physical copy. Empty clears it."""
+    wishlist: bool | None = None
+    """Whether the user wants a physical copy. Marking a game owned clears it."""
 
 
 # A default keeps the body optional, since an edit may send only query flags.
@@ -2825,6 +2829,9 @@ async def update_rom_user(
         )
 
     cleaned_data = data.model_dump(exclude_unset=True)
+    # rommking: a game you own physically is off your wishlist.
+    if cleaned_data.get("owned_physical") and "wishlist" not in cleaned_data:
+        cleaned_data["wishlist"] = False
 
     if update_last_played:
         cleaned_data.update({"last_played": datetime.now(timezone.utc)})

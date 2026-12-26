@@ -541,6 +541,7 @@
   "status-now-playing": "Jogando agora",
   "status-owned-physical": "Possuído em mídia física",
   "status-retired": "Abandonado",
+  "status-wishlist": "Lista de desejos",
   "stream": "Transmitir",
   "stream-on": "Transmitir em {container}",
   "summary": "Resumo",
@@ -604,6 +605,8 @@
   "walkthrough-remove-failed": "Failed to remove walkthrough: {error}",
   "walkthrough-removed": "Walkthrough removed",
   "walkthrough-url-label": "GameFAQs guide URL",
+  "wishlist-no": "Adicionar aos desejos",
+  "wishlist-yes": "Na minha lista de desejos",
   "your-progress": "Seu progresso",
   "youtube-video-id": "ID do vídeo do YouTube"
 }

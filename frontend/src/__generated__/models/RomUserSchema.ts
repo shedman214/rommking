@@ -42,5 +42,9 @@ export type RomUserSchema = {
      * The region of the user's physical copy, when they gave one.
      */
     owned_region?: (string | null);
+    /**
+     * Whether the user wants a physical copy of this game.
+     */
+    wishlist?: boolean;
 };
 

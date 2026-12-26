@@ -541,6 +541,7 @@
   "status-now-playing": "Сейчас играю",
   "status-owned-physical": "Есть физическая копия",
   "status-retired": "Заброшено",
+  "status-wishlist": "Список желаний",
   "stream": "Стриминг",
   "stream-on": "Стриминг на {container}",
   "summary": "Резюме",
@@ -604,6 +605,8 @@
   "walkthrough-remove-failed": "Failed to remove walkthrough: {error}",
   "walkthrough-removed": "Walkthrough removed",
   "walkthrough-url-label": "GameFAQs guide URL",
+  "wishlist-no": "В список желаний",
+  "wishlist-yes": "В моём списке желаний",
   "your-progress": "Your progress",
   "youtube-video-id": "ID видео YouTube"
 }

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // rommking: "I own this on cartridge/disc", per user, with the region of the
 // copy. Feeds the library's Status filter ("Owned physically"), so a player
-// can see what they own for real next to what they emulate.
+// can see what they own for real next to what they emulate. A game not owned
+// yet can go on the wishlist ("Wishlist" filter); owning it clears that.
 // Optimistic like MainSiblingToggle: flip locally, save, revert on failure.
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
@@ -22,6 +23,7 @@ const COMMON_REGIONS = ["USA", "Europe", "Japan"];
 
 const owned = computed(() => props.rom.rom_user?.owned_physical === true);
 const region = computed(() => props.rom.rom_user?.owned_region ?? null);
+const wished = computed(() => props.rom.rom_user?.wishlist === true);
 
 // This file's own regions first, then the usual three, without repeats.
 const regionChoices = computed(() => {
@@ -43,6 +45,7 @@ async function save(data: Partial<RomUserData>) {
   const before = {
     owned_physical: ru.owned_physical,
     owned_region: ru.owned_region,
+    wishlist: ru.wishlist,
   };
   Object.assign(ru, data);
   syncCachedRom(props.rom);
@@ -64,8 +67,13 @@ function toggleOwned() {
     void save({
       owned_physical: true,
       owned_region: region.value || props.rom.regions?.[0] || "",
+      wishlist: false,
     });
   }
+}
+
+function toggleWishlist() {
+  void save({ wishlist: !wished.value });
 }
 
 function pickRegion(r: string) {
@@ -97,6 +105,17 @@ function pickRegion(r: string) {
         {{ r }}
       </RButton>
     </template>
+    <RButton
+      v-else
+      size="small"
+      :variant="wished ? 'flat' : 'outlined'"
+      :color="wished ? 'primary' : undefined"
+      :prepend-icon="wished ? 'mdi-heart' : 'mdi-heart-outline'"
+      :aria-pressed="wished"
+      @click="toggleWishlist"
+    >
+      {{ wished ? t("rom.wishlist-yes") : t("rom.wishlist-no") }}
+    </RButton>
   </div>
 </template>
 

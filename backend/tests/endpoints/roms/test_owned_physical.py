@@ -61,3 +61,34 @@ def test_a_region_longer_than_the_column_is_rejected(
     )
 
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
+
+
+def test_the_wishlist_status_filter_lists_only_wished_games(
+    client: TestClient, access_token: str, admin_user: User, platform: Platform
+):
+    wished = make_rom(platform, "Wished Game")
+    other = make_rom(platform, "Not Wished")
+    wished_user = db_rom_handler.add_rom_user(rom_id=wished.id, user_id=admin_user.id)
+    db_rom_handler.add_rom_user(rom_id=other.id, user_id=admin_user.id)
+    db_rom_handler.update_rom_user(wished_user.id, {"wishlist": True})
+
+    page = _list(client, access_token, statuses="wishlist")
+
+    assert [item["id"] for item in page["items"]] == [wished.id]
+
+
+def test_marking_a_wished_game_owned_takes_it_off_the_wishlist(
+    client: TestClient, access_token: str, admin_user: User, platform: Platform
+):
+    rom = make_rom(platform, "Bought It")
+    headers = {"Authorization": f"Bearer {access_token}"}
+    client.put(f"/api/roms/{rom.id}/props", headers=headers, json={"wishlist": True})
+
+    response = client.put(
+        f"/api/roms/{rom.id}/props", headers=headers, json={"owned_physical": True}
+    )
+
+    assert response.status_code == status.HTTP_200_OK
+    body = response.json()
+    assert body["owned_physical"] is True
+    assert body["wishlist"] is False

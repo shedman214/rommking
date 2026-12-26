@@ -1776,6 +1776,8 @@ class DBRomsHandler(DBBaseHandler):
                 status_filters.append(RomUser.hidden.is_(True))
             elif selected_status == "owned_physical":
                 status_filters.append(RomUser.owned_physical.is_(True))
+            elif selected_status == "wishlist":
+                status_filters.append(RomUser.wishlist.is_(True))
             elif selected_status == NO_STATUS:
                 # The outer join leaves status NULL for a rom with no rom_user row too.
                 status_filters.append(RomUser.status.is_(None))

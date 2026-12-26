@@ -541,6 +541,7 @@
   "status-now-playing": "正在游玩",
   "status-owned-physical": "拥有实体版",
   "status-retired": "已搁置",
+  "status-wishlist": "愿望单",
   "stream": "串流",
   "stream-on": "在 {container} 上串流",
   "summary": "概要",
@@ -604,6 +605,8 @@
   "walkthrough-remove-failed": "移除攻略失败：{error}",
   "walkthrough-removed": "已移除攻略",
   "walkthrough-url-label": "GameFAQs 攻略链接",
+  "wishlist-no": "加入愿望单",
+  "wishlist-yes": "在我的愿望单中",
   "your-progress": "您的进度",
   "youtube-video-id": "YouTube 视频 ID"
 }

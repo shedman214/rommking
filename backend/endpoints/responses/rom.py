@@ -255,6 +255,7 @@ def rom_user_schema_factory() -> RomUserSchema:
         pinned_media=None,
         owned_physical=False,
         owned_region=None,
+        wishlist=False,
     )
 
 
@@ -285,6 +286,8 @@ class RomUserSchema(BaseModel):
     """Whether the user also owns this game physically (cartridge or disc)."""
     owned_region: str | None = None
     """The region of the user's physical copy, when they gave one."""
+    wishlist: bool = False
+    """Whether the user wants a physical copy of this game."""
 
     @classmethod
     def for_user(cls, user_id: int, db_rom: Rom) -> RomUserSchema:

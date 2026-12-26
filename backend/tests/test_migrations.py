@@ -296,6 +296,7 @@ FACET_TRIGGERS_REVISION = "0171_arcadedb_metadata.py"
         ("0171_arcadedb_metadata.py", "roms"),
         ("0171_arcadedb_metadata.py", "roms_facets"),
         ("0177_rommking_owned_physical.py", "rom_user"),
+        ("0178_rommking_wishlist.py", "rom_user"),
     ],
 )
 def test_a_revision_replayed_over_the_migrated_schema_is_a_no_op(
