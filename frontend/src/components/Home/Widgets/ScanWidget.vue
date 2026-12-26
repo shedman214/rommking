@@ -23,7 +23,9 @@ const canScan = computed(() => auth.scopes.includes("tasks.run"));
 const done = computed(() => scanStats.value.scanned_platforms ?? 0);
 const total = computed(() => scanStats.value.total_platforms ?? 0);
 const percent = computed(() =>
-  total.value > 0 ? Math.min(100, Math.round((done.value / total.value) * 100)) : 0,
+  total.value > 0
+    ? Math.min(100, Math.round((done.value / total.value) * 100))
+    : 0,
 );
 </script>
 
@@ -39,15 +41,25 @@ const percent = computed(() =>
           <RIcon icon="mdi-radar" size="14" class="r-widget-scan__spin" />
           {{ t("home.widget-scan-platforms", { done, total }) }}
         </div>
-        <div class="r-widget-scan__bar" role="progressbar" :aria-valuenow="percent">
+        <div
+          class="r-widget-scan__bar"
+          role="progressbar"
+          :aria-valuenow="percent"
+        >
           <div class="r-widget-scan__fill" :style="{ width: `${percent}%` }" />
         </div>
         <div class="r-widget-scan__stats">
           <span>
-            {{ t("home.widget-scan-scanned", { count: scanStats.scanned_roms ?? 0 }) }}
+            {{
+              t("home.widget-scan-scanned", {
+                count: scanStats.scanned_roms ?? 0,
+              })
+            }}
           </span>
           <span>
-            {{ t("home.widget-scan-added", { count: scanStats.new_roms ?? 0 }) }}
+            {{
+              t("home.widget-scan-added", { count: scanStats.new_roms ?? 0 })
+            }}
           </span>
         </div>
       </router-link>

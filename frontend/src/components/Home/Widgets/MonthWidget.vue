@@ -31,11 +31,7 @@ function duration(ms: number): string {
 </script>
 
 <template>
-  <WidgetCard
-    :title="t('home.widget-month')"
-    :loading="loading"
-    width="260px"
-  >
+  <WidgetCard :title="t('home.widget-month')" :loading="loading" width="260px">
     <router-link
       class="r-widget-month__body"
       :to="{ name: ROUTES.WRAPPED }"
