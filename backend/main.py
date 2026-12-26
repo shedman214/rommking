@@ -33,6 +33,7 @@ from endpoints.age_exceptions import router as age_exceptions_router
 from endpoints.also_on import router as also_on_router
 from endpoints.audit_events import router as audit_events_router
 from endpoints.auth import router as auth_router
+from endpoints.bezels import router as bezels_router
 from endpoints.checklists import router as checklists_router
 from endpoints.client_tokens import router as client_tokens_router
 from endpoints.collections import router as collections_router
@@ -259,6 +260,7 @@ app.include_router(page_art_router, prefix="/api")
 app.include_router(also_on_router, prefix="/api")
 app.include_router(rom_cover_router, prefix="/api")
 app.include_router(level_select_router, prefix="/api")
+app.include_router(bezels_router, prefix="/api")
 app.include_router(lan_hint_router, prefix="/api")
 app.include_router(ra_players_router, prefix="/api")
 app.include_router(share_saves_router, prefix="/api")

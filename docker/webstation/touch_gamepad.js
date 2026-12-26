@@ -110,6 +110,7 @@
       size = SIZE_ORDER[(SIZE_ORDER.indexOf(size) + 1) % SIZE_ORDER.length];
       try { localStorage.setItem(SIZE_KEY, size); } catch (err) {}
       applySize();
+      setTimeout(inset, 50);
       wake(TAP_MS);
     });
     applySize();
@@ -139,6 +140,61 @@
     if (!started) return;
     if (mode === "auto") wake(TAP_MS);
   }, { capture: true, passive: true });
+  // rommking: sideways, the border art fills the side strips where the d-pad
+  // and A/B sit, so both groups move in toward the picture. The buttons are
+  // drawn apart from the invisible touch area of their group (cluster), so
+  // each button is matched to its cluster by position once, then the cluster
+  // and its buttons move together. Taps follow: the library hit-tests every
+  // button where it is drawn.
+  var GROUPS = [["dpadCluster", 1], ["faceCluster", -1], ["shoulderL", 1], ["shoulderR", -1]];
+  function insetShift() {
+    if (window.innerWidth <= window.innerHeight) return 0;
+    return Math.min(80, Math.round(window.innerWidth * 0.07));
+  }
+  // Match every button to the cluster whose touch area holds its centre,
+  // measured with nothing moved. Runs again when the library redraws.
+  function assign(o, clusters) {
+    var all = o.querySelectorAll(".touch-gamepad-cluster");
+    var buttons = o.querySelectorAll(".touch-gamepad-control");
+    var i, k, rects = [];
+    for (i = 0; i < all.length; i++) { all[i].style.transform = ""; all[i]._rkKey = null; }
+    for (i = 0; i < buttons.length; i++) buttons[i].style.transform = "";
+    for (i = 0; i < all.length; i++) rects.push([all[i], all[i].getBoundingClientRect()]);
+    clusters.forEach(function (cl) { cl._rkMembers = []; });
+    for (i = 0; i < buttons.length; i++) {
+      var br = buttons[i].getBoundingClientRect();
+      var x = br.left + br.width / 2, y = br.top + br.height / 2;
+      for (k = 0; k < rects.length; k++) {
+        var r = rects[k][1];
+        if (r.width && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
+          if (rects[k][0]._rkMembers) rects[k][0]._rkMembers.push(buttons[i]);
+          break;
+        }
+      }
+    }
+  }
+  function inset() {
+    var o = overlayEl();
+    if (!o) return;
+    var shift = insetShift(), groups = [], fresh = false;
+    GROUPS.forEach(function (g) {
+      var cl = o.querySelector("[id^='cluster-" + g[0] + "']");
+      if (cl) { groups.push([cl, g[1]]); if (!cl._rkMembers) fresh = true; }
+    });
+    if (!groups.length) return;
+    if (fresh) assign(o, groups.map(function (g) { return g[0]; }));
+    groups.forEach(function (g) {
+      var cl = g[0], dx = shift * g[1], key = dx + ":" + size;
+      if (cl._rkKey === key) return;
+      cl.style.transform = dx ? "translateX(" + dx + "px)" : "";
+      cl._rkMembers.forEach(function (b) {
+        var z = parseFloat(getComputedStyle(b).zoom) || 1;
+        b.style.transform = dx ? "translateX(" + (dx / z) + "px)" : "";
+      });
+      cl._rkKey = key;
+    });
+  }
+  window.addEventListener("resize", function () { setTimeout(inset, 300); });
   function realPad() {
     try {
       var pads = navigator.getGamepads ? navigator.getGamepads() : [];
@@ -158,6 +214,7 @@
     if (!setupSent) { send("TOUCH_GAMEPAD_SETUP"); setupSent = true; return; }
     if (!o || o.style.display === "none" || !o.children.length) send("TOUCH_GAMEPAD_VISIBILITY");
     if (o && o.classList.contains("rk-faded") !== faded) o.classList.toggle("rk-faded", faded);
+    inset();
   }
   function start() {
     if (started) return;

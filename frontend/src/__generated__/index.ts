@@ -25,6 +25,7 @@ export type { AuditCategory } from './models/AuditCategory';
 export type { AuditEventSchema } from './models/AuditEventSchema';
 export type { AuditPage_AuditEventSchema_ } from './models/AuditPage_AuditEventSchema_';
 export type { BezelFromUrl } from './models/BezelFromUrl';
+export type { BezelSchema } from './models/BezelSchema';
 export type { Body_add_collection_api_collections_post } from './models/Body_add_collection_api_collections_post';
 export type { Body_add_collection_backdrop_api_collections_virtual__id__page_art_backdrops_post } from './models/Body_add_collection_backdrop_api_collections_virtual__id__page_art_backdrops_post';
 export type { Body_add_firmware_api_firmware_post } from './models/Body_add_firmware_api_firmware_post';

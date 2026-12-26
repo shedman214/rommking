@@ -1,39 +1,66 @@
 """rommking: draw the game's border (bezel) around streamed RetroArch games.
 
-RomM sends the border PNG (base64) in the activate body. It is written next to
-RetroArch's config with a two-overlay cfg: overlay 0 is the border, overlay 1
-is empty, so RetroArch's OVERLAY_NEXT command switches the border off and on.
-No border sent means the overlay is switched off for the session.
+RomM sends the game's borders in the activate body: `bezels`, a list of
+{key, label, png (base64)} in its preferred order, or the older single
+`bezel`. They are written next to RetroArch's config as one overlay cfg:
+overlays 0..n-1 are the borders and overlay n is empty (Off). RetroArch's
+OVERLAY_NEXT command steps to the next overlay and wraps, so picking a border
+sends it as many times as it takes to get there. Nothing sent means the
+overlay is switched off for the session.
 """
+
 import base64
 import logging
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 log = logging.getLogger(__name__)
 
 DIR = Path("/config/.retroarch/rommking-bezel")
-PNG = DIR / "bezel.png"
 CFG = DIR / "bezel.cfg"
 MAX_BYTES = 12 * 1024 * 1024
-_pending: Optional[bytes] = None
-state = {"available": False, "on": False}
+# Each border is held in RetroArch's memory as a full-size picture.
+MAX_OPTIONS = 8
+_pending: list[tuple[str, str, bytes]] = []
+# current: index of the overlay showing; len(options) means Off.
+state: dict[str, Any] = {
+    "available": False,
+    "on": False,
+    "options": [],
+    "current": 0,
+    "last": 0,
+}
 
 
-def set_pending(b64: Optional[str]) -> None:
-    global _pending
-    _pending = None
+def _decode(b64: Optional[str]) -> Optional[bytes]:
     if not b64:
-        return
+        return None
     try:
         data = base64.b64decode(b64, validate=True)
     except Exception:
         log.warning("bezel: not valid base64, ignored")
-        return
+        return None
     if len(data) > MAX_BYTES or not data.startswith(b"\x89PNG"):
         log.warning("bezel: not a PNG or too large, ignored")
-        return
-    _pending = data
+        return None
+    return data
+
+
+def set_pending(
+    b64: Optional[str], options: Optional[list[dict[str, Any]]] = None
+) -> None:
+    global _pending
+    _pending = []
+    for option in (options or [])[:MAX_OPTIONS]:
+        if not isinstance(option, dict):
+            continue
+        key = str(option.get("key") or "")[:64]
+        label = str(option.get("label") or key)[:80]
+        data = _decode(option.get("png"))
+        if key and data:
+            _pending.append((key, label, data))
+    if not _pending and (data := _decode(b64)):
+        _pending.append(("border", "Border", data))
 
 
 def apply(cfg_path: Path) -> None:
@@ -41,16 +68,21 @@ def apply(cfg_path: Path) -> None:
     lines = []
     if _pending:
         DIR.mkdir(parents=True, exist_ok=True)
-        PNG.write_bytes(_pending)
-        CFG.write_text(
-            "overlays = 2\n"
-            f'overlay0_overlay = "{PNG}"\n'
-            "overlay0_full_screen = true\n"
-            "overlay0_normalized = true\n"
-            "overlay0_descs = 0\n"
-            "overlay1_full_screen = true\n"
-            "overlay1_descs = 0\n"
-        )
+        for old in DIR.glob("bezel*.png"):
+            old.unlink(missing_ok=True)
+        count = len(_pending)
+        cfg = [f"overlays = {count + 1}"]
+        for i, (_key, _label, data) in enumerate(_pending):
+            png = DIR / f"bezel{i}.png"
+            png.write_bytes(data)
+            cfg += [
+                f'overlay{i}_overlay = "{png}"',
+                f"overlay{i}_full_screen = true",
+                f"overlay{i}_normalized = true",
+                f"overlay{i}_descs = 0",
+            ]
+        cfg += [f"overlay{count}_full_screen = true", f"overlay{count}_descs = 0"]
+        CFG.write_text("\n".join(cfg) + "\n")
         lines = [
             'input_overlay_enable = "true"',
             f'input_overlay = "{CFG}"',
@@ -59,10 +91,30 @@ def apply(cfg_path: Path) -> None:
             'input_overlay_show_mouse_cursor = "false"',
             'input_overlay_auto_scale = "false"',
         ]
-        state.update(available=True, on=True)
-        log.info("bezel: border on for this session (%d bytes)", len(_pending))
+        state.update(
+            available=True,
+            on=True,
+            options=[{"key": k, "label": label} for k, label, _ in _pending],
+            current=0,
+            last=0,
+        )
+        log.info("bezel: %d border(s) for this session", count)
     else:
         lines = ['input_overlay_enable = "false"']
-        state.update(available=False, on=False)
+        state.update(available=False, on=False, options=[], current=0, last=0)
     with open(cfg_path, "a") as f:
         f.write("\n# rommking: game border\n" + "\n".join(lines) + "\n")
+
+
+def steps_to(target: int) -> int:
+    """How many OVERLAY_NEXT presses move from the current overlay to `target`."""
+    total = len(state["options"]) + 1
+    return (target - int(state["current"])) % total
+
+
+def moved_to(target: int) -> None:
+    off = len(state["options"])
+    state["current"] = target
+    state["on"] = target != off
+    if target != off:
+        state["last"] = target

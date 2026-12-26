@@ -1,5 +1,5 @@
 // rommking: the same game in the library on other platforms.
-import type { Relation } from "@/__generated__";
+import type { BezelSchema, Relation } from "@/__generated__";
 import api from "@/services/api";
 
 export type AlsoOn = {
@@ -35,5 +35,13 @@ export async function getLevelSelect(
   const { data } = await api.get<LevelSelectGame[]>(
     `/roms/${romId}/level-select`,
   );
+  return data;
+}
+
+// rommking: the borders a game can be played with, the default first.
+export type GameBezel = BezelSchema;
+
+export async function getBezels(romId: number): Promise<GameBezel[]> {
+  const { data } = await api.get<GameBezel[]>(`/roms/${romId}/bezels`);
   return data;
 }

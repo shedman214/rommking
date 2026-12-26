@@ -82,8 +82,10 @@
     if (await toggle()) remember(state.game, state.on);
   });
 
-  // rommking: Border button (the game's frame), next to CRT. On by default;
-  // switching it off is remembered per game on this device.
+  // rommking: Border button (the game's frame), next to CRT. With one border
+  // it switches it off and on; with several it opens a menu to pick one (or
+  // Off). The choice is remembered per game on this device, by border key
+  // ("0" = Off; the older "1" means the default border).
   var BKEY = "rommking_bezel_";
   var bbtn = document.createElement("button");
   bbtn.id = "rk-bezel";
@@ -92,24 +94,51 @@
   bbtn.setAttribute("aria-pressed", "false");
   bbtn.innerHTML = '<span aria-hidden="true">🖼️</span><span>Border</span>';
   tools.appendChild(bbtn);
-  var bstate = { on: false, busy: false, ready: false };
+  var menuCss = document.createElement("style");
+  menuCss.textContent =
+    "#rk-bezel-menu{position:fixed;z-index:2147483001;min-width:220px;max-width:min(320px,calc(100vw - 24px));" +
+    "max-height:min(60vh,420px);overflow:auto;padding:6px;border-radius:14px;border:1px solid rgba(255,255,255,.25);" +
+    "background:rgba(14,14,24,.94);backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.5);display:none}" +
+    "#rk-bezel-menu button{display:flex;width:100%;align-items:center;gap:8px;min-height:40px;padding:8px 12px;" +
+    "border:0;border-radius:10px;background:none;color:#fff;font:500 13px/1.25 system-ui,sans-serif;text-align:left;cursor:pointer}" +
+    "#rk-bezel-menu button:hover,#rk-bezel-menu button:focus-visible{background:rgba(255,255,255,.1);outline:none}" +
+    "#rk-bezel-menu button[aria-checked=true]{background:rgba(124,92,255,.55)}" +
+    "#rk-bezel-menu .rk-check{width:16px;flex:none;text-align:center}";
+  document.head.appendChild(menuCss);
+  var menu = document.createElement("div");
+  menu.id = "rk-bezel-menu";
+  menu.setAttribute("role", "menu");
+  document.body.appendChild(menu);
+  var bstate = { on: false, busy: false, ready: false, options: [], current: 0 };
+  function bcurrentLabel() {
+    var o = bstate.options[bstate.current];
+    return o ? o.label : "";
+  }
   function bshow(on) {
     bstate.on = on;
     bbtn.classList.toggle("on", on);
     bbtn.setAttribute("aria-pressed", on ? "true" : "false");
     bbtn.lastChild.textContent = on ? "Border on" : "Border";
+    bbtn.title = on && bcurrentLabel() ? "Border: " + bcurrentLabel() : "Game border";
   }
-  function bwantedOff(game) {
-    try { return localStorage.getItem(BKEY + game) === "0"; } catch (e) { return false; }
+  function bremembered(game) {
+    try { return localStorage.getItem(BKEY + game); } catch (e) { return null; }
   }
-  async function btoggle() {
+  function bremember(key) {
+    try { localStorage.setItem(BKEY + state.game, key); } catch (e) { /* ignore */ }
+  }
+  // index: a border, -1 for Off, undefined to switch off and back on.
+  async function bpick(index) {
     if (bstate.busy || !state.tok) return false;
     bstate.busy = true;
     bbtn.disabled = true;
     try {
-      var r = await fetch("api/session/bezel?" + new URLSearchParams({ token: state.tok }), { method: "POST" });
+      var q = { token: state.tok };
+      if (index !== undefined) q.index = String(index);
+      var r = await fetch("api/session/bezel?" + new URLSearchParams(q), { method: "POST" });
       if (!r.ok) return false;
       var d = await r.json();
+      if (typeof d.current === "number") bstate.current = d.current;
       bshow(!!d.bezel);
       return true;
     } catch (e) {
@@ -119,10 +148,48 @@
       bbtn.disabled = false;
     }
   }
+  function closeMenu() {
+    menu.style.display = "none";
+    bbtn.setAttribute("aria-expanded", "false");
+  }
+  function openMenu() {
+    menu.innerHTML = "";
+    var items = bstate.options.map(function (o, i) { return { label: o.label, index: i, key: o.key }; });
+    items.push({ label: "Off", index: -1, key: "0" });
+    items.forEach(function (it) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("role", "menuitemradio");
+      var checked = it.index === -1 ? !bstate.on : bstate.on && bstate.current === it.index;
+      b.setAttribute("aria-checked", checked ? "true" : "false");
+      b.innerHTML = '<span class="rk-check" aria-hidden="true">' + (checked ? "✓" : "") + "</span><span></span>";
+      b.lastChild.textContent = it.label;
+      b.addEventListener("click", async function () {
+        closeMenu();
+        if (await bpick(it.index)) bremember(it.key);
+      });
+      menu.appendChild(b);
+    });
+    var r = bbtn.getBoundingClientRect();
+    menu.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 240)) + "px";
+    menu.style.top = r.bottom + 6 + "px";
+    menu.style.display = "block";
+    bbtn.setAttribute("aria-expanded", "true");
+    var first = menu.querySelector("button[aria-checked=true]") || menu.querySelector("button");
+    if (first) first.focus();
+  }
+  document.addEventListener("click", function (e) {
+    if (menu.style.display === "block" && !menu.contains(e.target) && e.target !== bbtn && !bbtn.contains(e.target)) closeMenu();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && menu.style.display === "block") { closeMenu(); bbtn.focus(); }
+  });
   bbtn.addEventListener("click", async function () {
-    if (await btoggle()) {
-      try { localStorage.setItem(BKEY + state.game, bstate.on ? "1" : "0"); } catch (e) { /* ignore */ }
+    if (bstate.options.length > 1) {
+      if (menu.style.display === "block") closeMenu(); else openMenu();
+      return;
     }
+    if (await bpick(undefined)) bremember(bstate.on ? (bstate.options[0] ? bstate.options[0].key : "1") : "0");
   });
   async function bprobe() {
     if (bstate.ready || !state.tok) return;
@@ -132,9 +199,21 @@
       var d = await r.json();
       if (!d.available) return;
       bstate.ready = true;
+      bstate.options = Array.isArray(d.options) ? d.options : [];
+      bstate.current = typeof d.current === "number" ? d.current : 0;
       bshow(!!d.on);
+      bbtn.setAttribute("aria-haspopup", bstate.options.length > 1 ? "menu" : "false");
       bbtn.style.display = "inline-flex";
-      if (bwantedOff(state.game)) setTimeout(function () { if (bstate.on) btoggle(); }, 6000);
+      // Give RetroArch a moment to load the game, then restore this game's choice.
+      var want = bremembered(state.game);
+      var idx = -2;
+      if (want === "0") idx = -1;
+      else if (want && want !== "1") {
+        for (var i = 0; i < bstate.options.length; i++) if (bstate.options[i].key === want) idx = i;
+      }
+      if (idx !== -2 && !(idx === -1 && !bstate.on) && idx !== bstate.current) {
+        setTimeout(function () { bpick(idx); }, 6000);
+      }
     } catch (e) { /* not ready */ }
   }
 

@@ -7,7 +7,7 @@ RUN /lsiopy/bin/python3 /tmp/patch_api.py && rm /tmp/patch_api.py \
  && /lsiopy/bin/python3 -c "import webstation_broker.api, webstation_broker.rommking_ra; print('import ok')"
 # rommking: auto-show the touch controller on phones/tablets.
 COPY touch_gamepad.js /usr/share/selkies/web/rommking-touch-gamepad.js
-RUN sed -i 's#</body>#<script src="rommking-touch-gamepad.js?v=rk9nosmall"></script></body>#' /usr/share/selkies/web/index.html \
+RUN sed -i 's#</body>#<script src="rommking-touch-gamepad.js?v=rk10inset"></script></body>#' /usr/share/selkies/web/index.html \
  && grep -q rommking-touch-gamepad /usr/share/selkies/web/index.html
 ENV SELKIES_WEB_BUNDLE=/usr/share/selkies/web
 # rommking: Azahar always boots as a New 3DS.
@@ -24,7 +24,7 @@ COPY patch_crt.py /tmp/patch_crt.py
 RUN /lsiopy/bin/python3 /tmp/patch_crt.py && rm /tmp/patch_crt.py \
  && /lsiopy/bin/python3 -c "import webstation_broker.api as a; assert any(getattr(r,'path','')=='/api/session/crt' for r in a.router.routes); print('crt route ok')"
 COPY rommking-crt.js /usr/share/webstation-broker/www/rommking-crt.js
-RUN sed -i 's#</body>#<script src="rommking-crt.js?v=5"></script></body>#' /usr/share/webstation-broker/www/index.html \
+RUN sed -i 's#</body>#<script src="rommking-crt.js?v=6"></script></body>#' /usr/share/webstation-broker/www/index.html \
  && grep -q rommking-crt /usr/share/webstation-broker/www/index.html
 # rommking: per-player button layouts (RomM sends them; written as the core remap for the session).
 COPY rommking_remap.py /lsiopy/lib/python3.14/site-packages/webstation_broker/rommking_remap.py
@@ -35,7 +35,7 @@ RUN /lsiopy/bin/python3 /tmp/patch_remap.py && rm /tmp/patch_remap.py \
 COPY rommking_bezel.py /lsiopy/lib/python3.14/site-packages/webstation_broker/rommking_bezel.py
 COPY patch_bezel.py /tmp/patch_bezel.py
 RUN /lsiopy/bin/python3 /tmp/patch_bezel.py && rm /tmp/patch_bezel.py \
- && /lsiopy/bin/python3 -c "import webstation_broker.api as a, webstation_broker.rommking_bezel as b; assert 'bezel' in a.ActivateIn.model_fields; assert any(getattr(r,'path','')=='/api/session/bezel' for r in a.router.routes); print('bezel ok')"
+ && /lsiopy/bin/python3 -c "import webstation_broker.api as a, webstation_broker.rommking_bezel as b; assert 'bezel' in a.ActivateIn.model_fields; assert 'bezels' in a.ActivateIn.model_fields; assert any(getattr(r,'path','')=='/api/session/bezel' for r in a.router.routes); print('bezel ok')"
 # rommking: pause/resume for RetroArch (RomM pauses while the achievements panel is open).
 COPY patch_pause.py /tmp/patch_pause.py
 RUN /lsiopy/bin/python3 /tmp/patch_pause.py && rm /tmp/patch_pause.py \

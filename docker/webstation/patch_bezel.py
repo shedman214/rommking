@@ -1,16 +1,27 @@
 """rommking: wire rommking_bezel into the broker (activate body, RetroArch launch, toggle route)."""
+
 base = "/lsiopy/lib/python3.14/site-packages/webstation_broker/"
 p = base + "api.py"
 s = open(p).read()
 a = "    remap: Optional[dict[str, Any]] = None"
 assert s.count(a) == 1, "remap field (patch_remap.py must run first)"
-s = s.replace(a, a + "\n    # rommking: the game's border, a PNG as base64, sent by RomM.\n    bezel: Optional[str] = None")
+s = s.replace(
+    a,
+    a
+    + "\n    # rommking: the game's border, a PNG as base64, sent by RomM.\n    bezel: Optional[str] = None\n    # rommking: every border to choose from, [{key, label, png (base64)}].\n    bezels: Optional[list[dict[str, Any]]] = None",
+)
 b = "        rommking_remap.set_pending(body.remap)"
 assert s.count(b) == 1, "remap set_pending anchor"
-s = s.replace(b, b + "\n        from . import rommking_bezel\n        rommking_bezel.set_pending(body.bezel)")
+s = s.replace(
+    b,
+    b
+    + "\n        from . import rommking_bezel\n        rommking_bezel.set_pending(body.bezel, body.bezels)",
+)
 anchor = '@router.post("/api/session/crt")'
 assert s.count(anchor) == 1, "crt route anchor"
-s = s.replace(anchor, '''@router.get("/api/session/bezel")
+s = s.replace(
+    anchor,
+    '''@router.get("/api/session/bezel")
 async def bezel_state(
     x_broker_secret: Optional[str] = Header(default=None),
     token: Optional[str] = Query(default=None),
@@ -25,30 +36,56 @@ async def bezel_state(
 async def toggle_bezel(
     x_broker_secret: Optional[str] = Header(default=None),
     token: Optional[str] = Query(default=None),
+    index: Optional[int] = Query(default=None),
 ) -> dict[str, Any]:
-    """rommking: show or hide the game's border (RetroArch OVERLAY_NEXT between border and empty)."""
+    """rommking: pick a border by index (-1 for Off), or with no index switch it off and back on.
+
+    The borders are RetroArch overlays 0..n-1 and overlay n is empty, so this
+    steps OVERLAY_NEXT round to the one asked for.
+    """
     _check_controller_or_secret(token, x_broker_secret)
     from . import rommking_bezel
-    if not rommking_bezel.state.get("available"):
+    st = rommking_bezel.state
+    if not st.get("available"):
         raise HTTPException(status_code=400, detail="this game has no border")
+    off = len(st["options"])
+    if index is None:
+        target = off if st["current"] != off else st.get("last", 0)
+    elif index == -1 or index == off:
+        target = off
+    elif 0 <= index < off:
+        target = index
+    else:
+        raise HTTPException(status_code=400, detail="no such border")
+    steps = rommking_bezel.steps_to(target)
     with _session_operation("bezel"):
         emulator = _menu_emulator()
         write = getattr(emulator, "_write_cmd", None)
         if write is None:
             raise HTTPException(status_code=400, detail="borders are only available for RetroArch games")
-        ok = await anyio.to_thread.run_sync(write, "OVERLAY_NEXT")
-    if not ok:
-        raise HTTPException(status_code=502, detail="emulator did not take the border toggle")
-    rommking_bezel.state["on"] = not rommking_bezel.state.get("on")
-    return {"status": "ok", "bezel": rommking_bezel.state["on"]}
+        for step in range(steps):
+            ok = await anyio.to_thread.run_sync(write, "OVERLAY_NEXT")
+            if not ok:
+                # Keep the count right for the presses that did land.
+                rommking_bezel.moved_to((st["current"] + step) % (off + 1))
+                raise HTTPException(status_code=502, detail="emulator did not take the border change")
+            # One command per frame is what RetroArch reads reliably.
+            await anyio.sleep(0.05)
+    rommking_bezel.moved_to(target)
+    return {"status": "ok", "bezel": st["on"], "current": st["current"]}
 
 
-''' + anchor)
+''' + anchor,
+)
 open(p, "w").write(s)
 p = base + "emulators/retroarch.py"
 s = open(p).read()
 c = "        rommking_remap.write_for(core)\n"
 assert s.count(c) == 1, "remap launch hook (patch_remap.py must run first)"
-s = s.replace(c, c + "        from .. import rommking_bezel\n        rommking_bezel.apply(cfg_path)\n")
+s = s.replace(
+    c,
+    c
+    + "        from .. import rommking_bezel\n        rommking_bezel.apply(cfg_path)\n",
+)
 open(p, "w").write(s)
 print("bezel patched")

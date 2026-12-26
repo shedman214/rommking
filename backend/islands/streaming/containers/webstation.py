@@ -454,41 +454,37 @@ def _player_remap(user: User, rom: dict[str, Any]) -> dict[str, str] | None:
     return clean or None
 
 
-def _game_bezel(rom: dict[str, Any]) -> str | None:
-    """rommking: the game's border as base64 PNG (same order as the game page:
-    its own upload, ScreenScraper's, the admin's platform frame, The Bezel
-    Project's platform frame), or None."""
-    import base64
-    import os
+# rommking: the streamed player offers this many borders at most.
+MAX_STREAM_BEZELS = 8
 
-    from config import RESOURCES_BASE_PATH
+
+def _game_bezels(rom: dict[str, Any]) -> list[dict[str, str]]:
+    """rommking: the game's borders as {key, label, png (base64)}, default
+    first, in the same order as the browser player's picker."""
+    import base64
+
     from handler.database import db_rom_handler
+    from handler.media import bezels
 
     rom_id = rom.get("id")
     db_rom = db_rom_handler.get_rom(rom_id) if rom_id else None
     if db_rom is None:
-        return None
-    slug = db_rom.platform_slug
-    candidates = [
-        f"roms/{db_rom.platform_id}/{db_rom.id}/bezel/custom.png",
-        (db_rom.ss_metadata or {}).get("bezel_path") or "",
-        f"platform-bezels/{slug}-custom.png",
-        f"platform-bezels/{slug}.png",
-    ]
-    for rel in candidates:
-        if not rel:
+        return []
+    out: list[dict[str, str]] = []
+    for option in bezels.options_for(db_rom):
+        if len(out) >= MAX_STREAM_BEZELS:
+            break
+        if not bezels.ensure_local(option):
             continue
-        path = os.path.join(RESOURCES_BASE_PATH, rel)
-        try:
-            if os.path.getsize(path) > 12 * 1024 * 1024:
-                continue
-            with open(path, "rb") as fh:
-                data = fh.read()
-        except OSError:
-            continue
-        if data.startswith(b"\x89PNG"):
-            return base64.b64encode(data).decode("ascii")
-    return None
+        if data := bezels.read_png(option):
+            out.append(
+                {
+                    "key": option.key,
+                    "label": option.label,
+                    "png": base64.b64encode(data).decode("ascii"),
+                }
+            )
+    return out
 
 
 def _game_body(
@@ -530,9 +526,11 @@ def _game_body(
         # rommking: this player's button layout for RetroArch (per game, else per platform).
         if fresh and (remap := _player_remap(fresh, rom)):
             body["remap"] = remap
-        # rommking: the game's border, drawn as a RetroArch overlay.
-        if emulator == "retroarch" and (bezel := _game_bezel(rom)):
-            body["bezel"] = bezel
+        # rommking: the game's borders, drawn as RetroArch overlays the player
+        # can switch between. "bezel" alone is for older webstation images.
+        if emulator == "retroarch" and (bezel_list := _game_bezels(rom)):
+            body["bezels"] = bezel_list
+            body["bezel"] = bezel_list[0]["png"]
         # rommking: Pokémon Stadium's Transfer Pak, with the cartridge the player picked.
         if emulator == "retroarch":
             from islands.streaming import transferpak

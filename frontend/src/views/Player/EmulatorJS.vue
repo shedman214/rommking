@@ -73,6 +73,7 @@ import {
   RSwitch,
   RTextField,
 } from "@/lib";
+import { type GameBezel, getBezels } from "@/services/api/alsoOn";
 import firmwareApi from "@/services/api/firmware";
 import romApi from "@/services/api/rom";
 import saveApi, {
@@ -302,11 +303,47 @@ const coverRef = ref<InstanceType<typeof GameCover> | null>(null);
 // them on any touch screen), and those sit in the same side strips as the
 // border art, which drew over them. Touch screens play without the border.
 const touchScreen = navigator.maxTouchPoints > 0;
-const bezelUrl = computed(
+const defaultBezelUrl = computed(
   () =>
     rom.value?.resolved_artwork?.find((a) => a.slot === "bezel")?.url ??
     resolveBezelUrl(rom.value?.ss_metadata?.bezel_path),
 );
+
+// rommking: every border this game can be played with (its own, The Bezel
+// Project's game and console art, the platform frames), so the player can
+// pick one. The choice is kept per game; an unknown key means the default.
+const bezelOptions = ref<GameBezel[]>([]);
+const bezelChoice = useUserLocalStorage(`player:${romId}:bezel-choice`, "", {
+  writeDefaults: false,
+});
+onMounted(async () => {
+  if (touchScreen || !Number.isFinite(romId)) return;
+  try {
+    bezelOptions.value = await getBezels(romId);
+  } catch {
+    bezelOptions.value = [];
+  }
+});
+const chosenBezel = computed(
+  () =>
+    bezelOptions.value.find((b) => b.key === bezelChoice.value) ??
+    bezelOptions.value[0],
+);
+const bezelUrl = computed(
+  () => chosenBezel.value?.url ?? defaultBezelUrl.value,
+);
+const BEZEL_OFF = "off";
+const bezelPick = computed({
+  get: () => (showBezel.value ? (chosenBezel.value?.key ?? "") : BEZEL_OFF),
+  set: (key: string) => {
+    showBezel.value = key !== BEZEL_OFF;
+    if (key !== BEZEL_OFF) bezelChoice.value = key;
+  },
+});
+const bezelItems = computed(() => [
+  ...bezelOptions.value.map((b) => ({ title: b.label, value: b.key })),
+  { title: t("play.bezel-off"), value: BEZEL_OFF },
+]);
 
 // Per-game bezel visibility. Bezels default on, but a bad / misaligned one can
 // obscure the game, so the user can hide it for this game (persisted). Keyed by
@@ -1306,8 +1343,19 @@ const saveSlot = computed(() => chosenSlot(slotChoice.value, customSlot.value));
           <RSwitch v-model="fullscreenOnPlay" :label="t('play.full-screen')" />
           <!-- Only offered when this game actually has a bezel, so the user can
                hide a bad / misaligned one that obscures the game (#3939). -->
+          <!-- rommking: a game with more than one border picks between them. -->
+          <RSelect
+            v-if="bezelOptions.length > 1 && !touchScreen"
+            v-model="bezelPick"
+            variant="outlined"
+            density="comfortable"
+            prepend-inner-icon="mdi-image-frame"
+            hide-details
+            :label="t('play.bezel')"
+            :items="bezelItems"
+          />
           <RSwitch
-            v-if="bezelUrl && !touchScreen"
+            v-else-if="bezelUrl && !touchScreen"
             v-model="showBezel"
             :label="t('play.show-bezel')"
           />
@@ -1722,7 +1770,6 @@ html[data-bp~="md-and-up"]
   user-select: none;
   z-index: 2;
 }
-
 
 /* ── Initial ROM fetch ───────────────────────────────────── */
 .r-ejs__loading {
