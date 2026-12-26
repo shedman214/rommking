@@ -115,7 +115,10 @@ def remember_rom(session: Session, rom_id: int) -> RomMemory | None:
     session.flush()
     log.info(
         f"Remembering {rom.fs_name}: "
-        + ", ".join(f"{len(v)} {k}" for k, v in {**rows, **detached}.items())
+        + ", ".join(
+            [f"{len(v)} {k}" for k, v in rows.items()]
+            + [f"{len(v)} {k}" for k, v in detached.items()]
+        )
     )
     return memory
 
@@ -137,7 +140,7 @@ def _restore_rows(session: Session, memory: RomMemory, rom_id: int) -> int:
         if model is None:
             continue
         for values in saved:
-            row = model(**_load(model, values), rom_id=rom_id)  # type: ignore[call-arg]
+            row = model(**_load(model, values), rom_id=rom_id)
             # A row the new game already has (or whose user or collection is
             # gone) is skipped rather than failing the whole scan.
             try:

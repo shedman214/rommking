@@ -10,6 +10,7 @@ from models.platform import Platform
 from models.rom import Rom, RomFile, RomUserStatus
 from models.rom_memory import RomMemory
 from models.user import User
+from utils.datetime import to_utc
 
 PLAYED = datetime(2026, 11, 2, 20, 30, tzinfo=timezone.utc)
 
@@ -58,12 +59,14 @@ def test_readding_a_deleted_game_brings_back_play_history_saves_and_screenshots(
 
     rom_user = db_rom_handler.get_rom_user(back.id, admin_user.id)
     assert rom_user is not None
-    assert rom_user.last_played == PLAYED
+    assert rom_user.last_played and to_utc(rom_user.last_played) == PLAYED
     assert rom_user.rating == 9
     assert rom_user.status == RomUserStatus.FINISHED
     with sync_session.begin() as session:
-        assert session.get(Save, save.id).rom_id == back.id
-        assert session.get(State, state.id).rom_id == back.id
+        kept_save = session.get(Save, save.id)
+        kept_state = session.get(State, state.id)
+        assert kept_save is not None and kept_save.rom_id == back.id
+        assert kept_state is not None and kept_state.rom_id == back.id
         screenshots = session.scalars(
             select(Screenshot).where(Screenshot.rom_id == back.id)
         ).all()
@@ -82,7 +85,8 @@ def test_an_unhashed_file_comes_back_by_name_and_size(
     db_rom_handler.sync_rom_files(back.id, [_file(back, "test_rom.zip", None, 4096)])
 
     rom_user = db_rom_handler.get_rom_user(back.id, admin_user.id)
-    assert rom_user is not None and rom_user.last_played == PLAYED
+    assert rom_user is not None and rom_user.last_played
+    assert to_utc(rom_user.last_played) == PLAYED
 
 
 def test_a_different_game_does_not_take_the_memory(
