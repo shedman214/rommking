@@ -54,6 +54,7 @@ from config.config_manager import config_manager as cm
 from decorators.database import INJECTED_SESSION, begin_session
 from exceptions.database_exceptions import RomFileOwnerChangedError
 from handler.auth.rom_visibility import UNRESTRICTED, RomVisibilityFilter
+from handler.database.rom_memories import remember_rom, restore_memories
 from handler.database.roms.rom_filters import (
     NO_STATUS,
     ROM_FILTER_SPECS,
@@ -3021,6 +3022,8 @@ class DBRomsHandler(DBBaseHandler):
     ) -> None:
         # Read the siblings first, since deleting the ROM cascades to its group row.
         former_siblings = sibling_groups.group_members(session, [id]) - {id}
+        # rommking: keep what users had, so adding the game back restores it.
+        remember_rom(session, id)
         session.execute(
             delete(Rom)
             .where(Rom.id == id)
@@ -3553,11 +3556,14 @@ class DBRomsHandler(DBBaseHandler):
             )
 
         session.flush()
-        platform_id = session.scalar(select(Rom.platform_id).where(Rom.id == rom_id))
-        if platform_id is not None:
-            link_channels_to_keys(
-                session, rom_id, platform_id, [FileKey.of_file(f) for f in saved]
-            )
+        owner = session.execute(
+            select(Rom.platform_id, Rom.fs_name).where(Rom.id == rom_id)
+        ).first()
+        if owner is not None:
+            keys = [FileKey.of_file(f) for f in saved]
+            link_channels_to_keys(session, rom_id, owner.platform_id, keys)
+            # rommking: a game deleted before and now back gets its user data back.
+            restore_memories(session, rom_id, owner.platform_id, owner.fs_name, keys)
         return SyncedRomFiles(files=saved, orphaned_cover_paths=orphaned_cover_paths)
 
     @begin_session
