@@ -152,6 +152,13 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           a controller) for the exit menu, or use the buttons in the bar at the
           top of the screen.
         </li>
+        <li>
+          Games that play in the browser (on a phone, older consoles like the
+          NES) ask the same thing when you tap <b>Quit</b>:
+          <b>Save and exit</b>, <b>Exit without saving</b> or
+          <b>Keep playing</b>. Games without their own save, like Super Mario
+          Bros., only keep your place if you pick Save and exit.
+        </li>
       </ol>
       <figure>
         <img :src="img('stream-setup')" alt="Stream setup" loading="lazy" />

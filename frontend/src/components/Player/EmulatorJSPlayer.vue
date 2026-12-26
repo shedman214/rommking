@@ -78,6 +78,7 @@ import {
   createQuickLoadButton,
   createSaveQuitButton,
   createExitEmulationButton,
+  askExitChoice,
   labelContextMenuButton,
   createSaveSyncTracker,
   pollSaveFiles,
@@ -1047,11 +1048,37 @@ window.EJS_onGameStart = () => {
   });
 
   const exitEmulation = createExitEmulationButton(t("play.quit"));
-  exitEmulation.addEventListener("click", () => void quitAfterFlush());
+  exitEmulation.addEventListener("click", () => void askBeforeQuit());
 
   const saveAndQuitButton = createSaveQuitButton(t("play.save-and-quit"));
   saveAndQuitButton.addEventListener("click", () => void saveAndQuit());
 };
+
+// rommking: Quit asks first, like the streaming player's exit menu, so a
+// game without in-game saves (Super Mario Bros.) isn't lost by one tap.
+let askingExit = false;
+async function askBeforeQuit() {
+  if (askingExit) return;
+  const emulator = window.EJS_emulator;
+  if (!romRef.value || !emulator) return immediateExit();
+  askingExit = true;
+  const wasPaused = Boolean(emulator.paused);
+  if (!wasPaused) emulator.pause();
+  try {
+    const choice = await askExitChoice({
+      title: t("play.exit-dialog-title"),
+      text: t("play.exit-dialog-text"),
+      stay: t("play.keep-playing"),
+      quit: t("play.exit-without-saving"),
+      save: t("play.stream-save-and-exit"),
+    });
+    if (choice === "save") return await saveAndQuit();
+    if (choice === "quit") return await quitAfterFlush();
+    if (!wasPaused) emulator.play();
+  } finally {
+    askingExit = false;
+  }
+}
 
 async function quitAfterFlush() {
   if (!romRef.value || !window.EJS_emulator) return immediateExit();
@@ -1129,6 +1156,73 @@ onUnmounted(() => {
 
 #game .ejs_game_background {
   background-size: 40%;
+}
+
+/* rommking: the exit choice, drawn inside the player (see askExitChoice). */
+#game .rk-ejs-exit {
+  position: absolute;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: color-mix(in srgb, black 60%, transparent);
+}
+
+#game .rk-ejs-exit__panel {
+  width: min(440px, 100%);
+  padding: 20px;
+  border: 1px solid var(--r-color-border);
+  border-radius: 16px;
+  background: var(--r-color-bg-elevated);
+  color: var(--r-color-fg);
+  font-family: inherit;
+}
+
+#game .rk-ejs-exit__title {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+#game .rk-ejs-exit__text {
+  margin: 0 0 20px;
+  color: var(--r-color-fg-secondary);
+  font-size: 0.95rem;
+}
+
+#game .rk-ejs-exit__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+#game .rk-ejs-exit__button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--r-color-fg);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#game .rk-ejs-exit__button--quit {
+  color: var(--r-color-status-base-danger);
+}
+
+#game .rk-ejs-exit__button--save {
+  background: var(--r-color-brand-primary);
+  color: white;
+}
+
+/* Phones: one full-width button per line, the main action on top. */
+html[data-bp~="xs"] #game .rk-ejs-exit__actions {
+  flex-direction: column-reverse;
 }
 
 /* Hide the exit button */

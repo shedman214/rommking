@@ -739,3 +739,80 @@ export function createBezelButton(label: string): HTMLButtonElement {
 
   return button;
 }
+
+// rommking: the exit choice ("Save and exit" / "Exit without saving" / "Keep
+// playing"), drawn inside the player so it shows in fullscreen too, where a
+// dialog on <body> would be hidden. Mirrors the streaming player's exit menu.
+export type ExitChoice = "save" | "quit" | "stay";
+
+export function askExitChoice(labels: {
+  title: string;
+  text: string;
+  stay: string;
+  quit: string;
+  save: string;
+}): Promise<ExitChoice> {
+  const host =
+    document.querySelector<HTMLElement>("#game .ejs_parent") ??
+    document.querySelector<HTMLElement>("#game");
+  if (!host) return Promise.resolve("quit");
+  host.querySelector(".rk-ejs-exit")?.remove();
+
+  return new Promise((resolve) => {
+    const overlay = document.createElement("div");
+    overlay.className = "rk-ejs-exit";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+
+    const panel = document.createElement("div");
+    panel.className = "rk-ejs-exit__panel";
+    const title = document.createElement("h2");
+    title.className = "rk-ejs-exit__title";
+    title.id = "rk-ejs-exit-title";
+    title.innerText = labels.title;
+    overlay.setAttribute("aria-labelledby", title.id);
+    const text = document.createElement("p");
+    text.className = "rk-ejs-exit__text";
+    text.innerText = labels.text;
+
+    const actions = document.createElement("div");
+    actions.className = "rk-ejs-exit__actions";
+    const done = (choice: ExitChoice) => {
+      document.removeEventListener("keydown", onKey, true);
+      overlay.remove();
+      resolve(choice);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      done("stay");
+    };
+    const button = (label: string, choice: ExitChoice, kind: string) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = `rk-ejs-exit__button rk-ejs-exit__button--${kind}`;
+      b.innerText = label;
+      b.addEventListener("click", (event) => {
+        event.stopPropagation();
+        done(choice);
+      });
+      return b;
+    };
+    const stay = button(labels.stay, "stay", "stay");
+    actions.append(
+      stay,
+      button(labels.quit, "quit", "quit"),
+      button(labels.save, "save", "save"),
+    );
+    panel.append(title, text, actions);
+    overlay.append(panel);
+    // A tap outside the panel keeps playing, like closing a dialog.
+    overlay.addEventListener("click", (event) => {
+      if (event.target === overlay) done("stay");
+    });
+    document.addEventListener("keydown", onKey, true);
+    host.append(overlay);
+    stay.focus();
+  });
+}
