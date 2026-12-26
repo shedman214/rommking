@@ -83,7 +83,7 @@ def get_level_select(request: Request, id: int) -> list[LevelSelectSchema]:
                 select(Platform.id, Platform.custom_name, Platform.name).where(
                     Platform.id.in_({row[3] for row in rows})
                 )
-            )
+            ).all()
         }
 
         this_game = _game_key(rom.name or "", rom.igdb_id)

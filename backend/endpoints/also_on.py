@@ -38,9 +38,7 @@ class AlsoOnSchema(BaseModel):
     platform_name: str
 
 
-@protected_route(
-    router.get, "/{id}/also-on", [Scope.ROMS_READ], responses=errors(404)
-)
+@protected_route(router.get, "/{id}/also-on", [Scope.ROMS_READ], responses=errors(404))
 def get_also_on(request: Request, id: int) -> list[AlsoOnSchema]:
     """One copy of this game per other platform in the library."""
     with sync_session.begin() as session:
@@ -80,7 +78,7 @@ def get_also_on(request: Request, id: int) -> list[AlsoOnSchema]:
 
         seen: dict[int, AlsoOnSchema] = {}
         released = rom.generated_first_release_date
-        for row in session.execute(query):
+        for row in session.execute(query).all():
             rom_id, name, igdb_id, moby_id, date, pid, slug, fs_slug, custom, pname = (
                 row
             )

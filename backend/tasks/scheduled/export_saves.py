@@ -55,7 +55,7 @@ def export_targets() -> dict[Path, Path]:
     root = Path(SAVES_EXPORT_PATH)
     targets: dict[Path, Path] = {}
     with sync_session.begin() as session:
-        for path, file_name, ext, user, fs_slug, stem in session.execute(query):
+        for path, file_name, ext, user, fs_slug, stem in session.execute(query).all():
             extension = f".{ext}" if ext else ""
             dest = root / _safe(user) / _safe(fs_slug) / f"{_safe(stem)}{extension}"
             # Newest first, so the first save seen for a name wins.

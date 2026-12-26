@@ -9,7 +9,7 @@ cover is left alone, so a stray screenshot can't replace real art.
 from io import BytesIO
 from typing import Annotated
 
-from fastapi import File, Request, UploadFile
+from fastapi import File, HTTPException, Request, UploadFile, status
 from pydantic import BaseModel
 
 from decorators.auth import protected_route
@@ -37,10 +37,17 @@ class CoverFromScreenshotSchema(BaseModel):
 async def set_cover_if_missing(
     request: Request,
     id: int,
-    image: Annotated[UploadFile, File(description="The screenshot to use.")],
+    # Optional in the schema so a hidden game answers 404 before the body is checked.
+    image: Annotated[
+        UploadFile | None, File(description="The screenshot to use.")
+    ] = None,
 ) -> CoverFromScreenshotSchema:
     """Use the image as the game's cover, only when it has none."""
     rom = visible_rom_or_404(request, db_rom_handler.get_rom(id), id)
+    if image is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="No screenshot was sent."
+        )
     if rom.path_cover_l or rom.url_cover:
         return CoverFromScreenshotSchema(set=False)
 

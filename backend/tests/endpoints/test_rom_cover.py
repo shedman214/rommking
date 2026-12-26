@@ -55,3 +55,19 @@ def test_a_game_with_a_cover_keeps_it(
     assert response.status_code == status.HTTP_200_OK
     assert response.json() == {"set": False}
     store.assert_not_called()
+
+
+def test_a_request_without_a_screenshot_is_refused(
+    client: TestClient, access_token: str, platform: Platform
+):
+    rom = make_rom(platform, "No Shot", path_cover_l="", url_cover="")
+
+    response = client.post(
+        f"/api/roms/{rom.id}/cover-if-missing",
+        headers={"Authorization": f"Bearer {access_token}"},
+    )
+
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    updated = db_rom_handler.get_rom(rom.id)
+    assert updated is not None
+    assert not updated.path_cover_l
