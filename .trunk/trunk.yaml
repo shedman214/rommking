@@ -78,6 +78,12 @@ lint:
         - frontend/src/components/**/*.vue
         - frontend/src/console/**/*.vue
         - frontend/src/layouts/**/*.vue
+    # Scripts injected into the webstation image run on their own, outside the
+    # frontend build, and ESLint's only config lives in frontend/. Prettier
+    # still formats them.
+    - linters: [eslint]
+      paths:
+        - docker/webstation/**
     # Coherence parses its spec and practice grammar itself; Prettier escapes its
     # globs and identifiers, and practices take no heading.
     - linters: [prettier, markdownlint]
