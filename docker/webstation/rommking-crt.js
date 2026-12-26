@@ -14,15 +14,27 @@
     var t = q.get("token");
     var inv = q.get("invite");
     if (!t && inv) {
-      try { t = sessionStorage.getItem("collab_seat_" + inv); } catch (e) { /* ignore */ }
+      try {
+        t = sessionStorage.getItem("collab_seat_" + inv);
+      } catch (e) {
+        /* ignore */
+      }
     }
     return t;
   }
   function remember(game, on) {
-    try { localStorage.setItem(KEY + game, on ? "1" : "0"); } catch (e) { /* ignore */ }
+    try {
+      localStorage.setItem(KEY + game, on ? "1" : "0");
+    } catch (e) {
+      /* ignore */
+    }
   }
   function wanted(game) {
-    try { return localStorage.getItem(KEY + game) === "1"; } catch (e) { return false; }
+    try {
+      return localStorage.getItem(KEY + game) === "1";
+    } catch (e) {
+      return false;
+    }
   }
 
   var css = document.createElement("style");
@@ -65,7 +77,10 @@
     state.busy = true;
     btn.disabled = true;
     try {
-      var r = await fetch("api/session/crt?" + new URLSearchParams({ token: state.tok }), { method: "POST" });
+      var r = await fetch(
+        "api/session/crt?" + new URLSearchParams({ token: state.tok }),
+        { method: "POST" },
+      );
       if (!r.ok) return false;
       var d = await r.json();
       show(!!d.crt);
@@ -109,7 +124,13 @@
   menu.id = "rk-bezel-menu";
   menu.setAttribute("role", "menu");
   document.body.appendChild(menu);
-  var bstate = { on: false, busy: false, ready: false, options: [], current: 0 };
+  var bstate = {
+    on: false,
+    busy: false,
+    ready: false,
+    options: [],
+    current: 0,
+  };
   function bcurrentLabel() {
     var o = bstate.options[bstate.current];
     return o ? o.label : "";
@@ -119,13 +140,22 @@
     bbtn.classList.toggle("on", on);
     bbtn.setAttribute("aria-pressed", on ? "true" : "false");
     bbtn.lastChild.textContent = on ? "Border on" : "Border";
-    bbtn.title = on && bcurrentLabel() ? "Border: " + bcurrentLabel() : "Game border";
+    bbtn.title =
+      on && bcurrentLabel() ? "Border: " + bcurrentLabel() : "Game border";
   }
   function bremembered(game) {
-    try { return localStorage.getItem(BKEY + game); } catch (e) { return null; }
+    try {
+      return localStorage.getItem(BKEY + game);
+    } catch (e) {
+      return null;
+    }
   }
   function bremember(key) {
-    try { localStorage.setItem(BKEY + state.game, key); } catch (e) { /* ignore */ }
+    try {
+      localStorage.setItem(BKEY + state.game, key);
+    } catch (e) {
+      /* ignore */
+    }
   }
   // index: a border, -1 for Off, undefined to switch off and back on.
   async function bpick(index) {
@@ -135,7 +165,9 @@
     try {
       var q = { token: state.tok };
       if (index !== undefined) q.index = String(index);
-      var r = await fetch("api/session/bezel?" + new URLSearchParams(q), { method: "POST" });
+      var r = await fetch("api/session/bezel?" + new URLSearchParams(q), {
+        method: "POST",
+      });
       if (!r.ok) return false;
       var d = await r.json();
       if (typeof d.current === "number") bstate.current = d.current;
@@ -154,15 +186,21 @@
   }
   function openMenu() {
     menu.innerHTML = "";
-    var items = bstate.options.map(function (o, i) { return { label: o.label, index: i, key: o.key }; });
+    var items = bstate.options.map(function (o, i) {
+      return { label: o.label, index: i, key: o.key };
+    });
     items.push({ label: "Off", index: -1, key: "0" });
     items.forEach(function (it) {
       var b = document.createElement("button");
       b.type = "button";
       b.setAttribute("role", "menuitemradio");
-      var checked = it.index === -1 ? !bstate.on : bstate.on && bstate.current === it.index;
+      var checked =
+        it.index === -1 ? !bstate.on : bstate.on && bstate.current === it.index;
       b.setAttribute("aria-checked", checked ? "true" : "false");
-      b.innerHTML = '<span class="rk-check" aria-hidden="true">' + (checked ? "✓" : "") + "</span><span></span>";
+      b.innerHTML =
+        '<span class="rk-check" aria-hidden="true">' +
+        (checked ? "✓" : "") +
+        "</span><span></span>";
       b.lastChild.textContent = it.label;
       b.addEventListener("click", async function () {
         closeMenu();
@@ -171,30 +209,48 @@
       menu.appendChild(b);
     });
     var r = bbtn.getBoundingClientRect();
-    menu.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 240)) + "px";
+    menu.style.left =
+      Math.max(8, Math.min(r.left, window.innerWidth - 240)) + "px";
     menu.style.top = r.bottom + 6 + "px";
     menu.style.display = "block";
     bbtn.setAttribute("aria-expanded", "true");
-    var first = menu.querySelector("button[aria-checked=true]") || menu.querySelector("button");
+    var first =
+      menu.querySelector("button[aria-checked=true]") ||
+      menu.querySelector("button");
     if (first) first.focus();
   }
   document.addEventListener("click", function (e) {
-    if (menu.style.display === "block" && !menu.contains(e.target) && e.target !== bbtn && !bbtn.contains(e.target)) closeMenu();
+    if (
+      menu.style.display === "block" &&
+      !menu.contains(e.target) &&
+      e.target !== bbtn &&
+      !bbtn.contains(e.target)
+    )
+      closeMenu();
   });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && menu.style.display === "block") { closeMenu(); bbtn.focus(); }
+    if (e.key === "Escape" && menu.style.display === "block") {
+      closeMenu();
+      bbtn.focus();
+    }
   });
   bbtn.addEventListener("click", async function () {
     if (bstate.options.length > 1) {
-      if (menu.style.display === "block") closeMenu(); else openMenu();
+      if (menu.style.display === "block") closeMenu();
+      else openMenu();
       return;
     }
-    if (await bpick(undefined)) bremember(bstate.on ? (bstate.options[0] ? bstate.options[0].key : "1") : "0");
+    if (await bpick(undefined))
+      bremember(
+        bstate.on ? (bstate.options[0] ? bstate.options[0].key : "1") : "0",
+      );
   });
   async function bprobe() {
     if (bstate.ready || !state.tok) return;
     try {
-      var r = await fetch("api/session/bezel?" + new URLSearchParams({ token: state.tok }));
+      var r = await fetch(
+        "api/session/bezel?" + new URLSearchParams({ token: state.tok }),
+      );
       if (!r.ok) return;
       var d = await r.json();
       if (!d.available) return;
@@ -202,19 +258,27 @@
       bstate.options = Array.isArray(d.options) ? d.options : [];
       bstate.current = typeof d.current === "number" ? d.current : 0;
       bshow(!!d.on);
-      bbtn.setAttribute("aria-haspopup", bstate.options.length > 1 ? "menu" : "false");
+      bbtn.setAttribute(
+        "aria-haspopup",
+        bstate.options.length > 1 ? "menu" : "false",
+      );
       bbtn.style.display = "inline-flex";
       // Give RetroArch a moment to load the game, then restore this game's choice.
       var want = bremembered(state.game);
       var idx = -2;
       if (want === "0") idx = -1;
       else if (want && want !== "1") {
-        for (var i = 0; i < bstate.options.length; i++) if (bstate.options[i].key === want) idx = i;
+        for (var i = 0; i < bstate.options.length; i++)
+          if (bstate.options[i].key === want) idx = i;
       }
       if (idx !== -2 && !(idx === -1 && !bstate.on) && idx !== bstate.current) {
-        setTimeout(function () { bpick(idx); }, 6000);
+        setTimeout(function () {
+          bpick(idx);
+        }, 6000);
       }
-    } catch (e) { /* not ready */ }
+    } catch (e) {
+      /* not ready */
+    }
   }
 
   // rommking: trophy button. The achievements panel lives in RomKing (around
@@ -227,7 +291,11 @@
   tbtn.innerHTML = '<span aria-hidden="true">🏆</span>';
   tools.appendChild(tbtn);
   tbtn.addEventListener("click", function () {
-    try { window.parent.postMessage({ type: "rommking:achievements" }, "*"); } catch (e) { /* ignore */ }
+    try {
+      window.parent.postMessage({ type: "rommking:achievements" }, "*");
+    } catch (e) {
+      /* ignore */
+    }
   });
   // Shown on every device (RomKing's own bar hides in fullscreen), but only
   // once RomKing says this game has a RetroAchievements set.
@@ -238,7 +306,10 @@
   }
   function updateTrophy() {
     var embedded = window.parent && window.parent !== window;
-    tbtn.style.display = embedded && trophy.controller && trophy.available ? "inline-flex" : "none";
+    tbtn.style.display =
+      embedded && trophy.controller && trophy.available
+        ? "inline-flex"
+        : "none";
   }
   window.addEventListener("message", function (e) {
     if (e.source !== window.parent) return;
@@ -256,24 +327,35 @@
     state.tok = token();
     if (!state.tok) return;
     try {
-      var r = await fetch("api/session/context?" + new URLSearchParams({ token: state.tok }));
+      var r = await fetch(
+        "api/session/context?" + new URLSearchParams({ token: state.tok }),
+      );
       if (r.ok) {
         var c = await r.json();
         // The trophy works for any emulator (only RetroArch can pause, though).
         if (c.userRole === "controller" && c.phase !== "ended") showTrophy();
-        if (c.userRole === "controller" && c.emulator === "retroarch" && c.phase !== "ended") {
+        if (
+          c.userRole === "controller" &&
+          c.emulator === "retroarch" &&
+          c.phase !== "ended"
+        ) {
           state.game = String(c.gameName || c.sessionId || "game");
           btn.style.display = "inline-flex";
           bprobe();
           if (!state.ready) {
             state.ready = true;
             // Give RetroArch a moment to load the game, then restore this game's choice.
-            if (wanted(state.game)) setTimeout(function () { if (!state.on) toggle(); }, 6000);
+            if (wanted(state.game))
+              setTimeout(function () {
+                if (!state.on) toggle();
+              }, 6000);
           }
           return;
         }
       }
-    } catch (e) { /* not ready yet */ }
+    } catch (e) {
+      /* not ready yet */
+    }
     if (tries < 40) setTimeout(probe, 3000);
   }
   probe();

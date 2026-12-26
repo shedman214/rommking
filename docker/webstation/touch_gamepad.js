@@ -4,28 +4,41 @@
 // enough. Talk to the touch-gamepad library directly and re-show it whenever
 // it is hidden and no real controller is connected.
 (function () {
-  var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+  var coarse =
+    window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
   if (!coarse || !(navigator.maxTouchPoints > 0)) return;
   var HOST = "touch-gamepad-host";
   var OVERLAY = "universal-touch-gamepad-controls-overlay";
-  var started = false, setupSent = false;
+  var started = false,
+    setupSent = false;
   // Smaller, see-through buttons. Only top-level controls are zoomed/faded so
   // buttons nested inside a cluster are not shrunk twice. zoom also scales the
   // left/right/bottom offsets, so every control keeps its corner.
   var css = document.createElement("style");
   css.id = "rommking-touch-style";
   var O = "#" + OVERLAY + " ";
-  var TOP = ".touch-gamepad-control:not(.touch-gamepad-control .touch-gamepad-control)";
+  var TOP =
+    ".touch-gamepad-control:not(.touch-gamepad-control .touch-gamepad-control)";
   css.textContent =
-    O + TOP + "{zoom:var(--rk-size,0.68);opacity:0.4;}" +
-    O + TOP + ":active," + O + ".touch-gamepad-control.pressed{opacity:0.8;}" +
-    O + ".settings-icon-host{opacity:0.5;}";
+    O +
+    TOP +
+    "{zoom:var(--rk-size,0.68);opacity:0.4;}" +
+    O +
+    TOP +
+    ":active," +
+    O +
+    ".touch-gamepad-control.pressed{opacity:0.8;}" +
+    O +
+    ".settings-icon-host{opacity:0.5;}";
   (document.head || document.documentElement).appendChild(css);
   // First visit: start on the compact 16-bit layout (d-pad, ABXY, L/R,
   // Start/Select). The gear icon still switches layouts and is remembered.
   try {
     if (!localStorage.getItem("universalTouchGamepad_currentProfile"))
-      localStorage.setItem("universalTouchGamepad_currentProfile", "sixteenBit");
+      localStorage.setItem(
+        "universalTouchGamepad_currentProfile",
+        "sixteenBit",
+      );
   } catch (e) {}
   // Display mode, chosen per player with the pill next to the gear:
   // "always" keeps the buttons up; "auto" shows them for a few seconds at
@@ -33,12 +46,25 @@
   // them up a little longer). While faded they take no input, so the tap that
   // wakes them never presses a button by accident.
   var MODE_KEY = "rommking_touch_mode";
-  var START_MS = 5000, TAP_MS = 4000;
-  var mode = "always", hideTimer = null, faded = false;
-  try { mode = localStorage.getItem(MODE_KEY) === "auto" ? "auto" : "always"; } catch (e) {}
+  var START_MS = 5000,
+    TAP_MS = 4000;
+  var mode = "always",
+    hideTimer = null,
+    faded = false;
+  try {
+    mode = localStorage.getItem(MODE_KEY) === "auto" ? "auto" : "always";
+  } catch (e) {}
   css.textContent +=
-    O + TOP + "," + O + ".settings-icon-host{transition:opacity .3s;}" +
-    "#" + OVERLAY + ".rk-faded .touch-gamepad-control,#" + OVERLAY + ".rk-faded .settings-icon-host" +
+    O +
+    TOP +
+    "," +
+    O +
+    ".settings-icon-host{transition:opacity .3s;}" +
+    "#" +
+    OVERLAY +
+    ".rk-faded .touch-gamepad-control,#" +
+    OVERLAY +
+    ".rk-faded .settings-icon-host" +
     "{opacity:0 !important;pointer-events:none !important;}" +
     "#rk-touch-bar{position:fixed;top:22px;right:78px;z-index:16;display:flex;gap:6px;transition:opacity .3s;}" +
     "#rk-touch-bar.rk-faded{opacity:0;pointer-events:none;}" +
@@ -52,7 +78,9 @@
     // Never stretch the game picture: after rotating portrait -> landscape ->
     // portrait the canvas kept its landscape box and the game drew stretched.
     "#videoCanvas,#videoStream,#videoWorkerCanvas,#stream{object-fit:contain !important;}";
-  var bar = null, modePill = null, sizePill = null;
+  var bar = null,
+    modePill = null,
+    sizePill = null;
   // Button size, chosen per player: zoom applied to every control, so the
   // layout keeps its proportions and each control stays in its corner.
   var SIZE_KEY = "rommking_touch_size";
@@ -68,11 +96,16 @@
     else if (saved === "small") localStorage.setItem(SIZE_KEY, size);
   } catch (e) {}
   function applySize() {
-    document.documentElement.style.setProperty("--rk-size", String(SIZES[size]));
+    document.documentElement.style.setProperty(
+      "--rk-size",
+      String(SIZES[size]),
+    );
     if (sizePill) sizePill.textContent = SIZE_LABEL[size];
   }
   applySize();
-  function overlayEl() { return document.getElementById(OVERLAY); }
+  function overlayEl() {
+    return document.getElementById(OVERLAY);
+  }
   function setFaded(f) {
     faded = f;
     var o = overlayEl();
@@ -82,9 +115,15 @@
   function wake(ms) {
     if (hideTimer) clearTimeout(hideTimer);
     setFaded(false);
-    if (mode === "auto") hideTimer = setTimeout(function () { setFaded(true); }, ms);
+    if (mode === "auto")
+      hideTimer = setTimeout(function () {
+        setFaded(true);
+      }, ms);
   }
-  function label() { modePill.textContent = mode === "auto" ? "Buttons: auto-hide" : "Buttons: always"; }
+  function label() {
+    modePill.textContent =
+      mode === "auto" ? "Buttons: auto-hide" : "Buttons: always";
+  }
   function makePill() {
     if (bar || !document.body) return;
     bar = document.createElement("div");
@@ -97,7 +136,9 @@
     modePill.addEventListener("click", function (e) {
       e.stopPropagation();
       mode = mode === "auto" ? "always" : "auto";
-      try { localStorage.setItem(MODE_KEY, mode); } catch (err) {}
+      try {
+        localStorage.setItem(MODE_KEY, mode);
+      } catch (err) {}
       label();
       wake(TAP_MS);
     });
@@ -108,7 +149,9 @@
     sizePill.addEventListener("click", function (e) {
       e.stopPropagation();
       size = SIZE_ORDER[(SIZE_ORDER.indexOf(size) + 1) % SIZE_ORDER.length];
-      try { localStorage.setItem(SIZE_KEY, size); } catch (err) {}
+      try {
+        localStorage.setItem(SIZE_KEY, size);
+      } catch (err) {}
       applySize();
       setTimeout(inset, 50);
       wake(TAP_MS);
@@ -124,7 +167,9 @@
   var lastPortrait = window.innerHeight > window.innerWidth;
   function nudgeLayout() {
     [250, 700, 1500].forEach(function (ms) {
-      setTimeout(function () { window.dispatchEvent(new Event("resize")); }, ms);
+      setTimeout(function () {
+        window.dispatchEvent(new Event("resize"));
+      }, ms);
     });
   }
   window.addEventListener("orientationchange", nudgeLayout);
@@ -133,20 +178,32 @@
   }
   window.addEventListener("resize", function () {
     var portrait = window.innerHeight > window.innerWidth;
-    if (portrait !== lastPortrait) { lastPortrait = portrait; nudgeLayout(); }
+    if (portrait !== lastPortrait) {
+      lastPortrait = portrait;
+      nudgeLayout();
+    }
   });
   // Capture phase, before the stream or the buttons see the touch.
-  window.addEventListener("touchstart", function () {
-    if (!started) return;
-    if (mode === "auto") wake(TAP_MS);
-  }, { capture: true, passive: true });
+  window.addEventListener(
+    "touchstart",
+    function () {
+      if (!started) return;
+      if (mode === "auto") wake(TAP_MS);
+    },
+    { capture: true, passive: true },
+  );
   // rommking: sideways, the border art fills the side strips where the d-pad
   // and A/B sit, so both groups move in toward the picture. The buttons are
   // drawn apart from the invisible touch area of their group (cluster), so
   // each button is matched to its cluster by position once, then the cluster
   // and its buttons move together. Taps follow: the library hit-tests every
   // button where it is drawn.
-  var GROUPS = [["dpadCluster", 1], ["faceCluster", -1], ["shoulderL", 1], ["shoulderR", -1]];
+  var GROUPS = [
+    ["dpadCluster", 1],
+    ["faceCluster", -1],
+    ["shoulderL", 1],
+    ["shoulderR", -1],
+  ];
   function insetShift() {
     if (window.innerWidth <= window.innerHeight) return 0;
     return Math.min(80, Math.round(window.innerWidth * 0.07));
@@ -156,17 +213,32 @@
   function assign(o, clusters) {
     var all = o.querySelectorAll(".touch-gamepad-cluster");
     var buttons = o.querySelectorAll(".touch-gamepad-control");
-    var i, k, rects = [];
-    for (i = 0; i < all.length; i++) { all[i].style.transform = ""; all[i]._rkKey = null; }
+    var i,
+      k,
+      rects = [];
+    for (i = 0; i < all.length; i++) {
+      all[i].style.transform = "";
+      all[i]._rkKey = null;
+    }
     for (i = 0; i < buttons.length; i++) buttons[i].style.transform = "";
-    for (i = 0; i < all.length; i++) rects.push([all[i], all[i].getBoundingClientRect()]);
-    clusters.forEach(function (cl) { cl._rkMembers = []; });
+    for (i = 0; i < all.length; i++)
+      rects.push([all[i], all[i].getBoundingClientRect()]);
+    clusters.forEach(function (cl) {
+      cl._rkMembers = [];
+    });
     for (i = 0; i < buttons.length; i++) {
       var br = buttons[i].getBoundingClientRect();
-      var x = br.left + br.width / 2, y = br.top + br.height / 2;
+      var x = br.left + br.width / 2,
+        y = br.top + br.height / 2;
       for (k = 0; k < rects.length; k++) {
         var r = rects[k][1];
-        if (r.width && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
+        if (
+          r.width &&
+          x >= r.left &&
+          x <= r.right &&
+          y >= r.top &&
+          y <= r.bottom
+        ) {
           if (rects[k][0]._rkMembers) rects[k][0]._rkMembers.push(buttons[i]);
           break;
         }
@@ -176,44 +248,74 @@
   function inset() {
     var o = overlayEl();
     if (!o) return;
-    var shift = insetShift(), groups = [], fresh = false;
+    var shift = insetShift(),
+      groups = [],
+      fresh = false;
     GROUPS.forEach(function (g) {
       var cl = o.querySelector("[id^='cluster-" + g[0] + "']");
-      if (cl) { groups.push([cl, g[1]]); if (!cl._rkMembers) fresh = true; }
+      if (cl) {
+        groups.push([cl, g[1]]);
+        if (!cl._rkMembers) fresh = true;
+      }
     });
     if (!groups.length) return;
-    if (fresh) assign(o, groups.map(function (g) { return g[0]; }));
+    if (fresh)
+      assign(
+        o,
+        groups.map(function (g) {
+          return g[0];
+        }),
+      );
     groups.forEach(function (g) {
-      var cl = g[0], dx = shift * g[1], key = dx + ":" + size;
+      var cl = g[0],
+        dx = shift * g[1],
+        key = dx + ":" + size;
       if (cl._rkKey === key) return;
       cl.style.transform = dx ? "translateX(" + dx + "px)" : "";
       cl._rkMembers.forEach(function (b) {
         var z = parseFloat(getComputedStyle(b).zoom) || 1;
-        b.style.transform = dx ? "translateX(" + (dx / z) + "px)" : "";
+        b.style.transform = dx ? "translateX(" + dx / z + "px)" : "";
       });
       cl._rkKey = key;
     });
   }
-  window.addEventListener("resize", function () { setTimeout(inset, 300); });
+  window.addEventListener("resize", function () {
+    setTimeout(inset, 300);
+  });
   function realPad() {
     try {
       var pads = navigator.getGamepads ? navigator.getGamepads() : [];
       for (var i = 0; i < pads.length; i++) {
         var p = pads[i];
-        if (p && p.connected && p.id !== "Universal Touch Gamepad" && p.mapping === "standard") return true;
+        if (
+          p &&
+          p.connected &&
+          p.id !== "Universal Touch Gamepad" &&
+          p.mapping === "standard"
+        )
+          return true;
       }
     } catch (e) {}
     return false;
   }
   function send(type) {
-    window.postMessage({ type: type, payload: { targetDivId: HOST, visible: true } }, window.location.origin);
+    window.postMessage(
+      { type: type, payload: { targetDivId: HOST, visible: true } },
+      window.location.origin,
+    );
   }
   function check() {
     if (!document.getElementById(HOST) || realPad()) return;
     var o = document.getElementById(OVERLAY);
-    if (!setupSent) { send("TOUCH_GAMEPAD_SETUP"); setupSent = true; return; }
-    if (!o || o.style.display === "none" || !o.children.length) send("TOUCH_GAMEPAD_VISIBILITY");
-    if (o && o.classList.contains("rk-faded") !== faded) o.classList.toggle("rk-faded", faded);
+    if (!setupSent) {
+      send("TOUCH_GAMEPAD_SETUP");
+      setupSent = true;
+      return;
+    }
+    if (!o || o.style.display === "none" || !o.children.length)
+      send("TOUCH_GAMEPAD_VISIBILITY");
+    if (o && o.classList.contains("rk-faded") !== faded)
+      o.classList.toggle("rk-faded", faded);
     inset();
   }
   function start() {
@@ -225,7 +327,12 @@
     setInterval(check, 1500);
   }
   window.addEventListener("message", function (e) {
-    if (e.origin === window.location.origin && e.data && e.data.type === "serverSettings") start();
+    if (
+      e.origin === window.location.origin &&
+      e.data &&
+      e.data.type === "serverSettings"
+    )
+      start();
   });
   // Fallback in case the settings message came before we listened.
   setTimeout(start, 6000);

@@ -3,6 +3,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
+import httpx
 import pytest
 
 from handler.media import bezels, page_art
@@ -108,7 +109,7 @@ def test_ensure_local_rejects_a_non_png(
             assert url.endswith("/HEAD/a/Bloody%20Roar%20II%20%28USA%29.png")
             return Response()
 
-    monkeypatch.setattr(bezels.httpx, "Client", Client)
+    monkeypatch.setattr(httpx, "Client", Client)
     option = bezels.BezelOption(
         "bezelproject-game",
         "Game art",
