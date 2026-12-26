@@ -26,7 +26,8 @@ def test_each_upload_adds_a_song_after_the_older_ones(resources: Path):
     assert page_art.theme_title(first) == "title screen remix"
     assert page_art.theme_title("theme.mp3") == ""
     assert "/" not in second and second.endswith("-evil-name.mp3")
-    assert page_art.theme_url(folder).split("?")[0].endswith("/theme.mp3")
+    url = page_art.theme_url(folder)
+    assert url and url.split("?")[0].endswith("/theme.mp3")
 
 
 def test_delete_one_song_or_all(resources: Path):
