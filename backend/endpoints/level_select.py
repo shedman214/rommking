@@ -117,7 +117,7 @@ _ROMAN = {"II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8, "IX"
 
 
 def _sequel_number(name: str) -> int:
-    """1 for the first game, else its sequel number: "Jet Moto III" is 3."""
+    """The game's place by title: 1 for the first, otherwise its number ("Jet Moto III" is 3)."""
     match = _NUMBERED_TITLE.match(name.strip())
     if not match:
         return 1

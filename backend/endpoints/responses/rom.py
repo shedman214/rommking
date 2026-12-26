@@ -783,7 +783,7 @@ class RomArtworkSchema(BaseModel):
                         slot="logo", url=url, file_name="custom.png" if custom else None
                     )
                 )
-        # Theme music: an uploaded theme, else a theme.mp3 (etc.) in the game's folder.
+        # Theme music: an uploaded theme, or otherwise a theme.mp3 (etc.) in the game's folder.
         theme = page_art.theme_url(f"{folder}/theme")
         preludarr = None if theme else page_art.preludarr_theme_url(db_rom.id)
         if not theme and not preludarr:
