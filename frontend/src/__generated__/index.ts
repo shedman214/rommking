@@ -276,6 +276,7 @@ export type { RAUserGameProgression } from './models/RAUserGameProgression';
 export type { RecommendedRomSchema } from './models/RecommendedRomSchema';
 export type { RegionBreakdownItem } from './models/RegionBreakdownItem';
 export type { RelatedGame } from './models/RelatedGame';
+export type { Relation } from './models/Relation';
 export type { ReleaseSessionResponse } from './models/ReleaseSessionResponse';
 export type { ReleaseType } from './models/ReleaseType';
 export type { Role } from './models/Role';

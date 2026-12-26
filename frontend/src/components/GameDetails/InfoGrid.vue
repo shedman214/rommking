@@ -30,6 +30,10 @@ export type InfoGridSection = {
   itemTitle?: (item: string) => string;
   /** rommking: a page each chip links to, for sections that aren't filters. */
   itemLink?: (item: string) => RouteLocationRaw;
+  /** rommking: a short muted note after the title, e.g. "Sequel · 2002". */
+  itemDetail?: (item: string) => string;
+  /** rommking: the item that is the page's own game: shown, not linked. */
+  itemCurrent?: (item: string) => boolean;
 };
 
 const props = defineProps<{ sections: InfoGridSection[] }>();
@@ -62,12 +66,31 @@ const visible = () => props.sections.filter((s) => s.items.length > 0);
           >
             {{ section.itemTitle?.(item) ?? item }}
           </router-link>
+          <span
+            v-else-if="section.itemCurrent?.(item)"
+            class="r-det-infogrid__chip r-det-infogrid__chip--current"
+            aria-current="page"
+          >
+            {{ section.itemTitle?.(item) ?? item }}
+            <span
+              v-if="section.itemDetail?.(item)"
+              class="r-det-infogrid__chip-detail"
+            >
+              {{ section.itemDetail(item) }}
+            </span>
+          </span>
           <router-link
             v-else-if="section.itemLink"
             :to="section.itemLink(item)"
             class="r-det-infogrid__chip r-det-infogrid__chip--link"
           >
             {{ section.itemTitle?.(item) ?? item }}
+            <span
+              v-if="section.itemDetail?.(item)"
+              class="r-det-infogrid__chip-detail"
+            >
+              {{ section.itemDetail(item) }}
+            </span>
           </router-link>
           <span v-else class="r-det-infogrid__chip">
             {{ section.itemTitle?.(item) ?? item }}
@@ -135,5 +158,18 @@ const visible = () => props.sections.filter((s) => s.items.length > 0);
 .r-det-infogrid__chip--link {
   cursor: pointer;
   text-decoration: none;
+}
+/* rommking: Level Select's "where this game sits" chip and its notes. */
+.r-det-infogrid__chip--current {
+  color: var(--r-color-fg);
+  border-color: var(--r-color-brand-primary);
+}
+.r-det-infogrid__chip--current:hover {
+  background: var(--r-color-surface);
+}
+.r-det-infogrid__chip-detail {
+  margin-left: 4px;
+  color: var(--r-color-fg-faint);
+  font-weight: var(--r-font-weight-regular);
 }
 </style>

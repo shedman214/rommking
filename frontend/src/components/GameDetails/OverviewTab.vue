@@ -117,6 +117,14 @@ const gridSections = computed<InfoGridSection[]>(() => {
           ? `${g.name} · ${g.platform_name}`
           : g.name;
       },
+      // How it relates to this game, then the year: "Sequel · 2002".
+      itemDetail: (id) => {
+        const g = byId.get(id);
+        if (!g) return "";
+        const relation = t(`rom.level-select-${g.relation.replace("_", "-")}`);
+        return g.release_year ? `${relation} · ${g.release_year}` : relation;
+      },
+      itemCurrent: (id) => byId.get(id)?.relation === "this_game",
       itemLink: romLink,
     });
   }

@@ -1,4 +1,5 @@
 // rommking: the same game in the library on other platforms.
+import type { Relation } from "@/__generated__";
 import api from "@/services/api";
 
 export type AlsoOn = {
@@ -23,7 +24,10 @@ export type LevelSelectGame = {
   name: string;
   platform_name: string;
   release_year: number | null;
+  relation: LevelSelectRelation;
 };
+
+export type LevelSelectRelation = Relation;
 
 export async function getLevelSelect(
   romId: number,
