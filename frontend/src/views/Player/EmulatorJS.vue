@@ -1350,6 +1350,7 @@ const saveSlot = computed(() => chosenSlot(slotChoice.value, customSlot.value));
             variant="outlined"
             density="comfortable"
             prepend-inner-icon="mdi-image-frame"
+            prefix-label="stacked"
             hide-details
             :label="t('play.bezel')"
             :items="bezelItems"
