@@ -454,7 +454,11 @@ const showList = computed(
 <template>
   <IndexShell :list-mode="showList" :list-label="t('common.collections')">
     <template #header>
-      <PageHeader :title="t('common.collections')" :count="totalCount">
+      <PageHeader
+        :title="t('common.collections')"
+        :count="totalCount"
+        class="r-cidx__header"
+      >
         <button
           v-if="canCreateCollection"
           type="button"
@@ -657,7 +661,14 @@ const showList = computed(
 </template>
 
 <style scoped>
+/* rommking: on a phone the header buttons drop under the title instead of
+   running off the screen. */
+.r-cidx__header {
+  flex-wrap: wrap;
+  row-gap: 12px;
+}
 .r-missing-link {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 6px;
