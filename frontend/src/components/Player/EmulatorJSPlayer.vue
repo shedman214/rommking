@@ -1062,6 +1062,8 @@ async function askBeforeQuit() {
   const emulator = window.EJS_emulator;
   if (!romRef.value || !emulator) return immediateExit();
   askingExit = true;
+  // Close the menu bar first: on phones it covers most of the screen.
+  emulator.menu?.close?.();
   const wasPaused = Boolean(emulator.paused);
   if (!wasPaused) emulator.pause();
   try {
@@ -1167,16 +1169,17 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: color-mix(in srgb, black 60%, transparent);
+  background: color-mix(in srgb, black 70%, transparent);
 }
 
 #game .rk-ejs-exit__panel {
   width: min(440px, 100%);
   padding: 20px;
-  border: 1px solid var(--r-color-border);
+  border: 1px solid
+    var(--r-color-border, color-mix(in srgb, white 14%, transparent));
   border-radius: 16px;
-  background: var(--r-color-bg-elevated);
-  color: var(--r-color-fg);
+  background: var(--r-color-bg-elevated, color-mix(in srgb, black 88%, white));
+  color: var(--r-color-fg, white);
   font-family: inherit;
 }
 
@@ -1188,7 +1191,10 @@ onUnmounted(() => {
 
 #game .rk-ejs-exit__text {
   margin: 0 0 20px;
-  color: var(--r-color-fg-secondary);
+  color: var(
+    --r-color-fg-secondary,
+    color-mix(in srgb, white 72%, transparent)
+  );
   font-size: 0.95rem;
 }
 
@@ -1205,18 +1211,18 @@ onUnmounted(() => {
   border: 0;
   border-radius: 10px;
   background: transparent;
-  color: var(--r-color-fg);
+  color: var(--r-color-fg, white);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 
 #game .rk-ejs-exit__button--quit {
-  color: var(--r-color-status-base-danger);
+  color: var(--r-color-status-base-danger, tomato);
 }
 
 #game .rk-ejs-exit__button--save {
-  background: var(--r-color-brand-primary);
+  background: var(--r-color-brand-primary, mediumslateblue);
   color: white;
 }
 
