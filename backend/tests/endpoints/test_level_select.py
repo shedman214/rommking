@@ -153,3 +153,54 @@ def test_the_other_side_of_an_igdb_link_is_the_original(
         (first.id, "this_game"),
         (hd.id, "remaster"),
     ]
+
+
+def test_numbered_sequels_link_by_title_without_series_data(
+    client: TestClient, access_token: str, platform: Platform
+):
+    first = make_rom(
+        platform,
+        "Jet Moto",
+        igdb_id=50,
+        igdb_metadata={"first_release_date": Y1997},
+    )
+    # Never matched to IGDB, so no series: the title still links it.
+    second = make_rom(platform, "Jet Moto 2: Championship Edition")
+    third = make_rom(platform, "Jet Moto III")
+    # Same words without a sequel number, or a version number, stay out.
+    make_rom(platform, "Jet Moto Racing Pack")
+    make_rom(platform, "Jet Moto 2.0")
+
+    games = level_select(client, access_token, first.id)
+
+    assert [g["rom_id"] for g in games][0] == first.id
+    assert {g["rom_id"]: g["relation"] for g in games} == {
+        first.id: "this_game",
+        second.id: "sequel",
+        third.id: "sequel",
+    }
+
+
+def test_the_closest_series_wins_and_budget_labels_are_ignored(
+    client: TestClient, access_token: str, platform: Platform
+):
+    def sonic(name: str, *collections: str) -> Any:
+        return make_rom(
+            platform, name, igdb_metadata={"collections": list(collections)}
+        )
+
+    adventure = sonic("Sonic Adventure", "Sonic Adventure", "Sonic the Hedgehog")
+    adventure_two = sonic(
+        "Sonic Adventure Two", "Sonic Adventure", "Sonic the Hedgehog"
+    )
+    sonic("Sonic Spinball", "Sonic the Hedgehog")
+    # A budget line groups unrelated games; it is never a series.
+    cheap = sonic("Cheap Racer", "SuperLite 1500")
+    other_cheap = sonic("Cheap Puzzler", "SuperLite 1500")
+
+    from_adventure = level_select(client, access_token, adventure.id)
+    from_cheap = level_select(client, access_token, cheap.id)
+
+    assert {g["rom_id"] for g in from_adventure} == {adventure.id, adventure_two.id}
+    assert other_cheap.id not in {g["rom_id"] for g in from_cheap}
+    assert from_cheap == []

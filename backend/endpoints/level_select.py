@@ -12,6 +12,7 @@ appears once, preferring the copy on the current platform, and other copies
 of this same game are left out (Also on covers those).
 """
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -21,6 +22,7 @@ from typing import Any
 from fastapi import Request
 from pydantic import BaseModel
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from decorators.auth import protected_route
 from handler.auth.constants import Scope
@@ -36,6 +38,7 @@ router = APIRouter(prefix="/roms", tags=["roms"])
 
 # A long-running series can hold dozens of games; enough to browse, not flood.
 MAX_GAMES = 24
+MIN_TITLE_LENGTH = 3
 
 
 class Relation(StrEnum):
@@ -86,6 +89,76 @@ def _game_key(name: str, igdb_id: int | None) -> str:
     return f"igdb:{igdb_id}" if igdb_id is not None else f"name:{name.lower()}"
 
 
+# A sequel number at the end of a title, before any subtitle: "Gran Turismo 2",
+# "Breath of Fire III: ...". Small numbers and II-IX only, so years ("FIFA 99"),
+# versions ("Web Browser 2.0") and letters ("Mega Man X") don't count.
+_NUMBERED_TITLE = re.compile(
+    r"^(?P<base>.+?)\s+(?P<number>[2-9]|1[0-5]|II|III|IV|V|VI|VII|VIII|IX)"
+    r"(?:\s*[:\-].*)?$"
+)
+
+
+def _title_series(name: str) -> tuple[str, bool]:
+    """The title a numbered game continues, and whether it carries a number."""
+    match = _NUMBERED_TITLE.match(name.strip())
+    if match:
+        return match.group("base").strip(), True
+    return name.strip(), False
+
+
+def _title_linked(a: str, b: str) -> bool:
+    """Same title apart from a sequel number: "Jet Moto" and "Jet Moto 2"."""
+    base_a, numbered_a = _title_series(a)
+    base_b, numbered_b = _title_series(b)
+    return base_a.lower() == base_b.lower() and (numbered_a or numbered_b)
+
+
+_ROMAN = {"II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8, "IX": 9}
+
+
+def _sequel_number(name: str) -> int:
+    """1 for the first game, else its sequel number: "Jet Moto III" is 3."""
+    match = _NUMBERED_TITLE.match(name.strip())
+    if not match:
+        return 1
+    number = match.group("number")
+    return _ROMAN.get(number) or int(number)
+
+
+def _like_prefix(text: str) -> str:
+    escaped = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"{escaped}%"
+
+
+# IGDB files budget re-release lines and TV brands as collections too; they
+# group unrelated games, so they never count as a series.
+NOT_A_SERIES = re.compile(
+    r"^(superlite\b|simple\b|nickelodeon$|cartoon network$)", re.IGNORECASE
+)
+
+
+def _series_members(session: Session, series: list[str]) -> list[set[int]]:
+    """Each of these series' library members, smallest series first.
+
+    A game can sit in a broad series and a narrow one (Sonic the Hedgehog and
+    Sonic Adventure); the narrow one is the one a player means by "the next
+    game", so the caller takes the first that has another playable game.
+    """
+    names = [name for name in series if not NOT_A_SERIES.match(name)]
+    if not names:
+        return []
+    by_series: dict[str, set[int]] = {name: set() for name in names}
+    for member_id, collections in session.execute(
+        select(RomFacets.rom_id, RomFacets.collections).where(
+            json_array_contains_any(RomFacets.collections, names)
+        )
+    ).all():
+        for name in collections or []:
+            if name in by_series:
+                by_series[name].add(member_id)
+    return sorted((ids for ids in by_series.values() if ids), key=len)
+
+
 def _linked_ids(metadata: Mapping[str, Any] | None) -> dict[int, str]:
     """IGDB ids in a game's relation lists, each with the list it came from."""
     out: dict[int, str] = {}
@@ -103,6 +176,7 @@ def _relation(
     other_igdb: int | None,
     other_metadata: Mapping[str, Any] | None,
     other_released: int | None,
+    names: tuple[str, str] = ("", ""),
 ) -> Relation:
     if other_igdb is not None and other_igdb in this_links:
         return FORWARD[this_links[other_igdb]]
@@ -112,6 +186,14 @@ def _relation(
             return BACKWARD[field]
     if this_released and other_released and this_released != other_released:
         return Relation.PREQUEL if other_released < this_released else Relation.SEQUEL
+    # No dates to go by: a sequel number in the title still gives the order.
+    this_name, other_name = names
+    if _title_linked(this_name, other_name):
+        this_number, other_number = _sequel_number(this_name), _sequel_number(
+            other_name
+        )
+        if this_number != other_number:
+            return Relation.PREQUEL if other_number < this_number else Relation.SEQUEL
     return Relation.SERIES
 
 
@@ -132,22 +214,20 @@ def get_level_select(request: Request, id: int) -> list[LevelSelectSchema]:
         # The series ids come from the narrow facets table first, then the roms
         # are read by primary key: MariaDB answers a subquery or an OR here by
         # walking the wide roms table, which takes seconds.
-        member_ids: set[int] = set()
-        if series:
-            member_ids.update(
-                session.scalars(
-                    select(RomFacets.rom_id).where(
-                        json_array_contains_any(RomFacets.collections, list(series))
-                    )
-                ).all()
-            )
+        series_sets = _series_members(session, series or [])
+        member_ids = set().union(*series_sets) if series_sets else set()
         member_filters = []
         if member_ids:
             member_filters.append(Rom.id.in_(member_ids))
         if links:
             member_filters.append(Rom.igdb_id.in_(list(links)))
-        if not member_filters:
-            return []
+        # Numbered sequels by title, for games IGDB gave no series (or never
+        # matched): a prefix range on the name index, checked exactly below.
+        title_base, _ = _title_series(rom.name or "")
+        # Original case: LIKE is case-sensitive on PostgreSQL. Very short
+        # titles would match half the library, so they're left out.
+        if len(title_base) >= MIN_TITLE_LENGTH:
+            member_filters.append(Rom.name.like(_like_prefix(title_base), escape="\\"))
 
         rows_by_id: dict[int, Any] = {}
         for member_filter in member_filters:
@@ -165,6 +245,21 @@ def get_level_select(request: Request, id: int) -> list[LevelSelectSchema]:
             )
             for row in session.execute(query).all():
                 rows_by_id[row[0]] = row
+        # The smallest series with another playable game; the rest are dropped.
+        closest = next(
+            (ids for ids in series_sets if (ids - {rom.id}) & rows_by_id.keys()),
+            set(),
+        )
+        member_ids = closest
+        # The title prefix also catches "Gran Turismo Concept"; keep only the
+        # games that are in the series some other way or title-linked.
+        rows_by_id = {
+            rid: row
+            for rid, row in rows_by_id.items()
+            if rid in member_ids
+            or (row[2] is not None and row[2] in links)
+            or _title_linked(rom.name or "", row[1] or "")
+        }
         rows = list(rows_by_id.values())
         platform_ids = {row[3] for row in rows} | {rom.platform_id}
         platform_names = {
@@ -197,11 +292,28 @@ def get_level_select(request: Request, id: int) -> list[LevelSelectSchema]:
             return []
 
         # A long series shows the games nearest this one, with it in its place.
-        position = (
-            sum(1 for c in games if c.released and c.released <= this_released)
-            if this_released
-            else len(games)
-        )
+        if this_released:
+            position = sum(
+                1 for c in games if c.released and c.released <= this_released
+            )
+        else:
+            # No date for this game: it goes after the ones its title or IGDB
+            # places before it (Silent Hill before an undated Silent Hill 2).
+            befores = [
+                i
+                for i, c in enumerate(games)
+                if _relation(
+                    rom.igdb_id,
+                    links,
+                    None,
+                    c.igdb_id,
+                    None,
+                    None,
+                    (rom.name or "", c.name),
+                )
+                in (Relation.PREQUEL, Relation.ORIGINAL, Relation.BASE_GAME)
+            ]
+            position = befores[-1] + 1 if befores else len(games)
         start = max(0, min(position - MAX_GAMES // 2, len(games) - MAX_GAMES))
         shown = games[start : start + MAX_GAMES]
         position -= start
@@ -230,6 +342,7 @@ def get_level_select(request: Request, id: int) -> list[LevelSelectSchema]:
                     c.igdb_id,
                     metadata.get(c.rom_id),
                     c.released,
+                    (rom.name or "", c.name),
                 ),
             )
             for c in shown
@@ -244,11 +357,8 @@ def get_level_select(request: Request, id: int) -> list[LevelSelectSchema]:
     return [*entries[:position], this_entry, *entries[position:]]
 
 
-# IGDB sometimes holds one game twice (a per-platform entry); the same name
-# released this close together is treated as one game.
-SAME_GAME_GAP_MS = 3 * 365 * 24 * 60 * 60 * 1000
-
-
+# Copies of one game on several platforms (or IGDB's per-platform entries)
+# share a name; Level Select shows the game once and Also on lists the rest.
 @dataclass
 class _Candidate:
     rom_id: int
@@ -260,26 +370,16 @@ class _Candidate:
 
 
 def _merge_same_name(games: list[_Candidate]) -> list[_Candidate]:
-    kept: list[_Candidate] = []
+    kept: dict[str, int] = {}
+    out: list[_Candidate] = []
     for game in games:
-        twin = next(
-            (
-                k
-                for k in kept
-                if k.name.lower() == game.name.lower()
-                and (
-                    not k.released
-                    or not game.released
-                    or abs(k.released - game.released) <= SAME_GAME_GAP_MS
-                )
-            ),
-            None,
-        )
-        if twin is None:
-            kept.append(game)
-        elif game.here and not twin.here:
-            kept[kept.index(twin)] = game
-    return kept
+        key = game.name.lower()
+        if key not in kept:
+            kept[key] = len(out)
+            out.append(game)
+        elif game.here and not out[kept[key]].here:
+            out[kept[key]] = game
+    return out
 
 
 def _year(released_ms: int | None) -> int | None:
