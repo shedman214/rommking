@@ -10,6 +10,7 @@
 //
 // A section carrying a `filter` renders its chips as `searchLocation`
 // links, pivoting into the global search scoped to that value.
+import type { RouteLocationRaw } from "vue-router";
 import { RIcon } from "@/lib";
 import type { FilterType } from "@/stores/galleryFilter";
 import { searchLocation } from "@/utils/searchLocation";
@@ -27,6 +28,8 @@ export type InfoGridSection = {
   filter?: FilterType;
   /** Display text for an item that is a slug; the link keeps the raw item. */
   itemTitle?: (item: string) => string;
+  /** rommking: a page each chip links to, for sections that aren't filters. */
+  itemLink?: (item: string) => RouteLocationRaw;
 };
 
 const props = defineProps<{ sections: InfoGridSection[] }>();
@@ -55,6 +58,13 @@ const visible = () => props.sections.filter((s) => s.items.length > 0);
           <router-link
             v-if="section.filter"
             :to="searchLocation(section.filter, item)"
+            class="r-det-infogrid__chip r-det-infogrid__chip--link"
+          >
+            {{ section.itemTitle?.(item) ?? item }}
+          </router-link>
+          <router-link
+            v-else-if="section.itemLink"
+            :to="section.itemLink(item)"
             class="r-det-infogrid__chip r-det-infogrid__chip--link"
           >
             {{ section.itemTitle?.(item) ?? item }}

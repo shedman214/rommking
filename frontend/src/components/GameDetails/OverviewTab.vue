@@ -18,7 +18,7 @@
 // Status enum + flags (now_playing / backlogged / hidden) and personal
 // metrics (rating / difficulty / completion) live in the action ribbon (see
 // GameActionButton for status, and MetricMenuButton).
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type {
   RelatedGame,
@@ -45,6 +45,8 @@ import { usePinnedMedia } from "@/composables/usePinnedMedia";
 import { useUISettings } from "@/composables/useUISettings";
 import { useWebpSupport } from "@/composables/useWebpSupport";
 import { RButton, RIcon, RSegmentedControl } from "@/lib";
+import { ROUTES } from "@/plugins/router";
+import alsoOnApi, { type AlsoOn } from "@/services/api/alsoOn";
 import storeCollections from "@/stores/collections";
 import type { DetailedRom } from "@/stores/roms";
 import { collectionCoverList } from "@/utils/collectionCovers";
@@ -70,6 +72,37 @@ const props = defineProps<{
   ports: RelatedGame[];
   similarRoms: SimilarRomSchema[];
 }>();
+
+// rommking: "Also on" — this game's copies on other platforms, as a
+// grid section next to Genres/Developers. Hidden when there are none.
+const alsoOn = ref<AlsoOn[]>([]);
+watch(
+  () => props.rom.id,
+  async (id) => {
+    alsoOn.value = [];
+    try {
+      const found = await alsoOnApi.getAlsoOn(id);
+      if (props.rom.id === id) alsoOn.value = found;
+    } catch {
+      // Optional extra: the page works without it.
+    }
+  },
+  { immediate: true },
+);
+const gridSections = computed<InfoGridSection[]>(() => {
+  if (!alsoOn.value.length) return props.sections;
+  const byId = new Map(alsoOn.value.map((a) => [String(a.rom_id), a]));
+  return [
+    ...props.sections,
+    {
+      label: t("rom.also-on"),
+      icon: "mdi-gamepad-variant-outline",
+      items: [...byId.keys()],
+      itemTitle: (id) => byId.get(id)?.platform_name ?? id,
+      itemLink: (id) => ({ name: ROUTES.ROM, params: { rom: id } }),
+    },
+  ];
+});
 
 // CSS keeps a bare CR as a space, so CRLF and classic Mac CR both become LF.
 const summaryText = computed(() => props.summary?.replace(/\r\n?/g, "\n"));
@@ -289,7 +322,7 @@ const coverSource = computed(() => {
     </div>
 
     <!-- Info grid -->
-    <InfoGrid :sections="sections" />
+    <InfoGrid :sections="gridSections" />
     <!-- rommking: basics + platform notes. -->
     <HowToPlay
       :platform-slug="rom.platform_slug"
