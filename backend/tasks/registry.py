@@ -17,6 +17,7 @@ from config import (
     ENABLE_SCHEDULED_CLEANUP_UPLOAD_TMP,
     ENABLE_SCHEDULED_CLEANUP_ZIP_CACHE,
     ENABLE_SCHEDULED_CONVERT_IMAGES_TO_WEBP,
+    ENABLE_SCHEDULED_EXPORT_SAVES,
     ENABLE_SCHEDULED_PRUNE_SNAPSHOTS,
     ENABLE_SCHEDULED_RESCAN,
     ENABLE_SCHEDULED_RETROACHIEVEMENTS_PROGRESS_SYNC,
@@ -35,6 +36,7 @@ from config import (
     SCHEDULED_CLEANUP_UPLOAD_TMP_CRON,
     SCHEDULED_CLEANUP_ZIP_CACHE_CRON,
     SCHEDULED_CONVERT_IMAGES_TO_WEBP_CRON,
+    SCHEDULED_EXPORT_SAVES_CRON,
     SCHEDULED_PRUNE_SNAPSHOTS_CRON,
     SCHEDULED_RESCAN_CRON,
     SCHEDULED_RETROACHIEVEMENTS_PROGRESS_SYNC_CRON,
@@ -131,6 +133,16 @@ CLEANUP_ZIP_CACHE_SPEC: Final = TaskSpec(
     task_type=TaskType.CLEANUP,
     enabled=ENABLE_SCHEDULED_CLEANUP_ZIP_CACHE,
     cron_string=SCHEDULED_CLEANUP_ZIP_CACHE_CRON,
+)
+
+EXPORT_SAVES_SPEC: Final = TaskSpec(
+    implementation="tasks.scheduled.export_saves.export_saves_task",
+    title="Readable save export",
+    description="Copies each game's latest save to saves-export, named for emulators",
+    task_type=TaskType.SYNC,
+    enabled=ENABLE_SCHEDULED_EXPORT_SAVES,
+    cron_string=SCHEDULED_EXPORT_SAVES_CRON,
+    manual_run=True,
 )
 
 CLEANUP_CONVERSION_CACHE_SPEC: Final = TaskSpec(
@@ -324,6 +336,7 @@ SCHEDULED_TASKS: Final[dict[str, TaskSpec]] = {
     "build_recommendations": BUILD_RECOMMENDATIONS_SPEC,
     "convert_images_to_webp": CONVERT_IMAGES_TO_WEBP_SPEC,
     "cleanup_zip_cache": CLEANUP_ZIP_CACHE_SPEC,
+    "export_saves": EXPORT_SAVES_SPEC,
     "cleanup_conversion_cache": CLEANUP_CONVERSION_CACHE_SPEC,
     "cleanup_orphaned_resources": CLEANUP_ORPHANED_RESOURCES_SPEC,
     "cleanup_netplay": CLEANUP_NETPLAY_SPEC,

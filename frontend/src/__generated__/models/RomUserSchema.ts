@@ -34,5 +34,13 @@ export type RomUserSchema = {
      * The media keys pinned on the overview, in order. Null means the default selection.
      */
     pinned_media: (Array<string> | null);
+    /**
+     * Whether the user also owns this game physically (cartridge or disc).
+     */
+    owned_physical?: boolean;
+    /**
+     * The region of the user's physical copy, when they gave one.
+     */
+    owned_region?: (string | null);
 };
 

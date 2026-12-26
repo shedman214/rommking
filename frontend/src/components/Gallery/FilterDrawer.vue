@@ -49,7 +49,7 @@ import type { Events } from "@/types/emitter";
 import { romStatusMap, type PlayingStatus } from "@/utils";
 import { METADATA_PROVIDER_FILTER_OPTIONS } from "@/utils/metadataProviders";
 import { releaseTypeLabel } from "@/utils/releaseTypes";
-import { NO_STATUS_FILTER } from "@/utils/romStatus";
+import { NO_STATUS_FILTER, OWNED_PHYSICAL_FILTER } from "@/utils/romStatus";
 
 defineOptions({ inheritAttrs: false });
 
@@ -336,6 +336,7 @@ interface MultiConfig {
 
 const statusTitle = (raw: string): string => {
   if (raw === NO_STATUS_FILTER) return t("rom.status-none");
+  if (raw === OWNED_PHYSICAL_FILTER) return t("rom.status-owned-physical");
   const entry = romStatusMap[raw as PlayingStatus];
   return entry ? t(entry.i18nKey) : raw;
 };

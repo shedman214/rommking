@@ -40,5 +40,13 @@ export type RomUserData = {
      * The media keys to show on the overview, in order. Null restores the default selection.
      */
     pinned_media?: (Array<string> | null);
+    /**
+     * Whether the user also owns this game physically (cartridge or disc).
+     */
+    owned_physical?: (boolean | null);
+    /**
+     * The region of the user's physical copy. Empty clears it.
+     */
+    owned_region?: (string | null);
 };
 

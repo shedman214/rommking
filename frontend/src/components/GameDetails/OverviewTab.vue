@@ -35,6 +35,7 @@ import HowToPlay from "@/components/GameDetails/HowToPlay.vue";
 import type { InfoGridSection } from "@/components/GameDetails/InfoGrid.vue";
 import InfoGrid from "@/components/GameDetails/InfoGrid.vue";
 import MediaShelf from "@/components/GameDetails/MediaShelf.vue";
+import OwnedPhysicalToggle from "@/components/GameDetails/OwnedPhysicalToggle.vue";
 import PlayHistory from "@/components/GameDetails/PlayHistory.vue";
 import PlayerCountBadge from "@/components/GameDetails/PlayerCountBadge.vue";
 import type { RelatedGameSource } from "@/components/GameDetails/RelatedGameCard.vue";
@@ -46,7 +47,11 @@ import { useUISettings } from "@/composables/useUISettings";
 import { useWebpSupport } from "@/composables/useWebpSupport";
 import { RButton, RIcon, RSegmentedControl } from "@/lib";
 import { ROUTES } from "@/plugins/router";
-import alsoOnApi, { type AlsoOn } from "@/services/api/alsoOn";
+import alsoOnApi, {
+  getLevelSelect,
+  type AlsoOn,
+  type LevelSelectGame,
+} from "@/services/api/alsoOn";
 import storeCollections from "@/stores/collections";
 import type { DetailedRom } from "@/stores/roms";
 import { collectionCoverList } from "@/utils/collectionCovers";
@@ -75,33 +80,57 @@ const props = defineProps<{
 
 // rommking: "Also on" — this game's copies on other platforms, as a
 // grid section next to Genres/Developers. Hidden when there are none.
+// "Level Select" — the other games of its series, oldest first.
 const alsoOn = ref<AlsoOn[]>([]);
+const levelSelect = ref<LevelSelectGame[]>([]);
 watch(
   () => props.rom.id,
   async (id) => {
     alsoOn.value = [];
-    try {
-      const found = await alsoOnApi.getAlsoOn(id);
-      if (props.rom.id === id) alsoOn.value = found;
-    } catch {
-      // Optional extra: the page works without it.
-    }
+    levelSelect.value = [];
+    // Optional extras: the page works without either.
+    const [copies, series] = await Promise.allSettled([
+      alsoOnApi.getAlsoOn(id),
+      getLevelSelect(id),
+    ]);
+    if (props.rom.id !== id) return;
+    if (copies.status === "fulfilled") alsoOn.value = copies.value;
+    if (series.status === "fulfilled") levelSelect.value = series.value;
   },
   { immediate: true },
 );
+const romLink = (id: string) => ({ name: ROUTES.ROM, params: { rom: id } });
 const gridSections = computed<InfoGridSection[]>(() => {
-  if (!alsoOn.value.length) return props.sections;
-  const byId = new Map(alsoOn.value.map((a) => [String(a.rom_id), a]));
-  return [
-    ...props.sections,
-    {
+  const extra: InfoGridSection[] = [];
+  if (levelSelect.value.length) {
+    const byId = new Map(levelSelect.value.map((g) => [String(g.rom_id), g]));
+    const here = props.rom.platform_display_name;
+    extra.push({
+      label: t("rom.level-select"),
+      icon: "mdi-format-list-numbered",
+      items: [...byId.keys()],
+      // The platform only when it isn't this game's, so most chips stay short.
+      itemTitle: (id) => {
+        const g = byId.get(id);
+        if (!g) return id;
+        return g.platform_name && g.platform_name !== here
+          ? `${g.name} · ${g.platform_name}`
+          : g.name;
+      },
+      itemLink: romLink,
+    });
+  }
+  if (alsoOn.value.length) {
+    const byId = new Map(alsoOn.value.map((a) => [String(a.rom_id), a]));
+    extra.push({
       label: t("rom.also-on"),
       icon: "mdi-gamepad-variant-outline",
       items: [...byId.keys()],
       itemTitle: (id) => byId.get(id)?.platform_name ?? id,
-      itemLink: (id) => ({ name: ROUTES.ROM, params: { rom: id } }),
-    },
-  ];
+      itemLink: romLink,
+    });
+  }
+  return [...props.sections, ...extra];
 });
 
 // CSS keeps a bare CR as a space, so CRLF and classic Mac CR both become LF.
@@ -266,7 +295,8 @@ const coverSource = computed(() => {
         version ||
         lastPlayed ||
         hasQuickFacts ||
-        userCollectionTiles.length
+        userCollectionTiles.length ||
+        rom.rom_user
       "
       class="overview-tab__facts"
     >
@@ -296,6 +326,14 @@ const coverSource = computed(() => {
         <div class="overview-tab__label">{{ t("rom.age-rating") }}</div>
         <div class="overview-tab__field">
           <AgeRatingBadges :rom="rom" />
+        </div>
+      </div>
+
+      <!-- rommking: per-user "I own this on cartridge/disc" + region. -->
+      <div v-if="rom.rom_user" class="overview-tab__row">
+        <div class="overview-tab__label">{{ t("rom.owned") }}</div>
+        <div class="overview-tab__field">
+          <OwnedPhysicalToggle :rom="rom" />
         </div>
       </div>
 

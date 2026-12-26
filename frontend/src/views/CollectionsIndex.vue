@@ -23,6 +23,7 @@ import CollectionListHeader from "@/components/Collections/CollectionListHeader.
 import CollectionListRow from "@/components/Collections/CollectionListRow.vue";
 import CollectionTile from "@/components/Collections/CollectionTile.vue";
 import type { CollectionListSortKey } from "@/components/Collections/collectionListColumns";
+import NewCollectionDialog from "@/components/Dialogs/NewCollectionDialog.vue";
 import GalleryToolbar, {
   type SegmentFilter,
 } from "@/components/Gallery/GalleryToolbar.vue";
@@ -38,12 +39,20 @@ import { useUISettings } from "@/composables/useUISettings";
 import { useWebpSupport } from "@/composables/useWebpSupport";
 import { REmptyState, RLetterHeading, RSkeletonBlock, RIcon } from "@/lib";
 import { ROUTES } from "@/plugins/router";
+import storeAuth from "@/stores/auth";
 import storeCollections, {
   type Collection,
   type SmartCollection,
   type VirtualCollection,
 } from "@/stores/collections";
 import { collectionCoverList } from "@/utils/collectionCovers";
+
+// rommking: a "New collection" button, so making one doesn't need a game.
+const auth = storeAuth();
+const canCreateCollection = computed(() =>
+  auth.scopes.includes("collections.write"),
+);
+const showNewCollection = ref(false);
 
 type AnyCollection = Collection | VirtualCollection | SmartCollection;
 type Kind = "regular" | "virtual" | "smart";
@@ -446,7 +455,19 @@ const showList = computed(
   <IndexShell :list-mode="showList" :list-label="t('common.collections')">
     <template #header>
       <PageHeader :title="t('common.collections')" :count="totalCount">
-        <RouterLink :to="{ name: ROUTES.MISSING_FROM_LIBRARY }" class="r-missing-link">
+        <button
+          v-if="canCreateCollection"
+          type="button"
+          class="r-missing-link"
+          @click="showNewCollection = true"
+        >
+          <RIcon icon="mdi-plus" size="16" />
+          {{ t("collection.new-collection") }}
+        </button>
+        <RouterLink
+          :to="{ name: ROUTES.MISSING_FROM_LIBRARY }"
+          class="r-missing-link"
+        >
           <RIcon icon="mdi-format-list-checks" size="16" />
           {{ t("checklist.title") }}
         </RouterLink>
@@ -632,6 +653,7 @@ const showList = computed(
       </template>
     </div>
   </IndexShell>
+  <NewCollectionDialog v-if="canCreateCollection" v-model="showNewCollection" />
 </template>
 
 <style scoped>
@@ -644,6 +666,12 @@ const showList = computed(
   border: 1px solid var(--r-color-border-strong);
   color: inherit;
   text-decoration: none;
+  font-size: 13px;
+}
+button.r-missing-link {
+  background: none;
+  cursor: pointer;
+  font: inherit;
   font-size: 13px;
 }
 .r-missing-link:hover {

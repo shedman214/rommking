@@ -356,6 +356,9 @@ IDENTITY_KEY_SOURCE_COLUMNS: Final = frozenset({"platform_id", *IDENTITY_ID_FIEL
 # `rom_identity_keys` holds every provider's id in one column.
 IDENTITY_PROVIDER_ID_LENGTH: Final = 100
 
+# rommking: room for a region name like "USA" or "Europe, Australia".
+OWNED_REGION_MAX_LENGTH: Final = 50
+
 # The database file at the root of every RPG Maker 2000/2003 game folder.
 EASYRPG_GAME_DATABASE: Final = "rpg_rt.ldb"
 
@@ -1887,6 +1890,11 @@ class RomUser(BaseModel):
     # NULL means the default selection; an empty list pins nothing.
     pinned_media: Mapped[list[str] | None] = mapped_column(
         CustomJSON(none_as_null=True), default=None, nullable=True
+    )
+    # rommking: the user also owns this game on cartridge/disc, and which region.
+    owned_physical: Mapped[bool] = mapped_column(default=False)
+    owned_region: Mapped[str | None] = mapped_column(
+        String(length=OWNED_REGION_MAX_LENGTH), default=None, nullable=True
     )
 
     rom_id: Mapped[int] = mapped_column(ForeignKey("roms.id", ondelete="CASCADE"))

@@ -18,6 +18,7 @@ from handler.auth.dependencies import get_rom_visibility_filter, visible_rom_or_
 from handler.database.base_handler import sync_session
 from models.platform import Platform
 from models.rom import Rom
+from utils.rommking_responses import errors
 from utils.router import APIRouter
 
 router = APIRouter(prefix="/roms", tags=["roms"])
@@ -37,7 +38,9 @@ class AlsoOnSchema(BaseModel):
     platform_name: str
 
 
-@protected_route(router.get, "/{id}/also-on", [Scope.ROMS_READ])
+@protected_route(
+    router.get, "/{id}/also-on", [Scope.ROMS_READ], responses=errors(404)
+)
 def get_also_on(request: Request, id: int) -> list[AlsoOnSchema]:
     """One copy of this game per other platform in the library."""
     with sync_session.begin() as session:

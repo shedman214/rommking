@@ -16,3 +16,20 @@ async function getAlsoOn(romId: number): Promise<AlsoOn[]> {
 }
 
 export default { getAlsoOn };
+
+// rommking: the other games of this game's series ("Level Select").
+export type LevelSelectGame = {
+  rom_id: number;
+  name: string;
+  platform_name: string;
+  release_year: number | null;
+};
+
+export async function getLevelSelect(
+  romId: number,
+): Promise<LevelSelectGame[]> {
+  const { data } = await api.get<LevelSelectGame[]>(
+    `/roms/${romId}/level-select`,
+  );
+  return data;
+}

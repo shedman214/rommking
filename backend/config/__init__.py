@@ -405,6 +405,16 @@ SCHEDULED_CLEANUP_ZIP_CACHE_CRON: Final[str] = _get_env(
     "SCHEDULED_CLEANUP_ZIP_CACHE_CRON",
     "0 4 * * *",  # At 4:00 AM every day
 )
+# rommking: a read-only copy of each game's latest save, named the way
+# emulators expect, for syncing to a device.
+ENABLE_SCHEDULED_EXPORT_SAVES: Final[bool] = safe_str_to_bool(
+    _get_env("ENABLE_SCHEDULED_EXPORT_SAVES", "true")
+)
+SCHEDULED_EXPORT_SAVES_CRON: Final[str] = _get_env(
+    "SCHEDULED_EXPORT_SAVES_CRON",
+    "*/15 * * * *",  # Every 15 minutes
+)
+SAVES_EXPORT_PATH: Final[str] = f"{ASSETS_BASE_PATH}/saves-export"
 ENABLE_SCHEDULED_CLEANUP_SYNC_SESSIONS: Final[bool] = safe_str_to_bool(
     _get_env("ENABLE_SCHEDULED_CLEANUP_SYNC_SESSIONS", "true")
 )

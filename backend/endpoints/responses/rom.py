@@ -253,6 +253,8 @@ def rom_user_schema_factory() -> RomUserSchema:
         completion=0,
         status=None,
         pinned_media=None,
+        owned_physical=False,
+        owned_region=None,
     )
 
 
@@ -279,6 +281,10 @@ class RomUserSchema(BaseModel):
     status: RomUserStatus | None
     pinned_media: list[str] | None
     """The media keys pinned on the overview, in order. Null means the default selection."""
+    owned_physical: bool = False
+    """Whether the user also owns this game physically (cartridge or disc)."""
+    owned_region: str | None = None
+    """The region of the user's physical copy, when they gave one."""
 
     @classmethod
     def for_user(cls, user_id: int, db_rom: Rom) -> RomUserSchema:
@@ -760,9 +766,7 @@ class RomArtworkSchema(BaseModel):
     # Logo and backdrops stored beside the rom's other resources (uploaded
     # or fetched from SteamGridDB), used when no provider supplies the slot.
     @classmethod
-    def _downloaded_art(
-        cls, db_rom: Rom, taken: set[str]
-    ) -> list[RomArtworkSchema]:
+    def _downloaded_art(cls, db_rom: Rom, taken: set[str]) -> list[RomArtworkSchema]:
         from handler.media import page_art
 
         folder = page_art.rom_folder(db_rom.platform_id, db_rom.id)
@@ -772,7 +776,9 @@ class RomArtworkSchema(BaseModel):
             url = custom or page_art.first_url(f"{folder}/logo/logo.png")
             if url:
                 found.append(
-                    cls(slot="logo", url=url, file_name="custom.png" if custom else None)
+                    cls(
+                        slot="logo", url=url, file_name="custom.png" if custom else None
+                    )
                 )
         # Theme music: an uploaded theme, else a theme.mp3 (etc.) in the game's folder.
         theme = page_art.theme_url(f"{folder}/theme")
@@ -814,7 +820,9 @@ class RomArtworkSchema(BaseModel):
         if "fanart" not in taken:
             found += [
                 cls(slot="fanart", url=url, file_name=name)
-                for url, name in page_art.backdrop_entries(f"{folder}/fanart", "fanart.jpg")
+                for url, name in page_art.backdrop_entries(
+                    f"{folder}/fanart", "fanart.jpg"
+                )
             ]
         return found
 

@@ -235,32 +235,49 @@ const lastPlayed = computed(() => {
 const showMergedCompanies = computed(
   () => publishers.value.length === 0 && developers.value.length === 0,
 );
+// Every section carries an icon: the grid reads as one set only when all
+// headings match (rommking rule for anything added here).
 const overviewSections = computed<InfoGridSection[]>(() => [
-  { label: t("rom.genres"), items: genres.value, filter: "genres" },
+  {
+    label: t("rom.genres"),
+    icon: "mdi-shape-outline",
+    items: genres.value,
+    filter: "genres",
+  },
   {
     label: t("rom.release-types"),
+    icon: "mdi-tag-outline",
     items: releaseTypes.value,
     filter: "releaseTypes",
     itemTitle: (item) => releaseTypeLabel(item, t),
   },
   {
     label: t("rom.developers"),
+    icon: "mdi-code-braces",
     items: developers.value,
     filter: "developers",
   },
   {
     label: t("rom.publishers"),
+    icon: "mdi-domain",
     items: publishers.value,
     filter: "publishers",
   },
   {
     label: t("rom.companies"),
+    icon: "mdi-office-building-outline",
     items: showMergedCompanies.value ? companies.value : [],
     filter: "companies",
   },
-  { label: t("rom.franchises"), items: franchises.value, filter: "franchises" },
+  {
+    label: t("rom.franchises"),
+    icon: "mdi-bookshelf",
+    items: franchises.value,
+    filter: "franchises",
+  },
   {
     label: t("rom.collections"),
+    icon: "mdi-bookmark-multiple-outline",
     items: collections.value,
     filter: "collections",
   },

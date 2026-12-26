@@ -46,6 +46,7 @@ from endpoints.firmware import router as firmware_router
 from endpoints.game_requests import router as game_requests_router
 from endpoints.heartbeat import router as heartbeat_router
 from endpoints.lan_hint import router as lan_hint_router
+from endpoints.level_select import router as level_select_router
 from endpoints.library_health import router as library_health_router
 from endpoints.logs import router as logs_router
 from endpoints.memory_cards import router as memory_cards_router
@@ -57,6 +58,7 @@ from endpoints.platform import router as platform_router
 from endpoints.play_sessions import router as play_sessions_router
 from endpoints.ra_players import router as ra_players_router
 from endpoints.recommendations import router as recommendations_router
+from endpoints.rom_cover import router as rom_cover_router
 from endpoints.roms import router as rom_router
 from endpoints.saves import router as saves_router
 from endpoints.screenshots import router as screenshots_router
@@ -255,6 +257,8 @@ app.include_router(firmware_router, prefix="/api")
 app.include_router(collections_router, prefix="/api")
 app.include_router(page_art_router, prefix="/api")
 app.include_router(also_on_router, prefix="/api")
+app.include_router(rom_cover_router, prefix="/api")
+app.include_router(level_select_router, prefix="/api")
 app.include_router(lan_hint_router, prefix="/api")
 app.include_router(ra_players_router, prefix="/api")
 app.include_router(share_saves_router, prefix="/api")

@@ -84,6 +84,7 @@ import {
   toArrayBuffer,
 } from "@/views/Player/emulatorJSRuntime";
 import { adaptPpssppSaves, ppssppSavesOf } from "@/views/Player/ppssppSaves";
+import { sendMenuScreenshotsToGallery } from "@/views/Player/screenshotToGallery";
 
 const authStore = storeAuth();
 const romsStore = storeRoms();
@@ -949,6 +950,24 @@ window.EJS_onGameStart = () => {
     emulator.displayMessage = (text: string, duration?: number) =>
       displayMessage(text, { duration: duration ?? 3000 });
   }
+
+  // rommking: the menu's Take Screenshot also goes to the game's gallery.
+  let coverFilled = false;
+  sendMenuScreenshotsToGallery(
+    emulator,
+    () => ({
+      id: romRef.value.id,
+      name: romRef.value.name,
+      hasCover:
+        coverFilled ||
+        !!(romRef.value.path_cover_large || romRef.value.url_cover),
+    }),
+    authStore.scopes.includes("roms.write"),
+    (key) => {
+      if (key === "cover") coverFilled = true;
+      displayMessage(t(`play.screenshot-${key}`), { duration: 3000 });
+    },
+  );
 
   if (props.state) holdBackUntilStateApplied();
   // While the game runs every key goes to it, "/" included. Set here so every

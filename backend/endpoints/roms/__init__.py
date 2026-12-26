@@ -168,6 +168,7 @@ from models.rom import (
     ARCADEDB_ID_MAX_LENGTH,
     HAS_FILE_ON_DISK_FILTERS,
     METADATA_SOURCE_COLUMNS,
+    OWNED_REGION_MAX_LENGTH,
     PINNED_MEDIA_KEY_MAX_LENGTH,
     PINNED_MEDIA_KEY_PATTERN,
     PINNED_MEDIA_MAX_ITEMS,
@@ -467,6 +468,10 @@ class RomUserData(BaseModel):
         list[PinnedMediaKey] | None, AfterValidator(dedupe_in_order)
     ] = Field(default=None, max_length=PINNED_MEDIA_MAX_ITEMS)
     """The media keys to show on the overview, in order. Null restores the default selection."""
+    owned_physical: bool | None = None
+    """Whether the user also owns this game physically (cartridge or disc)."""
+    owned_region: str | None = Field(default=None, max_length=OWNED_REGION_MAX_LENGTH)
+    """The region of the user's physical copy. Empty clears it."""
 
 
 # A default keeps the body optional, since an edit may send only query flags.
