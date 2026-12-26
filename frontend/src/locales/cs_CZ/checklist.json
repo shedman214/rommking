@@ -19,6 +19,7 @@
   "games-hint": "Formát: Název | Platforma | IGDB ID. Platforma a IGDB ID jsou volitelné. Párování používá IGDB ID, pokud je uvedeno, jinak název (ignoruje velikost písmen, diakritiku, interpunkci, „The“ a římské číslice). Řádky začínající na # jsou ignorovány.",
   "games-ph": "Metroid Prime | GameCube\nThe Legend of Zelda: The Wind Waker | GameCube | 1035\nPokémon XD: Gale of Darkness",
   "import-csv": "Importovat soubor CSV",
+  "import-csv-done": "Added {n} game | Added {n} games",
   "import-csv-empty": "V tomto souboru nebyly nalezeny žádné hry",
   "import-csv-hint": "Sloupce: název, platforma, IGDB id (řádek se záhlavím je volitelný). Fungují i exporty z tabulkových editorů.",
   "missing": "Chybí",

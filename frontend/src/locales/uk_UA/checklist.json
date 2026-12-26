@@ -19,6 +19,7 @@
   "games-hint": "Формат: Назва | Платформа | ID IGDB. Платформа і ID IGDB необов'язкові. Для збігу використовується ID IGDB, якщо він вказаний, інакше назва (регістр, наголоси, розділові знаки, «The» та римські цифри ігноруються). Рядки, що починаються з #, ігноруються.",
   "games-ph": "Metroid Prime | GameCube\nThe Legend of Zelda: The Wind Waker | GameCube | 1035\nPokémon XD: Gale of Darkness",
   "import-csv": "Імпортувати файл CSV",
+  "import-csv-done": "Added {n} game | Added {n} games",
   "import-csv-empty": "У цьому файлі ігор не знайдено",
   "import-csv-hint": "Стовпці: title, platform, IGDB id (рядок заголовків необов'язковий). Підходять і експорти з електронних таблиць.",
   "missing": "Відсутні",

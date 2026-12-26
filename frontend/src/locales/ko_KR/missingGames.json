@@ -1,6 +1,7 @@
 {
   "all-platforms": "모든 플랫폼",
   "checklists": "체크리스트",
+  "count": "{n} game | {n} games",
   "load-more": "더 보기 (남은 {n}개)",
   "manage": "라이브러리 관리에서 관리",
   "nav": "누락된 파일",

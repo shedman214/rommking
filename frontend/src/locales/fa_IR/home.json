@@ -24,6 +24,10 @@
   "widget-library-favorites": "علاقه‌مندی‌ها",
   "widget-library-screenshots": "تصاویر بازی",
   "widget-library-stats": "آمار کتابخانه",
+  "widget-month": "This month",
+  "widget-month-days": "{count} day played | {count} days played",
+  "widget-month-empty": "Nothing played yet this month",
+  "widget-month-open": "Open your Wrapped",
   "widget-playing-now": "در حال بازی",
   "widget-playing-now-more": "+{count} مورد دیگر",
   "widget-playing-now-open": "مشاهده بازیکنان فعال",
@@ -33,5 +37,16 @@
   "widget-random-pick-reroll": "انتخاب دوباره",
   "widget-recent-achievements": "دستاوردهای اخیر",
   "widget-recent-achievements-next": "دستاورد بعدی",
-  "widget-recent-achievements-prev": "دستاورد قبلی"
+  "widget-recent-achievements-prev": "دستاورد قبلی",
+  "widget-request": "Request a game",
+  "widget-request-button": "Request",
+  "widget-request-text": "Can't find a game? Ask for it and it's added on the next scan.",
+  "widget-scan": "Library scan",
+  "widget-scan-added": "{count} added",
+  "widget-scan-health": "Library health",
+  "widget-scan-idle": "No scan running",
+  "widget-scan-open": "Open the scan",
+  "widget-scan-platforms": "Scanning: {done} of {total} platforms",
+  "widget-scan-scanned": "{count} checked",
+  "widget-scan-start": "Scan the library"
 }

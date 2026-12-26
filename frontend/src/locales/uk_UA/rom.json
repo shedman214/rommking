@@ -370,7 +370,7 @@
   "play-option-browser-title": "Грати у браузері",
   "play-option-native": "Емулятор",
   "play-option-native-title": "Відкрити в емуляторі настільної програми",
-  "play-option-stream": "Стрímінг",
+  "play-option-stream": "Стрімінг",
   "play-option-stream-busy": "Стрімінг · зайнято",
   "play-option-stream-busy-title": "Зараз усі слоти стрімінгу зайняті. Спробуйте через кілька хвилин.",
   "play-option-stream-free": "Стрімінг · вільно {free}/{total}",

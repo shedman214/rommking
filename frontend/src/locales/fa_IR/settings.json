@@ -651,11 +651,17 @@
   "widget-library-stats-desc": "نمای کلی تعداد موارد کتابخانه: بازی‌ها، پلتفرم‌ها، علاقه‌مندی‌ها و موارد دیگر.",
   "widget-library-stats-extended": "گسترده (ذخیره‌های بازی، وضعیت‌ها، تصاویر، دیسک)",
   "widget-library-stats-mode": "سطح جزئیات آمار کتابخانه",
+  "widget-month": "This month",
+  "widget-month-desc": "Your playtime so far this month, days played and your most-played game, linking to Wrapped.",
   "widget-playing-now": "در حال بازی",
   "widget-playing-now-desc": "نمایش بازی‌ای که اکنون شخصی در حال اجرای آن است، همراه با پیوند نشست‌های فعال. وقتی کسی بازی نمی‌کند، ویجت پنهان است.",
   "widget-random-pick": "انتخاب تصادفی",
   "widget-random-pick-desc": "پیشنهاد ROM تصادفی از کتابخانه، همراه با دکمه انتخاب دوباره.",
   "widget-recent-achievements": "دستاوردهای اخیر",
   "widget-recent-achievements-desc": "نمایش جدیدترین دستاوردهای بازشده RetroAchievements در بازی‌های کتابخانه، همراه با پیکان‌های مرور.",
-  "widget-reorder-drag": "برای تغییر ترتیب بکشید"
+  "widget-reorder-drag": "برای تغییر ترتیب بکشید",
+  "widget-request": "Request a game",
+  "widget-request-desc": "A shortcut to request a missing game. Only shown when game requests are switched on.",
+  "widget-scan": "Library scan",
+  "widget-scan-desc": "For admins: live progress of a running scan, or shortcuts to scan and Library health."
 }

@@ -24,6 +24,10 @@
   "widget-library-favorites": "Favoritos",
   "widget-library-screenshots": "Capturas de tela",
   "widget-library-stats": "Estatísticas da biblioteca",
+  "widget-month": "This month",
+  "widget-month-days": "{count} day played | {count} days played",
+  "widget-month-empty": "Nothing played yet this month",
+  "widget-month-open": "Open your Wrapped",
   "widget-playing-now": "Jogando agora",
   "widget-playing-now-more": "+{count} mais",
   "widget-playing-now-open": "Ver quem está jogando",
@@ -33,5 +37,16 @@
   "widget-random-pick-reroll": "Sortear de novo",
   "widget-recent-achievements": "Conquistas recentes",
   "widget-recent-achievements-next": "Próxima conquista",
-  "widget-recent-achievements-prev": "Conquista anterior"
+  "widget-recent-achievements-prev": "Conquista anterior",
+  "widget-request": "Request a game",
+  "widget-request-button": "Request",
+  "widget-request-text": "Can't find a game? Ask for it and it's added on the next scan.",
+  "widget-scan": "Library scan",
+  "widget-scan-added": "{count} added",
+  "widget-scan-health": "Library health",
+  "widget-scan-idle": "No scan running",
+  "widget-scan-open": "Open the scan",
+  "widget-scan-platforms": "Scanning: {done} of {total} platforms",
+  "widget-scan-scanned": "{count} checked",
+  "widget-scan-start": "Scan the library"
 }

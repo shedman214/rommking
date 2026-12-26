@@ -24,6 +24,10 @@
   "widget-library-favorites": "Favorite",
   "widget-library-screenshots": "Capturi de ecran",
   "widget-library-stats": "Statistici bibliotecă",
+  "widget-month": "This month",
+  "widget-month-days": "{count} day played | {count} days played",
+  "widget-month-empty": "Nothing played yet this month",
+  "widget-month-open": "Open your Wrapped",
   "widget-playing-now": "Se joacă acum",
   "widget-playing-now-more": "+{count} în plus",
   "widget-playing-now-open": "Vezi cine joacă",
@@ -33,5 +37,16 @@
   "widget-random-pick-reroll": "Reîncearcă",
   "widget-recent-achievements": "Realizări recente",
   "widget-recent-achievements-next": "Realizarea următoare",
-  "widget-recent-achievements-prev": "Realizarea anterioară"
+  "widget-recent-achievements-prev": "Realizarea anterioară",
+  "widget-request": "Request a game",
+  "widget-request-button": "Request",
+  "widget-request-text": "Can't find a game? Ask for it and it's added on the next scan.",
+  "widget-scan": "Library scan",
+  "widget-scan-added": "{count} added",
+  "widget-scan-health": "Library health",
+  "widget-scan-idle": "No scan running",
+  "widget-scan-open": "Open the scan",
+  "widget-scan-platforms": "Scanning: {done} of {total} platforms",
+  "widget-scan-scanned": "{count} checked",
+  "widget-scan-start": "Scan the library"
 }

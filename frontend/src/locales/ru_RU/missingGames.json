@@ -1,6 +1,7 @@
 {
   "all-platforms": "Все платформы",
   "checklists": "Списки проверки",
+  "count": "{n} game | {n} games",
   "load-more": "Показать ещё ({n} осталось)",
   "manage": "Управление в библиотеке",
   "nav": "Отсутствующие файлы",
@@ -9,6 +10,8 @@
   "platform": "Платформа",
   "request": "Запросить",
   "request-all": "Запросить {n} из показанных | Запросить все {n} из показанных",
+  "request-all-body": "Send a request for this game? | Send requests for these {n} games? They're looked for again and come back after the next library scan.",
+  "request-all-confirm": "Request {n} game | Request {n} games",
   "request-all-title": "Запросить отсутствующие игры",
   "request-failed": "Не удалось отправить запрос: {error}",
   "requested": "Запрошено",

@@ -1,6 +1,7 @@
 {
   "all-platforms": "Všechny platformy",
   "checklists": "Kontrolní seznamy",
+  "count": "{n} game | {n} games",
   "load-more": "Zobrazit více (zbývá {n})",
   "manage": "Spravovat ve správě knihovny",
   "nav": "Chybějící soubory",
@@ -10,6 +11,7 @@
   "request": "Vyžádat",
   "request-all": "Vyžádat {n} zobrazenou | Vyžádat všech {n} zobrazených",
   "request-all-body": "Odeslat žádost pro tuto hru? | Odeslat žádosti pro těchto {n} her? Budou znovu vyhledány a po dalším skenování knihovny se vrátí.",
+  "request-all-confirm": "Request {n} game | Request {n} games",
   "request-all-title": "Vyžádat chybějící hry",
   "request-failed": "Žádost se nepodařilo odeslat: {error}",
   "requested": "Vyžádáno",

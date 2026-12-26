@@ -7,16 +7,22 @@
 import type { Component } from "vue";
 import AnniversaryWidget from "./AnniversaryWidget.vue";
 import LibraryStatsWidget from "./LibraryStatsWidget.vue";
+import MonthWidget from "./MonthWidget.vue";
 import PlayingNowWidget from "./PlayingNowWidget.vue";
 import RandomPickWidget from "./RandomPickWidget.vue";
 import RecentAchievementsWidget from "./RecentAchievementsWidget.vue";
+import RequestWidget from "./RequestWidget.vue";
+import ScanWidget from "./ScanWidget.vue";
 
 export type WidgetId =
   | "randomPick"
   | "anniversaries"
   | "recentAchievements"
   | "playingNow"
-  | "libraryStats";
+  | "libraryStats"
+  | "month"
+  | "scan"
+  | "request";
 
 export interface WidgetDef {
   id: WidgetId;
@@ -28,7 +34,10 @@ export interface WidgetDef {
     | "widgetAnniversaries"
     | "widgetRecentAchievements"
     | "widgetPlayingNow"
-    | "widgetLibraryStats";
+    | "widgetLibraryStats"
+    | "widgetMonth"
+    | "widgetScan"
+    | "widgetRequest";
   /** i18n key for the user-facing label (settings reorder list). */
   labelKey: string;
   /** Optional MDI icon used in the reorder list. */
@@ -70,6 +79,28 @@ export const WIDGETS: readonly WidgetDef[] = [
     enabledKey: "widgetLibraryStats",
     labelKey: "settings.widget-library-stats",
     icon: "mdi-chart-box-outline",
+  },
+  // rommking: fill the rest of the row on wide screens.
+  {
+    id: "month",
+    component: MonthWidget,
+    enabledKey: "widgetMonth",
+    labelKey: "settings.widget-month",
+    icon: "mdi-calendar-month-outline",
+  },
+  {
+    id: "scan",
+    component: ScanWidget,
+    enabledKey: "widgetScan",
+    labelKey: "settings.widget-scan",
+    icon: "mdi-radar",
+  },
+  {
+    id: "request",
+    component: RequestWidget,
+    enabledKey: "widgetRequest",
+    labelKey: "settings.widget-request",
+    icon: "mdi-magnify-plus-outline",
   },
 ];
 

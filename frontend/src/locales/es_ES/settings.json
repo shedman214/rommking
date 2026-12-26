@@ -651,11 +651,17 @@
   "widget-library-stats-desc": "Resumen de recuentos de tu biblioteca: juegos, plataformas, favoritos y más.",
   "widget-library-stats-extended": "Ampliado (partidas guardadas, estados, capturas, disco)",
   "widget-library-stats-mode": "Detalle de estadísticas de la biblioteca",
+  "widget-month": "This month",
+  "widget-month-desc": "Your playtime so far this month, days played and your most-played game, linking to Wrapped.",
   "widget-playing-now": "Jugando ahora",
   "widget-playing-now-desc": "Muestra un juego que alguien está jugando ahora, con enlace a Sesiones activas. Oculto mientras nadie juega.",
   "widget-random-pick": "Selección aleatoria",
   "widget-random-pick-desc": "Sugiere una ROM aleatoria de tu biblioteca, con un botón para volver a sortear.",
   "widget-recent-achievements": "Logros recientes",
   "widget-recent-achievements-desc": "Muestra tus logros de RetroAchievements más recientes en juegos de la biblioteca, con flechas para recorrerlos.",
-  "widget-reorder-drag": "Arrastra para reordenar"
+  "widget-reorder-drag": "Arrastra para reordenar",
+  "widget-request": "Request a game",
+  "widget-request-desc": "A shortcut to request a missing game. Only shown when game requests are switched on.",
+  "widget-scan": "Library scan",
+  "widget-scan-desc": "For admins: live progress of a running scan, or shortcuts to scan and Library health."
 }

@@ -68,6 +68,9 @@ const {
   widgetAnniversaries,
   widgetRecentAchievements,
   widgetPlayingNow,
+  widgetMonth,
+  widgetScan,
+  widgetRequest,
   libraryStatsMode,
   widgetOrder,
   // Gallery
@@ -384,6 +387,24 @@ function onVirtualCollectionTypeChange(value: unknown) {
             v-model="widgetPlayingNow"
             :title="t('settings.widget-playing-now')"
             :description="t('settings.widget-playing-now-desc')"
+            :disabled="!showHomeWidgets"
+          />
+          <SettingsToggleRow
+            v-model="widgetMonth"
+            :title="t('settings.widget-month')"
+            :description="t('settings.widget-month-desc')"
+            :disabled="!showHomeWidgets"
+          />
+          <SettingsToggleRow
+            v-model="widgetScan"
+            :title="t('settings.widget-scan')"
+            :description="t('settings.widget-scan-desc')"
+            :disabled="!showHomeWidgets"
+          />
+          <SettingsToggleRow
+            v-model="widgetRequest"
+            :title="t('settings.widget-request')"
+            :description="t('settings.widget-request-desc')"
             :disabled="!showHomeWidgets"
           />
           <SettingsToggleRow

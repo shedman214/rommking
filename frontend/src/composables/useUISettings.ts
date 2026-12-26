@@ -56,6 +56,9 @@ export const UI_SETTINGS_KEYS = {
     default: true,
   },
   widgetPlayingNow: { key: "settings.widgetPlayingNow", default: true },
+  widgetMonth: { key: "settings.widgetMonth", default: true },
+  widgetScan: { key: "settings.widgetScan", default: true },
+  widgetRequest: { key: "settings.widgetRequest", default: true },
   libraryStatsMode: {
     key: "settings.libraryStatsMode",
     default: "compact",
