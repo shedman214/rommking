@@ -4216,9 +4216,9 @@ class DBRomsHandler(DBBaseHandler):
         }
         for name, column_texts in zip(_FILTER_JSON_COLUMNS, texts, strict=True):
             items: set[str] = set()
-            for text in column_texts:
-                if text:
-                    items.update(facet_names(json.loads(text)))
+            for raw in column_texts:
+                if raw:
+                    items.update(facet_names(json.loads(raw)))
             filters[name] = sorted(items)
         return typing_cast(RomFiltersDict, filters)
 

@@ -5,7 +5,7 @@ from tests.factories import make_platform, make_rom
 from models.platform import Platform
 
 
-def series(name: str) -> dict:
+def series(name: str) -> dict[str, list[str]]:
     return {"collections": [name]}
 
 
