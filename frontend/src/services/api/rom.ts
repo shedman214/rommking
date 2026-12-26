@@ -477,6 +477,9 @@ async function getRoms({ signal, ...params }: GetRomsParams) {
 
 export const RECENT_ROMS_LIMIT = 15;
 export const RECENT_PLAYED_ROMS_LIMIT = 15;
+// rommking: enough recently played games to fill both Continue playing and
+// the older "Back to the save point" row from one request.
+export const RECENT_PLAYED_FETCH_LIMIT = 60;
 
 async function getRecentRoms() {
   return api.get<GetRomsResponse>("/roms", {
@@ -496,7 +499,7 @@ async function getRecentPlayedRoms() {
     params: {
       order_by: "last_played",
       order_dir: "desc",
-      limit: RECENT_PLAYED_ROMS_LIMIT,
+      limit: RECENT_PLAYED_FETCH_LIMIT,
       with_char_index: false,
       with_rom_id_index: false,
       with_total: false,

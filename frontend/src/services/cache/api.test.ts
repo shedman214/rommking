@@ -1,7 +1,7 @@
 import type { AxiosRequestConfig, AxiosResponse } from "axios";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  RECENT_PLAYED_ROMS_LIMIT,
+  RECENT_PLAYED_FETCH_LIMIT,
   RECENT_ROMS_LIMIT,
 } from "@/services/api/rom";
 import cacheService from "@/services/cache";
@@ -54,7 +54,7 @@ describe("home row requests", () => {
     await cachedApiService.getRecentPlayedRoms(noop);
 
     expect(requestParams()).toMatchObject({
-      limit: RECENT_PLAYED_ROMS_LIMIT,
+      limit: RECENT_PLAYED_FETCH_LIMIT,
       with_total: false,
     });
   });

@@ -55,6 +55,8 @@ const {
   // Home
   showRecentRoms,
   showContinuePlaying,
+  continuePlayingDays,
+  showSavePoint,
   showRecommendations,
   showPlatforms,
   showCollections,
@@ -233,6 +235,16 @@ function onBoxartStyleChange(value: unknown) {
 
 const showAdvancedBoxart = ref(false);
 
+// rommking: days a game stays in Continue playing before it moves to
+// "Back to the save point".
+const continueDaysItems = computed(() =>
+  ["7", "14", "30", "60", "90"].map((days) => ({
+    id: days,
+    label: `${days}d`,
+    title: t("settings.continue-playing-days-option", { days }),
+    ariaLabel: t("settings.continue-playing-days-option", { days }),
+  })),
+);
 const libraryStatsModeItems = computed(() => [
   {
     id: "compact",
@@ -326,6 +338,23 @@ function onVirtualCollectionTypeChange(value: unknown) {
             v-model="showContinuePlaying"
             :title="t('settings.show-continue-playing')"
             :description="t('settings.show-continue-playing-desc')"
+          >
+            <template #append>
+              <!-- rommking: how long a game stays in Continue playing. -->
+              <RSegmentedControl
+                v-model="continuePlayingDays"
+                :items="continueDaysItems"
+                variant="segmented"
+                size="x-small"
+                :disabled="!showContinuePlaying"
+                :aria-label="t('settings.continue-playing-days')"
+              />
+            </template>
+          </SettingsToggleRow>
+          <SettingsToggleRow
+            v-model="showSavePoint"
+            :title="t('settings.show-save-point')"
+            :description="t('settings.show-save-point-desc')"
           />
           <SettingsToggleRow
             v-model="showRecommendations"

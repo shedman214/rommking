@@ -21,7 +21,8 @@ const RECENT_ROMS_PARAMS = {
 const RECENT_PLAYED_ROMS_PARAMS = {
   order_by: "last_played",
   order_dir: "desc",
-  limit: 15,
+  // Matches RECENT_PLAYED_FETCH_LIMIT: Continue playing + Back to the save point.
+  limit: 60,
   with_char_index: false,
   with_rom_id_index: false,
   with_total: false,

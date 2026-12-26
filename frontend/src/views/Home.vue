@@ -51,6 +51,8 @@ const {
   showHomeWidgets,
   showRecentRoms,
   showContinuePlaying,
+  continuePlayingDays,
+  showSavePoint,
   showRecommendations,
   showPlatforms,
   showCollections,
@@ -145,8 +147,35 @@ watch(
 // rommking: favourites first in Continue playing (stable otherwise), a
 // "played … ago" line under each, and a "new this week" count on Recently
 // added.
+const DAY_MS = 24 * 60 * 60 * 1000;
+// Played within the user's cutoff (30 days unless they changed it).
+function playedRecently(rom: { rom_user?: { last_played?: string | null } }) {
+  const at = rom.rom_user?.last_played;
+  if (!at) return false;
+  const days = Number(continuePlayingDays.value) || 30;
+  return Date.now() - new Date(at).getTime() < days * DAY_MS;
+}
+// rommking: older games you started and haven't finished, like Plex's
+// Rediscover, so they aren't forgotten once they leave Continue playing.
+const DONE_STATUSES = new Set([
+  "finished",
+  "completed_100",
+  "retired",
+  "never_playing",
+]);
+const SAVE_POINT_LIMIT = 20;
+const savePointRoms = computed(() =>
+  continuePlayingRoms.value
+    .filter(
+      (rom) =>
+        rom.rom_user?.last_played &&
+        !playedRecently(rom) &&
+        !DONE_STATUSES.has(rom.rom_user?.status ?? ""),
+    )
+    .slice(0, SAVE_POINT_LIMIT),
+);
 const continueSorted = computed(() => {
-  const list = [...continuePlayingRoms.value];
+  const list = continuePlayingRoms.value.filter(playedRecently);
   return list.sort(
     (a, b) =>
       Number(collectionsStore.isFavorite(b)) -
@@ -495,16 +524,15 @@ function collectionCovers(c: {
         <!-- Continue playing -->
         <CardRow
           v-if="
-            showContinuePlaying &&
-            (continuePlayingRoms.length || fetchingContinue)
+            showContinuePlaying && (continueSorted.length || fetchingContinue)
           "
           :title="t('home.continue-playing')"
-          :count="knownCount(fetchingContinue, continuePlayingRoms)"
+          :count="knownCount(fetchingContinue, continueSorted)"
         >
           <template #icon>
             <RIcon icon="mdi-play" size="20" />
           </template>
-          <template v-if="fetchingContinue && !continuePlayingRoms.length">
+          <template v-if="fetchingContinue && !continueSorted.length">
             <GameCardSkeleton
               v-for="n in RECENT_PLAYED_ROMS_LIMIT"
               :key="`cs-${n}`"
@@ -536,6 +564,35 @@ function collectionCovers(c: {
               </span>
             </div>
           </template>
+        </CardRow>
+
+        <!-- rommking: Back to the save point (older, unfinished games) -->
+        <CardRow
+          v-if="showSavePoint && savePointRoms.length"
+          :title="t('home.save-point')"
+          :count="savePointRoms.length"
+        >
+          <template #icon>
+            <RIcon icon="mdi-content-save-move-outline" size="20" />
+          </template>
+          <div
+            v-for="(rom, i) in savePointRoms"
+            :key="`save-${rom.id}`"
+            class="r-home__rec"
+          >
+            <GameCard
+              class="r-card-fade"
+              :style="{ '--card-fade-i': i }"
+              :rom="rom"
+              :webp="supportsWebp"
+              :cover-src="rom.screenshot_path"
+              cover-pip
+              offer-resume
+            />
+            <span v-if="playedAgo(rom)" class="r-home__played">
+              {{ playedAgo(rom) }}
+            </span>
+          </div>
         </CardRow>
 
         <!-- Recommended for you -->

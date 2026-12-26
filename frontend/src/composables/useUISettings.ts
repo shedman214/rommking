@@ -17,6 +17,10 @@ export const UI_SETTINGS_KEYS = {
   showStats: { key: "settings.showStats", default: true },
   showRecentRoms: { key: "settings.showRecentRoms", default: true },
   showContinuePlaying: { key: "settings.showContinuePlaying", default: true },
+  // rommking: games stay in Continue playing this many days after they were
+  // last played, then move to the "Back to the save point" row.
+  continuePlayingDays: { key: "settings.continuePlayingDays", default: "30" },
+  showSavePoint: { key: "settings.showSavePoint", default: true },
   showRecommendations: {
     key: "settings.showRecommendations",
     default: true,
