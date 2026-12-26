@@ -52,6 +52,7 @@ const SECTIONS: Section[] = [
   { id: "achievements", emoji: "🏆", title: "RetroAchievements" },
   { id: "manuals", emoji: "📖", title: "Manuals & walkthroughs" },
   { id: "look", emoji: "🖼️", title: "Borders & CRT look" },
+  { id: "music", emoji: "🎵", title: "Theme music" },
   { id: "phone", emoji: "📱", title: "Phones & tablets" },
   { id: "help", emoji: "🛟", title: "Something not working?" },
 ];
@@ -350,9 +351,66 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <p>
         Many games are framed by a <b>border</b> (like the edges of the original
         console), and you can switch on an old-TV <b>CRT</b> look with
-        scanlines. Both buttons sit at the top left while you play, and your
-        choice is remembered per game.
+        scanlines.
       </p>
+      <p>Lots of games have more than one border to choose from:</p>
+      <ul class="r-guide__list">
+        <li>
+          <b>Game art</b> and <b>console art</b> made for that game (the console
+          style shows the box and disc), plus the platform's own frames in
+          several styles and colours.
+        </li>
+        <li>
+          <b>Before you play:</b> on the game's page, under <b>Border</b>, tap
+          the one you like (or <b>No border</b>). The play screen has the same
+          choice in its settings.
+        </li>
+        <li>
+          <b>While you play in the browser:</b> press the <b>Border</b> button
+          in the game's menu bar to step through them; the name shows at the
+          top.
+        </li>
+        <li>
+          <b>While you stream:</b> the <b>Border</b> button at the top left
+          opens the list; the CRT button sits next to it.
+        </li>
+        <li>
+          Your pick is saved per game on your account, so it follows you to
+          other devices and to streams.
+        </li>
+        <li>
+          On phones and tablets the browser player plays without a border, so it
+          never covers the on-screen buttons.
+        </li>
+      </ul>
+    </section>
+
+    <section id="music" class="r-guide__section">
+      <h2><span aria-hidden="true">🎵</span> Theme music</h2>
+      <ul class="r-guide__list">
+        <li>
+          Like Plex, a game's page plays its <b>theme song once</b> when you
+          open it. Switching to another tab and back won't start it again; leave
+          the game's page and come back to hear it again.
+        </li>
+        <li>
+          The <b>🎵 button</b> mutes it; the <b>list button</b> next to it picks
+          another song: the game's theme songs first, then its soundtrack.
+        </li>
+        <li>
+          A game can have <b>several theme songs</b>: add them under
+          <b>Edit logo and backgrounds</b> on the game's page (up to 10).
+        </li>
+        <li>
+          With more than one song, pick <b>Random theme song</b> in the list to
+          hear a different one each visit. Picking a song there sticks for that
+          game only.
+        </li>
+        <li>
+          Turn theme music off, change its volume, or make every game play a
+          <b>random song</b> by default in <b>Settings › User interface</b>.
+        </li>
+      </ul>
     </section>
 
     <section id="phone" class="r-guide__section">

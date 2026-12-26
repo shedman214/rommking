@@ -6,6 +6,8 @@
   "back-to-gallery": "Ritorna alla galleria",
   "back-to-game-details": "Ritorna ai dettagli del gioco",
   "bezel": "Cornice",
+  "bezel-note": "Usata giocando nel browser o in streaming. Durante il gioco, il pulsante Cornice la cambia.",
+  "bezel-note-touch": "Usata nei giochi in streaming. Su telefoni e tablet il player del browser non mostra la cornice.",
   "bezel-off": "Nessuna cornice",
   "boot-from-save": "Avvia dal salvataggio",
   "boot-from-state": "Avvia dallo stato",

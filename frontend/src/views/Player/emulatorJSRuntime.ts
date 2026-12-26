@@ -708,3 +708,34 @@ export function createSaveQuitButton(label: string): HTMLButtonElement {
 
   return button;
 }
+
+// rommking: in-game "Border" button. Each press moves to the next border of
+// the game (then no border), so it works the same in fullscreen.
+export function createBezelButton(label: string): HTMLButtonElement {
+  const button = document.createElement("button");
+  button.type = "button";
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("role", "presentation");
+  svg.setAttribute("focusable", "false");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  // mdi-image-frame
+  svg.innerHTML =
+    '<path d="M10,16L13.5,11.5L16,14.5L17.5,12.5L20,16H10M21,3H8A2,2 0 0,0 6,5V17A2,2 0 0,0 8,19H21A2,2 0 0,0 23,17V5A2,2 0 0,0 21,3M21,17H8V5H21V17M4,7H2V21A2,2 0 0,0 4,23H18V21H4V7Z"></path>';
+  const text = document.createElement("span");
+  text.classList.add("ejs_menu_text");
+  text.innerText = label;
+  button.classList.add("ejs_menu_button", "rk-ejs-bezel-button");
+  button.setAttribute("aria-label", label);
+  button.appendChild(svg);
+  button.appendChild(text);
+
+  const ejsMenuBar = document.querySelector("#game .ejs_menu_bar");
+  // Before the right-aligned group (Quit, Save and quit), when it is there.
+  const rightGroup = ejsMenuBar
+    ?.querySelector(".ejs_menu_text_right")
+    ?.closest("button");
+  if (ejsMenuBar && rightGroup) ejsMenuBar.insertBefore(button, rightGroup);
+  else ejsMenuBar?.appendChild(button);
+
+  return button;
+}

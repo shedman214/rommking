@@ -6,6 +6,8 @@
   "back-to-gallery": "Voltar à galeria",
   "back-to-game-details": "Voltar aos detalhes do jogo",
   "bezel": "Moldura",
+  "bezel-note": "Usada ao jogar no navegador ou por streaming. Durante o jogo, o botão Moldura troca.",
+  "bezel-note-touch": "Usada nos jogos por streaming. Em celulares e tablets o player do navegador joga sem moldura.",
   "bezel-off": "Sem moldura",
   "boot-from-save": "Iniciar a partir do save",
   "boot-from-state": "Iniciar a partir do state",

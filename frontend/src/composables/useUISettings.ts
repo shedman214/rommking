@@ -90,8 +90,14 @@ export const UI_SETTINGS_KEYS = {
   // Plex-style theme music on game pages (title theme from the soundtrack).
   themeMusic: { key: "settings.themeMusic", default: true },
   themeMusicVolume: { key: "settings.themeMusicVolume", default: "30" },
+  // rommking: a game with several theme songs plays its "first" or a "random"
+  // one; the game page's track menu can choose differently for one game.
+  themeMusicPick: { key: "settings.themeMusicPick", default: "first" },
   // rommking: per-platform button layouts for streamed RetroArch games (JSON).
   controllerRemaps: { key: "settings.controllerRemaps", default: "{}" },
+  // rommking: the border picked per game (JSON {romId: key | "off"}), kept on
+  // the account so the browser player, game page and streams all use it.
+  bezelChoices: { key: "settings.bezelChoices", default: "{}" },
   // rommking: let a gamepad drive the RomKing menus (off = mouse/touch only).
   gamepadNavigation: { key: "settings.gamepadNavigation", default: true },
   // rommking: system icon on game covers: "always" | "hover" | "never".

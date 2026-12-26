@@ -6,6 +6,8 @@
   "back-to-gallery": "Back to gallery",
   "back-to-game-details": "Back to game details",
   "bezel": "Border",
+  "bezel-note": "Used when you play in the browser or stream. While playing, the Border button switches it.",
+  "bezel-note-touch": "Streamed games use it. On phones and tablets the browser player plays without a border.",
   "bezel-off": "No border",
   "boot-from-save": "Boot from save",
   "boot-from-state": "Boot from state",

@@ -6,6 +6,8 @@
   "back-to-gallery": "Înapoi la galerie",
   "back-to-game-details": "Înapoi la detaliile jocului",
   "bezel": "Ramă",
+  "bezel-note": "Folosită în browser și la streaming. În timpul jocului, butonul Ramă o schimbă.",
+  "bezel-note-touch": "Folosită la jocurile prin streaming. Pe telefoane și tablete playerul din browser nu are ramă.",
   "bezel-off": "Fără ramă",
   "boot-from-save": "Pornește din salvare",
   "boot-from-state": "Pornește din stare",

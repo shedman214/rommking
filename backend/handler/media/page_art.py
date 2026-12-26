@@ -139,38 +139,84 @@ def delete_logo(folder: str, file_name: str) -> bool:
 # ---------------- theme music (Plex/Jellyfin-style theme.mp3) ----------------
 
 THEME_EXTS = (".mp3", ".ogg", ".m4a", ".opus", ".flac", ".wav")
+# rommking: a game can hold several theme songs. The first upload of old was
+# theme.<ext>; each new one is theme-<time>-<name>.<ext>, so they list in the
+# order they were added.
+MAX_THEMES = 10
+THEME_FILE_RE = re.compile(
+    r"^theme(-[0-9a-z][0-9a-z-]{0,80})?\.(mp3|ogg|m4a|opus|flac|wav)$"
+)
+
+
+_STAMP_RE = re.compile(r"^theme-(\d+)-")
+
+
+def theme_files(folder: str) -> list[str]:
+    """The theme songs in `folder`, oldest first (theme.<ext> leads)."""
+    try:
+        names = os.listdir(os.path.join(RESOURCES_BASE_PATH, folder))
+    except OSError:
+        return []
+    found = [n for n in names if THEME_FILE_RE.match(n)]
+    return sorted(found, key=lambda n: (not n.startswith("theme."), n))
+
+
+def theme_title(name: str) -> str:
+    """A readable title from a stored theme's file name."""
+    match = re.match(r"^theme-\d+-(.+)\.[a-z0-9]+$", name)
+    if not match:
+        return ""
+    return match.group(1).replace("-", " ").strip()
+
+
+def theme_entries(folder: str) -> list[tuple[str, str]]:
+    """(file name, url) for each theme song in `folder`."""
+    out = []
+    for name in theme_files(folder):
+        if url := _url(f"{folder}/{name}"):
+            out.append((name, url))
+    return out
 
 
 def theme_url(folder: str) -> str | None:
-    """The uploaded theme in `folder` (theme.mp3, theme.ogg, ...), if any."""
-    for ext in THEME_EXTS:
-        url = _url(f"{folder}/theme{ext}")
-        if url:
-            return url
-    return None
+    """The first theme song in `folder`, if any."""
+    entries = theme_entries(folder)
+    return entries[0][1] if entries else None
 
 
-def delete_theme(folder: str) -> bool:
+def delete_theme(folder: str, name: str | None = None) -> bool:
+    """Remove one theme song by file name, or all of them."""
     full = os.path.join(RESOURCES_BASE_PATH, folder)
+    if name is not None and not THEME_FILE_RE.match(name):
+        return False
     found = False
-    for ext in THEME_EXTS:
+    for n in [name] if name is not None else theme_files(folder):
         try:
-            os.remove(os.path.join(full, f"theme{ext}"))
+            os.remove(os.path.join(full, n))
             found = True
         except FileNotFoundError:
             pass
     return found
 
 
-def save_theme(folder: str, ext: str, data: bytes) -> None:
+def add_theme(folder: str, ext: str, data: bytes, original_name: str = "") -> str:
+    """Store one more theme song and return its file name."""
     ext = ext.lower()
     if ext not in THEME_EXTS:
         raise ValueError(f"unsupported audio type {ext!r}")
-    delete_theme(folder)
+    if len(theme_files(folder)) >= MAX_THEMES:
+        raise ValueError(f"a game holds at most {MAX_THEMES} theme songs")
+    stem = os.path.splitext(os.path.basename(original_name))[0].lower()
+    slug = re.sub(r"[^0-9a-z]+", "-", stem).strip("-")[:60] or "theme"
     full = os.path.join(RESOURCES_BASE_PATH, folder)
     os.makedirs(full, exist_ok=True)
-    with open(os.path.join(full, f"theme{ext}"), "wb") as fh:
+    # Keep upload order even for two songs added in the same millisecond.
+    stamps = [int(m.group(1)) for n in theme_files(folder) if (m := _STAMP_RE.match(n))]
+    stamp = max([int(time.time() * 1000), *(s + 1 for s in stamps)])
+    name = f"theme-{stamp}-{slug}{ext}"
+    with open(os.path.join(full, name), "wb") as fh:
         fh.write(data)
+    return name
 
 
 # ---------------- Preludarr game themes (rommking) ----------------

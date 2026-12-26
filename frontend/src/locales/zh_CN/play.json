@@ -6,6 +6,8 @@
   "back-to-gallery": "返回游戏库",
   "back-to-game-details": "返回游戏详情",
   "bezel": "边框",
+  "bezel-note": "在浏览器游玩和串流时使用。游戏中可用“边框”按钮切换。",
+  "bezel-note-touch": "串流游戏会使用。手机和平板上的浏览器播放器不显示边框。",
   "bezel-off": "无边框",
   "boot-from-save": "从存档启动",
   "boot-from-state": "从状态启动",

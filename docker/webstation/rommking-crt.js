@@ -101,7 +101,6 @@
   // it switches it off and on; with several it opens a menu to pick one (or
   // Off). The choice is remembered per game on this device, by border key
   // ("0" = Off; the older "1" means the default border).
-  var BKEY = "rommking_bezel_";
   var bbtn = document.createElement("button");
   bbtn.id = "rk-bezel";
   bbtn.type = "button";
@@ -142,20 +141,6 @@
     bbtn.lastChild.textContent = on ? "Border on" : "Border";
     bbtn.title =
       on && bcurrentLabel() ? "Border: " + bcurrentLabel() : "Game border";
-  }
-  function bremembered(game) {
-    try {
-      return localStorage.getItem(BKEY + game);
-    } catch (e) {
-      return null;
-    }
-  }
-  function bremember(key) {
-    try {
-      localStorage.setItem(BKEY + state.game, key);
-    } catch (e) {
-      /* ignore */
-    }
   }
   // index: a border, -1 for Off, undefined to switch off and back on.
   async function bpick(index) {
@@ -204,7 +189,7 @@
       b.lastChild.textContent = it.label;
       b.addEventListener("click", async function () {
         closeMenu();
-        if (await bpick(it.index)) bremember(it.key);
+        await bpick(it.index);
       });
       menu.appendChild(b);
     });
@@ -240,10 +225,7 @@
       else openMenu();
       return;
     }
-    if (await bpick(undefined))
-      bremember(
-        bstate.on ? (bstate.options[0] ? bstate.options[0].key : "1") : "0",
-      );
+    await bpick(undefined);
   });
   async function bprobe() {
     if (bstate.ready || !state.tok) return;
@@ -263,19 +245,8 @@
         bstate.options.length > 1 ? "menu" : "false",
       );
       bbtn.style.display = "inline-flex";
-      // Give RetroArch a moment to load the game, then restore this game's choice.
-      var want = bremembered(state.game);
-      var idx = -2;
-      if (want === "0") idx = -1;
-      else if (want && want !== "1") {
-        for (var i = 0; i < bstate.options.length; i++)
-          if (bstate.options[i].key === want) idx = i;
-      }
-      if (idx !== -2 && !(idx === -1 && !bstate.on) && idx !== bstate.current) {
-        setTimeout(function () {
-          bpick(idx);
-        }, 6000);
-      }
+      // The border picked on RomKing (per game, on the account) comes first,
+      // so the session already starts with it.
     } catch (e) {
       /* not ready */
     }

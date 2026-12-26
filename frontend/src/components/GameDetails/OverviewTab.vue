@@ -30,6 +30,7 @@ import CollectionTile, {
   type Kind,
 } from "@/components/Collections/CollectionTile.vue";
 import AgeRatingBadges from "@/components/GameDetails/AgeRatingBadges.vue";
+import BezelPicker from "@/components/GameDetails/BezelPicker.vue";
 import HLTBStrip from "@/components/GameDetails/HLTBStrip.vue";
 import HowToPlay from "@/components/GameDetails/HowToPlay.vue";
 import type { InfoGridSection } from "@/components/GameDetails/InfoGrid.vue";
@@ -380,6 +381,8 @@ const coverSource = computed(() => {
     />
     <!-- rommking: your sessions with this game. -->
     <PlayHistory :rom-id="rom.id" />
+    <!-- rommking: which border to play with (shared with the player). -->
+    <BezelPicker :rom-id="rom.id" />
 
     <!-- Media. Unpinning everything keeps the heading so the reset stays
          reachable. -->

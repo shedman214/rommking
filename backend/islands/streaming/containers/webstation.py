@@ -458,9 +458,25 @@ def _player_remap(user: User, rom: dict[str, Any]) -> dict[str, str] | None:
 MAX_STREAM_BEZELS = 8
 
 
-def _game_bezels(rom: dict[str, Any]) -> list[dict[str, str]]:
-    """rommking: the game's borders as {key, label, png (base64)}, default
-    first, in the same order as the browser player's picker."""
+def _bezel_choice(user: User | None, rom_id: Any) -> str:
+    """rommking: the border this player picked for the game (its key, "off",
+    or "" for the default), from Settings' bezelChoices."""
+    import json as _json
+
+    raw = ((user.ui_settings or {}) if user else {}).get("bezelChoices")
+    try:
+        choices = _json.loads(raw) if isinstance(raw, str) else (raw or {})
+    except ValueError:
+        return ""
+    if not isinstance(choices, dict):
+        return ""
+    return str(choices.get(str(rom_id)) or "")
+
+
+def _game_bezels(rom: dict[str, Any], user: User | None = None) -> list[dict[str, str]]:
+    """rommking: the game's borders as {key, label, png (base64)}, in the
+    browser player's order but with the player's pick first, so the stream
+    starts with it. A player who picked no border gets none."""
     import base64
 
     from handler.database import db_rom_handler
@@ -470,8 +486,13 @@ def _game_bezels(rom: dict[str, Any]) -> list[dict[str, str]]:
     db_rom = db_rom_handler.get_rom(rom_id) if rom_id else None
     if db_rom is None:
         return []
+    choice = _bezel_choice(user, rom_id)
+    if choice == "off":
+        return []
+    options = bezels.options_for(db_rom)
+    options.sort(key=lambda option: option.key != choice)
     out: list[dict[str, str]] = []
-    for option in bezels.options_for(db_rom):
+    for option in options:
         if len(out) >= MAX_STREAM_BEZELS:
             break
         if not bezels.ensure_local(option):
@@ -528,7 +549,7 @@ def _game_body(
             body["remap"] = remap
         # rommking: the game's borders, drawn as RetroArch overlays the player
         # can switch between. "bezel" alone is for older webstation images.
-        if emulator == "retroarch" and (bezel_list := _game_bezels(rom)):
+        if emulator == "retroarch" and (bezel_list := _game_bezels(rom, fresh)):
             body["bezels"] = bezel_list
             body["bezel"] = bezel_list[0]["png"]
         # rommking: Pokémon Stadium's Transfer Pak, with the cartridge the player picked.

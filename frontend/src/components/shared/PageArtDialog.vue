@@ -23,8 +23,12 @@ const props = defineProps<{
   logoUrl: string | null;
   hasCustomLogo: boolean;
   backdrops: PageArtBackdrop[];
-  /** Game pages only: the current theme music (uploaded, or theme.mp3 in the game's folder). */
-  theme?: { url: string; file_name?: string | null } | null;
+  /** Game pages only: the game's theme songs (uploads, Preludarr's, or theme.mp3 in the game's folder). */
+  themes?: readonly {
+    url: string;
+    file_name?: string | null;
+    file_id?: number | null;
+  }[];
   /** rommking, game pages only: the resolved bezel and the game's platform. */
   bezel?: { url: string; file_name?: string | null } | null;
   platformId?: number;
@@ -217,9 +221,25 @@ async function onThemeFile(event: Event) {
   );
 }
 
-function removeTheme() {
+// Uploaded songs can be removed here; Preludarr's and a theme.mp3 in the
+// game's own folder are managed where they live.
+function isUploadedTheme(theme: {
+  file_name?: string | null;
+  file_id?: number | null;
+}) {
+  return !theme.file_id && /^theme(-|\.)/.test(theme.file_name ?? "");
+}
+function themeLabel(theme: { file_name?: string | null }, index: number) {
+  if (theme.file_name === "preludarr") return t("rom.theme-preludarr");
+  const named = /^theme-\d+-(.+)\.[a-z0-9]+$/i.exec(theme.file_name ?? "")?.[1];
+  if (named) return named.replace(/-/g, " ");
+  return index === 0
+    ? t("rom.theme-custom")
+    : `${t("rom.theme-custom")} ${index + 1}`;
+}
+function removeTheme(name: string) {
   return run(
-    () => pageArtApi.deleteTheme(props.target),
+    () => pageArtApi.deleteTheme(props.target, name),
     t("rom.page-art-theme-removed"),
   );
 }
@@ -516,27 +536,35 @@ function removeLogo() {
             >
               {{ t("rom.page-art-upload-theme") }}
             </RButton>
+          </div>
+        </div>
+        <ul v-if="themes?.length" class="r-pa__themes">
+          <li v-for="(song, i) in themes" :key="song.url" class="r-pa__theme">
+            <span class="r-pa__theme-name">{{ themeLabel(song, i) }}</span>
+            <audio
+              class="r-pa__audio"
+              :src="song.url"
+              controls
+              preload="none"
+            />
             <RButton
-              v-if="theme?.file_name === 'uploaded'"
+              v-if="isUploadedTheme(song)"
               size="small"
               variant="text"
               prepend-icon="mdi-delete-outline"
               :disabled="busy"
-              @click="removeTheme"
+              :aria-label="`${t('rom.page-art-remove-theme')}: ${themeLabel(song, i)}`"
+              @click="removeTheme(song.file_name!)"
             >
               {{ t("rom.page-art-remove-theme") }}
             </RButton>
-          </div>
-        </div>
-        <audio
-          v-if="theme"
-          class="r-pa__audio"
-          :src="theme.url"
-          controls
-          preload="none"
-        />
+          </li>
+        </ul>
         <p v-else class="r-pa__muted">{{ t("rom.page-art-no-theme") }}</p>
-        <p v-if="theme?.file_name === 'preludarr'" class="r-pa__hint">
+        <p
+          v-if="themes?.some((song) => song.file_name === 'preludarr')"
+          class="r-pa__hint"
+        >
           {{ t("rom.page-art-theme-preludarr") }}
         </p>
         <p class="r-pa__hint">{{ t("rom.page-art-theme-hint") }}</p>
@@ -671,6 +699,29 @@ function removeLogo() {
 }
 .r-pa__remove:hover {
   background: rgb(255 255 255 / 0.12);
+}
+.r-pa__themes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.r-pa__theme {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.r-pa__theme-name {
+  flex: 1 1 100%;
+  font-size: 13px;
+  text-transform: capitalize;
+}
+.r-pa__theme .r-pa__audio {
+  flex: 1 1 220px;
+  min-width: 0;
 }
 .r-pa__audio {
   width: 100%;

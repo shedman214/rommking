@@ -84,6 +84,7 @@ const {
   backdropInterval,
   themeMusic,
   themeMusicVolume,
+  themeMusicPick,
   disableAnimations,
   enableExperimentalCache,
   gamepadNavigation,
@@ -170,6 +171,11 @@ const themeLevel = computed<string>({
     }
   },
 });
+
+const themePickItems = computed(() => [
+  { title: t("settings.theme-music-pick-first"), value: "first" },
+  { title: t("settings.theme-music-pick-random"), value: "random" },
+]);
 
 const themeVolumeItems = computed(() =>
   ["10", "20", "30", "40", "50", "70", "100"].map((v) => ({
@@ -551,6 +557,23 @@ function onVirtualCollectionTypeChange(value: unknown) {
           </RSelect>
           <p class="r-backdrop-interval__desc">
             {{ t("settings.theme-music-volume-desc") }}
+          </p>
+        </div>
+        <div class="r-backdrop-interval">
+          <RSelect
+            v-model="themeMusicPick"
+            :items="themePickItems"
+            :disabled="!themeMusic"
+            prefix-label="stacked"
+            hide-details
+          >
+            <template #prefix-label>
+              <RIcon icon="mdi-shuffle-variant" size="14" />
+              {{ t("settings.theme-music-pick") }}
+            </template>
+          </RSelect>
+          <p class="r-backdrop-interval__desc">
+            {{ t("settings.theme-music-pick-desc") }}
           </p>
         </div>
         <SettingsToggleRow

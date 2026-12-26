@@ -6,6 +6,8 @@
   "back-to-gallery": "Volver a galería",
   "back-to-game-details": "Volver a detalles",
   "bezel": "Marco",
+  "bezel-note": "Se usa al jugar en el navegador o por streaming. Durante la partida, el botón Marco lo cambia.",
+  "bezel-note-touch": "Se usa en los juegos por streaming. En móviles y tabletas el reproductor del navegador no muestra marco.",
   "bezel-off": "Sin marco",
   "boot-from-save": "Arrancar desde la partida guardada",
   "boot-from-state": "Arrancar desde el estado",

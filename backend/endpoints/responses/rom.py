@@ -783,10 +783,12 @@ class RomArtworkSchema(BaseModel):
                         slot="logo", url=url, file_name="custom.png" if custom else None
                     )
                 )
-        # Theme music: an uploaded theme, or otherwise a theme.mp3 (etc.) in the game's folder.
-        theme = page_art.theme_url(f"{folder}/theme")
-        preludarr = None if theme else page_art.preludarr_theme_url(db_rom.id)
-        if not theme and not preludarr:
+        # Theme music: every uploaded theme song, then Preludarr's, or otherwise
+        # a theme.mp3 (etc.) in the game's folder.
+        themes = page_art.theme_entries(f"{folder}/theme")
+        theme = themes[0][1] if themes else None
+        preludarr = page_art.preludarr_theme_url(db_rom.id)
+        if not preludarr:
             # Other copies of the same game (regions, revisions, duplicates) share
             # Preludarr's theme: it may have been downloaded for a sibling.
             try:
@@ -796,11 +798,11 @@ class RomArtworkSchema(BaseModel):
                         break
             except Exception:  # relationship not loaded here: no fallback
                 preludarr = None
-        if theme:
-            found.append(cls(slot="theme", url=theme, file_name="uploaded"))
-        elif preludarr:
+        for name, url in themes:
+            found.append(cls(slot="theme", url=url, file_name=name))
+        if preludarr:
             found.append(cls(slot="theme", url=preludarr, file_name="preludarr"))
-        else:
+        if not theme and not preludarr:
             from handler.media.artwork import rom_file_content_path
 
             for file in db_rom.files:

@@ -6,6 +6,8 @@
   "back-to-gallery": "Retour à la galerie",
   "back-to-game-details": "Retour aux détails du jeu",
   "bezel": "Cadre",
+  "bezel-note": "Utilisé dans le navigateur et en streaming. En jeu, le bouton Cadre le change.",
+  "bezel-note-touch": "Utilisé pour les jeux en streaming. Sur téléphone et tablette, le lecteur du navigateur n'affiche pas de cadre.",
   "bezel-off": "Aucun cadre",
   "boot-from-save": "Démarrer depuis la sauvegarde",
   "boot-from-state": "Démarrer depuis l'état",

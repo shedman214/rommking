@@ -409,8 +409,8 @@ function handleRomUpdateFromMetadata(updatedRom: UpdateRom) {
           <PageArtDialog
             v-model="pageArtOpen"
             :target="{ kind: 'rom', id: rom.id }"
-            :theme="
-              rom.resolved_artwork?.find((a) => a.slot === 'theme') ?? null
+            :themes="
+              rom.resolved_artwork?.filter((a) => a.slot === 'theme') ?? []
             "
             :bezel="
               rom.resolved_artwork?.find((a) => a.slot === 'bezel') ?? null

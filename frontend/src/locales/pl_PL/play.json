@@ -6,6 +6,8 @@
   "back-to-gallery": "Powrót do galerii",
   "back-to-game-details": "Powrót do szczegółów gry",
   "bezel": "Ramka",
+  "bezel-note": "Używana w przeglądarce i podczas streamu. W trakcie gry zmienisz ją przyciskiem Ramka.",
+  "bezel-note-touch": "Używana w grach streamowanych. Na telefonach i tabletach odtwarzacz w przeglądarce gra bez ramki.",
   "bezel-off": "Bez ramki",
   "boot-from-save": "Uruchom z zapisu",
   "boot-from-state": "Uruchom ze stanu",

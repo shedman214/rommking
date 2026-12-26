@@ -6,6 +6,8 @@
   "back-to-gallery": "ギャラリーへ戻る",
   "back-to-game-details": "ゲーム詳細へ戻る",
   "bezel": "ベゼル",
+  "bezel-note": "ブラウザーでのプレイとストリーミングで使われます。プレイ中は「ベゼル」ボタンで切り替えられます。",
+  "bezel-note-touch": "ストリーミングで使われます。スマホとタブレットのブラウザープレイヤーはベゼルなしで遊びます。",
   "bezel-off": "ベゼルなし",
   "boot-from-save": "セーブから起動",
   "boot-from-state": "ステートから起動",

@@ -150,7 +150,11 @@ MAX_THEME_BYTES = 40 * 1024 * 1024
 async def set_rom_theme(
     request: Request, id: RomIdPath, audio: UploadFile | None = AUDIO_FILE
 ) -> None:
-    """Set a game's theme music (like Plex's theme.mp3). It plays before any soundtrack track."""
+    """Add a theme song to a game (like Plex's theme.mp3).
+
+    A game can hold several; they come before any soundtrack track in the
+    game page's track picker, the first one playing by default.
+    """
     import os.path
 
     folder = f"{_rom_folder(request, id)}/theme"
@@ -168,7 +172,7 @@ async def set_rom_theme(
             status.HTTP_413_CONTENT_TOO_LARGE, "Theme music is larger than 40 MB"
         )
     try:
-        page_art.save_theme(folder, ext, data)
+        page_art.add_theme(folder, ext, data, audio.filename or "")
     except (OSError, ValueError) as exc:
         raise HTTPException(
             status.HTTP_400_BAD_REQUEST, f"Could not save the theme: {exc}"
@@ -182,9 +186,11 @@ async def set_rom_theme(
     status_code=status.HTTP_204_NO_CONTENT,
     responses=errors(404),
 )
-async def delete_rom_theme(request: Request, id: RomIdPath) -> None:
-    """Remove a game's uploaded theme music."""
-    if not page_art.delete_theme(f"{_rom_folder(request, id)}/theme"):
+async def delete_rom_theme(
+    request: Request, id: RomIdPath, name: str | None = None
+) -> None:
+    """Remove one uploaded theme song (by its file name), or all of them."""
+    if not page_art.delete_theme(f"{_rom_folder(request, id)}/theme", name):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No theme music")
 
 

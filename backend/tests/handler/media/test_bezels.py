@@ -126,3 +126,23 @@ def test_a_stored_path_outside_resources_is_ignored(resources: Path):
     sneaky = rom(ss_metadata={"bezel_path": "roms/3/7/bezel/../../../x.png"})
 
     assert bezels.options_for(sneaky) == []
+
+
+def test_a_stream_starts_with_the_players_pick(
+    resources: Path, monkeypatch: pytest.MonkeyPatch
+):
+    from islands.streaming.containers import webstation
+
+    put(resources, "roms/3/7/bezel/custom.png")
+    put(resources, "platform-bezels/psx.png")
+    monkeypatch.setattr("handler.database.db_rom_handler.get_rom", lambda _id: rom())
+
+    def user(choices: str) -> Any:
+        return SimpleNamespace(ui_settings={"bezelChoices": choices})
+
+    keys = [b["key"] for b in webstation._game_bezels({"id": 7}, None)]
+    assert keys == ["custom", "platform"]
+    picked = webstation._game_bezels({"id": 7}, user('{"7": "platform"}'))
+    assert [b["key"] for b in picked] == ["platform", "custom"]
+    assert webstation._game_bezels({"id": 7}, user('{"7": "off"}')) == []
+    assert len(webstation._game_bezels({"id": 7}, user("not json"))) == 2

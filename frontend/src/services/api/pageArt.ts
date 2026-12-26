@@ -43,8 +43,11 @@ async function setTheme(target: PageArtTarget, file: File) {
   return api.put(`${base(target)}/theme`, form);
 }
 
-async function deleteTheme(target: PageArtTarget) {
-  return api.delete(`${base(target)}/theme`);
+// rommking: one theme song by its file name, or all of them.
+async function deleteTheme(target: PageArtTarget, name?: string) {
+  return api.delete(`${base(target)}/theme`, {
+    params: name ? { name } : undefined,
+  });
 }
 
 async function addFromUrl(

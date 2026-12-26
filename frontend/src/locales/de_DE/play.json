@@ -6,6 +6,8 @@
   "back-to-gallery": "Zurück zur Plattformübersicht",
   "back-to-game-details": "Zurück zu den Spieldetails",
   "bezel": "Rahmen",
+  "bezel-note": "Gilt beim Spielen im Browser und beim Streamen. Im Spiel wechselt ihn die Schaltfläche „Rahmen“.",
+  "bezel-note-touch": "Gilt für gestreamte Spiele. Auf Handys und Tablets spielt der Browser-Player ohne Rahmen.",
   "bezel-off": "Kein Rahmen",
   "boot-from-save": "Vom Spielstand starten",
   "boot-from-state": "Vom Zustand starten",

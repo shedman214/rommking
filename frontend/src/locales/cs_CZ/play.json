@@ -6,6 +6,8 @@
   "back-to-gallery": "Zpět do galerie",
   "back-to-game-details": "Zpět k detailům hry",
   "bezel": "Rámeček",
+  "bezel-note": "Použije se při hraní v prohlížeči i při streamu. Během hry ho přepnete tlačítkem Rámeček.",
+  "bezel-note-touch": "Použije se u streamovaných her. Na telefonech a tabletech hraje prohlížeč bez rámečku.",
   "bezel-off": "Bez rámečku",
   "boot-from-save": "Spustit z uložené pozice",
   "boot-from-state": "Spustit ze stavu",

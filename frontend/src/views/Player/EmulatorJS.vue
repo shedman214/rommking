@@ -39,6 +39,7 @@ import { useCoverArt } from "@/composables/useCoverArt";
 import { useEmitterEvent } from "@/composables/useEmitterEvent";
 import { useFullscreenFallback } from "@/composables/useFullscreenFallback";
 import { useFullscreenPref } from "@/composables/useFullscreenPref";
+import { BEZEL_OFF, useGameBezels } from "@/composables/useGameBezels";
 import {
   hasSharedArrayBuffer,
   useIsolatedLaunch,
@@ -52,10 +53,7 @@ import { useSaveStateTabs } from "@/composables/useSaveStateTabs";
 import { useSnackbar } from "@/composables/useSnackbar";
 import { usePlayingWhile, useStageActive } from "@/composables/useStageActive";
 import { useUnloadGuard } from "@/composables/useUnloadGuard";
-import {
-  userStorage,
-  useUserLocalStorage,
-} from "@/composables/useUserLocalStorage";
+import { userStorage } from "@/composables/useUserLocalStorage";
 import snapshotApi from "@/islands/snapshots/api";
 import {
   AUTO_STATE_SLOT,
@@ -73,7 +71,6 @@ import {
   RSwitch,
   RTextField,
 } from "@/lib";
-import { type GameBezel, getBezels } from "@/services/api/alsoOn";
 import firmwareApi from "@/services/api/firmware";
 import romApi from "@/services/api/rom";
 import saveApi, {
@@ -100,11 +97,7 @@ import {
 } from "@/utils/assets";
 import { errorMessage } from "@/utils/errorMessage";
 import { joinNames } from "@/utils/lists";
-import {
-  resolveBezelHost,
-  resolveBezelUrl,
-  resolveStoredBezelVisible,
-} from "@/utils/playerBezel";
+import { resolveBezelHost, resolveBezelUrl } from "@/utils/playerBezel";
 import {
   ALL_DISCS,
   bootFileIds,
@@ -133,7 +126,10 @@ import {
 } from "@/utils/saveSlots";
 import { cachedBrowserDeviceId } from "@/utils/saveSync/browserDevice";
 import { isJsResource, loadScript } from "@/utils/scriptLoader";
-import { exitEmulatorOnce } from "@/views/Player/emulatorJSRuntime";
+import {
+  createBezelButton,
+  exitEmulatorOnce,
+} from "@/views/Player/emulatorJSRuntime";
 import { rememberCore, resolveRememberedCore } from "./coreStorage";
 import {
   isLaunchIntent,
@@ -310,53 +306,29 @@ const defaultBezelUrl = computed(
 );
 
 // rommking: every border this game can be played with (its own, The Bezel
-// Project's game and console art, the platform frames), so the player can
-// pick one. The choice is kept per game; an unknown key means the default.
-const bezelOptions = ref<GameBezel[]>([]);
-const bezelChoice = useUserLocalStorage(`player:${romId}:bezel-choice`, "", {
-  writeDefaults: false,
+// Project's game and console art, the platform frames). The pick is shared
+// with the game page and the in-game Border button (useGameBezels).
+const {
+  options: bezelOptions,
+  chosen: chosenBezel,
+  pick: bezelPick,
+  next: nextBezel,
+} = useGameBezels(computed(() => (touchScreen ? null : romId)));
+const bezelUrl = computed(() => {
+  if (bezelPick.value === BEZEL_OFF) return null;
+  return chosenBezel.value?.url ?? defaultBezelUrl.value;
 });
-onMounted(async () => {
-  if (touchScreen || !Number.isFinite(romId)) return;
-  try {
-    bezelOptions.value = await getBezels(romId);
-  } catch {
-    bezelOptions.value = [];
-  }
-});
-const chosenBezel = computed(
-  () =>
-    bezelOptions.value.find((b) => b.key === bezelChoice.value) ??
-    bezelOptions.value[0],
-);
-const bezelUrl = computed(
-  () => chosenBezel.value?.url ?? defaultBezelUrl.value,
-);
-const BEZEL_OFF = "off";
-const bezelPick = computed({
-  get: () => (showBezel.value ? (chosenBezel.value?.key ?? "") : BEZEL_OFF),
-  set: (key: string) => {
-    showBezel.value = key !== BEZEL_OFF;
-    if (key !== BEZEL_OFF) bezelChoice.value = key;
+// The single-border toggle shown when a game has just one.
+const showBezel = computed({
+  get: () => bezelPick.value !== BEZEL_OFF,
+  set: (on: boolean) => {
+    bezelPick.value = on ? (bezelOptions.value[0]?.key ?? "") : BEZEL_OFF;
   },
 });
 const bezelItems = computed(() => [
   ...bezelOptions.value.map((b) => ({ title: b.label, value: b.key })),
   { title: t("play.bezel-off"), value: BEZEL_OFF },
 ]);
-
-// Per-game bezel visibility. Bezels default on, but a bad / misaligned one can
-// obscure the game, so the user can hide it for this game (persisted). Keyed by
-// the route param so it binds before `rom` resolves; stored as the compact "0"
-// hidden / "1" shown marker (anything else fails safe to shown), and defaults
-// are not written so merely opening a game leaves storage untouched.
-const showBezel = useUserLocalStorage(`player:${romId}:bezel`, true, {
-  writeDefaults: false,
-  serializer: {
-    read: resolveStoredBezelVisible,
-    write: (visible) => (visible ? "1" : "0"),
-  },
-});
 
 // When EmulatorJS enters fullscreen it promotes its own `#game` container to
 // the top layer, so a bezel that is merely a sibling would disappear. Track
@@ -894,6 +866,36 @@ if ("keyboard" in navigator) {
   });
 }
 
+// rommking: the in-game Border button, added to EmulatorJS's menu bar once
+// it exists. Each press moves to the next border and names it briefly.
+const bezelToast = ref("");
+let bezelToastTimer: ReturnType<typeof setTimeout> | undefined;
+function showBezelToast(text: string) {
+  bezelToast.value = text;
+  clearTimeout(bezelToastTimer);
+  bezelToastTimer = setTimeout(() => (bezelToast.value = ""), 1800);
+}
+let bezelButton: HTMLButtonElement | null = null;
+async function addBezelButton() {
+  for (let i = 0; i < 40 && gameRunning.value; i++) {
+    if (bezelButton?.isConnected) return;
+    if (document.querySelector("#game .ejs_menu_bar")) break;
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  if (!gameRunning.value || bezelButton?.isConnected) return;
+  bezelButton = createBezelButton(t("play.bezel"));
+  bezelButton.addEventListener("click", () => {
+    const now = nextBezel();
+    showBezelToast(
+      `${t("play.bezel")}: ${now ? now.label : t("play.bezel-off")}`,
+    );
+  });
+}
+watch([gameRunning, () => bezelOptions.value.length], ([running, count]) => {
+  if (running && count > 1 && !touchScreen) void addBezelButton();
+  if (!running) bezelButton = null;
+});
+
 onBeforeUnmount(() => {
   // Leaving the player (back nav / route change) ends the session even if
   // the user never exited the game to the config screen first. flush() is
@@ -1356,7 +1358,9 @@ const saveSlot = computed(() => chosenSlot(slotChoice.value, customSlot.value));
             :items="bezelItems"
           />
           <RSwitch
-            v-else-if="bezelUrl && !touchScreen"
+            v-else-if="
+              (bezelUrl || !showBezel) && defaultBezelUrl && !touchScreen
+            "
             v-model="showBezel"
             :label="t('play.show-bezel')"
           />
@@ -1416,13 +1420,16 @@ const saveSlot = computed(() => chosenSlot(slotChoice.value, customSlot.value));
            keeps framing the game; otherwise it renders here over the stage. -->
       <Teleport :to="bezelHost" :disabled="!bezelHost">
         <img
-          v-if="bezelUrl && showBezel && !touchScreen"
+          v-if="bezelUrl && !touchScreen"
           :src="bezelUrl"
           class="r-ejs__bezel"
           alt=""
           aria-hidden="true"
           draggable="false"
         />
+        <div v-if="bezelToast" class="r-ejs__bezel-toast" role="status">
+          {{ bezelToast }}
+        </div>
       </Teleport>
     </div>
   </section>
@@ -1760,6 +1767,19 @@ html[data-bp~="md-and-up"]
    the game canvas but below the EmulatorJS controls / menus (z-index 9999+),
    so the frame never hides them (matters once teleported into #game while
    fullscreen). */
+.r-ejs__bezel-toast {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: color-mix(in srgb, black 72%, transparent);
+  color: white;
+  font-size: 14px;
+  pointer-events: none;
+}
 .r-ejs__bezel {
   position: absolute;
   inset: 0;

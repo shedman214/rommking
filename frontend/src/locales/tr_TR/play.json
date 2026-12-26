@@ -6,6 +6,8 @@
   "back-to-gallery": "Galeriye dön",
   "back-to-game-details": "Oyun ayrıntılarına dön",
   "bezel": "Çerçeve",
+  "bezel-note": "Tarayıcıda oynarken ve yayında kullanılır. Oyun sırasında Çerçeve düğmesi değiştirir.",
+  "bezel-note-touch": "Yayınlanan oyunlarda kullanılır. Telefon ve tablette tarayıcı oynatıcısı çerçevesiz oynar.",
   "bezel-off": "Çerçeve yok",
   "boot-from-save": "Kayıttan başlat",
   "boot-from-state": "Durum kaydından başlat",
