@@ -1067,13 +1067,16 @@ async function askBeforeQuit() {
   const wasPaused = Boolean(emulator.paused);
   if (!wasPaused) emulator.pause();
   try {
-    const choice = await askExitChoice({
+    const asking = askExitChoice({
       title: t("play.exit-dialog-title"),
       text: t("play.exit-dialog-text"),
       stay: t("play.keep-playing"),
       quit: t("play.exit-without-saving"),
       save: t("play.stream-save-and-exit"),
     });
+    // The tap on Quit reopens the menu bar right after; close it once more.
+    setTimeout(() => emulator.menu?.close?.(), 50);
+    const choice = await asking;
     if (choice === "save") return await saveAndQuit();
     if (choice === "quit") return await quitAfterFlush();
     if (!wasPaused) emulator.play();
@@ -1169,7 +1172,7 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: color-mix(in srgb, black 70%, transparent);
+  background: color-mix(in srgb, black 80%, transparent);
 }
 
 #game .rk-ejs-exit__panel {
@@ -1178,7 +1181,8 @@ onUnmounted(() => {
   border: 1px solid
     var(--r-color-border, color-mix(in srgb, white 14%, transparent));
   border-radius: 16px;
-  background: var(--r-color-bg-elevated, color-mix(in srgb, black 88%, white));
+  /* Solid: the app's elevated token is a see-through glass meant for pages. */
+  background: color-mix(in srgb, black 86%, white);
   color: var(--r-color-fg, white);
   font-family: inherit;
 }
