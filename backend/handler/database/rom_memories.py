@@ -24,13 +24,12 @@ from sqlalchemy.orm import Session
 from islands.snapshots.content.file_key import FileKey
 from logger.logger import log
 from models.assets import Save, Screenshot, State
-from models.base import BaseModel
+from models.base import BaseModel, utc_now
 from models.collection import CollectionRom
 from models.permission import AgeException
 from models.play_session import PlaySession
 from models.rom import Rom, RomFile, RomNote, RomUser
 from models.rom_memory import RomMemory
-from utils.datetime import utc_now
 
 # Rows that cascade away with the ROM, copied column by column.
 COPIED: tuple[type[BaseModel], ...] = (
