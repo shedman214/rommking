@@ -13610,8 +13610,39 @@ def test_the_activate_body_carries_the_linked_ra_login(
 
     body = _activate_body(client, access_token, rom)
 
-    assert body["retroachievements"] == {"username": "alice", "token": RA_TOKEN}
+    assert body["retroachievements"] == {
+        "username": "alice",
+        "token": RA_TOKEN,
+        "hardcore": False,
+    }
     assert "retroachievements" not in body["user"]
+
+
+def test_the_activate_body_asks_for_hardcore_when_the_player_picked_it(
+    client, access_token, admin_user: User, rom: Rom
+):
+    """rommking: ui_settings.achievementMode "hardcore" turns Hardcore on."""
+    _seal_login_for(admin_user.id)
+    db_user_handler.update_user(
+        admin_user.id, {"ui_settings": {"achievementMode": "hardcore"}}
+    )
+
+    body = _activate_body(client, access_token, rom)
+
+    assert body["retroachievements"]["hardcore"] is True
+
+
+def test_hardcore_is_off_for_any_other_achievement_mode(
+    client, access_token, admin_user: User, rom: Rom
+):
+    _seal_login_for(admin_user.id)
+    db_user_handler.update_user(
+        admin_user.id, {"ui_settings": {"achievementMode": "softcore"}}
+    )
+
+    body = _activate_body(client, access_token, rom)
+
+    assert body["retroachievements"]["hardcore"] is False
 
 
 def test_the_activate_body_has_no_login_block_when_none_is_linked(
@@ -13699,7 +13730,34 @@ def test_activate_sends_a_login_linked_after_the_user_was_loaded(admin_user: Use
     assert request.call_args.kwargs["body"]["retroachievements"] == {
         "username": "alice",
         "token": RA_TOKEN,
+        "hardcore": False,
     }
+
+
+def test_a_launch_resuming_from_a_state_plays_softcore_even_in_hardcore(
+    admin_user: User,
+):
+    """rommking: loading a save state is Softcore-only, so a resume turns Hardcore off."""
+    _seal_login_for(admin_user.id)
+    db_user_handler.update_user(
+        admin_user.id, {"ui_settings": {"achievementMode": "hardcore"}}
+    )
+    user = db_user_handler.get_user(admin_user.id)
+    assert user is not None
+
+    with patch(
+        "islands.streaming.containers.broker.request", return_value={"url": "/room/x"}
+    ) as request:
+        webstation.activate(
+            _snes("retroarch"),
+            session_id="s",
+            user=user,
+            emulator="retroarch",
+            rom={"id": 1, "name": "Game", "platform": "snes"},
+            resume_slot=1,
+        )
+
+    assert request.call_args.kwargs["body"]["retroachievements"]["hardcore"] is False
 
 
 def test_activate_and_its_failure_log_no_ra_token(

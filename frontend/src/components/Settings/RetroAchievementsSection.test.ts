@@ -52,8 +52,9 @@ function httpError(status: number | null): AxiosError {
   return status === null ? new AxiosError("failed") : responseError(status, {});
 }
 
+// The action row only: the linked state also has the Achievement mode select.
 function buttons(wrapper: ReturnType<typeof mount>) {
-  return wrapper.findAll("button");
+  return wrapper.findAll(".r-ra__actions button");
 }
 
 async function fillAndLink(wrapper: ReturnType<typeof mount>) {
@@ -238,6 +239,13 @@ describe("RetroAchievementsSection linked state", () => {
 
     expect(wrapper.find("input").exists()).toBe(false);
     expect(buttons(wrapper)).toHaveLength(2);
+  });
+
+  it("offers the Achievement mode choice, Softcore by default", () => {
+    const wrapper = mount(RetroAchievementsSection);
+
+    expect(wrapper.find(".r-ra__mode").exists()).toBe(true);
+    expect(wrapper.find(".r-ra__mode-desc").text()).toContain("Softcore:");
   });
 
   it("shows the token note", () => {

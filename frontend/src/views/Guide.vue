@@ -329,6 +329,52 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           are doing.
         </li>
       </ul>
+      <h3>Softcore and Hardcore</h3>
+      <p>
+        RetroAchievements has two modes. Everyone starts on <b>Softcore</b>, so
+        you don't have to do anything unless you want Hardcore. To change it:
+      </p>
+      <ol class="r-guide__steps">
+        <li>
+          Click your <b>avatar</b> (top right) and choose <b>Profile</b>.
+        </li>
+        <li>
+          In the <b>RetroAchievements</b> section (your account must be linked),
+          open <b>Achievement mode</b> and pick <b>Softcore</b> or
+          <b>Hardcore</b>. It saves straight away.
+        </li>
+        <li>
+          Start your next game. The mode applies to games you stream from the
+          next time you press <b>Play</b>; a game that's already running keeps
+          the mode it started with.
+        </li>
+      </ol>
+      <ul class="r-guide__list">
+        <li>
+          <b>Softcore (the default)</b>: play the way you always have. Save
+          states, <b>Restore</b> and resuming from a save state all work.
+          Unlocks show as Softcore on your RetroAchievements profile, and
+          leaderboards are off.
+        </li>
+        <li>
+          <b>Hardcore</b>: the "no shortcuts" mode. Unlocks count toward your
+          main Hardcore points, finishing every achievement in a game counts as
+          <b>Mastered</b> (gold) instead of Completed, and leaderboards are on. In exchange, the game won't let you
+          <b>load</b> a save state: the stream bar's <b>Restore</b> button is
+          greyed out. You can still <b>save</b> to a slot, and the game's own
+          saves work as normal.
+        </li>
+        <li>
+          Starting a game <b>from a save state</b> (picking a state when you
+          press Play) always plays that session in Softcore, even if you
+          picked Hardcore. Start from the game's own save, or a fresh boot, to
+          play in Hardcore.
+        </li>
+        <li>
+          Switching from Hardcore to Softcore is fine at any time. Unlocks you
+          earned in Hardcore stay Hardcore.
+        </li>
+      </ul>
       <figure>
         <img
           :src="img('achievements-panel')"
@@ -622,6 +668,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
 .r-guide__section h2 {
   margin: 0;
   font-size: 21px;
+}
+.r-guide__section h3 {
+  margin: 8px 0 0;
+  font-size: 17px;
 }
 .r-guide__section p {
   max-width: 70ch;

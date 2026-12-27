@@ -163,6 +163,15 @@ def ra_login_for_activate(user: User) -> dict[str, str] | None:
     return login
 
 
+def wants_hardcore(user: User) -> bool:
+    """Whether the player picked Hardcore for streamed games (rommking: ui_settings.achievementMode).
+
+    Softcore is the default, so anything but an explicit "hardcore" is Softcore.
+    """
+    settings = user.ui_settings if isinstance(user.ui_settings, dict) else {}
+    return settings.get("achievementMode") == "hardcore"
+
+
 def usable_login(value: object) -> dict[str, str] | None:
     """Return `value` as a login if its username and token are non-empty strings, or None otherwise."""
     if not isinstance(value, dict):

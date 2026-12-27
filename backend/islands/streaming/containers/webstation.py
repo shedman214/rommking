@@ -543,7 +543,12 @@ def _game_body(
         # Re-read, since `user` may predate a link or unlink.
         fresh = db_user_handler.get_user(user.id)
         if fresh and (login := ra_login.ra_login_for_activate(fresh)):
-            body["retroachievements"] = login
+            # rommking: Hardcore only when the player picked it and the launch
+            # doesn't resume from a save state (loading one is Softcore-only).
+            body["retroachievements"] = {
+                **login,
+                "hardcore": ra_login.wants_hardcore(fresh) and resume_slot is None,
+            }
         # rommking: this player's button layout for RetroArch (per game, else per platform).
         if fresh and (remap := _player_remap(fresh, rom)):
             body["remap"] = remap

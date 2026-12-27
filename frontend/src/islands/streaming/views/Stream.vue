@@ -40,6 +40,7 @@ import GameCover from "@/components/shared/GameCover.vue";
 import { useActivityPresence } from "@/composables/useActivityPresence";
 import { useAutosavePref } from "@/composables/useAutosavePref";
 import { useBackgroundArt } from "@/composables/useBackgroundArt";
+import { useUISettings } from "@/composables/useUISettings";
 import { useCoverArt } from "@/composables/useCoverArt";
 import { useFullscreenPref } from "@/composables/useFullscreenPref";
 import { useInputModality } from "@/composables/useInputModality";
@@ -1069,6 +1070,16 @@ const achievementsPause = ref<"paused" | "running" | "pending" | "none">(
 // Only games with a RetroAchievements set get the trophy (bar and room).
 const hasAchievements = computed(
   () => (rom.value?.merged_ra_metadata?.achievements?.length ?? 0) > 0,
+);
+
+// rommking: a player in Hardcore can't load save states (the emulator refuses
+// them), so the Restore button says so instead of failing.
+const { achievementMode } = useUISettings();
+const hardcoreBlocksLoad = computed(
+  () =>
+    achievementMode.value === "hardcore" &&
+    auth.user?.ra_login_stored === true &&
+    hasAchievements.value,
 );
 
 // The room's own trophy button (shown in fullscreen and on phones) waits to be
@@ -2837,9 +2848,13 @@ onBeforeUnmount(() => {
             icon="mdi-restore"
             variant="text"
             density="compact"
-            :tooltip="t('play.stream-load-state')"
+            :tooltip="
+              hardcoreBlocksLoad
+                ? 'Hardcore mode: loading a save state isn\'t allowed. Switch to Softcore in your Profile → RetroAchievements → Achievement mode.'
+                : t('play.stream-load-state')
+            "
             :loading="isLoadingState"
-            :disabled="stateActionBusy || noGameRunning"
+            :disabled="stateActionBusy || noGameRunning || hardcoreBlocksLoad"
             @click="handleLoadState"
           />
         </template>
