@@ -2,35 +2,25 @@
 // LeaderboardWidget (rommking): this server's RetroAchievements players,
 // most unlocks this month first, or all time. Built from everyone's synced
 // progress; players who hide their progress are left out. Shows the top
-// three, with the viewer in the last row when they rank lower.
+// three, with the viewer in the last row when they rank lower. Tapping the
+// list opens the full leaderboard with each player's details.
 import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { RButton } from "@/lib";
 import api from "@/services/api";
 import { userAvatarUrl } from "@/utils/userAvatar";
+import LeaderboardDialog from "./LeaderboardDialog.vue";
 import WidgetCard from "./WidgetCard.vue";
+import type { LeaderboardRow } from "./leaderboard";
 
 defineOptions({ inheritAttrs: false });
-
-export interface LeaderboardRow {
-  user_id: number;
-  username: string;
-  avatar_path: string;
-  is_me: boolean;
-  unlocks_month: number;
-  unlocks_total: number;
-  unlocks_hardcore: number;
-  games: number;
-  beaten: number;
-  mastered: number;
-  last_unlock: string | null;
-}
 
 const SHOWN = 3;
 const { t } = useI18n();
 const rows = ref<LeaderboardRow[]>([]);
 const loading = ref(true);
 const allTime = ref(false);
+const details = ref(false);
 
 onMounted(async () => {
   try {
@@ -100,38 +90,74 @@ function tooltip(row: LeaderboardRow): string {
         @click="allTime = !allTime"
       />
     </template>
-    <ol class="r-widget-lb">
-      <li
-        v-for="{ row, rank } in shown"
-        :key="row.user_id"
-        class="r-widget-lb__row"
-        :class="{ 'r-widget-lb__row--me': row.is_me }"
-        :title="tooltip(row)"
-      >
-        <span class="r-widget-lb__rank">{{ rank }}</span>
-        <img
-          class="r-widget-lb__avatar"
-          :src="
-            userAvatarUrl({
-              userId: row.user_id,
-              avatarPath: row.avatar_path,
-              updatedAt: null,
-            })
-          "
-          alt=""
-          loading="lazy"
-        />
-        <span class="r-widget-lb__name">{{ row.username }}</span>
-        <span class="r-widget-lb__score">
-          <i class="mdi mdi-trophy" aria-hidden="true" />
-          {{ score(row) }}
-        </span>
-      </li>
-    </ol>
+    <button
+      type="button"
+      class="r-widget-lb__open"
+      :aria-label="t('home.leaderboard-open')"
+      :title="t('home.leaderboard-open')"
+      @click="details = true"
+    >
+      <ol class="r-widget-lb">
+        <li
+          v-for="{ row, rank } in shown"
+          :key="row.user_id"
+          class="r-widget-lb__row"
+          :class="{ 'r-widget-lb__row--me': row.is_me }"
+          :title="tooltip(row)"
+        >
+          <span class="r-widget-lb__rank">{{ rank }}</span>
+          <img
+            class="r-widget-lb__avatar"
+            :src="
+              userAvatarUrl({
+                userId: row.user_id,
+                avatarPath: row.avatar_path,
+                updatedAt: null,
+              })
+            "
+            alt=""
+            loading="lazy"
+          />
+          <span class="r-widget-lb__name">{{ row.username }}</span>
+          <span class="r-widget-lb__score">
+            <i class="mdi mdi-trophy" aria-hidden="true" />
+            {{ score(row) }}
+          </span>
+        </li>
+      </ol>
+    </button>
+    <LeaderboardDialog
+      v-model="details"
+      v-model:all-time="allTime"
+      :rows="rows"
+    />
   </WidgetCard>
 </template>
 
 <style scoped>
+.r-widget-lb__open {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.r-widget-lb__open:hover .r-widget-lb__row {
+  background: var(--r-color-surface);
+}
+.r-widget-lb__open:hover .r-widget-lb__row--me {
+  background: var(--r-color-surface-hover);
+}
+.r-widget-lb__open:focus-visible {
+  outline: 2px solid var(--r-color-brand-primary);
+  outline-offset: 2px;
+}
 .r-widget-lb {
   margin: 0;
   padding: 0;

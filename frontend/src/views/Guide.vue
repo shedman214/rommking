@@ -137,7 +137,7 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         </li>
         <li>
           <b>Top players</b> on Home: who unlocked the most achievements this
-          month, or all time.
+          month, or all time. Tap it for everyone's details.
         </li>
         <li>
           <b>264 more PlayStation games</b> now have achievements, and over
@@ -392,9 +392,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         </li>
         <li>
           The <b>Top players</b> card on Home ranks everyone on the server by
-          achievements unlocked this month; its button switches to all time.
-          Don't want to be listed? Turn off
-          <b>Share my achievement progress</b> in Settings › User interface.
+          achievements unlocked this month; its button switches to all time. Tap
+          the list to see every player's totals and latest unlocks. Don't want
+          to be listed? Turn off <b>Share my achievement progress</b> in
+          Settings › User interface.
         </li>
       </ul>
       <h3>Softcore and Hardcore</h3>

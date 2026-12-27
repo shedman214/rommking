@@ -17,7 +17,7 @@ from pydantic import BaseModel
 
 from decorators.auth import protected_route
 from handler.auth.constants import Scope
-from handler.auth.dependencies import visible_rom_or_404
+from handler.auth.dependencies import get_rom_visibility_filter, visible_rom_or_404
 from handler.database import db_rom_handler, db_user_handler
 from utils.rommking_responses import errors
 from utils.router import APIRouter, RomIdPath
@@ -189,6 +189,20 @@ BEATEN_KINDS = frozenset({"beaten-softcore", "beaten-hardcore"})
 MASTERED_KINDS = frozenset({"completed", "mastered"})
 
 
+RECENT_UNLOCKS = 5
+
+
+class RALeaderboardUnlock(BaseModel):
+    title: str
+    badge_url: str | None
+    date: str
+    hardcore: bool
+    game_ra_id: int | None
+    # The library game it was earned in, when RomKing has it.
+    rom_id: int | None = None
+    rom_name: str | None = None
+
+
 class RALeaderboardRow(BaseModel):
     user_id: int
     username: str
@@ -201,6 +215,7 @@ class RALeaderboardRow(BaseModel):
     beaten: int
     mastered: int
     last_unlock: str | None
+    recent: list[RALeaderboardUnlock] = []
 
 
 def leaderboard_row(user: Any, *, is_me: bool, month: str) -> RALeaderboardRow:
@@ -208,6 +223,7 @@ def leaderboard_row(user: Any, *, is_me: bool, month: str) -> RALeaderboardRow:
     results = (user.ra_progression or {}).get("results") or []
     month_count = total = hardcore = games = beaten = mastered = 0
     last: str | None = None
+    unlocks: list[RALeaderboardUnlock] = []
     for game in results:
         if not isinstance(game, dict):
             continue
@@ -231,6 +247,16 @@ def leaderboard_row(user: Any, *, is_me: bool, month: str) -> RALeaderboardRow:
                     month_count += 1
                 if last is None or date > last:
                     last = date
+                unlocks.append(
+                    RALeaderboardUnlock(
+                        title=str(achievement.get("title") or ""),
+                        badge_url=achievement.get("badge_url"),
+                        date=date,
+                        hardcore=bool(achievement.get("date_hardcore")),
+                        game_ra_id=game.get("rom_ra_id"),
+                    )
+                )
+    unlocks.sort(key=lambda u: u.date, reverse=True)
     return RALeaderboardRow(
         user_id=user.id,
         username=user.username,
@@ -243,6 +269,7 @@ def leaderboard_row(user: Any, *, is_me: bool, month: str) -> RALeaderboardRow:
         beaten=beaten,
         mastered=mastered,
         last_unlock=last,
+        recent=unlocks[:RECENT_UNLOCKS],
     )
 
 
@@ -265,5 +292,24 @@ def ra_leaderboard(request: Request) -> list[RALeaderboardRow]:
         if not user.ra_username or not (is_me or _shares(user)):
             continue
         rows.append(leaderboard_row(user, is_me=is_me, month=month))
+    _link_library_games(request, rows)
     rows.sort(key=lambda r: (-r.unlocks_month, -r.unlocks_total, r.username.lower()))
     return rows
+
+
+def _link_library_games(request: Request, rows: list[RALeaderboardRow]) -> None:
+    """Point each recent unlock at the library game it belongs to, if visible."""
+    ra_ids = {u.game_ra_id for r in rows for u in r.recent if u.game_ra_id}
+    if not ra_ids:
+        return
+    ids = [row.id for row in db_rom_handler.get_roms_by_ra_ids(sorted(ra_ids))]
+    visible = get_rom_visibility_filter(request)
+    games: dict[int, tuple[int, str]] = {}
+    for rom in sorted(db_rom_handler.get_roms_by_ids(ids), key=lambda r: r.id):
+        if rom.ra_id is None or rom.ra_id in games or not visible.allows(rom):
+            continue
+        games[rom.ra_id] = (rom.id, rom.name or rom.fs_name_no_tags)
+    for row in rows:
+        for unlock in row.recent:
+            if unlock.game_ra_id in games:
+                unlock.rom_id, unlock.rom_name = games[unlock.game_ra_id]

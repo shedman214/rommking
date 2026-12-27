@@ -98,3 +98,24 @@ def test_hardcore_date_counts_and_empty_progress_is_zero(admin_user: User):
     admin_user.ra_progression = None
     empty = leaderboard_row(admin_user, is_me=True, month="2026-12")
     assert (empty.unlocks_total, empty.games, empty.last_unlock) == (0, 0, None)
+
+
+def test_recent_unlocks_link_the_library_game(client, admin_user: User, rom):
+    from handler.database import db_rom_handler
+
+    db_rom_handler.update_rom(rom.id, {"ra_id": 7})
+    progress = _progress(_month(), extra_old=6)
+    progress["results"][0]["earned_achievements"][0]["title"] = "Newest"
+    db_user_handler.update_user(
+        admin_user.id, {"ra_username": "a", "ra_progression": progress}
+    )
+
+    (me,) = client.get(URL, headers=user_headers(admin_user)).json()
+
+    assert len(me["recent"]) == 5
+    newest = me["recent"][0]
+    assert (newest["title"], newest["rom_id"], newest["game_ra_id"]) == (
+        "Newest",
+        rom.id,
+        7,
+    )

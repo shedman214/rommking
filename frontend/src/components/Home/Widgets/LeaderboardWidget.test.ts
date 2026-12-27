@@ -18,6 +18,7 @@ const row = (id: number, month: number, total: number, is_me = false) => ({
   beaten: 0,
   mastered: 0,
   last_unlock: null,
+  recent: [],
 });
 
 const names = (w: ReturnType<typeof mount>) =>
@@ -47,9 +48,42 @@ describe("LeaderboardWidget", () => {
     get.mockResolvedValue({ data: [row(1, 9, 9), row(2, 5, 50)] });
     const w = mount(LeaderboardWidget);
     await flushPromises();
-    await w.find("button").trigger("click");
+    await w.find(".r-widget__action button").trigger("click");
 
     expect(names(w)).toEqual(["user2", "user1"]);
+  });
+
+  it("opens the full leaderboard with each player's details", async () => {
+    get.mockResolvedValue({
+      data: [
+        {
+          ...row(1, 9, 9),
+          recent: [
+            {
+              title: "Got it",
+              badge_url: null,
+              date: "2026-12-20 10:00:00",
+              hardcore: true,
+              game_ra_id: 7,
+              rom_id: 42,
+              rom_name: "Doom",
+            },
+          ],
+        },
+      ],
+    });
+    const w = mount(LeaderboardWidget, {
+      attachTo: document.body,
+      global: { stubs: { RouterLink: { template: "<a><slot /></a>" } } },
+    });
+    await flushPromises();
+    await w.find(".r-widget-lb__open").trigger("click");
+    await flushPromises();
+
+    const dialog = document.body.querySelector(".r-lb");
+    expect(dialog?.textContent).toContain("Got it");
+    expect(dialog?.textContent).toContain("Doom");
+    w.unmount();
   });
 
   it("hides itself when nobody has linked an account", async () => {
