@@ -405,18 +405,28 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           another song: the game's theme songs first, then its soundtrack.
         </li>
         <li>
-          A game can have <b>several theme songs</b>: add them under
-          <b>Edit logo and backgrounds</b> on the game's page (up to 10).
+          A game can have <b>several theme songs</b> (up to 10). Open the game's
+          <b>Media</b> tab, then <b>Theme music</b>: every song is listed with a
+          player, <b>Add theme song</b> adds more, and <b>Remove</b> takes one
+          away. Song names show as you uploaded them.
         </li>
         <li>
-          With more than one song, pick <b>Random theme song</b> in the list to
-          hear a different one each visit. Picking a song there sticks for that
-          game only.
+          <b>Random</b>: with two or more theme songs, open the list button on
+          the game's page and pick <b>Random theme song</b>. Each visit then
+          plays one of them at random. It still plays only once per visit. Try
+          it on <b>NBA Street Vol. 2</b>.
         </li>
         <li>
-          Turn theme music off, change its volume, or make every game play a
-          <b>random song</b> by default in <b>Settings › User interface</b>.
+          Picking a song, or Random, in the list counts for that game only and
+          is remembered on that device.
         </li>
+        <li>
+          For <b>every game</b> at once, go to
+          <b>Settings › User interface</b> › <b>Several theme songs</b>:
+          <i>Play the first one</i> or <i>Play one at random</i>. A game's own
+          pick still wins.
+        </li>
+        <li>Theme music can also be turned off or made quieter there.</li>
       </ul>
     </section>
 

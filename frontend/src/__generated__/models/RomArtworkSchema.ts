@@ -24,5 +24,9 @@ export type RomArtworkSchema = {
      * The name of the rom file that a library entry comes from.
      */
     file_name?: (string | null);
+    /**
+     * A readable title, for entries that have one (a theme song's).
+     */
+    label?: (string | null);
 };
 

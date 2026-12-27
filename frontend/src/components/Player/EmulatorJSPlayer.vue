@@ -1176,7 +1176,7 @@ onUnmounted(() => {
 }
 
 #game .rk-ejs-exit__panel {
-  width: min(440px, 100%);
+  width: min(480px, 100%);
   padding: 20px;
   border: 1px solid
     var(--r-color-border, color-mix(in srgb, white 14%, transparent));

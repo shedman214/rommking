@@ -44,6 +44,9 @@ const ScreenshotsSubtab = defineAsyncComponent(
 const ArtworkSubtab = defineAsyncComponent(
   () => import("@/components/GameDetails/ArtworkSubtab.vue"),
 );
+const ThemeSubtab = defineAsyncComponent(
+  () => import("@/components/GameDetails/ThemeSubtab.vue"),
+);
 
 const props = defineProps<{ rom: DetailedRom }>();
 const soundtrackActions = useSoundtrackActions();
@@ -70,6 +73,7 @@ const validSubtabs = [
   "screenshots",
   "artwork",
   "soundtrack",
+  "theme",
 ] as const;
 type Subtab = (typeof validSubtabs)[number];
 
@@ -127,6 +131,11 @@ const subtabDefs = computed<SubtabNavItem<Subtab>[]>(() => [
     id: "soundtrack",
     label: t("rom.soundtrack"),
     icon: "mdi-music-note-outline",
+  },
+  {
+    id: "theme",
+    label: t("rom.page-art-theme"),
+    icon: "mdi-music-circle-outline",
   },
 ]);
 
@@ -328,6 +337,15 @@ async function deleteSoundtrack(fileId: number) {
             @delete-track="deleteSoundtrack"
           />
         </RDropzone>
+      </section>
+
+      <!-- Theme music subtab (rommking): the songs that play on the game page. -->
+      <section
+        v-show="subTab === 'theme'"
+        class="r-media__panel"
+        v-bind="panelAttrs('theme')"
+      >
+        <ThemeSubtab :rom="rom" />
       </section>
     </div>
   </div>

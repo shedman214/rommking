@@ -9,6 +9,11 @@ import { useWebpSupport } from "@/composables/useWebpSupport";
 import { RButton, RDialog, RIcon } from "@/lib";
 import pageArtApi, { type PageArtTarget } from "@/services/api/pageArt";
 import storeAuth from "@/stores/auth";
+import {
+  isUploadedTheme,
+  themeSongTitle,
+  type ThemeSong,
+} from "@/utils/themeSongs";
 import { toError } from "@/utils/toError";
 
 export interface PageArtBackdrop {
@@ -24,11 +29,7 @@ const props = defineProps<{
   hasCustomLogo: boolean;
   backdrops: PageArtBackdrop[];
   /** Game pages only: the game's theme songs (uploads, Preludarr's, or theme.mp3 in the game's folder). */
-  themes?: readonly {
-    url: string;
-    file_name?: string | null;
-    file_id?: number | null;
-  }[];
+  themes?: readonly ThemeSong[];
   /** rommking, game pages only: the resolved bezel and the game's platform. */
   bezel?: { url: string; file_name?: string | null } | null;
   platformId?: number;
@@ -221,21 +222,11 @@ async function onThemeFile(event: Event) {
   );
 }
 
-// Uploaded songs can be removed here; Preludarr's and a theme.mp3 in the
-// game's own folder are managed where they live.
-function isUploadedTheme(theme: {
-  file_name?: string | null;
-  file_id?: number | null;
-}) {
-  return !theme.file_id && /^theme(-|\.)/.test(theme.file_name ?? "");
-}
-function themeLabel(theme: { file_name?: string | null }, index: number) {
-  if (theme.file_name === "preludarr") return t("rom.theme-preludarr");
-  const named = /^theme-\d+-(.+)\.[a-z0-9]+$/i.exec(theme.file_name ?? "")?.[1];
-  if (named) return named.replace(/-/g, " ");
-  return index === 0
-    ? t("rom.theme-custom")
-    : `${t("rom.theme-custom")} ${index + 1}`;
+function themeLabel(theme: ThemeSong, index: number) {
+  return themeSongTitle(theme, index, {
+    custom: t("rom.theme-custom"),
+    preludarr: t("rom.theme-preludarr"),
+  });
 }
 function removeTheme(name: string) {
   return run(

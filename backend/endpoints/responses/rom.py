@@ -765,6 +765,8 @@ class RomArtworkSchema(BaseModel):
     """The id of the rom file that a library entry comes from."""
     file_name: str | None = None
     """The name of the rom file that a library entry comes from."""
+    label: str | None = None
+    """A readable title, for entries that have one (a theme song's)."""
 
     # Logo and backdrops stored beside the rom's other resources (uploaded
     # or fetched from SteamGridDB), used when no provider supplies the slot.
@@ -799,7 +801,8 @@ class RomArtworkSchema(BaseModel):
             except Exception:  # relationship not loaded here: no fallback
                 preludarr = None
         for name, url in themes:
-            found.append(cls(slot="theme", url=url, file_name=name))
+            label = page_art.theme_title(name, f"{folder}/theme") or None
+            found.append(cls(slot="theme", url=url, file_name=name, label=label))
         if preludarr:
             found.append(cls(slot="theme", url=preludarr, file_name="preludarr"))
         if not theme and not preludarr:

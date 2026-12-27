@@ -14,6 +14,7 @@ which only write logo.png / fanart.jpg / hero.jpg. Every image also has a
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import re
 import secrets
@@ -161,8 +162,39 @@ def theme_files(folder: str) -> list[str]:
     return sorted(found, key=lambda n: (not n.startswith("theme."), n))
 
 
-def theme_title(name: str) -> str:
-    """A readable title from a stored theme's file name."""
+# Each upload's original title ("03. Just Blaze - Z Beat"), which the file
+# name can only keep as a lowercase slug.
+THEME_TITLES = "titles.json"
+
+
+def _read_titles(folder: str) -> dict[str, str]:
+    try:
+        with open(os.path.join(RESOURCES_BASE_PATH, folder, THEME_TITLES)) as fh:
+            data = json.load(fh)
+    except OSError, ValueError:
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    return {str(k): str(v) for k, v in data.items() if isinstance(v, str)}
+
+
+def _write_titles(folder: str, titles: dict[str, str]) -> None:
+    path = os.path.join(RESOURCES_BASE_PATH, folder, THEME_TITLES)
+    if not titles:
+        try:
+            os.remove(path)
+        except FileNotFoundError:
+            pass
+        return
+    with open(path, "w") as fh:
+        json.dump(titles, fh, ensure_ascii=False, indent=1)
+
+
+def theme_title(name: str, folder: str | None = None) -> str:
+    """A readable title for a stored theme song: its original title when
+    known, or one made from the file name."""
+    if folder is not None and (kept := _read_titles(folder).get(name)):
+        return kept
     match = re.match(r"^theme-\d+-(.+)\.[a-z0-9]+$", name)
     if not match:
         return ""
@@ -190,12 +222,16 @@ def delete_theme(folder: str, name: str | None = None) -> bool:
     if name is not None and not THEME_FILE_RE.match(name):
         return False
     found = False
+    titles = _read_titles(folder)
     for n in [name] if name is not None else theme_files(folder):
         try:
             os.remove(os.path.join(full, n))
             found = True
         except FileNotFoundError:
             pass
+        titles.pop(n, None)
+    if found:
+        _write_titles(folder, titles)
     return found
 
 
@@ -216,6 +252,11 @@ def add_theme(folder: str, ext: str, data: bytes, original_name: str = "") -> st
     name = f"theme-{stamp}-{slug}{ext}"
     with open(os.path.join(full, name), "wb") as fh:
         fh.write(data)
+    title = os.path.splitext(os.path.basename(original_name))[0].strip()[:120]
+    if title:
+        titles = _read_titles(folder)
+        titles[name] = title
+        _write_titles(folder, titles)
     return name
 
 

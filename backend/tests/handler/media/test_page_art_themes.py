@@ -51,3 +51,19 @@ def test_a_game_holds_a_limited_number_of_songs(resources: Path):
         page_art.add_theme(folder, ".mp3", MP3, "one-too-many.mp3")
     with pytest.raises(ValueError):
         page_art.add_theme("roms/9/9/theme", ".exe", MP3, "x.exe")
+
+
+def test_a_song_keeps_its_original_title_until_removed(resources: Path):
+    folder = "roms/1/2/theme"
+    name = page_art.add_theme(folder, ".mp3", MP3, "03. Just Blaze - Z Beat.mp3")
+    other = page_art.add_theme(folder, ".mp3", MP3, "RAW.mp3")
+
+    assert page_art.theme_title(name, folder) == "03. Just Blaze - Z Beat"
+    assert page_art.theme_title(name) == "03 just blaze z beat"
+    assert page_art.theme_files(folder) == [name, other]
+
+    page_art.delete_theme(folder, name)
+    assert page_art.theme_title(name, folder) == "03 just blaze z beat"
+    assert page_art.theme_title(other, folder) == "RAW"
+    page_art.delete_theme(folder)
+    assert not (resources / folder / page_art.THEME_TITLES).exists()

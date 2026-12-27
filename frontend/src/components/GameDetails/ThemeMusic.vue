@@ -21,6 +21,7 @@ import { RIcon } from "@/lib";
 import romApi from "@/services/api/rom";
 import storeRoms from "@/stores/roms";
 import type { DetailedRom } from "@/stores/roms";
+import { themeSongTitle } from "@/utils/themeSongs";
 
 const props = defineProps<{ rom: DetailedRom }>();
 
@@ -36,13 +37,14 @@ const themeEntries = computed(() =>
   (props.rom.resolved_artwork ?? []).filter((a) => a.slot === "theme"),
 );
 const customTheme = computed(() => themeEntries.value[0] ?? null);
-function themeTitle(fileName: string | null | undefined, index: number) {
-  if (fileName === "preludarr") return t("rom.theme-preludarr");
-  const named = /^theme-\d+-(.+)\.[a-z0-9]+$/i.exec(fileName ?? "")?.[1];
-  if (named) return named.replace(/-/g, " ");
-  return index === 0
-    ? t("rom.theme-custom")
-    : `${t("rom.theme-custom")} ${index + 1}`;
+function themeTitle(
+  entry: { file_name?: string | null; label?: string | null },
+  index: number,
+) {
+  return themeSongTitle(entry, index, {
+    custom: t("rom.theme-custom"),
+    preludarr: t("rom.theme-preludarr"),
+  });
 }
 const tracks = computed(() => {
   const list = panelTracksFromRom(props.rom, new Map()).map((x) => ({
@@ -53,7 +55,7 @@ const tracks = computed(() => {
   }));
   const themes = themeEntries.value.map((entry, i) => ({
     id: THEME_TRACK_ID - i,
-    title: themeTitle(entry.file_name, i),
+    title: themeTitle(entry, i),
     fileName: "theme",
     url: entry.url,
   }));
