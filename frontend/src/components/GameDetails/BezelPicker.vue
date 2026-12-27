@@ -304,7 +304,10 @@ onBeforeUnmount(hide);
   gap: 6px;
   border: 1px solid var(--r-color-border-strong);
   border-radius: 12px;
-  background: var(--r-color-bg-elevated, var(--r-color-bg));
+  /* Surface tokens are see-through: lay one over the solid page colour. */
+  background:
+    linear-gradient(var(--r-color-surface), var(--r-color-surface)),
+    var(--r-color-bg);
   box-shadow: 0 18px 48px color-mix(in srgb, black 55%, transparent);
 }
 .r-bezel-preview__frame {
