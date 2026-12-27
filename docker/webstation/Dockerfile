@@ -49,4 +49,4 @@ RUN /lsiopy/bin/python3 /tmp/patch_tpak.py && rm /tmp/patch_tpak.py \
 COPY rommking_screens.py /lsiopy/lib/python3.14/site-packages/webstation_broker/rommking_screens.py
 COPY patch_screens.py /tmp/patch_screens.py
 RUN /lsiopy/bin/python3 /tmp/patch_screens.py && rm /tmp/patch_screens.py \
- && /lsiopy/bin/python3 -c "import inspect, webstation_broker.emulators.retroarch as r, webstation_broker.rommking_screens as m; assert 'rommking_screens.adjust' in inspect.getsource(r); assert m.is_one_screen('x (1 Screen).nds'); print('screens ok')"
+ && /lsiopy/bin/python3 -c "import inspect, webstation_broker.emulators.retroarch as r, webstation_broker.rommking_screens as m, webstation_broker.rommking_bezel as b; assert 'rommking_screens.adjust' in inspect.getsource(r); assert m.is_one_screen('x (1 Screen).nds'); b.state.update(available=True); m._drop_borders(); assert not b.state['available']; print('screens ok')"

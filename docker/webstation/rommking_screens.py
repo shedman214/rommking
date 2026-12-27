@@ -6,6 +6,9 @@ told to show the top screen only. The options file is shared by every DS game,
 so the next ordinary DS launch puts the layout back to the core's defaults, but
 only when the values are still the ones set here: a layout the player picked
 from RetroArch's own menu is left alone.
+
+DS borders are drawn around both screens, so their window would crop the single
+wide picture: a one-screen launch drops them.
 """
 
 from __future__ import annotations
@@ -35,6 +38,7 @@ def adjust(
         return info
     if is_one_screen(rom_path):
         pins = TOP_ONLY
+        _drop_borders()
     elif all(read_options().get(k) == v for k, v in TOP_ONLY.items()):
         pins = DEFAULTS
     else:
@@ -42,3 +46,11 @@ def adjust(
     out = dict(info)
     out["core_options"] = {**info.get("core_options", {}), **pins}
     return out
+
+
+def _drop_borders() -> None:
+    try:
+        from . import rommking_bezel  # type: ignore[attr-defined]
+    except ImportError:
+        return
+    rommking_bezel.set_pending(None, None)
