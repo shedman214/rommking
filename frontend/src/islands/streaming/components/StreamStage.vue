@@ -430,10 +430,12 @@ defineExpose({
   background: transparent;
 }
 
+/* Right of centre: the room's CRT and Border pills run from the left edge
+   past the middle on a phone held upright, its gear sits on the far right. */
 .r-stage__handle {
   position: absolute;
   top: 0;
-  left: 50%;
+  left: 66%;
   transform: translateX(-50%);
   z-index: 6;
   width: 72px;
