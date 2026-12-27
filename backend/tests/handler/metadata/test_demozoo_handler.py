@@ -86,7 +86,7 @@ def test_production_to_rom_maps_title_and_youtube():
     )
     assert rom["demozoo_id"] == 108
     assert rom["name"] == "Second Reality"
-    assert rom["url_cover"] == "https://media.demozoo.org/s.png"
+    assert rom["url_cover"] == ""  # rommking: screenshots are not covers
     assert rom["demozoo_metadata"]["youtube_video_id"] == "ugPZnsRHUkc"
     assert rom["demozoo_metadata"]["pouet_id"] == 63
     assert rom["demozoo_metadata"]["csdb_id"] == 75330

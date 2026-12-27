@@ -321,6 +321,7 @@ DETAILS = {
     "ID": 42,
     "Title": "Game",
     "ImageTitle": "/Images/title.png",
+    "ImageBoxArt": "/Images/box.png",
     "ImageIngame": "/Images/ingame.png",
     "Released": "1992-11-21 00:00:00",
     "Publisher": "Pub",
@@ -460,7 +461,7 @@ class TestGetRom:
 
         assert result["ra_id"] == 42
         assert result["name"] == "Game"
-        assert result["url_cover"] == "https://retroachievements.org/Images/title.png"
+        assert result["url_cover"] == "https://retroachievements.org/Images/box.png"
         assert result["url_screenshots"] == [
             "https://retroachievements.org/Images/ingame.png"
         ]
@@ -479,7 +480,7 @@ class TestGetRom:
 
         assert result["ra_id"] == 42
         assert result["url_cover"] == (
-            "https://media.retroachievements.org/Images/title.png"
+            "https://media.retroachievements.org/Images/box.png"
         )
         details.assert_awaited_once_with(42)
 

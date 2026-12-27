@@ -44,8 +44,8 @@ def test_production_from_xml_cover():
     rom = production_from_xml(WORKING_STONE_XML)
     assert rom["csdb_id"] == 75330
     assert rom["name"] == "Working Stone +2P"
-    assert rom["url_cover"] == "https://csdb.dk/gfx/releases/75000/75330.png"
-    assert rom["url_screenshots"] == [rom["url_cover"]]
+    assert rom["url_cover"] == ""  # rommking: screenshots are not covers
+    assert rom["url_screenshots"] == ["https://csdb.dk/gfx/releases/75000/75330.png"]
     assert rom["csdb_metadata"]["groups"] == ["Fairlight"]
     assert "https://csdb.dk/release/?id=75330" in (rom.get("summary") or "")
     assert "Fairlight" in (rom.get("summary") or "")

@@ -318,9 +318,10 @@ class RAHandler(MetadataHandler):
             return RAGameRom(
                 ra_id=rom_details["ID"],
                 name=rom_details.get("Title", ""),
+                # rommking: RA's box art, not its title-screen grab.
                 url_cover=(
-                    f"https://retroachievements.org{rom_details['ImageTitle']}"
-                    if rom_details.get("ImageTitle")
+                    f"https://retroachievements.org{rom_details['ImageBoxArt']}"
+                    if rom_details.get("ImageBoxArt")
                     else ""
                 ),
                 url_screenshots=pydash.compact(
@@ -354,9 +355,10 @@ class RAHandler(MetadataHandler):
             return RAGameRom(
                 ra_id=game_id,
                 name=rom_details.get("Title", ""),
+                # rommking: RA's box art, not its title-screen grab.
                 url_cover=(
-                    f"{RA_MEDIA_URL}{rom_details['ImageTitle']}"
-                    if rom_details.get("ImageTitle")
+                    f"{RA_MEDIA_URL}{rom_details['ImageBoxArt']}"
+                    if rom_details.get("ImageBoxArt")
                     else ""
                 ),
                 url_screenshots=pydash.compact(

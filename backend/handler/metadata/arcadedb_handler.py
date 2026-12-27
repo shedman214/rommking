@@ -146,7 +146,8 @@ def build_arcadedb_rom(game: ArcadeDBGame) -> ArcadeDBRom:
         arcadedb_id=game_name,
         name=game.get("short_title") or compute_file_name_no_tags(title) or game_name,
         summary=history_summary(history, copyright_short),
-        url_cover=flyer or title_screen or ingame,
+        # rommking: only the flyer is cover art; the rest are screenshots.
+        url_cover=flyer,
         url_screenshots=screenshots,
         arcadedb_metadata=metadata,
     )

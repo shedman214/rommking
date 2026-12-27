@@ -157,7 +157,8 @@ def production_from_xml(xml: str) -> CsdbRom:
             )
             if part
         ),
-        url_cover=screenshots[0] if screenshots else "",
+        # rommking: these are in-game screenshots, never a box cover.
+        url_cover="",
         url_screenshots=screenshots,
         csdb_metadata=metadata,
     )

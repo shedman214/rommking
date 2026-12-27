@@ -529,7 +529,7 @@ class TestProductionToRom:
             }
         )
 
-        assert rom["url_cover"] == "https://content.pouet.net/x.png"
+        assert rom["url_cover"] == ""  # rommking: screenshots are not covers
         assert rom["url_screenshots"] == ["https://content.pouet.net/x.png"]
         meta = rom["pouet_metadata"]
         assert meta["download_urls"] == ["https://youtu.be/dQw4w9WgXcQ"]

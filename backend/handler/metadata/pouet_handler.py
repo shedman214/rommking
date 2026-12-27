@@ -284,7 +284,8 @@ def production_to_rom(prod: dict[str, Any]) -> PouetRom:
             demozoo_url=demozoo_url,
             pouet_url=pouet_url,
         ),
-        url_cover=screenshots[0] if screenshots else "",
+        # rommking: these are in-game screenshots, never a box cover.
+        url_cover="",
         url_screenshots=screenshots,
         pouet_metadata=metadata,
     )

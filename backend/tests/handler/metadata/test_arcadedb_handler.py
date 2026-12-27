@@ -106,7 +106,8 @@ def test_build_arcadedb_rom_falls_back_when_art_is_missing():
         {**SF2CE, "url_image_flyer": "", "url_image_title": "", "rate": 0}
     )
 
-    assert rom["url_cover"] == SF2CE["url_image_ingame"]
+    # rommking: no flyer means no cover; screenshots stay screenshots.
+    assert rom["url_cover"] == ""
     assert rom["url_screenshots"] == [SF2CE["url_image_ingame"]]
     assert "rating" not in rom["arcadedb_metadata"]
 
