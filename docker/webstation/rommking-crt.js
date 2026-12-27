@@ -129,7 +129,68 @@
     ready: false,
     options: [],
     current: 0,
+    // client: this page draws the border over the video (emulators without
+    // RetroArch's overlays, such as PCSX2).
+    client: false,
   };
+  // The drawn border: a 16:9 picture laid over the video's picture area.
+  var overlay = document.createElement("img");
+  overlay.id = "rk-bezel-overlay";
+  overlay.alt = "";
+  overlay.setAttribute("aria-hidden", "true");
+  overlay.style.cssText =
+    "position:fixed;z-index:2147482000;pointer-events:none;display:none;" +
+    "object-fit:fill;left:0;top:0;width:0;height:0";
+  document.body.appendChild(overlay);
+  function videoBox() {
+    var v = document.querySelector("video");
+    if (!v) return null;
+    var r = v.getBoundingClientRect();
+    if (!r.width || !r.height) return null;
+    var vw = v.videoWidth || 16;
+    var vh = v.videoHeight || 9;
+    // The video is letterboxed inside its element (object-fit: contain).
+    var k = Math.min(r.width / vw, r.height / vh);
+    var w = vw * k;
+    var h = vh * k;
+    return {
+      left: r.left + (r.width - w) / 2,
+      top: r.top + (r.height - h) / 2,
+      width: w,
+      height: h,
+    };
+  }
+  function placeOverlay() {
+    if (!bstate.client || !bstate.on) {
+      overlay.style.display = "none";
+      return;
+    }
+    var b = videoBox();
+    if (!b) {
+      overlay.style.display = "none";
+      return;
+    }
+    overlay.style.left = b.left + "px";
+    overlay.style.top = b.top + "px";
+    overlay.style.width = b.width + "px";
+    overlay.style.height = b.height + "px";
+    overlay.style.display = "block";
+  }
+  function drawOverlay() {
+    if (!bstate.client) return;
+    if (bstate.on) {
+      var src =
+        "api/session/bezel/" +
+        bstate.current +
+        "/image?" +
+        new URLSearchParams({ token: state.tok });
+      if (overlay.getAttribute("src") !== src) overlay.setAttribute("src", src);
+    }
+    placeOverlay();
+  }
+  window.addEventListener("resize", placeOverlay);
+  document.addEventListener("fullscreenchange", placeOverlay);
+  setInterval(placeOverlay, 1000);
   function bcurrentLabel() {
     var o = bstate.options[bstate.current];
     return o ? o.label : "";
@@ -157,6 +218,7 @@
       var d = await r.json();
       if (typeof d.current === "number") bstate.current = d.current;
       bshow(!!d.bezel);
+      drawOverlay();
       return true;
     } catch (e) {
       return false;
@@ -239,7 +301,9 @@
       bstate.ready = true;
       bstate.options = Array.isArray(d.options) ? d.options : [];
       bstate.current = typeof d.current === "number" ? d.current : 0;
+      bstate.client = !!d.client;
       bshow(!!d.on);
+      drawOverlay();
       bbtn.setAttribute(
         "aria-haspopup",
         bstate.options.length > 1 ? "menu" : "false",
@@ -305,6 +369,8 @@
         var c = await r.json();
         // The trophy works for any emulator (only RetroArch can pause, though).
         if (c.userRole === "controller" && c.phase !== "ended") showTrophy();
+        // Borders too: RetroArch draws them, and this page draws them for the rest.
+        if (c.userRole === "controller" && c.phase !== "ended") bprobe();
         if (
           c.userRole === "controller" &&
           c.emulator === "retroarch" &&

@@ -32,6 +32,22 @@ async def bezel_state(
     return dict(rommking_bezel.state)
 
 
+@router.get("/api/session/bezel/{index}/image")
+async def bezel_image(
+    index: int,
+    x_broker_secret: Optional[str] = Header(default=None),
+    token: Optional[str] = Query(default=None),
+):
+    """rommking: one border's picture, for games whose emulator has no overlays."""
+    _check_controller_or_secret(token, x_broker_secret)
+    from fastapi import Response
+    from . import rommking_bezel
+    data = rommking_bezel.image(index)
+    if data is None:
+        raise HTTPException(status_code=404, detail="no such border")
+    return Response(content=data, media_type="image/png", headers={"Cache-Control": "private, max-age=3600"})
+
+
 @router.post("/api/session/bezel")
 async def toggle_bezel(
     x_broker_secret: Optional[str] = Header(default=None),
@@ -57,6 +73,10 @@ async def toggle_bezel(
         target = index
     else:
         raise HTTPException(status_code=400, detail="no such border")
+    if st.get("client"):
+        # The stream page draws this border; there is nothing to tell the emulator.
+        rommking_bezel.moved_to(target)
+        return {"status": "ok", "bezel": st["on"], "current": st["current"], "client": True}
     steps = rommking_bezel.steps_to(target)
     with _session_operation("bezel"):
         emulator = _menu_emulator()

@@ -7,6 +7,11 @@ overlays 0..n-1 are the borders and overlay n is empty (Off). RetroArch's
 OVERLAY_NEXT command steps to the next overlay and wraps, so picking a border
 sends it as many times as it takes to get there. Nothing sent means the
 overlay is switched off for the session.
+
+Other emulators (PCSX2, Dolphin...) have no overlays, so for them the borders
+stay here and the stream page draws the picked one over the video ("client"
+mode): GET /api/session/bezel/{i}/image serves it, and picking only moves the
+index.
 """
 
 import base64
@@ -23,12 +28,14 @@ MAX_BYTES = 12 * 1024 * 1024
 MAX_OPTIONS = 8
 _pending: list[tuple[str, str, bytes]] = []
 # current: index of the overlay showing; len(options) means Off.
+# client: the stream page draws the border (not RetroArch).
 state: dict[str, Any] = {
     "available": False,
     "on": False,
     "options": [],
     "current": 0,
     "last": 0,
+    "client": False,
 }
 
 
@@ -61,6 +68,22 @@ def set_pending(
             _pending.append((key, label, data))
     if not _pending and (data := _decode(b64)):
         _pending.append(("border", "Border", data))
+    # Until a RetroArch launch takes them as overlays, the page draws them.
+    state.update(
+        available=bool(_pending),
+        on=bool(_pending),
+        options=[{"key": k, "label": label} for k, label, _ in _pending],
+        current=0,
+        last=0,
+        client=bool(_pending),
+    )
+
+
+def image(index: int) -> Optional[bytes]:
+    """The PNG of border `index`, for the stream page to draw."""
+    if 0 <= index < len(_pending):
+        return _pending[index][2]
+    return None
 
 
 def apply(cfg_path: Path) -> None:
@@ -97,11 +120,14 @@ def apply(cfg_path: Path) -> None:
             options=[{"key": k, "label": label} for k, label, _ in _pending],
             current=0,
             last=0,
+            client=False,
         )
         log.info("bezel: %d border(s) for this session", count)
     else:
         lines = ['input_overlay_enable = "false"']
-        state.update(available=False, on=False, options=[], current=0, last=0)
+        state.update(
+            available=False, on=False, options=[], current=0, last=0, client=False
+        )
     with open(cfg_path, "a") as f:
         f.write("\n# rommking: game border\n" + "\n".join(lines) + "\n")
 

@@ -382,6 +382,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           opens the list; the CRT button sits next to it.
         </li>
         <li>
+          Borders work on every streamed system, <b>PlayStation 2</b> and
+          GameCube included. (The CRT look is for the older systems only.)
+        </li>
+        <li>
           Your pick is saved per game on your account, so it follows you to
           other devices and to streams.
         </li>

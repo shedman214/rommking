@@ -547,11 +547,14 @@ def _game_body(
         # rommking: this player's button layout for RetroArch (per game, else per platform).
         if fresh and (remap := _player_remap(fresh, rom)):
             body["remap"] = remap
-        # rommking: the game's borders, drawn as RetroArch overlays the player
-        # can switch between. "bezel" alone is for older webstation images.
-        if emulator == "retroarch" and (bezel_list := _game_bezels(rom, fresh)):
+        # rommking: the game's borders the player can switch between. RetroArch
+        # draws them as overlays; for other emulators (PCSX2, Dolphin...) the
+        # stream page draws them over the video. "bezel" alone is for older
+        # webstation images, which only knew RetroArch.
+        if bezel_list := _game_bezels(rom, fresh):
             body["bezels"] = bezel_list
-            body["bezel"] = bezel_list[0]["png"]
+            if emulator == "retroarch":
+                body["bezel"] = bezel_list[0]["png"]
         # rommking: Pokémon Stadium's Transfer Pak, with the cartridge the player picked.
         if emulator == "retroarch":
             from islands.streaming import transferpak
