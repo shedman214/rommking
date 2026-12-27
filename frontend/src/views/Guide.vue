@@ -472,6 +472,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           <b>Swap disc</b> and the rest.
         </li>
         <li>
+          Pokémon HeartGold and SoulSilver also come as
+          <b>"(1 Screen)"</b> versions that put menus and battles on the top
+          screen, so the game fills your phone. Press <b>L + R</b> together to
+          peek at the bottom screen.
+        </li>
+        <li>
           At home? If RomKing offers a faster home-network address, take it:
           games run smoother.
         </li>

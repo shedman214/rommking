@@ -45,3 +45,8 @@ COPY rommking_tpak.py /lsiopy/lib/python3.14/site-packages/webstation_broker/rom
 COPY patch_tpak.py /tmp/patch_tpak.py
 RUN /lsiopy/bin/python3 /tmp/patch_tpak.py && rm /tmp/patch_tpak.py \
  && /lsiopy/bin/python3 -c "import webstation_broker.api as a, webstation_broker.rommking_tpak as t; assert 'transferpak' in a.ActivateIn.model_fields; print('tpak ok')"
+# rommking: DS copies made with 1Screen Convert ("(1 Screen)" in the name) show the top screen only.
+COPY rommking_screens.py /lsiopy/lib/python3.14/site-packages/webstation_broker/rommking_screens.py
+COPY patch_screens.py /tmp/patch_screens.py
+RUN /lsiopy/bin/python3 /tmp/patch_screens.py && rm /tmp/patch_screens.py \
+ && /lsiopy/bin/python3 -c "import inspect, webstation_broker.emulators.retroarch as r, webstation_broker.rommking_screens as m; assert 'rommking_screens.adjust' in inspect.getsource(r); assert m.is_one_screen('x (1 Screen).nds'); print('screens ok')"
