@@ -9,6 +9,8 @@
   "bezel-note": "Används när du spelar i webbläsaren eller streamar. Under spelet byter knappen Ram den.",
   "bezel-note-touch": "Används för streamade spel. På mobil och surfplatta spelar webbläsarspelaren utan ram.",
   "bezel-off": "Ingen ram",
+  "bezel-preview-hint": "Håll muspekaren över en ram för att se den större.",
+  "bezel-preview-hint-touch": "Tryck och håll på en ram för att se den större.",
   "boot-from-save": "Starta från sparfil",
   "boot-from-state": "Starta från sparläge",
   "cache-manager": "Cachehanterare",

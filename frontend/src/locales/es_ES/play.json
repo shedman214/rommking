@@ -9,6 +9,8 @@
   "bezel-note": "Se usa al jugar en el navegador o por streaming. Durante la partida, el botón Marco lo cambia.",
   "bezel-note-touch": "Se usa en los juegos por streaming. En móviles y tabletas el reproductor del navegador no muestra marco.",
   "bezel-off": "Sin marco",
+  "bezel-preview-hint": "Pasa el ratón sobre un marco para verlo más grande.",
+  "bezel-preview-hint-touch": "Mantén pulsado un marco para verlo más grande.",
   "boot-from-save": "Arrancar desde la partida guardada",
   "boot-from-state": "Arrancar desde el estado",
   "cache-manager": "Gestor de caché",

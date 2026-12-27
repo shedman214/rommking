@@ -9,6 +9,8 @@
   "bezel-note": "Używana w przeglądarce i podczas streamu. W trakcie gry zmienisz ją przyciskiem Ramka.",
   "bezel-note-touch": "Używana w grach streamowanych. Na telefonach i tabletach odtwarzacz w przeglądarce gra bez ramki.",
   "bezel-off": "Bez ramki",
+  "bezel-preview-hint": "Najedź myszą na ramkę, aby zobaczyć ją w powiększeniu.",
+  "bezel-preview-hint-touch": "Przytrzymaj ramkę, aby zobaczyć ją w powiększeniu.",
   "boot-from-save": "Uruchom z zapisu",
   "boot-from-state": "Uruchom ze stanu",
   "cache-manager": "Menedżer pamięci podręcznej",

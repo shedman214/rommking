@@ -9,6 +9,8 @@
   "bezel-note": "ブラウザーでのプレイとストリーミングで使われます。プレイ中は「ベゼル」ボタンで切り替えられます。",
   "bezel-note-touch": "ストリーミングで使われます。スマホとタブレットのブラウザープレイヤーはベゼルなしで遊びます。",
   "bezel-off": "ベゼルなし",
+  "bezel-preview-hint": "ベゼルにマウスを重ねると大きく表示されます。",
+  "bezel-preview-hint-touch": "ベゼルを長押しすると大きく表示されます。",
   "boot-from-save": "セーブから起動",
   "boot-from-state": "ステートから起動",
   "cache-manager": "キャッシュ管理",

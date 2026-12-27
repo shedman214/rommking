@@ -9,6 +9,8 @@
   "bezel-note": "브라우저 플레이와 스트리밍에 사용됩니다. 플레이 중에는 베젤 버튼으로 바꿀 수 있습니다.",
   "bezel-note-touch": "스트리밍 게임에 사용됩니다. 휴대폰과 태블릿의 브라우저 플레이어는 베젤 없이 실행됩니다.",
   "bezel-off": "베젤 없음",
+  "bezel-preview-hint": "테두리에 마우스를 올리면 크게 볼 수 있습니다.",
+  "bezel-preview-hint-touch": "테두리를 길게 누르면 크게 볼 수 있습니다.",
   "boot-from-save": "세이브에서 시작",
   "boot-from-state": "상태에서 시작",
   "cache-manager": "캐시 관리",

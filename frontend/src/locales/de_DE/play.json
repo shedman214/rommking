@@ -9,6 +9,8 @@
   "bezel-note": "Gilt beim Spielen im Browser und beim Streamen. Im Spiel wechselt ihn die Schaltfläche „Rahmen“.",
   "bezel-note-touch": "Gilt für gestreamte Spiele. Auf Handys und Tablets spielt der Browser-Player ohne Rahmen.",
   "bezel-off": "Kein Rahmen",
+  "bezel-preview-hint": "Fahre mit der Maus über einen Rahmen, um ihn größer zu sehen.",
+  "bezel-preview-hint-touch": "Halte einen Rahmen gedrückt, um ihn größer zu sehen.",
   "boot-from-save": "Vom Spielstand starten",
   "boot-from-state": "Vom Zustand starten",
   "cache-manager": "Cache-Verwaltung",

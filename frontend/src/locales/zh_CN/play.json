@@ -9,6 +9,8 @@
   "bezel-note": "在浏览器游玩和串流时使用。游戏中可用“边框”按钮切换。",
   "bezel-note-touch": "串流游戏会使用。手机和平板上的浏览器播放器不显示边框。",
   "bezel-off": "无边框",
+  "bezel-preview-hint": "将鼠标悬停在边框上即可查看大图。",
+  "bezel-preview-hint-touch": "长按边框即可查看大图。",
   "boot-from-save": "从存档启动",
   "boot-from-state": "从状态启动",
   "cache-manager": "缓存管理",

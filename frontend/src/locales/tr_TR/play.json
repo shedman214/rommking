@@ -9,6 +9,8 @@
   "bezel-note": "Tarayıcıda oynarken ve yayında kullanılır. Oyun sırasında Çerçeve düğmesi değiştirir.",
   "bezel-note-touch": "Yayınlanan oyunlarda kullanılır. Telefon ve tablette tarayıcı oynatıcısı çerçevesiz oynar.",
   "bezel-off": "Çerçeve yok",
+  "bezel-preview-hint": "Daha büyük görmek için fareyle bir çerçevenin üzerine gelin.",
+  "bezel-preview-hint-touch": "Daha büyük görmek için bir çerçeveye basılı tutun.",
   "boot-from-save": "Kayıttan başlat",
   "boot-from-state": "Durum kaydından başlat",
   "cache-manager": "Önbellek yöneticisi",

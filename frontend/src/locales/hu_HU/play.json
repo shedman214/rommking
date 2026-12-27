@@ -9,6 +9,8 @@
   "bezel-note": "Böngészős játéknál és streamnél is ezt használja. Játék közben a Keret gomb váltja.",
   "bezel-note-touch": "A streamelt játékok ezt használják. Telefonon és tableten a böngészős lejátszó keret nélkül fut.",
   "bezel-off": "Nincs keret",
+  "bezel-preview-hint": "Vidd az egeret egy keret fölé, hogy nagyobban lásd.",
+  "bezel-preview-hint-touch": "Tarts nyomva egy keretet, hogy nagyobban lásd.",
   "boot-from-save": "Indítás mentésből",
   "boot-from-state": "Indítás állásból",
   "cache-manager": "Gyorsítótár-kezelő",

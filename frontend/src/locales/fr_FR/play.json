@@ -9,6 +9,8 @@
   "bezel-note": "Utilisé dans le navigateur et en streaming. En jeu, le bouton Cadre le change.",
   "bezel-note-touch": "Utilisé pour les jeux en streaming. Sur téléphone et tablette, le lecteur du navigateur n'affiche pas de cadre.",
   "bezel-off": "Aucun cadre",
+  "bezel-preview-hint": "Survolez un cadre pour le voir en plus grand.",
+  "bezel-preview-hint-touch": "Appuyez longuement sur un cadre pour le voir en plus grand.",
   "boot-from-save": "Démarrer depuis la sauvegarde",
   "boot-from-state": "Démarrer depuis l'état",
   "cache-manager": "Gestionnaire de cache",

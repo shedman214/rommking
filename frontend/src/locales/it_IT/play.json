@@ -9,6 +9,8 @@
   "bezel-note": "Usata giocando nel browser o in streaming. Durante il gioco, il pulsante Cornice la cambia.",
   "bezel-note-touch": "Usata nei giochi in streaming. Su telefoni e tablet il player del browser non mostra la cornice.",
   "bezel-off": "Nessuna cornice",
+  "bezel-preview-hint": "Passa il mouse su una cornice per vederla più grande.",
+  "bezel-preview-hint-touch": "Tieni premuta una cornice per vederla più grande.",
   "boot-from-save": "Avvia dal salvataggio",
   "boot-from-state": "Avvia dallo stato",
   "cache-manager": "Gestione cache",
