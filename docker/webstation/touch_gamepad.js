@@ -31,15 +31,69 @@
     O +
     ".settings-icon-host{opacity:0.5;}";
   (document.head || document.documentElement).appendChild(css);
-  // First visit: start on the compact 16-bit layout (d-pad, ABXY, L/R,
-  // Start/Select). The gear icon still switches layouts and is remembered.
-  try {
-    if (!localStorage.getItem("universalTouchGamepad_currentProfile"))
-      localStorage.setItem(
-        "universalTouchGamepad_currentProfile",
-        "sixteenBit",
-      );
-  } catch (e) {}
+  // Layout per platform: the running game's platform (from the slot's
+  // /api/session/touch) picks 8-bit (d-pad, A/B), 16-bit (ABXY, L/R) or Modern
+  // (two sticks, L1/L2/R1/R2: N64 stick + C-buttons, PlayStation, GameCube...).
+  // A layout picked with the gear is remembered for that platform only, so a
+  // Game Boy choice never follows the player into an N64 game.
+  var PROFILE = "universalTouchGamepad_currentProfile";
+  var CHOICES = "rommking_touch_profiles";
+  var EIGHT = ["nes", "famicom", "fds", "gb", "gbc", "gamegear", "sms",
+    "sg1000", "atari2600", "atari7800", "colecovision", "ngp", "ngpc",
+    "wonderswan", "wonderswan-color", "tg16", "pce"];
+  var MODERN = ["n64", "psx", "ps2", "ps3", "ps4", "psp", "ngc", "dc",
+    "saturn", "3ds", "n3ds", "wii", "wiiu", "switch", "xbox"];
+  var platform = null,
+    applied = null;
+  function defaultProfile(slug) {
+    if (EIGHT.indexOf(slug) >= 0) return "eightBit";
+    if (MODERN.indexOf(slug) >= 0) return "modern";
+    return "sixteenBit";
+  }
+  function choices() {
+    try {
+      return JSON.parse(localStorage.getItem(CHOICES) || "{}") || {};
+    } catch (e) {
+      return {};
+    }
+  }
+  function profileFor(slug) {
+    return choices()[slug] || defaultProfile(slug);
+  }
+  // The gear writes PROFILE; keep that choice for the current platform.
+  function rememberChoice() {
+    if (!platform || !applied) return;
+    try {
+      var cur = localStorage.getItem(PROFILE);
+      if (cur && cur !== applied) {
+        var c = choices();
+        if (cur === defaultProfile(platform)) delete c[platform];
+        else c[platform] = cur;
+        localStorage.setItem(CHOICES, JSON.stringify(c));
+        applied = cur;
+      }
+    } catch (e) {}
+  }
+  function usePlatform(slug) {
+    platform = slug || null;
+    var want = platform ? profileFor(platform) : "sixteenBit";
+    try {
+      localStorage.setItem(PROFILE, want);
+    } catch (e) {}
+    var changed = applied !== null && applied !== want;
+    applied = want;
+    return changed;
+  }
+  async function fetchPlatform() {
+    try {
+      var r = await fetch("../api/session/touch", { cache: "no-store" });
+      if (!r.ok) return null;
+      var d = await r.json();
+      return d && d.platform ? String(d.platform) : null;
+    } catch (e) {
+      return null;
+    }
+  }
   // Display mode, chosen per player with the pill next to the gear:
   // "always" keeps the buttons up; "auto" shows them for a few seconds at
   // start, fades them out, and brings them back on any tap (each touch keeps
@@ -306,6 +360,7 @@
   }
   function check() {
     if (!document.getElementById(HOST) || realPad()) return;
+    rememberChoice();
     var o = document.getElementById(OVERLAY);
     if (!setupSent) {
       send("TOUCH_GAMEPAD_SETUP");
@@ -318,13 +373,33 @@
       o.classList.toggle("rk-faded", faded);
     inset();
   }
-  function start() {
+  // A swap can move the room to another platform: re-read it now and then and
+  // rebuild the controller when the layout should change.
+  async function followPlatform() {
+    var slug = await fetchPlatform();
+    if (!slug || slug === platform) return;
+    rememberChoice();
+    if (usePlatform(slug) && setupSent) {
+      window.postMessage(
+        { type: "TOUCH_GAMEPAD_VISIBILITY", payload: { targetDivId: HOST, visible: false } },
+        window.location.origin,
+      );
+      setTimeout(function () {
+        send("TOUCH_GAMEPAD_SETUP");
+        nudgeLayout();
+      }, 150);
+    }
+  }
+  async function start() {
     if (started) return;
     started = true;
     makePill();
     wake(START_MS);
+    // Pick the layout before the controller is first built.
+    usePlatform(await fetchPlatform());
     setTimeout(check, 600);
     setInterval(check, 1500);
+    setInterval(followPlatform, 5000);
   }
   window.addEventListener("message", function (e) {
     if (

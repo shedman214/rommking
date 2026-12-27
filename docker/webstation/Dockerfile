@@ -7,7 +7,7 @@ RUN /lsiopy/bin/python3 /tmp/patch_api.py && rm /tmp/patch_api.py \
  && /lsiopy/bin/python3 -c "import webstation_broker.api, webstation_broker.rommking_ra; print('import ok')"
 # rommking: auto-show the touch controller on phones/tablets.
 COPY touch_gamepad.js /usr/share/selkies/web/rommking-touch-gamepad.js
-RUN sed -i 's#</body>#<script src="rommking-touch-gamepad.js?v=rk10inset"></script></body>#' /usr/share/selkies/web/index.html \
+RUN sed -i 's#</body>#<script src="rommking-touch-gamepad.js?v=rk11platform"></script></body>#' /usr/share/selkies/web/index.html \
  && grep -q rommking-touch-gamepad /usr/share/selkies/web/index.html
 ENV SELKIES_WEB_BUNDLE=/usr/share/selkies/web
 # rommking: Azahar always boots as a New 3DS.
@@ -50,3 +50,6 @@ COPY rommking_screens.py /lsiopy/lib/python3.14/site-packages/webstation_broker/
 COPY patch_screens.py /tmp/patch_screens.py
 RUN /lsiopy/bin/python3 /tmp/patch_screens.py && rm /tmp/patch_screens.py \
  && /lsiopy/bin/python3 -c "import inspect, webstation_broker.emulators.retroarch as r, webstation_broker.rommking_screens as m, webstation_broker.rommking_bezel as b; assert 'rommking_screens.adjust' in inspect.getsource(r); assert m.is_one_screen('x (1 Screen).nds'); b.state.update(available=True); m._drop_borders(); assert not b.state['available']; print('screens ok')"
+COPY patch_touch.py /tmp/patch_touch.py
+RUN /lsiopy/bin/python3 /tmp/patch_touch.py && rm /tmp/patch_touch.py \
+ && /lsiopy/bin/python3 -c "import webstation_broker.api as a; assert any(getattr(r,'path','')=='/api/session/touch' for r in a.router.routes); print('touch ok')"
