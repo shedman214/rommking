@@ -1,0 +1,185 @@
+<script setup lang="ts">
+// LeaderboardWidget (rommking): this server's RetroAchievements players,
+// most unlocks this month first, or all time. Built from everyone's synced
+// progress; players who hide their progress are left out. Shows the top
+// three, with the viewer in the last row when they rank lower.
+import { computed, onMounted, ref } from "vue";
+import { useI18n } from "vue-i18n";
+import { RButton } from "@/lib";
+import api from "@/services/api";
+import { userAvatarUrl } from "@/utils/userAvatar";
+import WidgetCard from "./WidgetCard.vue";
+
+defineOptions({ inheritAttrs: false });
+
+export interface LeaderboardRow {
+  user_id: number;
+  username: string;
+  avatar_path: string;
+  is_me: boolean;
+  unlocks_month: number;
+  unlocks_total: number;
+  unlocks_hardcore: number;
+  games: number;
+  beaten: number;
+  mastered: number;
+  last_unlock: string | null;
+}
+
+const SHOWN = 3;
+const { t } = useI18n();
+const rows = ref<LeaderboardRow[]>([]);
+const loading = ref(true);
+const allTime = ref(false);
+
+onMounted(async () => {
+  try {
+    const { data } = await api.get<LeaderboardRow[]>(
+      "/achievements/leaderboard",
+    );
+    rows.value = data;
+  } catch {
+    rows.value = [];
+  } finally {
+    loading.value = false;
+  }
+});
+
+const score = (row: LeaderboardRow) =>
+  allTime.value ? row.unlocks_total : row.unlocks_month;
+
+const ranked = computed(() =>
+  [...rows.value]
+    .sort((a, b) => score(b) - score(a) || a.username.localeCompare(b.username))
+    .map((row, i) => ({ row, rank: i + 1 })),
+);
+
+const shown = computed(() => {
+  const top = ranked.value.slice(0, SHOWN);
+  const me = ranked.value.find((r) => r.row.is_me);
+  if (me && me.rank > SHOWN) top.splice(SHOWN - 1, 1, me);
+  return top;
+});
+
+function tooltip(row: LeaderboardRow): string {
+  return t("home.widget-leaderboard-row", {
+    month: row.unlocks_month,
+    total: row.unlocks_total,
+    beaten: row.beaten,
+    mastered: row.mastered,
+  });
+}
+</script>
+
+<template>
+  <WidgetCard
+    v-if="loading || rows.length"
+    :title="
+      allTime
+        ? t('home.widget-leaderboard-all-time')
+        : t('home.widget-leaderboard-month')
+    "
+    :loading="loading"
+    width="260px"
+  >
+    <template #action>
+      <RButton
+        variant="text"
+        size="x-small"
+        :icon="allTime ? 'mdi-calendar-month-outline' : 'mdi-infinity'"
+        :tooltip="
+          allTime
+            ? t('home.widget-leaderboard-show-month')
+            : t('home.widget-leaderboard-show-all-time')
+        "
+        :aria-label="
+          allTime
+            ? t('home.widget-leaderboard-show-month')
+            : t('home.widget-leaderboard-show-all-time')
+        "
+        @click="allTime = !allTime"
+      />
+    </template>
+    <ol class="r-widget-lb">
+      <li
+        v-for="{ row, rank } in shown"
+        :key="row.user_id"
+        class="r-widget-lb__row"
+        :class="{ 'r-widget-lb__row--me': row.is_me }"
+        :title="tooltip(row)"
+      >
+        <span class="r-widget-lb__rank">{{ rank }}</span>
+        <img
+          class="r-widget-lb__avatar"
+          :src="
+            userAvatarUrl({
+              userId: row.user_id,
+              avatarPath: row.avatar_path,
+              updatedAt: null,
+            })
+          "
+          alt=""
+          loading="lazy"
+        />
+        <span class="r-widget-lb__name">{{ row.username }}</span>
+        <span class="r-widget-lb__score">
+          <i class="mdi mdi-trophy" aria-hidden="true" />
+          {{ score(row) }}
+        </span>
+      </li>
+    </ol>
+  </WidgetCard>
+</template>
+
+<style scoped>
+.r-widget-lb {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.r-widget-lb__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 1px 4px;
+  border-radius: var(--r-radius-sm);
+  font-size: 13px;
+  line-height: 20px;
+}
+.r-widget-lb__row--me {
+  background: var(--r-color-surface);
+}
+.r-widget-lb__rank {
+  width: 14px;
+  flex-shrink: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--r-color-fg-faint);
+}
+.r-widget-lb__avatar {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--r-color-surface);
+}
+.r-widget-lb__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.r-widget-lb__score {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--r-font-weight-bold);
+  color: var(--r-color-overlay-gold);
+}
+</style>

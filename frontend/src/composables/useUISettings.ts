@@ -59,6 +59,7 @@ export const UI_SETTINGS_KEYS = {
     key: "settings.widgetRecentAchievements",
     default: true,
   },
+  widgetLeaderboard: { key: "settings.widgetLeaderboard", default: true },
   widgetPlayingNow: { key: "settings.widgetPlayingNow", default: true },
   widgetMonth: { key: "settings.widgetMonth", default: true },
   widgetScan: { key: "settings.widgetScan", default: true },

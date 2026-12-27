@@ -37,10 +37,10 @@ import AssetStrip, {
   type AssetLayout,
 } from "@/components/shared/AssetStrip.vue";
 import GameCover from "@/components/shared/GameCover.vue";
+import { noteStreamStart } from "@/composables/useAchievementRecap";
 import { useActivityPresence } from "@/composables/useActivityPresence";
 import { useAutosavePref } from "@/composables/useAutosavePref";
 import { useBackgroundArt } from "@/composables/useBackgroundArt";
-import { useUISettings } from "@/composables/useUISettings";
 import { useCoverArt } from "@/composables/useCoverArt";
 import { useFullscreenPref } from "@/composables/useFullscreenPref";
 import { useInputModality } from "@/composables/useInputModality";
@@ -54,6 +54,7 @@ import { romIdFromRoute } from "@/composables/useRouteRom";
 import { useSnackbar } from "@/composables/useSnackbar";
 import { useSocketEvent } from "@/composables/useSocketEvent";
 import { usePlayingWhile, useStageActive } from "@/composables/useStageActive";
+import { useUISettings } from "@/composables/useUISettings";
 import { useUnloadGuard } from "@/composables/useUnloadGuard";
 import { useUserLocalStorage } from "@/composables/useUserLocalStorage";
 import streamingApi, {
@@ -2394,6 +2395,8 @@ onMounted(async () => {
       romId: parseInt(route.params.rom as string),
     });
     rom.value = data;
+    // rommking: note RetroAchievements progress for the recap on the game page.
+    if (data.ra_id && auth.user?.ra_username) void noteStreamStart(data.id);
   } catch {
     playerState.value = "error";
     errorType.value = "server";

@@ -654,6 +654,8 @@
   "watcher": "Überwacher",
   "widget-anniversaries": "Jahrestage",
   "widget-anniversaries-desc": "Zeigt Spiele, die an einem früheren Jahr am heutigen Datum erschienen sind, mit Pfeilen zum Durchblättern.",
+  "widget-leaderboard": "RetroAchievements-Bestenliste",
+  "widget-leaderboard-desc": "Ordnet die Spieler dieses Servers nach freigeschalteten Erfolgen in diesem Monat oder insgesamt. Wer seinen Fortschritt verbirgt, wird nicht gezeigt.",
   "widget-library-stats": "Bibliotheksstatistik",
   "widget-library-stats-compact": "Kompakt (Spiele, Plattformen, Favoriten)",
   "widget-library-stats-desc": "Zahlenüberblick deiner Bibliothek: Spiele, Plattformen, Favoriten und mehr.",

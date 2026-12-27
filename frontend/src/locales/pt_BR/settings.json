@@ -654,6 +654,8 @@
   "watcher": "Monitor",
   "widget-anniversaries": "Aniversários",
   "widget-anniversaries-desc": "Mostra jogos lançados na data de hoje em um ano anterior, com setas para navegar.",
+  "widget-leaderboard": "Ranking do RetroAchievements",
+  "widget-leaderboard-desc": "Ordena os jogadores do servidor pelas conquistas deste mês ou de todos os tempos. Quem oculta o progresso não aparece.",
   "widget-library-stats": "Estatísticas da biblioteca",
   "widget-library-stats-compact": "Compacto (jogos, plataformas, favoritos)",
   "widget-library-stats-desc": "Visão geral em números da sua biblioteca: jogos, plataformas, favoritos e mais.",

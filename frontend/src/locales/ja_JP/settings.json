@@ -654,6 +654,8 @@
   "watcher": "ウォッチャー",
   "widget-anniversaries": "記念日",
   "widget-anniversaries-desc": "過去の同じ日付に発売されたゲームを表示します。矢印で切り替えられます。",
+  "widget-leaderboard": "RetroAchievements ランキング",
+  "widget-leaderboard-desc": "このサーバーのプレイヤーを今月または歴代の実績解除数で並べます。進捗を非公開にしている人は表示されません。",
   "widget-library-stats": "ライブラリ統計",
   "widget-library-stats-compact": "コンパクト（ゲーム、プラットフォーム、お気に入り）",
   "widget-library-stats-desc": "ライブラリの数値概要：ゲーム、プラットフォーム、お気に入りなど。",

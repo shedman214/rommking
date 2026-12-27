@@ -328,6 +328,26 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           A game's <b>Achievements</b> tab shows how other players on the server
           are doing.
         </li>
+        <li>
+          Games with achievements you haven't started show a gold
+          <b>trophy</b> with the number to earn on their cover. Once you unlock
+          one, it turns into a progress bar along the bottom of the cover.
+        </li>
+        <li>
+          To list only games with achievements, open <b>Filters</b> in any game
+          list and set <b>RetroAchievements</b>.
+        </li>
+        <li>
+          When you leave a streamed game, its page tells you which achievements
+          you unlocked that session. It can take up to a minute to appear while
+          RetroAchievements catches up.
+        </li>
+        <li>
+          The <b>Top players</b> card on Home ranks everyone on the server by
+          achievements unlocked this month; its button switches to all time.
+          Don't want to be listed? Turn off
+          <b>Share my achievement progress</b> in Settings › User interface.
+        </li>
       </ul>
       <h3>Softcore and Hardcore</h3>
       <p>
@@ -335,9 +355,7 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         you don't have to do anything unless you want Hardcore. To change it:
       </p>
       <ol class="r-guide__steps">
-        <li>
-          Click your <b>avatar</b> (top right) and choose <b>Profile</b>.
-        </li>
+        <li>Click your <b>avatar</b> (top right) and choose <b>Profile</b>.</li>
         <li>
           In the <b>RetroAchievements</b> section (your account must be linked),
           open <b>Achievement mode</b> and pick <b>Softcore</b> or
@@ -359,16 +377,16 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <li>
           <b>Hardcore</b>: the "no shortcuts" mode. Unlocks count toward your
           main Hardcore points, finishing every achievement in a game counts as
-          <b>Mastered</b> (gold) instead of Completed, and leaderboards are on. In exchange, the game won't let you
-          <b>load</b> a save state: the stream bar's <b>Restore</b> button is
-          greyed out. You can still <b>save</b> to a slot, and the game's own
-          saves work as normal.
+          <b>Mastered</b> (gold) instead of Completed, and leaderboards are on.
+          In exchange, the game won't let you <b>load</b> a save state: the
+          stream bar's <b>Restore</b> button is greyed out. You can still
+          <b>save</b> to a slot, and the game's own saves work as normal.
         </li>
         <li>
           Starting a game <b>from a save state</b> (picking a state when you
-          press Play) always plays that session in Softcore, even if you
-          picked Hardcore. Start from the game's own save, or a fresh boot, to
-          play in Hardcore.
+          press Play) always plays that session in Softcore, even if you picked
+          Hardcore. Start from the game's own save, or a fresh boot, to play in
+          Hardcore.
         </li>
         <li>
           Switching from Hardcore to Softcore is fine at any time. Unlocks you

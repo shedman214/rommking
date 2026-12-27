@@ -1,5 +1,7 @@
 {
   "achievements": "Постижения",
+  "achievements-available": "RetroAchievements: {count} за спечелване",
+  "achievements-available-unknown": "Има RetroAchievements",
   "achievements-completion": "Завършеност",
   "achievements-earned": "Спечелени",
   "achievements-filter-all": "Всички",
@@ -15,6 +17,7 @@
   "achievements-points-n": "{n} точки",
   "achievements-progress": "{got} от {max} постижения отключени",
   "achievements-progression": "Прогрес",
+  "achievements-recap": "Отключихте {count} постижение в тази сесия | Отключихте {count} постижения в тази сесия",
   "achievements-total-points": "Общо точки",
   "achievements-type-missable": "Може да се пропусне",
   "achievements-type-progression": "Прогрес",

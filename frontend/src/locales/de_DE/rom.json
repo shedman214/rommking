@@ -1,5 +1,7 @@
 {
   "achievements": "Erfolge",
+  "achievements-available": "RetroAchievements: {count} zu holen",
+  "achievements-available-unknown": "Hat RetroAchievements",
   "achievements-completion": "Fortschritt",
   "achievements-earned": "Erreicht",
   "achievements-filter-all": "Alle",
@@ -15,6 +17,7 @@
   "achievements-points-n": "{n} Pkt",
   "achievements-progress": "{got} von {max} Erfolgen freigeschaltet",
   "achievements-progression": "Fortschritt",
+  "achievements-recap": "Du hast in dieser Sitzung {count} Erfolg freigeschaltet | Du hast in dieser Sitzung {count} Erfolge freigeschaltet",
   "achievements-total-points": "Punkte insgesamt",
   "achievements-type-missable": "Verpassbar",
   "achievements-type-progression": "Fortschritt",

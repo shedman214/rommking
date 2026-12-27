@@ -6,6 +6,7 @@
 // settings reorder list pick it up automatically.
 import type { Component } from "vue";
 import AnniversaryWidget from "./AnniversaryWidget.vue";
+import LeaderboardWidget from "./LeaderboardWidget.vue";
 import LibraryStatsWidget from "./LibraryStatsWidget.vue";
 import MonthWidget from "./MonthWidget.vue";
 import PlayingNowWidget from "./PlayingNowWidget.vue";
@@ -18,6 +19,7 @@ export type WidgetId =
   | "randomPick"
   | "anniversaries"
   | "recentAchievements"
+  | "leaderboard"
   | "playingNow"
   | "libraryStats"
   | "month"
@@ -33,6 +35,7 @@ export interface WidgetDef {
     | "widgetRandomPick"
     | "widgetAnniversaries"
     | "widgetRecentAchievements"
+    | "widgetLeaderboard"
     | "widgetPlayingNow"
     | "widgetLibraryStats"
     | "widgetMonth"
@@ -65,6 +68,14 @@ export const WIDGETS: readonly WidgetDef[] = [
     enabledKey: "widgetRecentAchievements",
     labelKey: "settings.widget-recent-achievements",
     icon: "mdi-trophy-outline",
+  },
+  // rommking: this server's RetroAchievements players, this month or all time.
+  {
+    id: "leaderboard",
+    component: LeaderboardWidget,
+    enabledKey: "widgetLeaderboard",
+    labelKey: "settings.widget-leaderboard",
+    icon: "mdi-podium-gold",
   },
   {
     id: "playingNow",

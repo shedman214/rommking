@@ -1,5 +1,7 @@
 {
   "achievements": "Başarımlar",
+  "achievements-available": "RetroAchievements: kazanılacak {count}",
+  "achievements-available-unknown": "RetroAchievements var",
   "achievements-completion": "Tamamlanma",
   "achievements-earned": "Kazanıldı",
   "achievements-filter-all": "Tümü",
@@ -15,6 +17,7 @@
   "achievements-points-n": "{n} puan",
   "achievements-progress": "{got} / {max} başarım açıldı",
   "achievements-progression": "İlerleme",
+  "achievements-recap": "Bu oturumda {count} başarım açtın | Bu oturumda {count} başarım açtın",
   "achievements-total-points": "Toplam Puan",
   "achievements-type-missable": "Kaçırılabilir",
   "achievements-type-progression": "İlerleme",

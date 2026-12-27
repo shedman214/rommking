@@ -29,6 +29,7 @@ import SaveDataTab from "@/components/GameDetails/SaveDataTab.vue";
 import ThemeMusic from "@/components/GameDetails/ThemeMusic.vue";
 import { type Provider, PROVIDERS } from "@/components/GameDetails/providers";
 import HeroBackdrop from "@/components/shared/HeroBackdrop.vue";
+import { takeRecap } from "@/composables/useAchievementRecap";
 import { useBackgroundArt } from "@/composables/useBackgroundArt";
 import { useBreakpoint } from "@/composables/useBreakpoint";
 import { useIsAlive } from "@/composables/useIsAlive";
@@ -106,6 +107,34 @@ watch(
     if (stale || !isAlive.value) return;
     if (held.has("save")) snackbar.warning(t("play.save-not-synced"));
     if (held.has("state")) snackbar.warning(t("play.state-not-synced"));
+  },
+  { immediate: true },
+);
+
+// rommking: back from a stream, say which achievements were unlocked in it.
+watch(
+  () => currentRom.value?.id ?? null,
+  async (romId, _previous, onCleanup) => {
+    if (!romId || !authStore.user?.ra_username) return;
+    let stale = false;
+    onCleanup(() => (stale = true));
+    const fresh = await takeRecap(
+      romId,
+      currentRom.value?.merged_ra_metadata?.achievements ?? [],
+    );
+    if (stale || !isAlive.value || !fresh) return;
+    const names = fresh
+      .map((a) => a.title)
+      .filter(Boolean)
+      .join(", ");
+    snackbar.success(
+      t("rom.achievements-recap", { count: fresh.length }, fresh.length),
+      {
+        icon: "mdi-trophy",
+        timeout: 10000,
+        persist: names ? { body: names } : true,
+      },
+    );
   },
   { immediate: true },
 );

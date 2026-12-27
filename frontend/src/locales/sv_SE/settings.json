@@ -654,6 +654,8 @@
   "watcher": "Övervakare",
   "widget-anniversaries": "Årsdagar",
   "widget-anniversaries-desc": "Visa spel som släpptes på dagens datum ett tidigare år, med pilar för att bläddra mellan dem.",
+  "widget-leaderboard": "RetroAchievements-topplista",
+  "widget-leaderboard-desc": "Rangordnar serverns spelare efter upplåsta prestationer denna månad eller totalt. Spelare som döljer sina framsteg visas inte.",
   "widget-library-stats": "Biblioteksstatistik",
   "widget-library-stats-compact": "Kompakt (spel, plattformar, favoriter)",
   "widget-library-stats-desc": "Översikt över antalen i biblioteket: spel, plattformar, favoriter med mera.",

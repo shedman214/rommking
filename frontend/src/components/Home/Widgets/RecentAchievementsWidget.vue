@@ -4,7 +4,6 @@
 import { computed, nextTick, ref, watch } from "vue";
 import type { ComponentPublicInstance, Ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { useSocketEvent } from "@/composables/useSocketEvent";
 import { RButton, RImage } from "@/lib";
 import { ROUTES } from "@/plugins/router";
 import romApi from "@/services/api/rom";
@@ -123,9 +122,7 @@ async function load() {
 }
 
 watch(() => authStore.user?.ra_progression, load, { immediate: true });
-useSocketEvent<{ ok: boolean }>("ra:synced", ({ ok }) => {
-  if (ok) void authStore.fetchCurrentUser();
-});
+// A finished sync reloads the user app-wide (RASyncListener); the watch above redraws.
 
 function btnEl(btn: Ref<ComponentPublicInstance | null>): HTMLElement | null {
   return (btn.value?.$el as HTMLElement | undefined) ?? null;

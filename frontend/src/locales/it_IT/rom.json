@@ -1,5 +1,7 @@
 {
   "achievements": "Obiettivi",
+  "achievements-available": "RetroAchievements: {count} da sbloccare",
+  "achievements-available-unknown": "Ha RetroAchievements",
   "achievements-completion": "Completamento",
   "achievements-earned": "Ottenuti",
   "achievements-filter-all": "Tutti",
@@ -15,6 +17,7 @@
   "achievements-points-n": "{n} pt",
   "achievements-progress": "{got} di {max} obiettivi sbloccati",
   "achievements-progression": "Progressione",
+  "achievements-recap": "Hai sbloccato {count} obiettivo in questa sessione | Hai sbloccato {count} obiettivi in questa sessione",
   "achievements-total-points": "Punti totali",
   "achievements-type-missable": "Mancabile",
   "achievements-type-progression": "Progressione",

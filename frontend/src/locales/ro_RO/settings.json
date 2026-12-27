@@ -654,6 +654,8 @@
   "watcher": "Monitor",
   "widget-anniversaries": "Aniversări",
   "widget-anniversaries-desc": "Afișează jocurile lansate la data de azi într-un an anterior, cu săgeți pentru parcurgere.",
+  "widget-leaderboard": "Clasament RetroAchievements",
+  "widget-leaderboard-desc": "Ordonează jucătorii serverului după realizările deblocate luna aceasta sau în total. Cei care își ascund progresul nu apar.",
   "widget-library-stats": "Statistici bibliotecă",
   "widget-library-stats-compact": "Compact (jocuri, platforme, favorite)",
   "widget-library-stats-desc": "Prezentare numerică a bibliotecii: jocuri, platforme, favorite și altele.",

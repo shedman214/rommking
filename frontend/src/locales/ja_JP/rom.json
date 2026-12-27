@@ -1,5 +1,7 @@
 {
   "achievements": "実績",
+  "achievements-available": "RetroAchievements: {count} 個の実績",
+  "achievements-available-unknown": "RetroAchievements 対応",
   "achievements-completion": "達成率",
   "achievements-earned": "獲得済み",
   "achievements-filter-all": "すべて",
@@ -15,6 +17,7 @@
   "achievements-points-n": "{n}ポイント",
   "achievements-progress": "{got} / {max} 件のアチーブメントを達成",
   "achievements-progression": "進行",
+  "achievements-recap": "このセッションで実績を{count}個解除しました | このセッションで実績を{count}個解除しました",
   "achievements-total-points": "合計ポイント",
   "achievements-type-missable": "見逃し可能",
   "achievements-type-progression": "進行",

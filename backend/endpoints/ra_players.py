@@ -180,3 +180,90 @@ async def rom_ra_live_progress(request: Request, id: RomIdPath) -> RALiveProgres
         highest_award_kind=data.get("HighestAwardKind"),
         earned=earned,
     )
+
+
+# ---------------- leaderboard (rommking) ----------------
+from datetime import datetime, timezone  # noqa: E402
+
+BEATEN_KINDS = frozenset({"beaten-softcore", "beaten-hardcore"})
+MASTERED_KINDS = frozenset({"completed", "mastered"})
+
+
+class RALeaderboardRow(BaseModel):
+    user_id: int
+    username: str
+    avatar_path: str
+    is_me: bool
+    unlocks_month: int
+    unlocks_total: int
+    unlocks_hardcore: int
+    games: int
+    beaten: int
+    mastered: int
+    last_unlock: str | None
+
+
+def leaderboard_row(user: Any, *, is_me: bool, month: str) -> RALeaderboardRow:
+    """One player's totals from their synced progress; `month` is "YYYY-MM"."""
+    results = (user.ra_progression or {}).get("results") or []
+    month_count = total = hardcore = games = beaten = mastered = 0
+    last: str | None = None
+    for game in results:
+        if not isinstance(game, dict):
+            continue
+        earned = [
+            a for a in game.get("earned_achievements") or [] if isinstance(a, dict)
+        ]
+        awarded = max(game.get("num_awarded") or 0, len(earned))
+        if awarded:
+            games += 1
+        total += awarded
+        hardcore += game.get("num_awarded_hardcore") or 0
+        kind = game.get("highest_award_kind")
+        if kind in MASTERED_KINDS:
+            mastered += 1
+        elif kind in BEATEN_KINDS:
+            beaten += 1
+        for achievement in earned:
+            date = achievement.get("date_hardcore") or achievement.get("date") or ""
+            if isinstance(date, str) and date:
+                if date.startswith(month):
+                    month_count += 1
+                if last is None or date > last:
+                    last = date
+    return RALeaderboardRow(
+        user_id=user.id,
+        username=user.username,
+        avatar_path=user.avatar_path or "",
+        is_me=is_me,
+        unlocks_month=month_count,
+        unlocks_total=total,
+        unlocks_hardcore=hardcore,
+        games=games,
+        beaten=beaten,
+        mastered=mastered,
+        last_unlock=last,
+    )
+
+
+@protected_route(
+    router.get,
+    "/achievements/leaderboard",
+    [Scope.ROMS_READ],
+)
+def ra_leaderboard(request: Request) -> list[RALeaderboardRow]:
+    """Every player on this server with a linked RetroAchievements account, most unlocks this month first.
+
+    Built from each player's synced progress (no RetroAchievements calls).
+    Players who turned off sharing their achievement progress are left out
+    for everyone but themselves.
+    """
+    month = datetime.now(timezone.utc).strftime("%Y-%m")
+    rows: list[RALeaderboardRow] = []
+    for user in db_user_handler.get_users():
+        is_me = user.id == request.user.id
+        if not user.ra_username or not (is_me or _shares(user)):
+            continue
+        rows.append(leaderboard_row(user, is_me=is_me, month=month))
+    rows.sort(key=lambda r: (-r.unlocks_month, -r.unlocks_total, r.username.lower()))
+    return rows

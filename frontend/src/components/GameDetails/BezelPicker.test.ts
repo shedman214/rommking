@@ -1,7 +1,7 @@
-import BezelPicker from "./BezelPicker.vue";
 import { mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
+import BezelPicker from "./BezelPicker.vue";
 
 const { options, pick } = vi.hoisted(() => ({
   options: { value: [] as { key: string; label: string; url: string }[] },

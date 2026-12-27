@@ -1,5 +1,7 @@
 {
   "achievements": "دستاوردها",
+  "achievements-available": "RetroAchievements: {count} برای کسب",
+  "achievements-available-unknown": "دارای RetroAchievements",
   "achievements-completion": "درصد تکمیل",
   "achievements-earned": "کسب‌شده",
   "achievements-filter-all": "همه",
@@ -15,6 +17,7 @@
   "achievements-points-n": "{n} امتیاز",
   "achievements-progress": "{got} از {max} دستاورد باز شده",
   "achievements-progression": "پیشرفت بازی",
+  "achievements-recap": "در این جلسه {count} دستاورد باز کردید | در این جلسه {count} دستاورد باز کردید",
   "achievements-total-points": "مجموع امتیازها",
   "achievements-type-missable": "قابل از دست رفتن",
   "achievements-type-progression": "پیشرفت بازی",

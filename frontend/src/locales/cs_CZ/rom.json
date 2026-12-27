@@ -1,5 +1,7 @@
 {
   "achievements": "Achievementy",
+  "achievements-available": "RetroAchievements: {count} k získání",
+  "achievements-available-unknown": "Má RetroAchievements",
   "achievements-completion": "Dokončení",
   "achievements-earned": "Získané",
   "achievements-filter-all": "Vše",
@@ -15,6 +17,7 @@
   "achievements-points-n": "{n} b.",
   "achievements-progress": "{got} z {max} úspěchů odemčeno",
   "achievements-progression": "Postup",
+  "achievements-recap": "V této relaci jste odemkli úspěchy: {count} | V této relaci jste odemkli úspěchy: {count}",
   "achievements-total-points": "Celkem bodů",
   "achievements-type-missable": "Lze minout",
   "achievements-type-progression": "Postup",

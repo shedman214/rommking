@@ -477,7 +477,7 @@ function onCardKeydown(e: KeyboardEvent) {
         <!-- Region / language flags: bottom-left, gated by the
              showRegions / showLanguages UI settings. -->
         <CardFlags :rom="rom" />
-        <GameCardAchievements :rom="rom" />
+        <GameCardAchievements :rom="rom" :pip="showCoverPip" />
 
         <!-- Hover overlay: action buttons are the shared GameActionButton. -->
         <div class="r-gc__overlay">

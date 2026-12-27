@@ -1,5 +1,7 @@
 {
   "achievements": "Osiągnięcia",
+  "achievements-available": "RetroAchievements: {count} do zdobycia",
+  "achievements-available-unknown": "Ma RetroAchievements",
   "achievements-completion": "Ukończenie",
   "achievements-earned": "Zdobyte",
   "achievements-filter-all": "Wszystkie",
@@ -15,6 +17,7 @@
   "achievements-points-n": "{n} pkt",
   "achievements-progress": "{got} z {max} osiągnięć odblokowanych",
   "achievements-progression": "Progresja",
+  "achievements-recap": "Odblokowane osiągnięcia w tej sesji: {count} | Odblokowane osiągnięcia w tej sesji: {count}",
   "achievements-total-points": "Suma punktów",
   "achievements-type-missable": "Możliwe do przegapienia",
   "achievements-type-progression": "Progresja",

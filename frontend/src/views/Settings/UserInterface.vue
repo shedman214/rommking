@@ -69,6 +69,7 @@ const {
   widgetLibraryStats,
   widgetAnniversaries,
   widgetRecentAchievements,
+  widgetLeaderboard,
   widgetPlayingNow,
   widgetMonth,
   widgetScan,
@@ -419,6 +420,12 @@ function onVirtualCollectionTypeChange(value: unknown) {
             :disabled="!showHomeWidgets"
           />
           <SettingsToggleRow
+            v-model="widgetLeaderboard"
+            :title="t('settings.widget-leaderboard')"
+            :description="t('settings.widget-leaderboard-desc')"
+            :disabled="!showHomeWidgets"
+          />
+          <SettingsToggleRow
             v-model="widgetPlayingNow"
             :title="t('settings.widget-playing-now')"
             :description="t('settings.widget-playing-now-desc')"
@@ -584,7 +591,7 @@ function onVirtualCollectionTypeChange(value: unknown) {
         <SettingsToggleRow
           v-model="shareAchievements"
           title="Share my achievement progress"
-          description="Other players on this server can see your RetroAchievements progress on game pages. Turn off to keep it to yourself."
+          description="Other players on this server can see your RetroAchievements progress on game pages and the Top players card on Home. Turn off to keep it to yourself."
         />
         <SettingsToggleRow
           v-model="gamepadNavigation"

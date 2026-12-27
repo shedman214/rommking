@@ -1,5 +1,7 @@
 {
   "achievements": "Realizări",
+  "achievements-available": "RetroAchievements: {count} de obținut",
+  "achievements-available-unknown": "Are RetroAchievements",
   "achievements-completion": "Finalizare",
   "achievements-earned": "Câștigate",
   "achievements-filter-all": "Toate",
@@ -15,6 +17,7 @@
   "achievements-points-n": "{n} pct",
   "achievements-progress": "{got} din {max} realizări deblocate",
   "achievements-progression": "Progresie",
+  "achievements-recap": "Ai deblocat {count} realizare în această sesiune | Ai deblocat {count} realizări în această sesiune",
   "achievements-total-points": "Puncte totale",
   "achievements-type-missable": "Ratabilă",
   "achievements-type-progression": "Progresie",

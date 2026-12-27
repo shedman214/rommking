@@ -1,5 +1,7 @@
 {
   "achievements": "Utmärkelser",
+  "achievements-available": "RetroAchievements: {count} att låsa upp",
+  "achievements-available-unknown": "Har RetroAchievements",
   "achievements-completion": "Slutfört",
   "achievements-earned": "Erhållna",
   "achievements-filter-all": "Alla",
@@ -15,6 +17,7 @@
   "achievements-points-n": "{n} poäng",
   "achievements-progress": "{got} av {max} achievements upplåsta",
   "achievements-progression": "Förlopp",
+  "achievements-recap": "Du låste upp {count} prestation den här sessionen | Du låste upp {count} prestationer den här sessionen",
   "achievements-total-points": "Totalt antal poäng",
   "achievements-type-missable": "Missbar",
   "achievements-type-progression": "Förlopp",

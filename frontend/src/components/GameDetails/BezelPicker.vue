@@ -4,10 +4,10 @@
 // screen, the in-game Border button and streamed games (useGameBezels).
 // Hovering a border (mouse) or pressing and holding it (touch) shows it
 // bigger; on touch the preview closes when the finger lifts, without picking.
-import { BEZEL_OFF, useGameBezels } from "@/composables/useGameBezels";
-import { RIcon } from "@/lib";
 import { computed, onBeforeUnmount, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import { BEZEL_OFF, useGameBezels } from "@/composables/useGameBezels";
+import { RIcon } from "@/lib";
 
 const props = defineProps<{ romId: number }>();
 const { t } = useI18n();

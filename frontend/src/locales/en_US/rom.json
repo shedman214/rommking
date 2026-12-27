@@ -1,5 +1,7 @@
 {
   "achievements": "Achievements",
+  "achievements-available": "RetroAchievements: {count} to earn",
+  "achievements-available-unknown": "Has RetroAchievements",
   "achievements-completion": "Completion",
   "achievements-earned": "Earned",
   "achievements-filter-all": "All",
@@ -15,6 +17,7 @@
   "achievements-points-n": "{n} pts",
   "achievements-progress": "{got} of {max} achievements unlocked",
   "achievements-progression": "Progression",
+  "achievements-recap": "You unlocked {count} achievement this session | You unlocked {count} achievements this session",
   "achievements-total-points": "Total Points",
   "achievements-type-missable": "Missable",
   "achievements-type-progression": "Progression",

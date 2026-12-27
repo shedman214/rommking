@@ -1,5 +1,7 @@
 {
   "achievements": "成就",
+  "achievements-available": "RetroAchievements：{count} 個成就",
+  "achievements-available-unknown": "支援 RetroAchievements",
   "achievements-completion": "完成度",
   "achievements-earned": "已獲得",
   "achievements-filter-all": "全部",
@@ -15,6 +17,7 @@
   "achievements-points-n": "{n} 點",
   "achievements-progress": "已解鎖 {got} / {max} 個成就",
   "achievements-progression": "進度",
+  "achievements-recap": "本次遊戲解鎖了 {count} 個成就 | 本次遊戲解鎖了 {count} 個成就",
   "achievements-total-points": "總點數",
   "achievements-type-missable": "可錯過",
   "achievements-type-progression": "進度",

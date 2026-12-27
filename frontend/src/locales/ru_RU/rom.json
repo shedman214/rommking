@@ -1,5 +1,7 @@
 {
   "achievements": "Достижения",
+  "achievements-available": "RetroAchievements: {count} для получения",
+  "achievements-available-unknown": "Есть RetroAchievements",
   "achievements-completion": "Выполнено",
   "achievements-earned": "Получено",
   "achievements-filter-all": "Все",
@@ -15,6 +17,7 @@
   "achievements-points-n": "{n} очк.",
   "achievements-progress": "{got} из {max} достижений получено",
   "achievements-progression": "Прогресс",
+  "achievements-recap": "Получено достижений за сессию: {count} | Получено достижений за сессию: {count}",
   "achievements-total-points": "Всего очков",
   "achievements-type-missable": "Можно пропустить",
   "achievements-type-progression": "Прогресс",

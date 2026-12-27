@@ -23,6 +23,9 @@ const LanHintBanner = defineAsyncComponent(
 const RAWelcome = defineAsyncComponent(
   () => import("@/components/AppShell/RAWelcome.vue"),
 );
+const RASyncListener = defineAsyncComponent(
+  () => import("@/components/AppShell/RASyncListener.vue"),
+);
 const GuideGate = defineAsyncComponent(
   () => import("@/components/AppShell/GuideGate.vue"),
 );
@@ -103,6 +106,7 @@ watch(
       <!-- rommking: first-time guide to linking RetroAchievements -->
       <GuideGate />
       <RAWelcome />
+      <RASyncListener />
     </div>
   </div>
 </template>

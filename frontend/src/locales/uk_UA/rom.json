@@ -1,5 +1,7 @@
 {
   "achievements": "Досягнення",
+  "achievements-available": "RetroAchievements: {count} для здобуття",
+  "achievements-available-unknown": "Є RetroAchievements",
   "achievements-completion": "Виконано",
   "achievements-earned": "Отримано",
   "achievements-filter-all": "Усі",
@@ -15,6 +17,7 @@
   "achievements-points-n": "Балів: {n}",
   "achievements-progress": "{got} з {max} досягнень отримано",
   "achievements-progression": "Сюжетне",
+  "achievements-recap": "Здобуто досягнень за сесію: {count} | Здобуто досягнень за сесію: {count}",
   "achievements-total-points": "Усього балів",
   "achievements-type-missable": "Можна пропустити",
   "achievements-type-progression": "Сюжетне",

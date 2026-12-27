@@ -1,5 +1,7 @@
 {
   "achievements": "Conquistas",
+  "achievements-available": "RetroAchievements: {count} para conquistar",
+  "achievements-available-unknown": "Tem RetroAchievements",
   "achievements-completion": "Conclusão",
   "achievements-earned": "Conquistadas",
   "achievements-filter-all": "Todas",
@@ -15,6 +17,7 @@
   "achievements-points-n": "{n} pts",
   "achievements-progress": "{got} de {max} conquistas desbloqueadas",
   "achievements-progression": "Progressão",
+  "achievements-recap": "Você desbloqueou {count} conquista nesta sessão | Você desbloqueou {count} conquistas nesta sessão",
   "achievements-total-points": "Pontos totais",
   "achievements-type-missable": "Perdível",
   "achievements-type-progression": "Progressão",

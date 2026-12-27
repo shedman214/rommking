@@ -605,9 +605,7 @@ class TestGetRom:
         # Searching every platform matched PS1 Doom to a demo named Doom.
         handler, stub = demozoo
 
-        assert await handler.get_rom("Doom (USA).bin", platform) == {
-            "demozoo_id": None
-        }
+        assert await handler.get_rom("Doom (USA).bin", platform) == {"demozoo_id": None}
         assert stub.requests == []
 
     async def test_a_filename_tag_still_matches_on_a_platform_demozoo_lacks(

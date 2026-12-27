@@ -1,5 +1,7 @@
 {
   "achievements": "Teljesítmények",
+  "achievements-available": "RetroAchievements: {count} megszerezhető",
+  "achievements-available-unknown": "Van RetroAchievements",
   "achievements-completion": "Teljesítettség",
   "achievements-earned": "Megszerzett",
   "achievements-filter-all": "Összes",
@@ -15,6 +17,7 @@
   "achievements-points-n": "{n} pont",
   "achievements-progress": "{got} / {max} eredmény feloldva",
   "achievements-progression": "Haladás",
+  "achievements-recap": "Ebben a menetben {count} teljesítményt oldottál fel | Ebben a menetben {count} teljesítményt oldottál fel",
   "achievements-total-points": "Összes pont",
   "achievements-type-missable": "Elszalasztható",
   "achievements-type-progression": "Haladás",

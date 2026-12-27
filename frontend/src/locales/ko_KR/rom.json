@@ -1,5 +1,7 @@
 {
   "achievements": "도전 과제",
+  "achievements-available": "RetroAchievements: 업적 {count}개",
+  "achievements-available-unknown": "RetroAchievements 지원",
   "achievements-completion": "달성률",
   "achievements-earned": "획득함",
   "achievements-filter-all": "전체",
@@ -15,6 +17,7 @@
   "achievements-points-n": "{n}점",
   "achievements-progress": "{got} / {max}개 업적 달성",
   "achievements-progression": "진행",
+  "achievements-recap": "이번 세션에서 업적 {count}개를 달성했습니다 | 이번 세션에서 업적 {count}개를 달성했습니다",
   "achievements-total-points": "총 점수",
   "achievements-type-missable": "놓칠 수 있음",
   "achievements-type-progression": "진행",

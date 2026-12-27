@@ -1,5 +1,7 @@
 {
   "achievements": "Succès",
+  "achievements-available": "RetroAchievements : {count} à débloquer",
+  "achievements-available-unknown": "A des RetroAchievements",
   "achievements-completion": "Progression",
   "achievements-earned": "Obtenus",
   "achievements-filter-all": "Tous",
@@ -15,6 +17,7 @@
   "achievements-points-n": "{n} pts",
   "achievements-progress": "{got} sur {max} succès débloqués",
   "achievements-progression": "Progression",
+  "achievements-recap": "Vous avez débloqué {count} succès pendant cette session | Vous avez débloqué {count} succès pendant cette session",
   "achievements-total-points": "Total des points",
   "achievements-type-missable": "Manquable",
   "achievements-type-progression": "Progression",
