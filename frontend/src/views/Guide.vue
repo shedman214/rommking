@@ -257,20 +257,32 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
     <section id="discs" class="r-guide__section">
       <h2><span aria-hidden="true">💿</span> Multi-disc games</h2>
       <p>
-        Games like Final Fantasy VII, VIII and IX came on several discs. Your
-        in-game saves live on <b>your own memory card</b>, which every disc
-        shares, so nothing is lost:
+        Most multi-disc games, like Chrono Cross, are <b>one entry</b> that
+        holds every disc. You start on Disc 1 and swap when the game asks:
       </p>
       <ol class="r-guide__steps">
-        <li>When the game asks for the next disc, save at a save point.</li>
-        <li>Exit and start the next disc's entry (for example "Disc 2").</li>
         <li>
-          Choose <b>Continue / Load</b> on the title screen and pick that save.
+          When the game asks for the next disc, save at a save point first.
+        </li>
+        <li>
+          <b>Stream:</b> press <b>Swap disc</b> on the stream bar and pick "Disc
+          2". The game keeps running and loads the new disc.
+        </li>
+        <li>
+          <b>In the browser:</b> open the player's menu and use its disc
+          switcher to pick the next disc.
         </li>
       </ol>
+      <p>
+        Your in-game saves live on <b>your own memory card</b>, which every disc
+        shares, so nothing is lost. If the game doesn't carry on by itself, load
+        your save from the title screen.
+      </p>
       <p class="r-guide__tip">
-        💡 When a game's discs are combined into one entry, just press
-        <b>Swap disc</b> in the top bar instead.
+        💡 A few games, like Final Fantasy VII, VIII and IX, still have one
+        entry per disc. For those, save, exit, start the next disc's entry and
+        choose
+        <b>Continue / Load</b>.
       </p>
       <figure>
         <img
