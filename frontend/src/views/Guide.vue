@@ -43,6 +43,7 @@ interface Section {
 
 const SECTIONS: Section[] = [
   { id: "start", emoji: "👋", title: "Welcome" },
+  { id: "new", emoji: "✨", title: "What's new" },
   { id: "find", emoji: "🔎", title: "Finding games" },
   { id: "play", emoji: "▶️", title: "Playing a game" },
   { id: "controls", emoji: "🎮", title: "Controls" },
@@ -112,6 +113,53 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           and <b>Continue playing</b> to jump back in.
         </figcaption>
       </figure>
+    </section>
+
+    <section id="new" class="r-guide__section">
+      <h2><span aria-hidden="true">✨</span> What's new</h2>
+      <p>
+        The latest changes, newest first. More detail in each section below.
+      </p>
+      <h3>December 2026</h3>
+      <ul class="r-guide__list">
+        <li>
+          <b>Softcore or Hardcore achievements.</b> Everyone starts on Softcore;
+          pick Hardcore in Profile › RetroAchievements if you want the
+          challenge. See <a href="#achievements">RetroAchievements</a>.
+        </li>
+        <li>
+          <b>Trophies on covers.</b> Games with achievements show a gold trophy
+          and how many there are to earn.
+        </li>
+        <li>
+          <b>Session recap.</b> After a streamed game, its page lists the
+          achievements you unlocked.
+        </li>
+        <li>
+          <b>Top players</b> on Home: who unlocked the most achievements this
+          month, or all time.
+        </li>
+        <li>
+          <b>264 more PlayStation games</b> now have achievements, and over
+          <b>2,300 English Nintendo DS games</b> were added.
+        </li>
+        <li>
+          <b>Bigger border previews.</b> Hover over a border on a game's page,
+          or press and hold it on a phone or tablet, to see it up close.
+        </li>
+        <li>
+          <b>Better covers.</b> Box art comes first now; screenshots are no
+          longer used as a game's cover.
+        </li>
+        <li>
+          <b>Phones:</b> while streaming, tap the small handle at the top of the
+          screen to bring back the bar with <b>Save &amp; exit</b>.
+        </li>
+        <li>
+          <b>Pokémon HeartGold and SoulSilver (1 Screen)</b> play on one screen,
+          handy on phones and TVs.
+        </li>
+      </ul>
     </section>
 
     <section id="find" class="r-guide__section">
@@ -452,6 +500,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           <b>Before you play:</b> on the game's page, under <b>Border</b>, tap
           the one you like (or <b>No border</b>). The play screen has the same
           choice in its settings.
+        </li>
+        <li>
+          <b>See it bigger first:</b> hover over a border with the mouse, or
+          press and hold it on a phone or tablet. Letting go closes the preview
+          without picking it.
         </li>
         <li>
           <b>While you play in the browser:</b> press the <b>Border</b> button
