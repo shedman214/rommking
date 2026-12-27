@@ -132,6 +132,11 @@
     // client: this page draws the border over the video (emulators without
     // RetroArch's overlays, such as PCSX2).
     client: false,
+    // draw: RetroArch game, but this border's hole is not where RetroArch
+    // draws the picture, so this page draws the border and moves the
+    // picture (from `game`) into the hole.
+    draw: false,
+    game: null,
   };
   // The drawn border: a 16:9 picture laid over the video's picture area.
   var overlay = document.createElement("img");
@@ -145,7 +150,11 @@
   function videoBox() {
     var v = document.querySelector("video");
     if (!v) return null;
+    // Measure the untransformed video (fitVideo moves it).
+    var moved = v.style.transform;
+    if (moved) v.style.transform = "";
     var r = v.getBoundingClientRect();
+    if (moved) v.style.transform = moved;
     if (!r.width || !r.height) return null;
     var vw = v.videoWidth || 16;
     var vh = v.videoHeight || 9;
@@ -158,15 +167,42 @@
       top: r.top + (r.height - h) / 2,
       width: w,
       height: h,
+      // Picture offset inside the element, and screen px per stream px.
+      ox: (r.width - w) / 2,
+      oy: (r.height - h) / 2,
+      k: w / vw,
+      vw: vw,
+      vh: vh,
     };
   }
-  function placeOverlay() {
-    if (!bstate.client || !bstate.on) {
-      overlay.style.display = "none";
+  // Move the stream picture so the game's place (bstate.game) lands in the
+  // current border's hole. Both are in 1920x1080 stream pixels.
+  function fitVideo(b) {
+    var v = document.querySelector("video");
+    if (!v) return;
+    var o = bstate.options[bstate.current];
+    var g = bstate.game;
+    var win = o && o.window;
+    if (!bstate.draw || !bstate.on || !b || !g || !win) {
+      if (v.style.transform) {
+        v.style.transform = "";
+        v.style.transformOrigin = "";
+      }
       return;
     }
+    var unit = b.vw / 1920;
+    var sx = win[2] / g[2];
+    var sy = win[3] / g[3];
+    var tx = b.k * unit * (win[0] - g[0] * sx);
+    var ty = b.k * unit * (win[1] - g[1] * sy);
+    v.style.transformOrigin = b.ox + "px " + b.oy + "px";
+    v.style.transform =
+      "translate(" + tx + "px," + ty + "px) scale(" + sx + "," + sy + ")";
+  }
+  function placeOverlay() {
     var b = videoBox();
-    if (!b) {
+    fitVideo(b);
+    if (!(bstate.client || bstate.draw) || !bstate.on || !b) {
       overlay.style.display = "none";
       return;
     }
@@ -177,8 +213,7 @@
     overlay.style.display = "block";
   }
   function drawOverlay() {
-    if (!bstate.client) return;
-    if (bstate.on) {
+    if ((bstate.client || bstate.draw) && bstate.on) {
       var src =
         "api/session/bezel/" +
         bstate.current +
@@ -217,6 +252,8 @@
       if (!r.ok) return false;
       var d = await r.json();
       if (typeof d.current === "number") bstate.current = d.current;
+      bstate.draw = !!d.draw;
+      if (Array.isArray(d.game)) bstate.game = d.game;
       bshow(!!d.bezel);
       drawOverlay();
       return true;
@@ -302,6 +339,8 @@
       bstate.options = Array.isArray(d.options) ? d.options : [];
       bstate.current = typeof d.current === "number" ? d.current : 0;
       bstate.client = !!d.client;
+      bstate.draw = !!d.draw;
+      bstate.game = Array.isArray(d.game) ? d.game : null;
       bshow(!!d.on);
       drawOverlay();
       bbtn.setAttribute(

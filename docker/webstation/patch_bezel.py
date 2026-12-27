@@ -77,7 +77,10 @@ async def toggle_bezel(
         # The stream page draws this border; there is nothing to tell the emulator.
         rommking_bezel.moved_to(target)
         return {"status": "ok", "bezel": st["on"], "current": st["current"], "client": True}
-    steps = rommking_bezel.steps_to(target)
+    # A border whose hole is not where RetroArch draws the game is drawn by the
+    # page instead, with RetroArch's overlay at Off.
+    overlay = rommking_bezel.overlay_for(target)
+    steps = rommking_bezel.steps_to(overlay)
     with _session_operation("bezel"):
         emulator = _menu_emulator()
         write = getattr(emulator, "_write_cmd", None)
@@ -87,12 +90,19 @@ async def toggle_bezel(
             ok = await anyio.to_thread.run_sync(write, "OVERLAY_NEXT")
             if not ok:
                 # Keep the count right for the presses that did land.
-                rommking_bezel.moved_to((st["current"] + step) % (off + 1))
+                landed = (st["ra"] + step) % (off + 1)
+                rommking_bezel.moved_to(landed, landed)
                 raise HTTPException(status_code=502, detail="emulator did not take the border change")
             # One command per frame is what RetroArch reads reliably.
             await anyio.sleep(0.05)
-    rommking_bezel.moved_to(target)
-    return {"status": "ok", "bezel": st["on"], "current": st["current"]}
+    rommking_bezel.moved_to(target, overlay)
+    return {
+        "status": "ok",
+        "bezel": st["on"],
+        "current": st["current"],
+        "draw": st["draw"],
+        "game": st.get("game"),
+    }
 
 
 ''' + anchor,

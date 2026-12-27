@@ -386,6 +386,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           GameCube included. (The CRT look is for the older systems only.)
         </li>
         <li>
+          Some borders show a whole console with a small screen (like
+          <b>Plain (Nosh01)</b>). The game shrinks to fit that screen, so the
+          border never covers it.
+        </li>
+        <li>
           Your pick is saved per game on your account, so it follows you to
           other devices and to streams.
         </li>
