@@ -2,6 +2,7 @@
 
 * Every RetroArch launch loads the CRT preset (/usr/share/rommking-shaders/crt-rommking.glslp)
   with shaders switched OFF, so nothing changes until a player asks for it.
+* Pixels are drawn hard-edged (video_smooth off), so pixel art stays crisp.
 * POST /api/session/crt (controller token or RomM's secret, like /api/session/menu) sends
   RetroArch's SHADER_TOGGLE over stdin and returns whether the CRT look is now on.
 """
@@ -27,7 +28,8 @@ s = s.replace(a, '''            "--appendconfig",
         self._rommking_crt = False''')
 b = "        'desktop_menu_enable = \"false\"\\n'"
 assert s.count(b) == 1, "cfg anchor"
-s = s.replace(b, b + "\n        # rommking: the CRT preset starts switched off.\n        'video_shader_enable = \"false\"\\n'")
+s = s.replace(b, b + "\n        # rommking: the CRT preset starts switched off.\n        'video_shader_enable = \"false\"\\n'"
+    "\n        # rommking: hard-edged pixels (no blur), like the game on real hardware.\n        'video_smooth = \"false\"\\n'")
 c = '''    def toggle_menu(self)'''
 assert s.count(c) >= 1, "method anchor"
 s = s.replace(c, '''    def toggle_crt(self) -> Optional[bool]:
