@@ -116,8 +116,11 @@ def match_file(files: dict[str, str], stems: list[str]) -> str | None:
     return files[candidates[0]]
 
 
-def _platform_extras(slug: str) -> list[BezelOption]:
-    folder = os.path.join("platform-bezels", "extra", slug)
+_EXTRA_KEY_RE = re.compile(r"^[A-Za-z0-9_-]{1,60}$")
+
+
+def _extras(folder: str, prefix: str) -> list[BezelOption]:
+    """Borders listed in `folder/labels.json` ({file stem: label}), in order."""
     try:
         with open(os.path.join(RESOURCES_BASE_PATH, folder, "labels.json")) as fh:
             labels = json.load(fh)
@@ -125,10 +128,21 @@ def _platform_extras(slug: str) -> list[BezelOption]:
         return []
     out = []
     for key, label in labels.items() if isinstance(labels, dict) else []:
+        if not _EXTRA_KEY_RE.match(str(key)):
+            continue
         rel = f"{folder}/{key}.png"
         if _exists(rel):
-            out.append(BezelOption(f"platform-{key}", str(label), rel))
+            out.append(BezelOption(f"{prefix}-{key}", str(label), rel))
     return out
+
+
+def _platform_extras(slug: str) -> list[BezelOption]:
+    return _extras(os.path.join("platform-bezels", "extra", slug), "platform")
+
+
+def game_extras_folder(folder: str) -> str:
+    """Where a game keeps more borders of its own, next to custom.png."""
+    return f"{folder}/bezel/extra"
 
 
 def options_for(rom: Any) -> list[BezelOption]:
@@ -142,6 +156,7 @@ def options_for(rom: Any) -> list[BezelOption]:
             options.append(BezelOption(key, label, rel))
 
     add("custom", "Your border", page_art.rom_bezel_path(folder))
+    options.extend(_extras(game_extras_folder(folder), "game"))
     add(
         "screenscraper",
         "ScreenScraper",

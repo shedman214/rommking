@@ -146,3 +146,37 @@ def test_a_stream_starts_with_the_players_pick(
     assert [b["key"] for b in picked] == ["platform", "custom"]
     assert webstation._game_bezels({"id": 7}, user('{"7": "off"}')) == []
     assert len(webstation._game_bezels({"id": 7}, user("not json"))) == 2
+
+
+def test_a_game_can_keep_more_borders_of_its_own(resources: Path):
+    put(resources, "roms/3/7/bezel/custom.png")
+    put(resources, "roms/3/7/bezel/extra/thunder.png")
+    put(resources, "roms/3/7/bezel/extra/kanto.png")
+    put(resources, "platform-bezels/psx.png")
+    (resources / "roms/3/7/bezel/extra/labels.json").write_text(
+        json.dumps(
+            {
+                "thunder": "Thunderbolt",
+                "kanto": "Kanto crew",
+                "missing": "Not on disk",
+                "../../x": "Sneaky",
+            }
+        )
+    )
+
+    options = bezels.options_for(rom())
+
+    assert [(o.key, o.label) for o in options] == [
+        ("custom", "Your border"),
+        ("game-thunder", "Thunderbolt"),
+        ("game-kanto", "Kanto crew"),
+        ("platform", "Platform (The Bezel Project)"),
+    ]
+    assert options[1].rel == "roms/3/7/bezel/extra/thunder.png"
+
+
+def test_a_broken_game_border_list_is_ignored(resources: Path):
+    put(resources, "roms/3/7/bezel/extra/thunder.png")
+    (resources / "roms/3/7/bezel/extra/labels.json").write_text("not json")
+
+    assert bezels.options_for(rom()) == []
