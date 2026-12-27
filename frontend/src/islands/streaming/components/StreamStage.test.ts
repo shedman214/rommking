@@ -76,6 +76,43 @@ describe("StreamStage controls bar", () => {
     expect(barShown(wrapper)).toBe(false);
   });
 
+  it("gives touch screens a handle that brings the bar back", async () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query === "(pointer: coarse)",
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    })) as typeof window.matchMedia;
+    try {
+      const wrapper = mountStage("http://box:3010/room");
+      expect(wrapper.find(".r-stage__handle").exists()).toBe(false);
+
+      // A finger needs longer to reach the bar than a mouse does.
+      await vi.advanceTimersByTimeAsync(2500);
+      expect(barShown(wrapper)).toBe(true);
+      await vi.advanceTimersByTimeAsync(3500);
+      expect(barShown(wrapper)).toBe(false);
+
+      await wrapper.get(".r-stage__handle").trigger("click");
+      expect(barShown(wrapper)).toBe(true);
+      expect(wrapper.find(".r-stage__handle").exists()).toBe(false);
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+
+  it("shows no handle for a mouse", async () => {
+    const wrapper = mountStage("http://box:3010/room");
+    await vi.advanceTimersByTimeAsync(2500);
+    expect(barShown(wrapper)).toBe(false);
+    expect(wrapper.find(".r-stage__handle").exists()).toBe(false);
+  });
+
   it("restarts the wait when the pointer reaches the top edge", async () => {
     const wrapper = mountStage("http://box:3010/room");
     await vi.advanceTimersByTimeAsync(2000);

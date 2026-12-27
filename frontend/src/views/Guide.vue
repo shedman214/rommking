@@ -153,6 +153,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           top of the screen.
         </li>
         <li>
+          On a phone or tablet, tap the small tab at the top middle of the game
+          to bring up that bar, then tap <b>Save to a slot &amp; exit</b>.
+        </li>
+        <li>
           Games that play in the browser (on a phone, older consoles like the
           NES) ask the same thing when you tap <b>Quit</b>:
           <b>Save and exit</b>, <b>Exit without saving</b> or
@@ -460,6 +464,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         </li>
         <li>
           Turn your phone sideways for the biggest picture. Portrait works too.
+        </li>
+        <li>
+          While streaming, tap the small tab at the top middle of the game for
+          the bar with <b>Save &amp; exit</b>, <b>Swap disc</b> and the rest.
         </li>
         <li>
           At home? If RomKing offers a faster home-network address, take it:

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useEventListener, useTimeoutFn } from "@vueuse/core";
+import { useEventListener, useMediaQuery, useTimeoutFn } from "@vueuse/core";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { usePlayerFullscreen } from "@/composables/usePlayerFullscreen";
 import { focusFromInput } from "@/utils/autofocus";
@@ -87,12 +87,17 @@ const roomOrigin = ref("");
 let attachTimeouts: ReturnType<typeof setTimeout>[] = [];
 let frameCleanups: (() => void)[] = [];
 
+// rommking: a finger can't find the thin top-edge strip, and the stream's own
+// buttons sit right under it, so touch screens get a handle to tap instead
+// and the bar stays up long enough to reach Save & exit.
+const isTouch = useMediaQuery("(pointer: coarse)");
+
 const { start: scheduleHideUI } = useTimeoutFn(
   () => {
     isUIVisible.value = false;
     reclaimStreamFocus();
   },
-  2500,
+  () => (isTouch.value ? 6000 : 2500),
   { immediate: false },
 );
 
@@ -369,6 +374,17 @@ defineExpose({
       @touchstart="handleTouchStart"
     />
 
+    <!-- rommking: touch screens tap this to bring the bar back. -->
+    <button
+      v-if="isTouch && !isUIVisible && active"
+      type="button"
+      class="r-stage__handle"
+      aria-label="Show controls"
+      @click="showUI"
+    >
+      <span class="r-stage__handle-grip" aria-hidden="true" />
+    </button>
+
     <!-- Inside the stage so it stays visible in fullscreen. -->
     <slot name="overlay" />
 
@@ -412,6 +428,33 @@ defineExpose({
   height: v-bind(hotEdgeHeight);
   z-index: 5;
   background: transparent;
+}
+
+.r-stage__handle {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  width: 72px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--r-color-border);
+  border-top: none;
+  border-radius: 0 0 14px 14px;
+  background: color-mix(in srgb, var(--r-color-bg) 60%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.r-stage__handle-grip {
+  width: 28px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--r-color-fg);
+  opacity: 0.8;
 }
 
 /* Control bar: glass strip pinned to the top of the stage.
