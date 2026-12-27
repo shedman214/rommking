@@ -598,15 +598,28 @@ class TestGetRom:
             "platform": "4",
         }
 
-    async def test_an_unknown_platform_searches_every_platform(
+    @pytest.mark.parametrize("platform", ["psx", "ps2", "not-a-platform"])
+    async def test_a_platform_demozoo_lacks_asks_no_title_search(
+        self, demozoo: tuple[DemozooHandler, DemozooStub], platform: str
+    ):
+        # Searching every platform matched PS1 Doom to a demo named Doom.
+        handler, stub = demozoo
+
+        assert await handler.get_rom("Doom (USA).bin", platform) == {
+            "demozoo_id": None
+        }
+        assert stub.requests == []
+
+    async def test_a_filename_tag_still_matches_on_a_platform_demozoo_lacks(
         self, demozoo: tuple[DemozooHandler, DemozooStub]
     ):
         handler, stub = demozoo
-        stub.replies = [_json({"results": []})]
+        stub.replies = [_json(SECOND_REALITY)]
 
-        await handler.get_rom("Second Reality.zip", "not-a-platform")
+        rom = await handler.get_rom("Second Reality (demozoo-108).bin", "psx")
 
-        assert dict(stub.requests[0].url.params) == {"title": "Second Reality"}
+        assert rom["demozoo_id"] == 108
+        assert [r.url.path for r in stub.requests] == ["/api/v1/productions/108/"]
 
     @pytest.mark.parametrize(
         "results",

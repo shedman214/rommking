@@ -559,6 +559,13 @@ class DemozooHandler(MetadataHandler):
             return DemozooRom(demozoo_id=None)
 
         platform = self.get_platform(platform_slug)
+        # A platform Demozoo has no id for would search every platform it
+        # knows, and a commercial game (PS1 Doom, Tekken) then matches some
+        # demo or fan game of the same name and gets locked to its art. Only
+        # a filename tag identifies a production on such a platform.
+        if platform.get("demozoo_id") is None:
+            log.debug("Demozoo has no platform for '%s'; skipping", platform_slug)
+            return DemozooRom(demozoo_id=None)
         hits = await self.search_productions(search_term, platform.get("demozoo_id"))
         if not hits:
             log.debug("Could not find '%s' on Demozoo", search_term)
