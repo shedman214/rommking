@@ -190,9 +190,11 @@ async function removeCustom() {
           @click="choose(opt.value)"
         >
           <RIcon :icon="opt.icon" size="18" class="r-as__icon" />
-          <span class="r-as__label">{{ opt.label }}</span>
-          <span v-if="opt.value === DEFAULT_SOUND" class="r-as__default">
-            {{ t("settings.achievement-sound-default") }}
+          <span class="r-as__text">
+            <span class="r-as__label">{{ opt.label }}</span>
+            <span v-if="opt.value === DEFAULT_SOUND" class="r-as__default">
+              {{ t("settings.achievement-sound-default") }}
+            </span>
           </span>
         </button>
         <RButton
@@ -326,6 +328,13 @@ html[data-bp~="md-and-up"] .r-as__grid {
 }
 .r-as__option--on .r-as__icon {
   color: var(--r-color-brand-primary);
+}
+.r-as__text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 0;
 }
 .r-as__label {
   overflow: hidden;
