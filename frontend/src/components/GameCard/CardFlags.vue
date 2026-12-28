@@ -8,8 +8,10 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { useUISettings } from "@/composables/useUISettings";
+import { RIcon } from "@/lib";
 import type { SimpleRom } from "@/stores/roms";
 import { languageToEmoji, regionToEmoji } from "@/utils";
+import { isRomHack } from "@/utils/romHack";
 
 const props = defineProps<{ rom: SimpleRom }>();
 
@@ -19,13 +21,23 @@ const { showRegions, showLanguages } = useUISettings();
 const regions = computed(() =>
   showRegions.value ? (props.rom.regions ?? []).filter(Boolean) : [],
 );
+// rommking: shown whatever the region / language settings say.
+const hack = computed(() => isRomHack(props.rom));
 const languages = computed(() =>
   showLanguages.value ? (props.rom.languages ?? []).filter(Boolean) : [],
 );
 </script>
 
 <template>
-  <div v-if="regions.length || languages.length" class="card-flags">
+  <div v-if="hack || regions.length || languages.length" class="card-flags">
+    <span
+      v-if="hack"
+      class="card-flags__chip card-flags__chip--hack"
+      :title="t('rom.release-type-hack')"
+    >
+      <RIcon icon="mdi-wrench" size="11" />
+      <span>{{ t("rom.hack-badge") }}</span>
+    </span>
     <span
       v-if="regions.length"
       class="card-flags__chip"
@@ -73,6 +85,15 @@ const languages = computed(() =>
   font-size: 14px;
   line-height: 1.1;
   backdrop-filter: blur(6px);
+}
+
+/* rommking: the ROM hack chip, text rather than emoji. */
+.card-flags__chip--hack {
+  gap: 3px;
+  color: var(--r-color-warning);
+  font-size: 10.5px;
+  font-weight: var(--r-font-weight-bold);
+  letter-spacing: 0.02em;
 }
 
 /* Emoji ink spans baseline to cap height, so trimming to that box centers it;

@@ -23,6 +23,7 @@ import { useUISettings } from "@/composables/useUISettings";
 import { RIcon, RTag, RTooltip } from "@/lib";
 import type { DetailedRom } from "@/stores/roms";
 import { artworkSlotUrl } from "@/utils/pinnedMedia";
+import { isRomHack } from "@/utils/romHack";
 import { searchLocation } from "@/utils/searchLocation";
 
 defineOptions({ inheritAttrs: false });
@@ -43,6 +44,14 @@ const props = defineProps<{
 }>();
 
 const actions = useGameActions(() => props.rom);
+// rommking: a ROM hack gets its own tag; the raw "Hack" file name tag is
+// dropped so it doesn't show twice.
+const hack = computed(() => isRomHack(props.rom));
+const shownTags = computed(() =>
+  hack.value
+    ? props.tags.filter((tag) => !/^hack(ed)?$/i.test(tag))
+    : props.tags,
+);
 const { showLogoTitle } = useUISettings();
 
 const logoSrc = computed(() => artworkSlotUrl(props.rom, "logo"));
@@ -145,16 +154,28 @@ function onLogoLoad(event: Event) {
       </span>
 
       <span
-        v-if="regions.length || languages.length || tags.length"
+        v-if="hack || regions.length || languages.length || shownTags.length"
         class="r-det-header__sep"
       >
         ·
       </span>
 
       <span
-        v-if="regions.length || languages.length || tags.length"
+        v-if="hack || regions.length || languages.length || shownTags.length"
         class="r-det-header__tags"
       >
+        <router-link
+          v-if="hack"
+          :to="searchLocation('releaseTypes', 'hack')"
+          class="r-det-header__tag-link"
+        >
+          <RTag
+            :text="t('rom.release-type-hack')"
+            tone="warning"
+            size="small"
+            prepend-icon="mdi-wrench"
+          />
+        </router-link>
         <router-link
           v-for="r in regions"
           :key="`r-${r}`"
@@ -172,7 +193,7 @@ function onLogoLoad(event: Event) {
           <RTag :text="l" tone="brand" size="small" />
         </router-link>
         <router-link
-          v-for="tag in tags"
+          v-for="tag in shownTags"
           :key="`t-${tag}`"
           :to="searchLocation('tags', tag)"
           class="r-det-header__tag-link"

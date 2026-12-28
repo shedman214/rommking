@@ -204,6 +204,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           <a href="#offline">Offline play</a>.
         </li>
         <li>
+          <b>ROM hacks are marked.</b> Fan-made versions of games show a
+          <b>🔧 Hack</b> badge on their cover and page. Use the
+          <b>ROM hack</b> switch in the filters to see only hacks, or hide them.
+          See <a href="#find">Finding games</a>.
+        </li>
+        <li>
           <b>Guide contents.</b> This guide now opens with a numbered index; tap
           <b>↑ Contents</b> on any section to jump back.
         </li>
@@ -267,6 +273,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         </li>
         <li><b>Collections</b>: hand-picked lists, and your own.</li>
         <li><b>Search</b>: type any part of a name.</li>
+        <li>
+          <b>Filters</b> (the filter button above the games): narrow any list by
+          console, genre, players and more. <b>ROM hack</b> shows only fan-made
+          hacks (marked 🔧 <b>Hack</b> on the cover) when set to Yes, or hides
+          them when set to No.
+        </li>
         <li>
           <b>Missing files</b>: games we know about but don't have yet. Press
           <b>Request</b> if you want one.

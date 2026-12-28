@@ -37,6 +37,7 @@ from handler.auth.base_handler import auth_handler
 from handler.auth.constants import Scope
 from handler.auth.dependencies import assert_admin_for_admin
 from handler.auth.oidc_avatar import discard_oidc_avatar
+from handler.auth.ra_avatar import discard_ra_avatar, sync_ra_avatar
 from handler.database import (
     db_client_token_handler,
     db_device_handler,
@@ -667,6 +668,7 @@ async def update_user(
 
         if "avatar_path" in cleaned_data:
             await discard_oidc_avatar(db_user.avatar_path)
+            await discard_ra_avatar(db_user.avatar_path)
 
         # The linked login belongs to one RA account; naming another drops it.
         if (
@@ -674,6 +676,11 @@ async def update_user(
             and cleaned_data["ra_username"] != db_user.ra_username
         ):
             ra_login.drop_ra_login_not_for(id, cleaned_data["ra_username"])
+            # rommking: an account without a picture takes its RA one.
+            if cleaned_data["ra_username"] and "avatar_path" not in cleaned_data:
+                linked = db_user_handler.get_user(id)
+                if linked:
+                    await sync_ra_avatar(linked)
 
         if creds_updated and request.user.id == id:
             request.session.clear()
@@ -1136,6 +1143,8 @@ async def link_ra_login(
             ),
             detail="RetroAchievements could not be reached. Try again.",
         )
+    # rommking: an account without a picture takes its RA one.
+    await sync_ra_avatar(_user_or_404(id))
     return UserSchema.model_validate(_user_or_404(id))
 
 

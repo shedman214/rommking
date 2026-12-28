@@ -49,6 +49,7 @@ import type { Events } from "@/types/emitter";
 import { romStatusMap, type PlayingStatus } from "@/utils";
 import { METADATA_PROVIDER_FILTER_OPTIONS } from "@/utils/metadataProviders";
 import { releaseTypeLabel } from "@/utils/releaseTypes";
+import { HACK } from "@/utils/romHack";
 import {
   NO_STATUS_FILTER,
   OWNED_PHYSICAL_FILTER,
@@ -176,6 +177,27 @@ interface BoolFilterConfig {
   value: { value: boolean | null };
 }
 
+// rommking: one switch for ROM hacks, on top of the release-type filter:
+// Yes keeps only hacks, No hides them.
+const filterHack = computed<boolean | null>({
+  get: () =>
+    selectedReleaseTypes.value.length === 1 &&
+    selectedReleaseTypes.value[0] === HACK
+      ? releaseTypesLogic.value !== "none"
+      : null,
+  set: (value) => {
+    if (value === null) {
+      selectedReleaseTypes.value = selectedReleaseTypes.value.filter(
+        (type) => type !== HACK,
+      );
+      filter.setReleaseTypesLogic("any");
+      return;
+    }
+    selectedReleaseTypes.value = [HACK];
+    filter.setReleaseTypesLogic(value ? "any" : "none");
+  },
+});
+
 const baseBoolFilters: BoolFilterConfig[] = [
   {
     label: t("platform.show-matched"),
@@ -248,6 +270,15 @@ const baseBoolFilters: BoolFilterConfig[] = [
     yesAria: t("platform.show-ra-only"),
     noAria: t("platform.show-not-ra-only"),
     value: filterRA,
+  },
+  {
+    label: t("rom.release-type-hack"),
+    icon: "mdi-wrench",
+    yesIcon: "mdi-wrench",
+    noIcon: "mdi-wrench-outline",
+    yesAria: t("platform.show-hack-only"),
+    noAria: t("platform.show-not-hack-only"),
+    value: filterHack,
   },
   {
     label: t("platform.has-saves"),
