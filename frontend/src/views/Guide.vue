@@ -46,6 +46,12 @@ const SECTIONS: Section[] = [
   { id: "start", emoji: "👋", title: "Welcome", blurb: "What RomKing is" },
   { id: "new", emoji: "✨", title: "What's new", blurb: "Latest changes" },
   {
+    id: "achievements",
+    emoji: "🏆",
+    title: "RetroAchievements",
+    blurb: "Unlocks, Softcore, Hardcore",
+  },
+  {
     id: "find",
     emoji: "🔎",
     title: "Finding games",
@@ -80,12 +86,6 @@ const SECTIONS: Section[] = [
     emoji: "💿",
     title: "Multi-disc games",
     blurb: "Pick and swap discs",
-  },
-  {
-    id: "achievements",
-    emoji: "🏆",
-    title: "RetroAchievements",
-    blurb: "Unlocks, Softcore, Hardcore",
   },
   {
     id: "hacks",
@@ -206,7 +206,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <ul class="r-guide__list">
         <li>
           <b>More pictures</b> in the Guide, and
-          <b>why use RetroAchievements</b> with a short video. See
+          <b>why use RetroAchievements</b> with a video you can watch right in
+          the Guide. RetroAchievements now comes right after What's new. See
           <a href="#achievements">RetroAchievements</a>.
         </li>
         <li>
@@ -322,6 +323,308 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           handy on phones and TVs.
         </li>
       </ul>
+    </section>
+
+    <section id="achievements" class="r-guide__section">
+      <header class="r-guide__section-head">
+        <h2><span aria-hidden="true">🏆</span> RetroAchievements</h2>
+        <a href="#contents" class="r-guide__back">↑ Contents</a>
+      </header>
+      <h3 id="why-ra">Why use it?</h3>
+      <ul class="r-guide__list">
+        <li>
+          <b>New goals in old games.</b> Fans made achievement sets for
+          thousands of retro games: beat a boss without getting hit, find every
+          secret, finish under a time. It gives you a reason to replay games you
+          already know.
+        </li>
+        <li>
+          <b>See how far you've got.</b> Every game shows your progress, and
+          getting every achievement in a game "masters" it.
+        </li>
+        <li>
+          <b>Play with friends.</b> Compare with everyone on this server on
+          <b>Top players</b>, and with players around the world on
+          RetroAchievements.
+        </li>
+        <li>
+          <b>Hardcore mode</b> for a real challenge: no save states or rewind,
+          and only Hardcore points count for the world rankings.
+        </li>
+        <li>
+          <b>Free, and nothing to set up</b> in RomKing besides your account.
+          Your achievements follow you to any RetroAchievements app, on any
+          device.
+        </li>
+      </ul>
+      <p>
+        Want the full picture? This 11-minute video explains what
+        RetroAchievements is and why people love it:
+        <a
+          href="https://www.youtube.com/watch?v=3QjFCgl-J0M"
+          target="_blank"
+          rel="noopener"
+          >The World of Retro Achievements (YouTube)</a
+        >.
+      </p>
+      <div class="r-guide__video">
+        <iframe
+          src="https://www.youtube-nocookie.com/embed/3QjFCgl-J0M"
+          title="The World of Retro Achievements (YouTube)"
+          loading="lazy"
+          allow="
+            accelerometer;
+            encrypted-media;
+            gyroscope;
+            picture-in-picture;
+            fullscreen;
+          "
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"
+        />
+      </div>
+      <h3 id="ra-setup">Set it up</h3>
+      <p>
+        Earn trophies in classic games, like on Xbox and PlayStation. It's free:
+      </p>
+      <ol class="r-guide__steps">
+        <li>
+          Make an account at
+          <a href="https://retroachievements.org" target="_blank" rel="noopener"
+            >retroachievements.org</a
+          >.
+        </li>
+        <li>
+          In RomKing open your <b>Profile</b>, enter your RetroAchievements name
+          and password in the RetroAchievements section, and save.
+        </li>
+        <li>Play! Achievements pop up as you unlock them.</li>
+      </ol>
+      <ul class="r-guide__list">
+        <li>
+          While playing, press the <b>trophy</b> button to see your progress.
+          The game pauses while you look.
+        </li>
+        <li>
+          A game's <b>Achievements</b> tab shows how other players on the server
+          are doing.
+        </li>
+        <li>
+          Games with achievements you haven't started show a gold
+          <b>trophy</b> with the number to earn on their cover. Once you unlock
+          one, it turns into a progress bar along the bottom of the cover.
+        </li>
+        <li>
+          To list only games with achievements, open <b>Filters</b> in any game
+          list and set <b>RetroAchievements</b>.
+        </li>
+        <li>
+          When you leave a streamed game, its page tells you which achievements
+          you unlocked that session. It can take up to a minute to appear while
+          RetroAchievements catches up.
+        </li>
+        <li>
+          The <b>Top players</b> card on Home ranks everyone on the server by
+          achievements unlocked. Use the <b>Week</b>, <b>Month</b> and
+          <b>All time</b> switch at the top of the card to pick the period (a
+          week starts on Monday). The full leaderboard has the same three tabs.
+          Tap the list to see every player's totals and latest unlocks, plus
+          their RetroAchievements profile: casual and Hardcore points, member
+          since, what they played last, and their last games with a progress bar
+          (tap one to open it in the library). Their RA name links to their
+          profile, and their RA picture shows next to their RomKing one when the
+          two are different. Switch to the <b>RetroAchievements</b> board at the
+          top to compare with everyone on RA: each RomKing player's Hardcore and
+          casual points and world rank (RA ranks by Hardcore points only, so a
+          casual-only player shows as not ranked yet), plus RetroAchievements'
+          top 10. Don't want to be listed? Turn off
+          <b>Share my achievement progress</b> in Settings › User interface.
+        </li>
+        <li>
+          No profile picture? Link RetroAchievements and RomKing uses your RA
+          picture.
+        </li>
+      </ul>
+      <figure>
+        <img
+          :src="img('top-players')"
+          alt="The Top players card with Week, Month and All time"
+          loading="lazy"
+        />
+        <figcaption>
+          The Top players card on Home. Pick Week, Month or All time.
+        </figcaption>
+      </figure>
+      <h3 id="want-to-play">Want to play</h3>
+      <p>
+        Keep a list of games you want to get to. On a game's page press
+        <b>Want to play</b> (press it again to take it off). Owning a physical
+        copy doesn't take a game off the list.
+      </p>
+      <figure>
+        <img
+          :src="img('want-to-play-button')"
+          alt="The Want to play button on a game page"
+          loading="lazy"
+        />
+        <figcaption>
+          On a game page, press Want to play. It turns purple when the game is
+          on your list.
+        </figcaption>
+      </figure>
+      <ul class="r-guide__list">
+        <li>
+          The first time you mark a game, RomKing makes you a
+          <b>Want to play</b> collection in <b>Collections</b>. It's a smart
+          collection, so it fills and empties by itself as you mark and unmark
+          games. Only you can see it unless you make it public.
+        </li>
+        <li>
+          You can rename it and it stays. If you delete it, it comes back the
+          next time you mark a game. You can also open <b>Filters</b> in any
+          game list and pick <b>Want to play</b> under Status.
+        </li>
+        <li>
+          Linked to RetroAchievements? Games on your RetroAchievements
+          <b>Want to Play</b> list show up on your RomKing list by themselves
+          (it checks about every 30 minutes while RomKing syncs your
+          achievements). Taking a game off on RetroAchievements takes it off
+          here too.
+        </li>
+        <li>
+          It only goes one way: RetroAchievements doesn't let other apps change
+          its list, so games you add or remove in RomKing stay in RomKing.
+        </li>
+        <li>
+          Only games in this library can show up. Your Profile's
+          RetroAchievements section says how many are on your RetroAchievements
+          list and how many of those are here.
+        </li>
+        <li>
+          RetroAchievements only shares the list with this server if you and the
+          server's RetroAchievements account follow each other. If your Profile
+          says the list is private, follow that account on RetroAchievements and
+          ask the server owner to follow you back.
+        </li>
+      </ul>
+      <figure>
+        <img
+          :src="img('collections')"
+          alt="Collections page with the Want to play collection"
+          loading="lazy"
+        />
+        <figcaption>
+          Your Want to play collection appears in Collections by itself.
+        </figcaption>
+      </figure>
+      <h3 id="achievement-sounds">Achievement sounds</h3>
+      <p>
+        When you unlock an achievement while streaming a game, RomKing plays a
+        sound, like a console does. It's on for everyone, with the
+        <b>Retro</b> sound, until you change it. To change it:
+      </p>
+      <ol class="r-guide__steps">
+        <li>Click your <b>avatar</b> (top right) and choose <b>Profile</b>.</li>
+        <li>
+          Find <b>Achievement sound</b> (under RetroAchievements). Tap a sound
+          to pick it, or its <b>▶</b> button to hear it first. It saves straight
+          away, on every device you use.
+        </li>
+      </ol>
+      <ul class="r-guide__list">
+        <li>
+          <b>Four sounds</b>: Crystal, Retro (the default), Trophy and Pop.
+        </li>
+        <li>
+          <b>Your own sound</b>: press <b>Add your own sound</b> and choose an
+          MP3, OGG, M4A or WAV file up to 1 MB (a short 1–3 second sound works
+          best). Only you hear it. <b>Replace</b> or <b>Remove</b> it any time;
+          removing it puts you back on Retro.
+        </li>
+        <li>
+          <b>Random sound each time</b> (off unless you turn it on): every
+          unlock plays one of the sounds at random, yours included if you added
+          one.
+        </li>
+        <li>
+          <b>Turn the game down</b> (on by default): the game gets quieter while
+          the sound plays and comes back up after, like a sat-nav voice over
+          your music. A muted game stays muted.
+        </li>
+        <li>
+          <b>Sound volume</b> sets how loud the sound is, apart from the game.
+        </li>
+        <li>
+          Don't like sounds? Pick <b>Off</b>. The unlock pop-up in the game
+          still shows.
+        </li>
+        <li>
+          Works for games that run in RetroArch (most systems). GameCube, Wii
+          and PS2 games still show their own unlock pop-ups, without the sound.
+        </li>
+      </ul>
+      <h3>Softcore and Hardcore</h3>
+      <p>
+        RetroAchievements has two modes. Everyone starts on <b>Softcore</b>, so
+        you don't have to do anything unless you want Hardcore. To change it:
+      </p>
+      <ol class="r-guide__steps">
+        <li>Click your <b>avatar</b> (top right) and choose <b>Profile</b>.</li>
+        <li>
+          In the <b>RetroAchievements</b> section (your account must be linked),
+          open <b>Achievement mode</b> and pick <b>Softcore</b> or
+          <b>Hardcore</b>. It saves straight away.
+        </li>
+        <li>
+          Start your next game. The mode applies to games you stream from the
+          next time you press <b>Play</b>; a game that's already running keeps
+          the mode it started with.
+        </li>
+      </ol>
+      <ul class="r-guide__list">
+        <li>
+          <b>Softcore (the default)</b>: play the way you always have. Save
+          states, <b>Restore</b> and resuming from a save state all work.
+          Unlocks show as Softcore on your RetroAchievements profile, and
+          leaderboards are off.
+        </li>
+        <li>
+          <b>Hardcore</b>: the "no shortcuts" mode. Unlocks count toward your
+          main Hardcore points, finishing every achievement in a game counts as
+          <b>Mastered</b> (gold) instead of Completed, and leaderboards are on.
+          In exchange, the game won't let you <b>load</b> a save state: the
+          stream bar's <b>Restore</b> button is greyed out. You can still
+          <b>save</b> to a slot, and the game's own saves work as normal.
+        </li>
+        <li>
+          Starting a game <b>from a save state</b> (picking a state when you
+          press Play) always plays that session in Softcore, even if you picked
+          Hardcore. Start from the game's own save, or a fresh boot, to play in
+          Hardcore.
+        </li>
+        <li>
+          Switching from Hardcore to Softcore is fine at any time. Unlocks you
+          earned in Hardcore stay Hardcore.
+        </li>
+      </ul>
+      <figure>
+        <img
+          :src="img('achievements-panel')"
+          alt="Achievements panel in a game"
+          loading="lazy"
+        />
+        <figcaption>The achievements panel, over a paused game.</figcaption>
+      </figure>
+      <figure>
+        <img
+          :src="img('players')"
+          alt="Players on this server"
+          loading="lazy"
+        />
+        <figcaption>
+          Players on this server, on the Achievements tab.
+        </figcaption>
+      </figure>
     </section>
 
     <section id="find" class="r-guide__section">
@@ -597,292 +900,6 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         />
         <figcaption>
           Multi-disc games show these steps on their page.
-        </figcaption>
-      </figure>
-    </section>
-
-    <section id="achievements" class="r-guide__section">
-      <header class="r-guide__section-head">
-        <h2><span aria-hidden="true">🏆</span> RetroAchievements</h2>
-        <a href="#contents" class="r-guide__back">↑ Contents</a>
-      </header>
-      <h3 id="why-ra">Why use it?</h3>
-      <ul class="r-guide__list">
-        <li>
-          <b>New goals in old games.</b> Fans made achievement sets for
-          thousands of retro games: beat a boss without getting hit, find every
-          secret, finish under a time. It gives you a reason to replay games you
-          already know.
-        </li>
-        <li>
-          <b>See how far you've got.</b> Every game shows your progress, and
-          getting every achievement in a game "masters" it.
-        </li>
-        <li>
-          <b>Play with friends.</b> Compare with everyone on this server on
-          <b>Top players</b>, and with players around the world on
-          RetroAchievements.
-        </li>
-        <li>
-          <b>Hardcore mode</b> for a real challenge: no save states or rewind,
-          and only Hardcore points count for the world rankings.
-        </li>
-        <li>
-          <b>Free, and nothing to set up</b> in RomKing besides your account.
-          Your achievements follow you to any RetroAchievements app, on any
-          device.
-        </li>
-      </ul>
-      <p>
-        Want the full picture? This 11-minute video explains what
-        RetroAchievements is and why people love it:
-        <a
-          href="https://www.youtube.com/watch?v=3QjFCgl-J0M"
-          target="_blank"
-          rel="noopener"
-          >The World of Retro Achievements (YouTube)</a
-        >.
-      </p>
-      <h3 id="ra-setup">Set it up</h3>
-      <p>
-        Earn trophies in classic games, like on Xbox and PlayStation. It's free:
-      </p>
-      <ol class="r-guide__steps">
-        <li>
-          Make an account at
-          <a href="https://retroachievements.org" target="_blank" rel="noopener"
-            >retroachievements.org</a
-          >.
-        </li>
-        <li>
-          In RomKing open your <b>Profile</b>, enter your RetroAchievements name
-          and password in the RetroAchievements section, and save.
-        </li>
-        <li>Play! Achievements pop up as you unlock them.</li>
-      </ol>
-      <ul class="r-guide__list">
-        <li>
-          While playing, press the <b>trophy</b> button to see your progress.
-          The game pauses while you look.
-        </li>
-        <li>
-          A game's <b>Achievements</b> tab shows how other players on the server
-          are doing.
-        </li>
-        <li>
-          Games with achievements you haven't started show a gold
-          <b>trophy</b> with the number to earn on their cover. Once you unlock
-          one, it turns into a progress bar along the bottom of the cover.
-        </li>
-        <li>
-          To list only games with achievements, open <b>Filters</b> in any game
-          list and set <b>RetroAchievements</b>.
-        </li>
-        <li>
-          When you leave a streamed game, its page tells you which achievements
-          you unlocked that session. It can take up to a minute to appear while
-          RetroAchievements catches up.
-        </li>
-        <li>
-          The <b>Top players</b> card on Home ranks everyone on the server by
-          achievements unlocked. Use the <b>Week</b>, <b>Month</b> and
-          <b>All time</b> switch at the top of the card to pick the period (a
-          week starts on Monday). The full leaderboard has the same three tabs.
-          Tap the list to see every player's totals and latest unlocks, plus
-          their RetroAchievements profile: casual and Hardcore points, member
-          since, what they played last, and their last games with a progress bar
-          (tap one to open it in the library). Their RA name links to their
-          profile, and their RA picture shows next to their RomKing one when the
-          two are different. Switch to the <b>RetroAchievements</b> board at the
-          top to compare with everyone on RA: each RomKing player's Hardcore and
-          casual points and world rank (RA ranks by Hardcore points only, so a
-          casual-only player shows as not ranked yet), plus RetroAchievements'
-          top 10. Don't want to be listed? Turn off
-          <b>Share my achievement progress</b> in Settings › User interface.
-        </li>
-        <li>
-          No profile picture? Link RetroAchievements and RomKing uses your RA
-          picture.
-        </li>
-      </ul>
-      <figure>
-        <img
-          :src="img('top-players')"
-          alt="The Top players card with Week, Month and All time"
-          loading="lazy"
-        />
-        <figcaption>
-          The Top players card on Home. Pick Week, Month or All time.
-        </figcaption>
-      </figure>
-      <h3 id="want-to-play">Want to play</h3>
-      <p>
-        Keep a list of games you want to get to. On a game's page press
-        <b>Want to play</b> (press it again to take it off). Owning a physical
-        copy doesn't take a game off the list.
-      </p>
-      <figure>
-        <img
-          :src="img('want-to-play-button')"
-          alt="The Want to play button on a game page"
-          loading="lazy"
-        />
-        <figcaption>
-          On a game page, press Want to play. It turns purple when the game is
-          on your list.
-        </figcaption>
-      </figure>
-      <ul class="r-guide__list">
-        <li>
-          The first time you mark a game, RomKing makes you a
-          <b>Want to play</b> collection in <b>Collections</b>. It's a smart
-          collection, so it fills and empties by itself as you mark and unmark
-          games. Only you can see it unless you make it public.
-        </li>
-        <li>
-          You can rename it and it stays. If you delete it, it comes back the
-          next time you mark a game. You can also open <b>Filters</b> in any
-          game list and pick <b>Want to play</b> under Status.
-        </li>
-        <li>
-          Linked to RetroAchievements? Games on your RetroAchievements
-          <b>Want to Play</b> list show up on your RomKing list by themselves
-          (it checks about every 30 minutes while RomKing syncs your
-          achievements). Taking a game off on RetroAchievements takes it off
-          here too.
-        </li>
-        <li>
-          It only goes one way: RetroAchievements doesn't let other apps change
-          its list, so games you add or remove in RomKing stay in RomKing.
-        </li>
-        <li>
-          Only games in this library can show up. Your Profile's
-          RetroAchievements section says how many are on your RetroAchievements
-          list and how many of those are here.
-        </li>
-        <li>
-          RetroAchievements only shares the list with this server if you and the
-          server's RetroAchievements account follow each other. If your Profile
-          says the list is private, follow that account on RetroAchievements and
-          ask the server owner to follow you back.
-        </li>
-      </ul>
-      <figure>
-        <img
-          :src="img('collections')"
-          alt="Collections page with the Want to play collection"
-          loading="lazy"
-        />
-        <figcaption>
-          Your Want to play collection appears in Collections by itself.
-        </figcaption>
-      </figure>
-      <h3 id="achievement-sounds">Achievement sounds</h3>
-      <p>
-        When you unlock an achievement while streaming a game, RomKing plays a
-        sound, like a console does. It's on for everyone, with the
-        <b>Retro</b> sound, until you change it. To change it:
-      </p>
-      <ol class="r-guide__steps">
-        <li>Click your <b>avatar</b> (top right) and choose <b>Profile</b>.</li>
-        <li>
-          Find <b>Achievement sound</b> (under RetroAchievements). Tap a sound
-          to pick it, or its <b>▶</b> button to hear it first. It saves straight
-          away, on every device you use.
-        </li>
-      </ol>
-      <ul class="r-guide__list">
-        <li>
-          <b>Four sounds</b>: Crystal, Retro (the default), Trophy and Pop.
-        </li>
-        <li>
-          <b>Your own sound</b>: press <b>Add your own sound</b> and choose an
-          MP3, OGG, M4A or WAV file up to 1 MB (a short 1–3 second sound works
-          best). Only you hear it. <b>Replace</b> or <b>Remove</b> it any time;
-          removing it puts you back on Retro.
-        </li>
-        <li>
-          <b>Random sound each time</b> (off unless you turn it on): every
-          unlock plays one of the sounds at random, yours included if you added
-          one.
-        </li>
-        <li>
-          <b>Turn the game down</b> (on by default): the game gets quieter while
-          the sound plays and comes back up after, like a sat-nav voice over
-          your music. A muted game stays muted.
-        </li>
-        <li>
-          <b>Sound volume</b> sets how loud the sound is, apart from the game.
-        </li>
-        <li>
-          Don't like sounds? Pick <b>Off</b>. The unlock pop-up in the game
-          still shows.
-        </li>
-        <li>
-          Works for games that run in RetroArch (most systems). GameCube, Wii
-          and PS2 games still show their own unlock pop-ups, without the sound.
-        </li>
-      </ul>
-      <h3>Softcore and Hardcore</h3>
-      <p>
-        RetroAchievements has two modes. Everyone starts on <b>Softcore</b>, so
-        you don't have to do anything unless you want Hardcore. To change it:
-      </p>
-      <ol class="r-guide__steps">
-        <li>Click your <b>avatar</b> (top right) and choose <b>Profile</b>.</li>
-        <li>
-          In the <b>RetroAchievements</b> section (your account must be linked),
-          open <b>Achievement mode</b> and pick <b>Softcore</b> or
-          <b>Hardcore</b>. It saves straight away.
-        </li>
-        <li>
-          Start your next game. The mode applies to games you stream from the
-          next time you press <b>Play</b>; a game that's already running keeps
-          the mode it started with.
-        </li>
-      </ol>
-      <ul class="r-guide__list">
-        <li>
-          <b>Softcore (the default)</b>: play the way you always have. Save
-          states, <b>Restore</b> and resuming from a save state all work.
-          Unlocks show as Softcore on your RetroAchievements profile, and
-          leaderboards are off.
-        </li>
-        <li>
-          <b>Hardcore</b>: the "no shortcuts" mode. Unlocks count toward your
-          main Hardcore points, finishing every achievement in a game counts as
-          <b>Mastered</b> (gold) instead of Completed, and leaderboards are on.
-          In exchange, the game won't let you <b>load</b> a save state: the
-          stream bar's <b>Restore</b> button is greyed out. You can still
-          <b>save</b> to a slot, and the game's own saves work as normal.
-        </li>
-        <li>
-          Starting a game <b>from a save state</b> (picking a state when you
-          press Play) always plays that session in Softcore, even if you picked
-          Hardcore. Start from the game's own save, or a fresh boot, to play in
-          Hardcore.
-        </li>
-        <li>
-          Switching from Hardcore to Softcore is fine at any time. Unlocks you
-          earned in Hardcore stay Hardcore.
-        </li>
-      </ul>
-      <figure>
-        <img
-          :src="img('achievements-panel')"
-          alt="Achievements panel in a game"
-          loading="lazy"
-        />
-        <figcaption>The achievements panel, over a paused game.</figcaption>
-      </figure>
-      <figure>
-        <img
-          :src="img('players')"
-          alt="Players on this server"
-          loading="lazy"
-        />
-        <figcaption>
-          Players on this server, on the Achievements tab.
         </figcaption>
       </figure>
     </section>
@@ -1459,6 +1476,20 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
   padding: 10px 12px;
   border-radius: 10px;
   background: color-mix(in srgb, var(--r-color-brand-primary) 12%, transparent);
+}
+.r-guide__video {
+  width: 100%;
+  max-width: 640px;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--r-color-panel-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.r-guide__video iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
 }
 .r-guide figure {
   display: flex;
