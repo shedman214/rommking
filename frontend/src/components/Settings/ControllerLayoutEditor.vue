@@ -87,7 +87,7 @@ function onChange(btn: LayoutButton, e: Event) {
 }
 .r-cl-edit__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 8px;
 }
 .r-cl-edit__row {
