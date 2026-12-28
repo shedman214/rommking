@@ -1,15 +1,21 @@
 <script setup lang="ts">
 // LeaderboardDialog (rommking): the whole RetroAchievements leaderboard,
 // opened from the Home "Top players" card. Every listed player with their
-// totals (this month, all time, Hardcore, games, beaten, mastered) and their
-// latest unlocks, each linking to the library game it was earned in.
+// totals (this month, all time, Hardcore, games, beaten, mastered), their
+// RetroAchievements profile (points, member since, what they played last,
+// last games with progress, their RA picture when it differs from the RomKing
+// one) and their latest unlocks, each linking to the library game.
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { RDialog, RIcon } from "@/lib";
 import { ROUTES } from "@/plugins/router";
 import { toBrowserLocale } from "@/utils";
 import { userAvatarUrl } from "@/utils/userAvatar";
-import type { LeaderboardRow } from "./leaderboard";
+import type {
+  LeaderboardProfile,
+  LeaderboardRecentGame,
+  LeaderboardRow,
+} from "./leaderboard";
 
 const props = defineProps<{ rows: LeaderboardRow[] }>();
 const open = defineModel<boolean>({ required: true });
@@ -35,6 +41,31 @@ function day(date: string): string {
         month: "short",
       });
 }
+
+function monthYear(date: string): string {
+  const d = new Date(`${date.slice(0, 10)}T00:00:00`);
+  return Number.isNaN(d.getTime())
+    ? ""
+    : d.toLocaleDateString(toBrowserLocale(locale.value), {
+        month: "short",
+        year: "numeric",
+      });
+}
+
+const num = (value: number) =>
+  value.toLocaleString(toBrowserLocale(locale.value));
+
+const percent = (game: LeaderboardRecentGame) =>
+  game.achievements_total
+    ? Math.round((100 * game.achievements_earned) / game.achievements_total)
+    : 0;
+
+// The game the player played last, as a 0- or 1-item list for v-for.
+const lastPlayed = (row: LeaderboardRow): LeaderboardRecentGame[] =>
+  row.ra?.recently_played.slice(0, 1) ?? [];
+
+const online = (ra: LeaderboardProfile) =>
+  ra.status?.toLowerCase() === "online";
 
 function stats(row: LeaderboardRow) {
   return [
@@ -128,12 +159,85 @@ function stats(row: LeaderboardRow) {
               alt=""
               loading="lazy"
             />
-            <span class="r-lb__name">{{ row.username }}</span>
+            <img
+              v-if="row.ra?.user_pic_url"
+              class="r-lb__avatar r-lb__avatar--ra"
+              :src="row.ra.user_pic_url"
+              :alt="t('home.leaderboard-ra-picture')"
+              :title="t('home.leaderboard-ra-picture')"
+              loading="lazy"
+              referrerpolicy="no-referrer"
+            />
+            <span class="r-lb__who">
+              <span class="r-lb__name">{{ row.username }}</span>
+              <a
+                v-if="row.ra"
+                class="r-lb__ra-user"
+                :href="row.ra.profile_url"
+                target="_blank"
+                rel="noopener noreferrer"
+                :title="t('home.leaderboard-ra-open')"
+              >
+                <RIcon icon="mdi-trophy-variant-outline" size="12" />
+                {{ row.ra.user }}
+                <span
+                  v-if="online(row.ra)"
+                  class="r-lb__online"
+                  :title="t('home.leaderboard-ra-online')"
+                />
+              </a>
+            </span>
             <span class="r-lb__score">
               <RIcon icon="mdi-trophy" size="16" />
               {{ score(row) }}
             </span>
           </header>
+          <div v-if="row.ra" class="r-lb__ra">
+            <span class="r-lb__chip">
+              <RIcon icon="mdi-star-four-points-outline" size="14" />
+              {{ t("home.leaderboard-ra-casual") }}
+              <b>{{ num(row.ra.points_softcore) }}</b>
+            </span>
+            <span class="r-lb__chip">
+              <RIcon icon="mdi-fire" size="14" />
+              {{ t("home.leaderboard-ra-hardcore-points") }}
+              <b>{{ num(row.ra.points_hardcore) }}</b>
+            </span>
+            <span v-if="row.ra.member_since" class="r-lb__chip">
+              <RIcon icon="mdi-account-clock-outline" size="14" />
+              {{
+                t("home.leaderboard-ra-member-since", {
+                  date: monthYear(row.ra.member_since),
+                })
+              }}
+            </span>
+          </div>
+          <div
+            v-for="last in lastPlayed(row)"
+            :key="last.ra_id"
+            class="r-lb__playing"
+          >
+            <img
+              v-if="last.icon_url"
+              class="r-lb__badge"
+              :src="last.icon_url"
+              alt=""
+              loading="lazy"
+            />
+            <span class="r-lb__unlock-text">
+              <span class="r-lb__playing-label">
+                <RIcon icon="mdi-controller" size="13" />
+                {{ t("home.leaderboard-ra-playing") }}
+                <template v-if="row.ra?.rich_presence_date">
+                  · {{ day(row.ra.rich_presence_date) }}
+                </template>
+              </span>
+              <span class="r-lb__unlock-title">{{ last.title }}</span>
+              <span v-if="row.ra?.rich_presence" class="r-lb__presence">
+                {{ row.ra.rich_presence }}
+              </span>
+            </span>
+          </div>
           <dl class="r-lb__stats">
             <div v-for="s in stats(row)" :key="s.icon" class="r-lb__stat">
               <dt>
@@ -143,6 +247,67 @@ function stats(row: LeaderboardRow) {
               <dd>{{ s.value }}</dd>
             </div>
           </dl>
+          <template v-if="row.ra && row.ra.recently_played.length">
+            <h4 class="r-lb__subhead">
+              <RIcon icon="mdi-gamepad-variant-outline" size="14" />
+              {{ t("home.leaderboard-ra-games") }}
+            </h4>
+            <ul class="r-lb__unlocks">
+              <li
+                v-for="g in row.ra.recently_played"
+                :key="g.ra_id"
+                class="r-lb__unlock"
+              >
+                <img
+                  v-if="g.icon_url"
+                  class="r-lb__badge"
+                  :src="g.icon_url"
+                  alt=""
+                  loading="lazy"
+                />
+                <span v-else class="r-lb__badge r-lb__badge--none">
+                  <RIcon icon="mdi-gamepad-variant-outline" size="18" />
+                </span>
+                <span class="r-lb__unlock-text">
+                  <router-link
+                    v-if="g.rom_id"
+                    class="r-lb__unlock-title r-lb__game-link"
+                    :to="{
+                      name: ROUTES.ROM,
+                      params: { rom: g.rom_id },
+                      query: { tab: 'achievements' },
+                    }"
+                    @click="open = false"
+                  >
+                    {{ g.title }}
+                  </router-link>
+                  <span v-else class="r-lb__unlock-title">{{ g.title }}</span>
+                  <span class="r-lb__unlock-game">
+                    <template v-if="g.console">{{ g.console }} · </template>
+                    {{
+                      t("home.leaderboard-ra-progress", {
+                        earned: g.achievements_earned,
+                        total: g.achievements_total,
+                      })
+                    }}
+                  </span>
+                  <span
+                    class="r-lb__bar"
+                    role="progressbar"
+                    :aria-valuenow="percent(g)"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                  >
+                    <span
+                      class="r-lb__bar-fill"
+                      :style="{ width: `${percent(g)}%` }"
+                    />
+                  </span>
+                </span>
+                <span class="r-lb__date">{{ percent(g) }}%</span>
+              </li>
+            </ul>
+          </template>
           <h4 class="r-lb__subhead">
             <RIcon icon="mdi-history" size="14" />
             {{ t("home.leaderboard-recent") }}
@@ -252,8 +417,96 @@ function stats(row: LeaderboardRow) {
   flex-shrink: 0;
   background: var(--r-color-surface);
 }
-.r-lb__name {
+.r-lb__avatar--ra {
+  margin-left: -4px;
+  box-shadow: 0 0 0 2px var(--r-color-overlay-gold);
+}
+.r-lb__who {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.r-lb__ra-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  max-width: 100%;
+  font-size: 12px;
+  color: var(--r-color-fg-muted);
+  text-decoration: none;
+}
+.r-lb__ra-user:hover {
+  text-decoration: underline;
+}
+.r-lb__online {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--r-color-success);
+}
+.r-lb__ra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.r-lb__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--r-color-surface);
+  font-size: 12px;
+  color: var(--r-color-fg-muted);
+}
+.r-lb__chip b {
+  color: var(--r-color-overlay-gold);
+  font-variant-numeric: tabular-nums;
+}
+.r-lb__playing {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--r-color-surface);
+}
+.r-lb__playing-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--r-color-fg-faint);
+}
+.r-lb__presence {
+  font-size: 12px;
+  color: var(--r-color-fg-muted);
+  overflow-wrap: anywhere;
+}
+.r-lb__game-link {
+  color: inherit;
+  text-decoration: none;
+}
+.r-lb__game-link:hover {
+  text-decoration: underline;
+}
+.r-lb__bar {
+  display: block;
+  height: 4px;
+  margin-top: 4px;
+  border-radius: 2px;
+  background: var(--r-color-surface);
+  overflow: hidden;
+}
+.r-lb__bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--r-color-overlay-gold);
+}
+.r-lb__name {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;

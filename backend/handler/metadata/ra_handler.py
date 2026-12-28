@@ -1,7 +1,7 @@
 import json
 import os
 import time
-from typing import Annotated, NotRequired, TypedDict, cast
+from typing import Annotated, Any, NotRequired, TypedDict, cast
 
 import pydash
 from anyio import Path as AnyioPath
@@ -114,6 +114,90 @@ class RAUserGameProgression(TypedDict):
 class RAUserProgression(TypedDict):
     total: int
     results: list[RAUserGameProgression]
+
+
+class RARecentGame(TypedDict):
+    """rommking: one recently played game on a player's RetroAchievements profile."""
+
+    ra_id: int
+    title: str
+    console: str | None
+    icon_url: str | None
+    last_played: str | None
+    achievements_total: int
+    achievements_earned: int
+    achievements_earned_hardcore: int
+    points_total: int
+    points_earned: int
+
+
+class RAUserProfile(TypedDict):
+    """rommking: the public RetroAchievements profile summary of a linked player."""
+
+    user: str
+    user_pic_url: str | None
+    member_since: str | None
+    points_softcore: int
+    points_hardcore: int
+    true_points: int
+    rich_presence: str | None
+    rich_presence_date: str | None
+    status: str | None
+    motto: str | None
+    recently_played: list[RARecentGame]
+
+
+def _int(value: object) -> int:
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        return 0
+    try:
+        return int(value or 0)
+    except ValueError:
+        return 0
+
+
+def parse_user_profile(summary: dict[str, Any]) -> RAUserProfile:
+    """rommking: keep the parts of API_GetUserSummary that RomKing shows."""
+    awarded = summary.get("Awarded")
+    awarded = awarded if isinstance(awarded, dict) else {}
+    recent: list[RARecentGame] = []
+    for game in summary.get("RecentlyPlayed") or []:
+        if not isinstance(game, dict) or not game.get("GameID"):
+            continue
+        progress = awarded.get(str(game["GameID"])) or {}
+        if not isinstance(progress, dict):
+            progress = {}
+        recent.append(
+            RARecentGame(
+                ra_id=_int(game["GameID"]),
+                title=str(game.get("Title") or ""),
+                console=game.get("ConsoleName"),
+                icon_url=ra_media_url(game.get("ImageIcon")),
+                last_played=game.get("LastPlayed"),
+                achievements_total=_int(
+                    progress.get("NumPossibleAchievements")
+                    or game.get("AchievementsTotal")
+                ),
+                achievements_earned=_int(progress.get("NumAchieved")),
+                achievements_earned_hardcore=_int(progress.get("NumAchievedHardcore")),
+                points_total=_int(progress.get("PossibleScore")),
+                points_earned=_int(progress.get("ScoreAchieved")),
+            )
+        )
+    status = summary.get("Status")
+    return RAUserProfile(
+        user=str(summary.get("User") or ""),
+        user_pic_url=ra_media_url(summary.get("UserPic")),
+        member_since=summary.get("MemberSince"),
+        points_softcore=_int(summary.get("TotalSoftcorePoints")),
+        points_hardcore=_int(summary.get("TotalPoints")),
+        true_points=_int(summary.get("TotalTruePoints")),
+        rich_presence=(summary.get("RichPresenceMsg") or None),
+        rich_presence_date=summary.get("RichPresenceMsgDate"),
+        status=status if isinstance(status, str) else None,
+        motto=(summary.get("Motto") or None),
+        recently_played=recent,
+    )
 
 
 def extract_metadata_from_rom_details(
@@ -376,6 +460,13 @@ class RAHandler(MetadataHandler):
             )
         except KeyError:
             return RAGameRom(ra_id=None)
+
+    async def get_user_profile(self, username: str) -> RAUserProfile | None:
+        """rommking: the player's public profile summary, or None if RA has none."""
+        summary = await self.ra_service.get_user_summary(username)
+        if not isinstance(summary, dict) or not summary.get("User"):
+            return None
+        return parse_user_profile(summary)
 
     async def get_user_progression(
         self,

@@ -859,3 +859,52 @@ class TestUserProgression:
             await handler.get_user_progression("me")
 
         game_progress.assert_not_awaited()
+
+
+def test_parse_user_profile_keeps_points_presence_and_recent_progress():
+    """rommking: the RA summary becomes the leaderboard's stored profile."""
+    from handler.metadata.ra_handler import parse_user_profile
+
+    profile = parse_user_profile(
+        {
+            "User": "purifier",
+            "UserPic": "/UserPic/purifier.png",
+            "MemberSince": "2025-06-23 15:11:00",
+            "TotalPoints": 0,
+            "TotalSoftcorePoints": 258,
+            "TotalTruePoints": 0,
+            "RichPresenceMsg": "Jungle Rollers",
+            "RichPresenceMsgDate": "2026-12-28 05:34:43",
+            "Status": "Offline",
+            "Motto": "",
+            "RecentlyPlayed": [
+                {
+                    "GameID": 10434,
+                    "ConsoleName": "PlayStation",
+                    "Title": "Crash Bandicoot",
+                    "ImageIcon": "/Images/081157.png",
+                    "LastPlayed": "2026-12-28 05:00:00",
+                },
+                {"Title": "no id"},
+                {"GameID": 5, "Title": "Bad icon", "ImageIcon": "//evil/x.png"},
+            ],
+            "Awarded": {
+                "10434": {
+                    "NumPossibleAchievements": 46,
+                    "PossibleScore": 460,
+                    "NumAchieved": 2,
+                    "ScoreAchieved": 5,
+                    "NumAchievedHardcore": 0,
+                }
+            },
+        }
+    )
+
+    assert profile["user_pic_url"] == (
+        "https://media.retroachievements.org/UserPic/purifier.png"
+    )
+    assert (profile["points_softcore"], profile["motto"]) == (258, None)
+    crash, bad = profile["recently_played"]
+    assert (crash["achievements_earned"], crash["achievements_total"]) == (2, 46)
+    assert crash["icon_url"] == "https://media.retroachievements.org/Images/081157.png"
+    assert (bad["icon_url"], bad["achievements_total"]) == (None, 0)

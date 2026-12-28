@@ -30,6 +30,13 @@ def task() -> SyncRetroAchievementsProgressTask:
     return SyncRetroAchievementsProgressTask()
 
 
+@pytest.fixture(autouse=True)
+def _no_ra_profile(mocker):
+    """rommking: no profile summary or picture is fetched from RetroAchievements."""
+    mocker.patch.object(RAHandler, "get_user_profile", return_value=None)
+    mocker.patch(f"{JOB_PATH}.sync_ra_avatar")
+
+
 def _progression(*games: tuple[int, str | None]) -> dict[str, Any]:
     return {
         "total": len(games),
@@ -154,7 +161,9 @@ class TestSyncRetroAchievementsProgressTask:
         await task.run()
 
         mock_set_progression.assert_called_once_with(
-            viewer_user.id, viewer_user.ra_username, user_progression
+            viewer_user.id,
+            viewer_user.ra_username,
+            {**user_progression, "profile": None},
         )
 
     async def test_run_is_resilient_to_errors(
@@ -182,7 +191,9 @@ class TestSyncRetroAchievementsProgressTask:
         await task.run()
 
         mock_set_progression.assert_called_once_with(
-            editor_user.id, editor_user.ra_username, user_progression
+            editor_user.id,
+            editor_user.ra_username,
+            {**user_progression, "profile": None},
         )
 
     @pytest.mark.parametrize(
@@ -332,7 +343,7 @@ class TestSyncUserProgressJob:
         assert await_args is not None
         assert await_args.args == ("player",)
         synced = db_user_handler.get_user(viewer_user.id)
-        assert synced and synced.ra_progression == progression
+        assert synced and synced.ra_progression == {**progression, "profile": None}
 
     async def test_drops_progress_fetched_for_a_profile_unlinked_meanwhile(
         self, viewer_user, mocker
@@ -391,3 +402,71 @@ class TestSyncUserProgressJob:
         await _sync_and_report(3, refresh_all=False)
 
         emit.assert_awaited_once_with(3, RA_SYNCED_EVENT, {"ok": not fails})
+
+
+class TestRAProfile:
+    """rommking: the RA profile summary is stored with the progression."""
+
+    async def test_the_profile_is_stored(self, viewer_user, mocker):
+        from tasks.scheduled.sync_retroachievements_progress import sync_user_progress
+
+        viewer_user.ra_username = "retro_viewer"
+        profile = {"user": viewer_user.ra_username, "points_softcore": 258}
+        mocker.patch.object(RAHandler, "get_user_profile", return_value=profile)
+        mocker.patch.object(
+            RAHandler, "get_user_progression", return_value={"total": 0, "results": []}
+        )
+        store = mocker.patch.object(
+            DBUsersHandler, "set_ra_progression", return_value=True
+        )
+
+        await sync_user_progress(viewer_user)
+
+        stored = store.call_args.args[2]["profile"]
+        assert stored["points_softcore"] == 258 and stored["fetched_at"] > 0
+
+    async def test_a_fresh_profile_is_not_fetched_again(self, viewer_user, mocker):
+        import time
+
+        from tasks.scheduled.sync_retroachievements_progress import sync_user_progress
+
+        viewer_user.ra_username = "retro_viewer"
+        fresh = {"user": "retro_viewer", "fetched_at": time.time() - 60}
+        viewer_user.ra_progression = {"total": 0, "results": [], "profile": fresh}
+        fetch = mocker.patch.object(RAHandler, "get_user_profile")
+        mocker.patch.object(
+            RAHandler, "get_user_progression", return_value={"total": 0, "results": []}
+        )
+        store = mocker.patch.object(
+            DBUsersHandler, "set_ra_progression", return_value=True
+        )
+
+        await sync_user_progress(viewer_user)
+
+        fetch.assert_not_called()
+        assert store.call_args.args[2]["profile"] == fresh
+
+    @pytest.mark.parametrize("same_account", [True, False])
+    async def test_a_failed_profile_keeps_the_stored_one_of_the_same_account(
+        self, viewer_user, mocker, same_account: bool
+    ):
+        from fastapi import HTTPException
+
+        from tasks.scheduled.sync_retroachievements_progress import sync_user_progress
+
+        viewer_user.ra_username = "retro_viewer"
+        old = {"user": viewer_user.ra_username if same_account else "someone"}
+        viewer_user.ra_progression = {"total": 0, "results": [], "profile": old}
+        mocker.patch.object(
+            RAHandler, "get_user_profile", side_effect=HTTPException(503, "down")
+        )
+        mocker.patch.object(
+            RAHandler, "get_user_progression", return_value={"total": 0, "results": []}
+        )
+        store = mocker.patch.object(
+            DBUsersHandler, "set_ra_progression", return_value=True
+        )
+
+        await sync_user_progress(viewer_user)
+
+        assert store.call_args.args[2]["profile"] == (old if same_account else None)

@@ -210,6 +210,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           See <a href="#find">Finding games</a>.
         </li>
         <li>
+          <b>RetroAchievements profiles on the leaderboard.</b> Points, member
+          since, last played and recent games for every player, and your RA
+          picture becomes your RomKing one if you don't have one. See
+          <a href="#achievements">Achievements</a>.
+        </li>
+        <li>
           <b>Guide contents.</b> This guide now opens with a numbered index; tap
           <b>↑ Contents</b> on any section to jump back.
         </li>
@@ -529,9 +535,17 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <li>
           The <b>Top players</b> card on Home ranks everyone on the server by
           achievements unlocked this month; its button switches to all time. Tap
-          the list to see every player's totals and latest unlocks. Don't want
-          to be listed? Turn off <b>Share my achievement progress</b> in
-          Settings › User interface.
+          the list to see every player's totals and latest unlocks, plus their
+          RetroAchievements profile: casual and Hardcore points, member since,
+          what they played last, and their last games with a progress bar (tap
+          one to open it in the library). Their RA name links to their profile,
+          and their RA picture shows next to their RomKing one when the two are
+          different. Don't want to be listed? Turn off
+          <b>Share my achievement progress</b> in Settings › User interface.
+        </li>
+        <li>
+          No profile picture? Link RetroAchievements and RomKing uses your RA
+          picture.
         </li>
       </ul>
       <h3>Softcore and Hardcore</h3>

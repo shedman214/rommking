@@ -1,7 +1,9 @@
 """rommking: the server's RetroAchievements leaderboard, from synced progress."""
 
 from datetime import datetime, timezone
+from typing import Any
 
+import pytest
 from tests.auth_helpers import user_headers
 
 from endpoints.ra_players import leaderboard_row
@@ -11,7 +13,9 @@ from models.user import User
 URL = "/api/achievements/leaderboard"
 
 
-def _progress(month: str, *, mastered: bool = False, extra_old: int = 0) -> dict:
+def _progress(
+    month: str, *, mastered: bool = False, extra_old: int = 0
+) -> dict[str, Any]:
     earned = [{"id": "b", "ra_id": 1, "date": f"{month}-03 10:00:00"}]
     earned += [
         {"id": "b", "ra_id": 100 + i, "date": "2020-01-01 10:00:00"}
@@ -119,3 +123,76 @@ def test_recent_unlocks_link_the_library_game(client, admin_user: User, rom):
         rom.id,
         7,
     )
+
+
+def _profile(user: str = "purifier") -> dict[str, Any]:
+    return {
+        "user": user,
+        "user_pic_url": "https://media.retroachievements.org/UserPic/purifier.png",
+        "member_since": "2025-06-23 15:11:00",
+        "points_softcore": 258,
+        "points_hardcore": 0,
+        "true_points": 0,
+        "rich_presence": "Jungle Rollers",
+        "rich_presence_date": "2026-12-28 05:34:43",
+        "status": "Offline",
+        "motto": None,
+        "recently_played": [
+            {
+                "ra_id": 7,
+                "title": "Crash Bandicoot",
+                "console": "PlayStation",
+                "icon_url": None,
+                "last_played": "2026-12-28 05:00:00",
+                "achievements_total": 46,
+                "achievements_earned": 2,
+                "achievements_earned_hardcore": 0,
+                "points_total": 460,
+                "points_earned": 5,
+            }
+        ],
+    }
+
+
+def test_the_ra_profile_is_listed_with_library_links(client, admin_user: User, rom):
+    from handler.database import db_rom_handler
+
+    db_rom_handler.update_rom(rom.id, {"ra_id": 7})
+    progress = {**_progress(_month()), "profile": _profile()}
+    db_user_handler.update_user(
+        admin_user.id, {"ra_username": "purifier", "ra_progression": progress}
+    )
+
+    (me,) = client.get(URL, headers=user_headers(admin_user)).json()
+
+    ra = me["ra"]
+    assert ra["profile_url"] == "https://retroachievements.org/user/purifier"
+    assert ra["points_softcore"] == 258
+    assert ra["recently_played"][0]["rom_id"] == rom.id
+    # No RomKing picture: RomKing shows RetroAchievements' own (or nothing).
+    assert ra["user_pic_url"] is None
+
+
+@pytest.mark.parametrize(
+    ("avatar", "shown"),
+    [
+        ("", False),
+        ("users/x/profile/ra-avatar.png", False),
+        ("users/x/profile/avatar.png", True),
+    ],
+)
+def test_the_ra_picture_is_shown_only_when_it_differs(
+    admin_user: User, avatar: str, shown: bool
+):
+    admin_user.avatar_path = avatar
+    admin_user.ra_progression = {"total": 0, "results": [], "profile": _profile()}
+
+    row = leaderboard_row(admin_user, is_me=True, month="2026-12")
+
+    assert row.ra is not None
+    assert (row.ra.user_pic_url is not None) is shown
+
+
+def test_no_stored_profile_means_no_ra_block(admin_user: User):
+    admin_user.ra_progression = _progress("2026-12")
+    assert leaderboard_row(admin_user, is_me=True, month="2026-12").ra is None

@@ -1,7 +1,11 @@
 import asyncio
+import time
 from typing import Any, cast
 
+from fastapi import HTTPException
+
 from adapters.services.retroachievements_types import RAUserCompletionProgressKind
+from handler.auth.ra_avatar import sync_ra_avatar
 from handler.database import db_rom_handler, db_user_handler
 from handler.metadata import meta_ra_handler
 from handler.metadata.ra_handler import RAUserProgression
@@ -79,6 +83,36 @@ def _sync_rom_user_statuses(user: User, user_progression: RAUserProgression) -> 
         log.debug(f"Set {updated} rom_user statuses for user '{user.username}'")
 
 
+PROFILE_REFRESH_SECONDS = 30 * 60
+
+
+async def _fetch_profile(user: User, ra_username: str) -> Any:
+    """rommking: the player's RA profile summary; on failure keep the stored one."""
+    previous = (user.ra_progression or {}).get("profile")
+    # A profile of an earlier linked RA account is not kept.
+    if not isinstance(previous, dict) or (
+        str(previous.get("user") or "").lower() != ra_username.lower()
+    ):
+        previous = None
+    # Play sessions trigger syncs too: the summary is re-read at most every
+    # PROFILE_REFRESH_SECONDS, so it never adds noticeably to RA traffic.
+    fetched_at = previous.get("fetched_at") if previous else None
+    if isinstance(fetched_at, (int, float)) and (
+        0 <= time.time() - fetched_at < PROFILE_REFRESH_SECONDS
+    ):
+        return previous
+    try:
+        profile = await meta_ra_handler.get_user_profile(ra_username)
+    except HTTPException as exc:
+        log.warning(
+            f"RetroAchievements profile for user {user.username} not refreshed: {exc.detail}"
+        )
+        return previous
+    if profile is None:
+        return previous
+    return {**profile, "fetched_at": time.time()}
+
+
 async def sync_user_progress(user: User, *, refresh_all: bool = False) -> None:
     """Fetch a user's RetroAchievements progression and store it.
 
@@ -91,10 +125,18 @@ async def sync_user_progress(user: User, *, refresh_all: bool = False) -> None:
         current_progression=cast(RAUserProgression | None, user.ra_progression),
         refresh_all=refresh_all,
     )
-    if not db_user_handler.set_ra_progression(user.id, ra_username, user_progression):
+    stored: dict[str, Any] = {
+        **user_progression,
+        "profile": await _fetch_profile(user, ra_username),
+    }
+    if not db_user_handler.set_ra_progression(user.id, ra_username, stored):
         log.debug(f"Dropped stale RetroAchievements progress for user: {user.username}")
         return
     log.debug(f"Updated RetroAchievements progress for user: {user.username}")
+    # rommking: a player without any picture gets their RA one (never raises).
+    # Players who already have one are left alone, so syncs fetch no images.
+    if not user.avatar_path:
+        await sync_ra_avatar(user)
     # A failed status write (e.g. a ROM deleted mid-sync) keeps the progression.
     try:
         _sync_rom_user_statuses(user, user_progression)

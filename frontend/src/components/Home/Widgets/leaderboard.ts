@@ -10,6 +10,37 @@ export interface LeaderboardUnlock {
   rom_name: string | null;
 }
 
+export interface LeaderboardRecentGame {
+  ra_id: number;
+  title: string;
+  console: string | null;
+  icon_url: string | null;
+  last_played: string | null;
+  achievements_total: number;
+  achievements_earned: number;
+  achievements_earned_hardcore: number;
+  points_total: number;
+  points_earned: number;
+  rom_id: number | null;
+}
+
+// The player's RetroAchievements profile as of their last sync.
+export interface LeaderboardProfile {
+  user: string;
+  profile_url: string;
+  // Only set when it differs from the RomKing picture.
+  user_pic_url: string | null;
+  member_since: string | null;
+  points_softcore: number;
+  points_hardcore: number;
+  true_points: number;
+  rich_presence: string | null;
+  rich_presence_date: string | null;
+  status: string | null;
+  motto: string | null;
+  recently_played: LeaderboardRecentGame[];
+}
+
 export interface LeaderboardRow {
   user_id: number;
   username: string;
@@ -23,4 +54,5 @@ export interface LeaderboardRow {
   mastered: number;
   last_unlock: string | null;
   recent: LeaderboardUnlock[];
+  ra?: LeaderboardProfile | null;
 }

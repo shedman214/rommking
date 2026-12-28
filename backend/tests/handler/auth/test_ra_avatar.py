@@ -13,6 +13,12 @@ from handler.filesystem import fs_asset_handler
 from models.user import User
 
 
+def _avatar(user_id: int) -> str:
+    user = db_user_handler.get_user(user_id)
+    assert user is not None
+    return user.avatar_path
+
+
 def _png(color: tuple[int, int, int]) -> bytes:
     buf = io.BytesIO()
     Image.new("RGB", (4, 4), color).save(buf, format="PNG")
@@ -73,7 +79,7 @@ async def test_takes_the_ra_picture_without_an_avatar(
 
     await sync_ra_avatar(_linked(viewer_user))
 
-    avatar_path = db_user_handler.get_user(viewer_user.id).avatar_path
+    avatar_path = _avatar(viewer_user.id)
     assert avatar_path.endswith("/profile/ra-avatar.png")
     assert (assets_dir / avatar_path).read_bytes() == OWN
     assert requests[0].url.path == "/UserPic/Hunter.png"
@@ -86,7 +92,7 @@ async def test_skips_the_ra_placeholder(
 
     await sync_ra_avatar(_linked(viewer_user))
 
-    assert db_user_handler.get_user(viewer_user.id).avatar_path == ""
+    assert _avatar(viewer_user.id) == ""
 
 
 async def test_keeps_an_uploaded_avatar(
@@ -98,10 +104,7 @@ async def test_keeps_an_uploaded_avatar(
     await sync_ra_avatar(user)
 
     assert requests == []
-    assert (
-        db_user_handler.get_user(viewer_user.id).avatar_path
-        == "users/x/profile/avatar.png"
-    )
+    assert _avatar(viewer_user.id) == "users/x/profile/avatar.png"
 
 
 async def test_an_unreachable_ra_changes_nothing(
@@ -111,7 +114,7 @@ async def test_an_unreachable_ra_changes_nothing(
 
     await sync_ra_avatar(_linked(viewer_user))
 
-    assert db_user_handler.get_user(viewer_user.id).avatar_path == ""
+    assert _avatar(viewer_user.id) == ""
 
 
 async def test_discards_only_an_ra_avatar(assets_dir: Path):

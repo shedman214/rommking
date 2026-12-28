@@ -254,6 +254,25 @@ class RetroAchievementsService:
             if len(results) < page_size or offset >= response["Total"]:
                 break
 
+    async def get_user_summary(
+        self,
+        username: str,
+        *,
+        recent_games: int = 5,
+    ) -> dict[str, Any] | None:
+        """rommking: a user's profile summary (points, presence, recently played games).
+
+        Reference: https://api-docs.retroachievements.org/v1/get-user-summary.html
+        """
+        url = self.url.joinpath("API_GetUserSummary.php").with_query(
+            u=username, g=str(recent_games), a="0"
+        )
+        return await self._request(
+            str(url),
+            dict[str, Any],
+            rate_limit_attempts=RA_SYNC_RATE_LIMIT_ATTEMPTS,
+        )
+
     async def get_user_game_progress(
         self,
         username: str,

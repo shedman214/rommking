@@ -86,6 +86,72 @@ describe("LeaderboardWidget", () => {
     w.unmount();
   });
 
+  it("shows the RetroAchievements profile, with the RA picture when it differs", async () => {
+    get.mockResolvedValue({
+      data: [
+        {
+          ...row(1, 9, 9),
+          ra: {
+            user: "purifier",
+            profile_url: "https://retroachievements.org/user/purifier",
+            user_pic_url:
+              "https://media.retroachievements.org/UserPic/purifier.png",
+            member_since: "2025-06-23 15:11:00",
+            points_softcore: 258,
+            points_hardcore: 0,
+            true_points: 0,
+            rich_presence: "Jungle Rollers",
+            rich_presence_date: "2026-12-28 05:34:43",
+            status: "Online",
+            motto: null,
+            recently_played: [
+              {
+                ra_id: 10434,
+                title: "Crash Bandicoot",
+                console: "PlayStation",
+                icon_url: null,
+                last_played: "2026-12-28 05:00:00",
+                achievements_total: 46,
+                achievements_earned: 2,
+                achievements_earned_hardcore: 0,
+                points_total: 460,
+                points_earned: 5,
+                rom_id: 77,
+              },
+            ],
+          },
+        },
+        row(2, 1, 1),
+      ],
+    });
+    const w = mount(LeaderboardWidget, {
+      attachTo: document.body,
+      global: { stubs: { RouterLink: { template: "<a><slot /></a>" } } },
+    });
+    await flushPromises();
+    await w.find(".r-widget-lb__open").trigger("click");
+    await flushPromises();
+
+    const players = [...document.body.querySelectorAll(".r-lb__player")];
+    const [first, second] = players as [Element, Element];
+    expect(first.querySelector(".r-lb__avatar--ra")?.getAttribute("src")).toBe(
+      "https://media.retroachievements.org/UserPic/purifier.png",
+    );
+    expect(first.querySelector(".r-lb__ra-user")?.getAttribute("href")).toBe(
+      "https://retroachievements.org/user/purifier",
+    );
+    expect(first.querySelector(".r-lb__online")).not.toBeNull();
+    expect(first.querySelector(".r-lb__playing")?.textContent).toContain(
+      "Jungle Rollers",
+    );
+    expect(
+      first.querySelector(".r-lb__bar-fill")?.getAttribute("style"),
+    ).toContain("width: 4%");
+    expect(first.textContent).toContain("Crash Bandicoot");
+    expect(second.querySelector(".r-lb__ra")).toBeNull();
+    w.unmount();
+  });
+
   it("hides itself when nobody has linked an account", async () => {
     get.mockResolvedValue({ data: [] });
     const w = mount(LeaderboardWidget);

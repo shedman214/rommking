@@ -11,6 +11,7 @@ everyone but themselves.
 """
 
 from typing import Any
+from urllib.parse import quote
 
 from fastapi import Request
 from pydantic import BaseModel
@@ -18,6 +19,7 @@ from pydantic import BaseModel
 from decorators.auth import protected_route
 from handler.auth.constants import Scope
 from handler.auth.dependencies import get_rom_visibility_filter, visible_rom_or_404
+from handler.auth.ra_avatar import is_ra_avatar
 from handler.database import db_rom_handler, db_user_handler
 from utils.rommking_responses import errors
 from utils.router import APIRouter, RomIdPath
@@ -203,6 +205,72 @@ class RALeaderboardUnlock(BaseModel):
     rom_name: str | None = None
 
 
+class RALeaderboardRecentGame(BaseModel):
+    ra_id: int
+    title: str
+    console: str | None
+    icon_url: str | None
+    last_played: str | None
+    achievements_total: int
+    achievements_earned: int
+    achievements_earned_hardcore: int
+    points_total: int
+    points_earned: int
+    # The library game, when RomKing has it.
+    rom_id: int | None = None
+
+
+class RALeaderboardProfile(BaseModel):
+    """The player's public RetroAchievements profile, as of their last sync."""
+
+    user: str
+    profile_url: str
+    # Their RetroAchievements picture, only when it differs from the RomKing one.
+    user_pic_url: str | None
+    member_since: str | None
+    points_softcore: int
+    points_hardcore: int
+    true_points: int
+    rich_presence: str | None
+    rich_presence_date: str | None
+    status: str | None
+    motto: str | None
+    recently_played: list[RALeaderboardRecentGame] = []
+
+
+def leaderboard_profile(user: Any) -> RALeaderboardProfile | None:
+    """The stored RA profile summary of a player, if their sync has one."""
+    stored = (user.ra_progression or {}).get("profile")
+    if not isinstance(stored, dict) or not stored.get("user"):
+        return None
+    name = str(stored["user"])
+    avatar = user.avatar_path or ""
+    # A RomKing picture taken from RetroAchievements (or none, which means RA
+    # had only its placeholder) is the same picture: shown once.
+    own_pic = bool(avatar) and not is_ra_avatar(avatar)
+    games = []
+    for game in stored.get("recently_played") or []:
+        if isinstance(game, dict) and game.get("ra_id"):
+            try:
+                games.append(RALeaderboardRecentGame.model_validate(game))
+            except ValueError:
+                continue
+    return RALeaderboardProfile(
+        user=name,
+        profile_url=f"https://retroachievements.org/user/{quote(name, safe='')}",
+        user_pic_url=stored.get("user_pic_url") if own_pic else None,
+        member_since=stored.get("member_since"),
+        points_softcore=int(stored.get("points_softcore") or 0),
+        points_hardcore=int(stored.get("points_hardcore") or 0),
+        true_points=int(stored.get("true_points") or 0),
+        rich_presence=stored.get("rich_presence"),
+        rich_presence_date=stored.get("rich_presence_date"),
+        status=stored.get("status"),
+        motto=stored.get("motto"),
+        recently_played=games,
+    )
+
+
 class RALeaderboardRow(BaseModel):
     user_id: int
     username: str
@@ -216,6 +284,7 @@ class RALeaderboardRow(BaseModel):
     mastered: int
     last_unlock: str | None
     recent: list[RALeaderboardUnlock] = []
+    ra: RALeaderboardProfile | None = None
 
 
 def leaderboard_row(user: Any, *, is_me: bool, month: str) -> RALeaderboardRow:
@@ -270,6 +339,7 @@ def leaderboard_row(user: Any, *, is_me: bool, month: str) -> RALeaderboardRow:
         mastered=mastered,
         last_unlock=last,
         recent=unlocks[:RECENT_UNLOCKS],
+        ra=leaderboard_profile(user),
     )
 
 
@@ -299,7 +369,9 @@ def ra_leaderboard(request: Request) -> list[RALeaderboardRow]:
 
 def _link_library_games(request: Request, rows: list[RALeaderboardRow]) -> None:
     """Point each recent unlock at the library game it belongs to, if visible."""
-    ra_ids = {u.game_ra_id for r in rows for u in r.recent if u.game_ra_id}
+    ra_ids = {u.game_ra_id for r in rows for u in r.recent if u.game_ra_id} | {
+        g.ra_id for r in rows if r.ra for g in r.ra.recently_played
+    }
     if not ra_ids:
         return
     ids = [row.id for row in db_rom_handler.get_roms_by_ra_ids(sorted(ra_ids))]
@@ -313,3 +385,6 @@ def _link_library_games(request: Request, rows: list[RALeaderboardRow]) -> None:
         for unlock in row.recent:
             if unlock.game_ra_id in games:
                 unlock.rom_id, unlock.rom_name = games[unlock.game_ra_id]
+        for game in row.ra.recently_played if row.ra else []:
+            if game.ra_id in games:
+                game.rom_id = games[game.ra_id][0]
