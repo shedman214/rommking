@@ -205,6 +205,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Wii U games</b> now stream (on Cemu), and your
+          <b>controller layout</b> works for Wii U too. Wii and Wii U games
+          that arrive zipped are unpacked for you so they can be played. See
+          <a href="#controller-layout">Change your controller layout</a>.
+        </li>
+        <li>
           <b>More pictures</b> in the Guide, and
           <b>why use RetroAchievements</b> with a video you can watch right in
           the Guide. RetroAchievements now comes right after What's new. See
@@ -722,7 +728,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           console in Settings › User interface › <b>Controller layout</b>, or
           for one game with <b>Controller layout</b> on its page (under the
           borders). A game's own layout wins over the console's. It applies only
-          to you and starts with your next game. Step by step:
+          to you and starts with your next game. It works for Wii U games
+          (Cemu) as well as the RetroArch consoles. Step by step:
           <a href="#controller-layout">Change your controller layout</a>.
         </li>
         <li>
