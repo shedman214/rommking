@@ -21,6 +21,7 @@ interface FetchEventLike extends ExtendableEventLike {
 }
 interface MessageEventLike extends ExtendableEventLike {
   data: unknown;
+  ports: ReadonlyArray<MessagePort>;
 }
 interface WorkerScope {
   location: Location;
@@ -144,8 +145,13 @@ worker.addEventListener("message", (event) => {
     offlineInUse = null;
     event.waitUntil(
       (async () => {
-        if (await hasOfflineGames()) await keepShell();
-        else await caches.delete(OFFLINE_CACHES.api);
+        try {
+          if (await hasOfflineGames()) await keepShell();
+          else await caches.delete(OFFLINE_CACHES.api);
+        } finally {
+          // The page may be waiting to call a download ready.
+          event.ports[0]?.postMessage("done");
+        }
       })(),
     );
   } else if (type === SW_MESSAGES.clearApi) {

@@ -62,6 +62,29 @@ export function refreshOfflineWorker(): void {
   post(SW_MESSAGES.refresh);
 }
 
+/**
+ * Tells the worker the downloads changed and waits until it has kept the app's
+ * bundles, so a game called ready also opens with no connection.
+ *
+ * Args:
+ *   timeoutMs: Gives up waiting after this long (a slow phone, an old worker).
+ */
+export function refreshOfflineWorkerAndWait(
+  timeoutMs = 180_000,
+): Promise<void> {
+  const controller = navigator.serviceWorker?.controller;
+  if (!controller) return Promise.resolve();
+  return new Promise((resolve) => {
+    const channel = new MessageChannel();
+    const timer = setTimeout(resolve, timeoutMs);
+    channel.port1.onmessage = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    controller.postMessage({ type: SW_MESSAGES.refresh }, [channel.port2]);
+  });
+}
+
 /** Forgets the kept API answers, so the next account sees none of them. */
 export function clearOfflineApiAnswers(): void {
   post(SW_MESSAGES.clearApi);

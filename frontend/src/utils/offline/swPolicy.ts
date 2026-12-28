@@ -96,6 +96,7 @@ export function routeFor(
   // The emulator and covers are served from a download, never kept on their own.
   if (
     path.startsWith("/assets/emulatorjs/") ||
+    path.startsWith("/assets/logos/") ||
     path.startsWith("/assets/romm/resources/")
   ) {
     return "downloaded-only";

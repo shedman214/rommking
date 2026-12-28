@@ -25,6 +25,7 @@ import { resolveRememberedCore } from "@/views/Player/coreStorage";
 import {
   offlineSupported,
   refreshOfflineWorker,
+  refreshOfflineWorkerAndWait,
   workerControlling,
 } from "./serviceWorker";
 import { OFFLINE_CACHES } from "./swPolicy";
@@ -99,14 +100,22 @@ export function isDownloadedForOffline(romId: number): boolean {
 }
 
 /** The emulator files a core needs, as EmulatorJS 4.2.3 asks for them. */
+/** The player's boot screen picture. */
+const BOOT_LOGO = "/assets/logos/romm_logo_xbox_one_circle_boot.svg";
+
+/** A core's file, as EmulatorJS 4.2.3 names it. */
+export function emulatorCore(core: string, webgl2: boolean): string {
+  const variant =
+    (areThreadsRequiredForEJSCore(core) ? "-thread" : "") +
+    (webgl2 ? "" : "-legacy");
+  return `${EJS_DATA}/cores/${core}${variant}-wasm.data`;
+}
+
 export function emulatorFiles(
   core: string,
   language: string,
   webgl2: boolean,
 ): string[] {
-  const variant =
-    (areThreadsRequiredForEJSCore(core) ? "-thread" : "") +
-    (webgl2 ? "" : "-legacy");
   return [
     `${EJS_DATA}/loader.js`,
     `${EJS_DATA}/emulator.min.js`,
@@ -117,7 +126,7 @@ export function emulatorFiles(
     `${EJS_DATA}/compression/libunrar.js`,
     `${EJS_DATA}/compression/libunrar.wasm`,
     `${EJS_DATA}/cores/reports/${core}.json`,
-    `${EJS_DATA}/cores/${core}${variant}-wasm.data`,
+    emulatorCore(core, webgl2),
     `${EJS_DATA}/localization/${language}.json`,
   ];
 }
@@ -276,6 +285,8 @@ async function download(
   );
 
   const gameUrl = offlineGameUrl(rom);
+  const webgl2 = hasWebgl2();
+  const preferredCore = emulatorCore(core, webgl2);
   const own = [
     gameUrl,
     ...(rom.path_cover_large ? [rom.path_cover_large] : []),
@@ -283,7 +294,11 @@ async function download(
   ];
   const shared = [
     ...firmware.map((f) => `/api/firmware/${f.id}/content/${f.file_name}`),
-    ...emulatorFiles(core, language, hasWebgl2()),
+    ...emulatorFiles(core, language, webgl2),
+    // EmulatorJS decides between the WebGL 2 and legacy builds by itself, and
+    // not always as we would: both are kept so either boots offline.
+    emulatorCore(core, !webgl2),
+    BOOT_LOGO,
   ];
   const urls = [...own, ...shared];
   const progress: DownloadProgress = {
@@ -330,7 +345,7 @@ async function download(
     }
 
     for (const url of urls.slice(1)) {
-      const required = url.includes("-wasm.data") || url.endsWith("loader.js");
+      const required = url === preferredCore || url.endsWith("loader.js");
       const size = await keep(cache, url, required);
       if (own.includes(url)) ownBytes += size;
       progress.bytes += size;
@@ -347,6 +362,8 @@ async function download(
       firmwareApi.getFirmware({ platformId: rom.platform_id, missing: false }),
       configApi.getShaders(),
     ]);
+    // The app's own code, so the Downloaded games page and player open offline.
+    await refreshOfflineWorkerAndWait();
     progress.done += 1;
     onProgress({ ...progress });
 

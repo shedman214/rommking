@@ -48,6 +48,7 @@ describe("routeFor", () => {
     expect(route("/assets/romm/resources/roms/1/cover/big.png")).toBe(
       "downloaded-only",
     );
+    expect(route("/assets/logos/boot.svg")).toBe("downloaded-only");
     expect(route("/assets/logo.png")).toBeNull();
   });
 });
