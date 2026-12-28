@@ -61,6 +61,7 @@ vi.mock("@/services/api/rom", () => ({
 }));
 
 const authScopes: string[] = [];
+const backend = { connected: true };
 const deviceInstall = {
   ENABLED: true,
   EXCLUDED_PLATFORM_SLUGS: ["win"] as string[],
@@ -70,7 +71,12 @@ vi.mock("@/stores/auth", () => ({
   default: () => ({ scopes: authScopes }),
 }));
 vi.mock("@/stores/heartbeat", () => ({
-  default: () => ({ value: { DEVICE_INSTALL: deviceInstall } }),
+  default: () => ({
+    value: { DEVICE_INSTALL: deviceInstall },
+    get connected() {
+      return backend.connected;
+    },
+  }),
 }));
 vi.mock("@/stores/roms", () => ({
   default: () => ({ update: vi.fn(), removeFromContinuePlaying: vi.fn() }),
@@ -651,6 +657,18 @@ describe("useGameActions.playPath", () => {
     expect(actions.playPath()).toBe("/rom/1/stream");
     expect(actions.playPath("stream")).toBe("/rom/1/stream");
     expect(actions.playPath("local")).toBe("/rom/1/ejs");
+  });
+
+  // rommking: a stream needs the server, so offline the local player wins.
+  it("falls back to the local player while the server is unreachable", () => {
+    streamContainer.value = {};
+    backend.connected = false;
+    try {
+      const actions = useGameActions(() => romWithStatus());
+      expect(actions.playPath()).toBe("/rom/1/ejs");
+    } finally {
+      backend.connected = true;
+    }
   });
 
   it("has nowhere to go when the asked-for player cannot run the rom", () => {

@@ -1,0 +1,14 @@
+{
+  "none": "ダウンロード済みのゲームはまだありません",
+  "none-hint": "ゲームを開き、⋮ メニューから「オフライン用にダウンロード」を選んでください。",
+  "remove": "削除",
+  "remove-body": "オフラインコピーをこのデバイスから削除します。セーブデータは RomKing に残ります。",
+  "remove-title": "{name} を削除しますか？",
+  "status-offline": "オフライン",
+  "storage": "使用中 {used}",
+  "storage-free": "空き {free}",
+  "subtitle": "このデバイスに保存されたゲームです。RomKing に接続しなくてもプレイできます。",
+  "title": "ダウンロード済みゲーム",
+  "unsupported": "ここではオフラインプレイを利用できません",
+  "unsupported-hint": "安全な (https) 接続と、オフライン対応のブラウザーが必要です。"
+}

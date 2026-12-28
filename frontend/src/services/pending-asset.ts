@@ -204,6 +204,31 @@ const pendingAssetStore = {
 
 export default pendingAssetStore;
 
+/**
+ * rommking: the newest progress this browser holds for a game and has not
+ * sent yet: a held save's bytes, or the SRAM a held state carries. Offline,
+ * the player boots from it so a second offline session carries on from the
+ * first instead of from the older copy the server last sent.
+ */
+export async function newestHeldSave(
+  romId: number,
+): Promise<{ bytes: ArrayBuffer; capturedAt: number } | null> {
+  const keys = (await heldKeys(["save", "state"])).filter(
+    (key) => key.romId === romId,
+  );
+  for (const key of keys.reverse()) {
+    const row = await withStore<StoredAsset | undefined>("readonly", (store) =>
+      store.get(key.id),
+    );
+    const content = row?.held?.content;
+    const file = content?.kind === "save" ? content.save : content?.save;
+    if (file?.bytes?.byteLength) {
+      return { bytes: file.bytes, capturedAt: key.capturedAt };
+    }
+  }
+  return null;
+}
+
 /** What the browser is still holding for a rom, save and state apart. */
 export async function pendingAssetKinds(
   romId: number,

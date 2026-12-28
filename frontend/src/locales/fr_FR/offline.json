@@ -1,0 +1,14 @@
+{
+  "none": "Aucun jeu téléchargé pour l’instant",
+  "none-hint": "Ouvrez un jeu, ouvrez son menu ⋮ et choisissez Télécharger pour jouer hors ligne.",
+  "remove": "Supprimer",
+  "remove-body": "La copie hors ligne est effacée de cet appareil. Vos sauvegardes restent dans RomKing.",
+  "remove-title": "Supprimer {name} ?",
+  "status-offline": "Hors ligne",
+  "storage": "{used} utilisés",
+  "storage-free": "{free} libres",
+  "subtitle": "Jeux conservés sur cet appareil. Ils se jouent sans connexion à RomKing.",
+  "title": "Jeux téléchargés",
+  "unsupported": "Le jeu hors ligne n’est pas disponible ici",
+  "unsupported-hint": "Il faut une connexion sécurisée (https) et un navigateur compatible hors ligne."
+}

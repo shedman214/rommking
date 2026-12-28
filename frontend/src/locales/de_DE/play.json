@@ -166,6 +166,7 @@
   "no-screenshot-available": "Kein Screenshot verfügbar",
   "no-state-selected": "Kein Zustand ausgewählt",
   "no-states-available": "Keine Zustände verfügbar",
+  "offline-progress-loaded": "Dein neuester Offline-Fortschritt wurde geladen",
   "page-title": "{name} spielen",
   "pause": "Pause",
   "pico8-controls": "PICO-8-Steuerung",

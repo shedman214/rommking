@@ -1,0 +1,14 @@
+{
+  "none": "Henüz indirilmiş oyun yok",
+  "none-hint": "Bir oyun açın, ⋮ menüsünü açın ve Çevrimdışı oynamak için indir'i seçin.",
+  "remove": "Kaldır",
+  "remove-body": "Çevrimdışı kopya bu cihazdan silinir. Kayıtlarınız RomKing'de kalır.",
+  "remove-title": "{name} kaldırılsın mı?",
+  "status-offline": "Çevrimdışı",
+  "storage": "{used} kullanılıyor",
+  "storage-free": "{free} boş",
+  "subtitle": "Bu cihazda tutulan oyunlar. RomKing bağlantısı olmadan oynanır.",
+  "title": "İndirilen oyunlar",
+  "unsupported": "Çevrimdışı oynama burada kullanılamıyor",
+  "unsupported-hint": "Güvenli (https) bağlantı ve çevrimdışı destekli bir tarayıcı gerekir."
+}

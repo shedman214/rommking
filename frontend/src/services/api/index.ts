@@ -38,6 +38,16 @@ const networkQuiesced = useDebounceFn(() => {
   document.dispatchEvent(new CustomEvent("network-quiesced"));
 }, 250);
 
+/** rommking: whether the offline worker answered instead of the server. */
+export function isOfflineAnswer(headers: unknown): boolean {
+  const get = (headers as { get?: (name: string) => unknown } | undefined)?.get;
+  const value =
+    typeof get === "function"
+      ? get.call(headers, "x-rk-offline")
+      : (headers as Record<string, unknown> | undefined)?.["x-rk-offline"];
+  return value === "1" || value === 1;
+}
+
 api.interceptors.request.use((config) => {
   // Add request to set of inflight requests
   inflightRequests.add(config.url);
@@ -58,7 +68,14 @@ api.interceptors.response.use(
     // A successful response proves the backend is reachable. Surfaced via a
     // DOM event (mirroring `network-quiesced`) so the v2 connection layer can
     // react without this shared module importing anything from v2.
-    document.dispatchEvent(new CustomEvent("backend-online"));
+    // rommking: unless the offline worker answered from what it kept.
+    document.dispatchEvent(
+      new CustomEvent(
+        isOfflineAnswer(response.headers)
+          ? "backend-offline"
+          : "backend-online",
+      ),
+    );
 
     // If there are no more inflight requests, fetch app-wide data
     if (inflightRequests.size === 0) {

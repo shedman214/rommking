@@ -1,0 +1,14 @@
+{
+  "none": "Noch keine heruntergeladenen Spiele",
+  "none-hint": "Öffne ein Spiel, dann sein ⋮-Menü und wähle „Für Offline-Spiel herunterladen“.",
+  "remove": "Entfernen",
+  "remove-body": "Die Offline-Kopie wird von diesem Gerät gelöscht. Deine Spielstände bleiben in RomKing.",
+  "remove-title": "{name} entfernen?",
+  "status-offline": "Offline",
+  "storage": "{used} belegt",
+  "storage-free": "{free} frei",
+  "subtitle": "Auf diesem Gerät gespeicherte Spiele. Sie laufen ohne Verbindung zu RomKing.",
+  "title": "Heruntergeladene Spiele",
+  "unsupported": "Offline-Spiel ist hier nicht verfügbar",
+  "unsupported-hint": "Dafür sind eine sichere (https) Verbindung und ein Browser mit Offline-Unterstützung nötig."
+}

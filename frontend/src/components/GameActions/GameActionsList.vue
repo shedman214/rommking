@@ -27,6 +27,8 @@ const hasPrimaryActions = computed(
     actions.canPlayStream.value ||
     actions.canJoinStream.value ||
     actions.canDownload.value ||
+    actions.canDownloadOffline.value ||
+    actions.isOfflineReady.value ||
     actions.downloadFormats.value.length > 0 ||
     actions.canInstallOnDevice.value ||
     actions.canShareQR.value ||
@@ -72,6 +74,29 @@ function run(fn: () => void | Promise<void>) {
     :label="t('rom.download-as', { format: format.toUpperCase() })"
     icon="mdi-file-download-outline"
     @click="run(() => actions.downloadAs(format))"
+  />
+  <!-- rommking: keep the game on this device to play without a connection. -->
+  <RMenuItem
+    v-if="actions.offlineProgress.value !== null"
+    :label="
+      t('rom.offline-downloading-progress', {
+        percent: actions.offlineProgress.value,
+      })
+    "
+    icon="mdi-cloud-sync-outline"
+    disabled
+  />
+  <RMenuItem
+    v-else-if="actions.isOfflineReady.value"
+    :label="t('rom.offline-remove')"
+    icon="mdi-cloud-remove-outline"
+    @click="run(actions.removeOffline)"
+  />
+  <RMenuItem
+    v-else-if="actions.canDownloadOffline.value"
+    :label="t('rom.offline-download')"
+    icon="mdi-cloud-download-outline"
+    @click="run(actions.downloadOffline)"
   />
   <RMenuItem
     v-if="actions.canDownload.value"

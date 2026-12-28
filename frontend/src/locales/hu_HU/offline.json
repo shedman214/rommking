@@ -1,0 +1,14 @@
+{
+  "none": "Még nincs letöltött játék",
+  "none-hint": "Nyiss meg egy játékot, a ⋮ menüben válaszd a Letöltés offline játékhoz lehetőséget.",
+  "remove": "Törlés",
+  "remove-body": "Az offline példány törlődik erről az eszközről. A mentéseid a RomKingben maradnak.",
+  "remove-title": "Törlöd: {name}?",
+  "status-offline": "Offline",
+  "storage": "{used} foglalt",
+  "storage-free": "{free} szabad",
+  "subtitle": "Ezen az eszközön tárolt játékok. RomKing-kapcsolat nélkül is játszhatók.",
+  "title": "Letöltött játékok",
+  "unsupported": "Az offline játék itt nem érhető el",
+  "unsupported-hint": "Biztonságos (https) kapcsolat és offline támogatású böngésző kell hozzá."
+}

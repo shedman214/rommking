@@ -389,6 +389,12 @@ const routes = [
         component: routeComponent(ROUTES.GUIDE),
       },
       {
+        path: "offline",
+        name: ROUTES.OFFLINE_GAMES,
+        meta: { title: "offline.title" },
+        component: routeComponent(ROUTES.OFFLINE_GAMES),
+      },
+      {
         path: "wrapped",
         name: ROUTES.WRAPPED,
         meta: { title: "wrapped.title" },

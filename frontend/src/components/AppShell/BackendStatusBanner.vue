@@ -22,7 +22,9 @@ import { useDelayedFlag } from "@/composables/useDelayedFlag";
 import { useServerConnection } from "@/composables/useServerConnection";
 import { useSocketTransportHealth } from "@/composables/useSocketTransportHealth";
 import { RButton, RIcon, RTooltip } from "@/lib";
+import { ROUTES } from "@/plugins/routeNames";
 import storePlaying from "@/stores/playing";
+import { offlineGames } from "@/utils/offline/offlineGames";
 
 defineOptions({ inheritAttrs: false });
 
@@ -49,6 +51,7 @@ const showWebsocketNotice = computed(
 );
 
 const visible = computed(() => isOffline.value || showWebsocketNotice.value);
+const hasOfflineGames = computed(() => offlineGames().length > 0);
 
 const messageKey = computed(() =>
   showWebsocketNotice.value
@@ -102,6 +105,17 @@ function onRetry() {
           <span class="r-backend-banner__msg">
             {{ t(messageKey) }}
           </span>
+          <!-- rommking: offline, the downloaded games are what still plays. -->
+          <RButton
+            v-if="isOffline && !playing && hasOfflineGames"
+            size="small"
+            variant="text"
+            prepend-icon="mdi-cloud-download-outline"
+            class="r-backend-banner__retry"
+            :to="{ name: ROUTES.OFFLINE_GAMES }"
+          >
+            {{ t("offline.title") }}
+          </RButton>
           <RButton
             v-if="!playing"
             size="small"

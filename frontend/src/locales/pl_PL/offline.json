@@ -1,0 +1,14 @@
+{
+  "none": "Brak pobranych gier",
+  "none-hint": "Otwórz grę, otwórz jej menu ⋮ i wybierz Pobierz do gry offline.",
+  "remove": "Usuń",
+  "remove-body": "Kopia offline zostanie usunięta z tego urządzenia. Twoje zapisy zostają w RomKing.",
+  "remove-title": "Usunąć {name}?",
+  "status-offline": "Offline",
+  "storage": "Zajęte: {used}",
+  "storage-free": "Wolne: {free}",
+  "subtitle": "Gry przechowywane na tym urządzeniu. Działają bez połączenia z RomKing.",
+  "title": "Pobrane gry",
+  "unsupported": "Gra offline nie jest tu dostępna",
+  "unsupported-hint": "Wymaga bezpiecznego (https) połączenia i przeglądarki z obsługą trybu offline."
+}

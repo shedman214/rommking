@@ -1,0 +1,14 @@
+{
+  "none": "Ancora nessun gioco scaricato",
+  "none-hint": "Apri un gioco, apri il suo menu ⋮ e scegli Scarica per giocare offline.",
+  "remove": "Rimuovi",
+  "remove-body": "La copia offline viene eliminata da questo dispositivo. I tuoi salvataggi restano in RomKing.",
+  "remove-title": "Rimuovere {name}?",
+  "status-offline": "Offline",
+  "storage": "{used} usati",
+  "storage-free": "{free} liberi",
+  "subtitle": "Giochi conservati su questo dispositivo. Si giocano senza connessione a RomKing.",
+  "title": "Giochi scaricati",
+  "unsupported": "Il gioco offline non è disponibile qui",
+  "unsupported-hint": "Servono una connessione sicura (https) e un browser con supporto offline."
+}

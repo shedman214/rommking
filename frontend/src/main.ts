@@ -16,6 +16,7 @@ import "@/styles/global.css";
 import "@/styles/reset.css";
 import "@/styles/scrollbar.css";
 import { createChromeLabels } from "@/utils/chromeLabels";
+import { registerOfflineWorker } from "@/utils/offline/serviceWorker";
 
 // Recover from stale chunks after a redeploy: hashed asset names change, so
 // a tab opened before the deploy 404s (or gets HTML) on its next lazy import
@@ -100,6 +101,10 @@ async function initializeApp() {
   app.use(router);
 
   app.mount("#app");
+
+  // rommking: the offline worker. It passes everything through until the
+  // user downloads a game for offline play.
+  void registerOfflineWorker();
 }
 
 void initializeApp();

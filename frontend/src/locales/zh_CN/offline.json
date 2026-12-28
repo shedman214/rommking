@@ -1,0 +1,14 @@
+{
+  "none": "还没有已下载的游戏",
+  "none-hint": "打开一个游戏，打开其 ⋮ 菜单并选择“下载以离线游玩”。",
+  "remove": "移除",
+  "remove-body": "离线副本将从此设备删除。你的存档仍保留在 RomKing 中。",
+  "remove-title": "移除 {name}？",
+  "status-offline": "离线",
+  "storage": "已用 {used}",
+  "storage-free": "可用 {free}",
+  "subtitle": "保存在此设备上的游戏，无需连接 RomKing 即可游玩。",
+  "title": "已下载的游戏",
+  "unsupported": "此处无法使用离线游玩",
+  "unsupported-hint": "需要安全 (https) 连接和支持离线的浏览器。"
+}

@@ -166,6 +166,7 @@
   "no-screenshot-available": "Скриншот недоступен",
   "no-state-selected": "Состояние не выбрано",
   "no-states-available": "Нет доступных состояний",
+  "offline-progress-loaded": "Загружен ваш последний офлайн-прогресс",
   "page-title": "Играть в {name}",
   "pause": "Пауза",
   "pico8-controls": "Управление PICO-8",

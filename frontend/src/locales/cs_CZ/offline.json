@@ -1,0 +1,14 @@
+{
+  "none": "Zatím žádné stažené hry",
+  "none-hint": "Otevřete hru, otevřete její nabídku ⋮ a zvolte Stáhnout pro hraní offline.",
+  "remove": "Odebrat",
+  "remove-body": "Offline kopie se z tohoto zařízení smaže. Vaše uložené pozice zůstanou v RomKing.",
+  "remove-title": "Odebrat {name}?",
+  "status-offline": "Offline",
+  "storage": "Využito {used}",
+  "storage-free": "Volno {free}",
+  "subtitle": "Hry uložené v tomto zařízení. Hrají se bez připojení k RomKing.",
+  "title": "Stažené hry",
+  "unsupported": "Hraní offline zde není k dispozici",
+  "unsupported-hint": "Vyžaduje zabezpečené (https) připojení a prohlížeč s podporou offline."
+}

@@ -10,6 +10,32 @@ import { precompress } from "./scripts/precompress";
 import { previewAssets } from "./scripts/previewAssets";
 import { trimMdiIcons } from "./scripts/trimMdiIcons";
 
+/**
+ * rommking: lists the build's own bundles (JS, CSS, fonts, images under
+ * assets/) for the offline worker. Fills the array handed to VitePWA's
+ * injectManifest before its closeBundle hook writes the list into sw.js.
+ *
+ * @param {{ url: string, revision: string | null }[]} entries
+ * @returns {import("vite").Plugin}
+ */
+function offlineShellEntries(entries) {
+  return {
+    name: "rommking:offline-shell-entries",
+    apply: "build",
+    writeBundle(_options, bundle) {
+      entries.length = 0;
+      for (const fileName of Object.keys(bundle)) {
+        // Content-hashed names: the name is the revision.
+        if (
+          /^assets\/[^/]+\.(js|css|woff2?|ttf|svg|png|webp)$/.test(fileName)
+        ) {
+          entries.push({ url: fileName, revision: null });
+        }
+      }
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   // Load ENV variables from the parent directory and the current directory.
@@ -18,6 +44,9 @@ export default defineConfig(({ mode }) => {
     ...loadEnv(mode, "../", envPrefixes),
     ...loadEnv(mode, "./", envPrefixes),
   };
+
+  /** @type {{ url: string, revision: string | null }[]} */
+  const shellEntries = [];
 
   const backendPort = env.DEV_PORT ?? "5000";
   const httpsMode = env.DEV_HTTPS === "true";
@@ -60,9 +89,23 @@ export default defineConfig(({ mode }) => {
       VitePWA({
         injectRegister: null,
         useCredentials: true,
+        // rommking: our own worker (src/sw.ts) for offline play. It lists only
+        // the page and the app's own bundles; emulators and games are kept
+        // only when a game is downloaded for offline.
+        strategies: "injectManifest",
+        srcDir: "src",
+        filename: "sw.ts",
+        injectManifest: {
+          // Workbox's glob finds nothing under Node 26 (glob 11), so only the
+          // literal index.html comes from it; offlineShellEntries() adds the
+          // app's bundles from the build itself.
+          globPatterns: ["index.html"],
+          additionalManifestEntries: shellEntries,
+          maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+        },
         manifest: {
-          name: "RomM",
-          short_name: "RomM",
+          name: "RomKing",
+          short_name: "RomKing",
           theme_color: "#2a0145",
           background_color: "#2a0145",
           // The artwork is full-bleed with the logo inside the safe zone, so
@@ -81,6 +124,7 @@ export default defineConfig(({ mode }) => {
           type: "module",
         },
       }),
+      offlineShellEntries(shellEntries),
       precompress(),
       playerIsolationHeaders(),
       previewAssets(),

@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { romFixture } from "@/utils/rom.fixtures";
 import GameActionsList from "./GameActionsList.vue";
 
@@ -20,6 +20,8 @@ type Flags = {
   canJoinStream: boolean;
   canDownload: boolean;
   canInstallOnDevice: boolean;
+  canDownloadOffline: boolean;
+  isOfflineReady: boolean;
 };
 
 // Not flags: the Join and Stream items render these labels verbatim, so they
@@ -43,7 +45,10 @@ const flags: Flags = {
   canDelete: true,
   canJoinStream: false,
   canInstallOnDevice: false,
+  canDownloadOffline: false,
+  isOfflineReady: false,
 };
+let offlineProgress: number | null = null;
 
 vi.mock("@/composables/useGameActions", () => ({
   useGameActions: () =>
@@ -59,6 +64,7 @@ vi.mock("@/composables/useGameActions", () => ({
             };
           }
           if (prop === "isFavorited") return { value: false };
+          if (prop === "offlineProgress") return { value: offlineProgress };
           if (prop === "downloadFormats") return { value: [] };
           if (prop === "joinActionLabel") return { value: joinActionLabel };
           if (prop === "streamActionLabel") return { value: streamActionLabel };
@@ -245,5 +251,39 @@ describe("GameActionsList: joining someone else's session", () => {
     const shown = labels(mountList({ canJoinStream: false }, "ana"));
     expect(shown).not.toContain("rom.join-session");
     expect(shown).not.toContain("rom.join-session-of");
+  });
+});
+
+// rommking: offline play.
+describe("GameActionsList: offline play", () => {
+  afterEach(() => {
+    offlineProgress = null;
+    Object.assign(flags, { canDownloadOffline: false, isOfflineReady: false });
+  });
+
+  it("offers the download when the game can go offline", () => {
+    const shown = labels(mountList({ canDownloadOffline: true }));
+    expect(shown).toContain("rom.offline-download");
+    expect(shown).not.toContain("rom.offline-remove");
+  });
+
+  it("offers removal once the game is downloaded", () => {
+    const shown = labels(
+      mountList({ canDownloadOffline: true, isOfflineReady: true }),
+    );
+    expect(shown).toContain("rom.offline-remove");
+    expect(shown).not.toContain("rom.offline-download");
+  });
+
+  it("shows the progress while downloading", () => {
+    offlineProgress = 40;
+    const shown = labels(mountList({ canDownloadOffline: true }));
+    expect(shown).toContain('rom.offline-downloading-progress:{"percent":40}');
+    expect(shown).not.toContain("rom.offline-download");
+  });
+
+  it("offers nothing when the game can't go offline", () => {
+    const shown = labels(mountList());
+    expect(shown.some((label) => label.startsWith("rom.offline"))).toBe(false);
   });
 });

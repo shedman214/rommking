@@ -1,0 +1,14 @@
+{
+  "none": "No downloaded games yet",
+  "none-hint": "Open a game, open its ⋮ menu and choose Download for offline play.",
+  "remove": "Remove",
+  "remove-body": "The offline copy is deleted from this device. Your saves stay in RomKing.",
+  "remove-title": "Remove {name}?",
+  "status-offline": "Offline",
+  "storage": "{used} used",
+  "storage-free": "{free} free",
+  "subtitle": "Games kept on this device. They play without a connection to RomKing.",
+  "title": "Downloaded games",
+  "unsupported": "Offline play isn't available here",
+  "unsupported-hint": "It needs a secure (https) connection and a browser with offline support."
+}

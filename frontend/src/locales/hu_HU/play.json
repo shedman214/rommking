@@ -166,6 +166,7 @@
   "no-screenshot-available": "Nincs elérhető képernyőkép",
   "no-state-selected": "Nincs kiválasztott állás",
   "no-states-available": "Nincs elérhető állás",
+  "offline-progress-loaded": "Betöltve a legújabb offline előrehaladásod",
   "page-title": "{name} indítása",
   "pause": "Szünet",
   "pico8-controls": "PICO-8 kezelőszervek",

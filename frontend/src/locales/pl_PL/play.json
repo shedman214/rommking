@@ -166,6 +166,7 @@
   "no-screenshot-available": "Brak dostępnych zrzutów ekranu",
   "no-state-selected": "Nie wybrano stanu",
   "no-states-available": "Brak dostępnych stanów",
+  "offline-progress-loaded": "Wczytano Twój najnowszy postęp offline",
   "page-title": "Graj w {name}",
   "pause": "Wstrzymaj",
   "pico8-controls": "Sterowanie PICO-8",

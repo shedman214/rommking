@@ -166,6 +166,7 @@
   "no-screenshot-available": "Знімка екрана немає",
   "no-state-selected": "Не вибрано жодного стану",
   "no-states-available": "Немає станів",
+  "offline-progress-loaded": "Завантажено ваш найновіший офлайн-прогрес",
   "page-title": "Грати {name}",
   "pause": "Пауза",
   "pico8-controls": "Керування PICO-8",

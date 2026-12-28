@@ -39,23 +39,85 @@ interface Section {
   id: string;
   emoji: string;
   title: string;
+  blurb: string;
 }
 
 const SECTIONS: Section[] = [
-  { id: "start", emoji: "👋", title: "Welcome" },
-  { id: "new", emoji: "✨", title: "What's new" },
-  { id: "find", emoji: "🔎", title: "Finding games" },
-  { id: "play", emoji: "▶️", title: "Playing a game" },
-  { id: "controls", emoji: "🎮", title: "Controls" },
-  { id: "saving", emoji: "💾", title: "Saving & continuing" },
-  { id: "together", emoji: "👥", title: "Playing together" },
-  { id: "discs", emoji: "💿", title: "Multi-disc games" },
-  { id: "achievements", emoji: "🏆", title: "RetroAchievements" },
-  { id: "manuals", emoji: "📖", title: "Manuals & walkthroughs" },
-  { id: "look", emoji: "🖼️", title: "Borders & CRT look" },
-  { id: "music", emoji: "🎵", title: "Theme music" },
-  { id: "phone", emoji: "📱", title: "Phones & tablets" },
-  { id: "help", emoji: "🛟", title: "Something not working?" },
+  { id: "start", emoji: "👋", title: "Welcome", blurb: "What RomKing is" },
+  { id: "new", emoji: "✨", title: "What's new", blurb: "Latest changes" },
+  {
+    id: "find",
+    emoji: "🔎",
+    title: "Finding games",
+    blurb: "Home, platforms, search",
+  },
+  {
+    id: "play",
+    emoji: "▶️",
+    title: "Playing a game",
+    blurb: "Play, stream quality, exit",
+  },
+  {
+    id: "controls",
+    emoji: "🎮",
+    title: "Controls",
+    blurb: "Controllers, keyboard, touch",
+  },
+  {
+    id: "saving",
+    emoji: "💾",
+    title: "Saving & continuing",
+    blurb: "Saves and slots",
+  },
+  {
+    id: "together",
+    emoji: "👥",
+    title: "Playing together",
+    blurb: "One screen or online",
+  },
+  {
+    id: "discs",
+    emoji: "💿",
+    title: "Multi-disc games",
+    blurb: "Pick and swap discs",
+  },
+  {
+    id: "achievements",
+    emoji: "🏆",
+    title: "RetroAchievements",
+    blurb: "Unlocks, Softcore, Hardcore",
+  },
+  {
+    id: "manuals",
+    emoji: "📖",
+    title: "Manuals & walkthroughs",
+    blurb: "Read while you play",
+  },
+  {
+    id: "look",
+    emoji: "🖼️",
+    title: "Borders & CRT look",
+    blurb: "Frames and old-TV look",
+  },
+  { id: "music", emoji: "🎵", title: "Theme music", blurb: "Game page music" },
+  {
+    id: "phone",
+    emoji: "📱",
+    title: "Phones & tablets",
+    blurb: "QR codes and touch tips",
+  },
+  {
+    id: "offline",
+    emoji: "📥",
+    title: "Offline play",
+    blurb: "Download games, play anywhere",
+  },
+  {
+    id: "help",
+    emoji: "🛟",
+    title: "Something not working?",
+    blurb: "Quick fixes",
+  },
 ];
 
 const img = (name: string) => `/rommking-guide/${name}.webp`;
@@ -87,20 +149,31 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           <span>Press Play again any time to pick up where you left off.</span>
         </li>
       </ol>
-      <nav class="r-guide__toc" aria-label="Guide sections">
-        <a
-          v-for="s in SECTIONS"
-          :key="s.id"
-          :href="`#${s.id}`"
-          class="r-guide__chip"
-        >
-          <span aria-hidden="true">{{ s.emoji }}</span> {{ s.title }}
-        </a>
+      <nav id="contents" class="r-guide__toc" aria-labelledby="guide-contents">
+        <h2 id="guide-contents" class="r-guide__toc-title">
+          <span aria-hidden="true">📑</span> Contents
+        </h2>
+        <ol class="r-guide__toc-list">
+          <li v-for="s in SECTIONS" :key="s.id">
+            <a :href="`#${s.id}`" class="r-guide__toc-link">
+              <span class="r-guide__toc-emoji" aria-hidden="true">{{
+                s.emoji
+              }}</span>
+              <span class="r-guide__toc-text">
+                <b>{{ s.title }}</b>
+                <span>{{ s.blurb }}</span>
+              </span>
+            </a>
+          </li>
+        </ol>
       </nav>
     </header>
 
     <section id="start" class="r-guide__section">
-      <h2><span aria-hidden="true">👋</span> Welcome</h2>
+      <header class="r-guide__section-head">
+        <h2><span aria-hidden="true">👋</span> Welcome</h2>
+        <a href="#contents" class="r-guide__back">↑ Contents</a>
+      </header>
       <p>
         RomKing is your family's retro game library: thousands of classic games
         from Nintendo, PlayStation, Sega and more, ready to play in your browser
@@ -116,12 +189,24 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
     </section>
 
     <section id="new" class="r-guide__section">
-      <h2><span aria-hidden="true">✨</span> What's new</h2>
+      <header class="r-guide__section-head">
+        <h2><span aria-hidden="true">✨</span> What's new</h2>
+        <a href="#contents" class="r-guide__back">↑ Contents</a>
+      </header>
       <p>
         The latest changes, newest first. More detail in each section below.
       </p>
       <h3>December 2026</h3>
       <ul class="r-guide__list">
+        <li>
+          <b>Offline play.</b> Download a game to your phone, tablet or computer
+          and play it with no internet; saves sync when you're back online. See
+          <a href="#offline">Offline play</a>.
+        </li>
+        <li>
+          <b>Guide contents.</b> This guide now opens with a numbered index; tap
+          <b>↑ Contents</b> on any section to jump back.
+        </li>
         <li>
           <b>Controller layout for one game.</b> Swap buttons for just that game
           from its page. See <a href="#controls">Controls</a>.
@@ -171,7 +256,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
     </section>
 
     <section id="find" class="r-guide__section">
-      <h2><span aria-hidden="true">🔎</span> Finding games</h2>
+      <header class="r-guide__section-head">
+        <h2><span aria-hidden="true">🔎</span> Finding games</h2>
+        <a href="#contents" class="r-guide__back">↑ Contents</a>
+      </header>
       <ul class="r-guide__list">
         <li><b>Home</b>: what you played last, new games and suggestions.</li>
         <li>
@@ -194,7 +282,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
     </section>
 
     <section id="play" class="r-guide__section">
-      <h2><span aria-hidden="true">▶️</span> Playing a game</h2>
+      <header class="r-guide__section-head">
+        <h2><span aria-hidden="true">▶️</span> Playing a game</h2>
+        <a href="#contents" class="r-guide__back">↑ Contents</a>
+      </header>
       <ol class="r-guide__steps">
         <li>Open the game and press <b>Play</b>.</li>
         <li>
@@ -230,7 +321,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
     </section>
 
     <section id="controls" class="r-guide__section">
-      <h2><span aria-hidden="true">🎮</span> Controls</h2>
+      <header class="r-guide__section-head">
+        <h2><span aria-hidden="true">🎮</span> Controls</h2>
+        <a href="#contents" class="r-guide__back">↑ Contents</a>
+      </header>
       <ul class="r-guide__list">
         <li>
           <b>Controller</b>: plug in or pair any gamepad (Xbox, PlayStation,
@@ -268,7 +362,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
     </section>
 
     <section id="saving" class="r-guide__section">
-      <h2><span aria-hidden="true">💾</span> Saving & continuing</h2>
+      <header class="r-guide__section-head">
+        <h2><span aria-hidden="true">💾</span> Saving & continuing</h2>
+        <a href="#contents" class="r-guide__back">↑ Contents</a>
+      </header>
       <ul class="r-guide__list">
         <li>
           <b>In-game saves</b> (save points, the game's Save menu) are kept for
@@ -290,7 +387,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
     </section>
 
     <section id="together" class="r-guide__section">
-      <h2><span aria-hidden="true">👥</span> Playing together</h2>
+      <header class="r-guide__section-head">
+        <h2><span aria-hidden="true">👥</span> Playing together</h2>
+        <a href="#contents" class="r-guide__back">↑ Contents</a>
+      </header>
       <p>
         Games for 2 or more players (look for "1-2 players" or "1-4 players" on
         the game page) can be played with family and friends:
@@ -326,7 +426,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
     </section>
 
     <section id="discs" class="r-guide__section">
-      <h2><span aria-hidden="true">💿</span> Multi-disc games</h2>
+      <header class="r-guide__section-head">
+        <h2><span aria-hidden="true">💿</span> Multi-disc games</h2>
+        <a href="#contents" class="r-guide__back">↑ Contents</a>
+      </header>
       <p>
         Most multi-disc games, like Chrono Cross, are <b>one entry</b> that
         holds every disc. You start on Disc 1 and swap when the game asks:
@@ -368,7 +471,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
     </section>
 
     <section id="achievements" class="r-guide__section">
-      <h2><span aria-hidden="true">🏆</span> RetroAchievements</h2>
+      <header class="r-guide__section-head">
+        <h2><span aria-hidden="true">🏆</span> RetroAchievements</h2>
+        <a href="#contents" class="r-guide__back">↑ Contents</a>
+      </header>
       <p>
         Earn trophies in classic games, like on Xbox and PlayStation. It's free:
       </p>
@@ -481,7 +587,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
     </section>
 
     <section id="manuals" class="r-guide__section">
-      <h2><span aria-hidden="true">📖</span> Manuals & walkthroughs</h2>
+      <header class="r-guide__section-head">
+        <h2><span aria-hidden="true">📖</span> Manuals & walkthroughs</h2>
+        <a href="#contents" class="r-guide__back">↑ Contents</a>
+      </header>
       <ul class="r-guide__list">
         <li>
           Many games have their original <b>instruction manual</b> on the
@@ -502,7 +611,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
     </section>
 
     <section id="look" class="r-guide__section">
-      <h2><span aria-hidden="true">🖼️</span> Borders & CRT look</h2>
+      <header class="r-guide__section-head">
+        <h2><span aria-hidden="true">🖼️</span> Borders & CRT look</h2>
+        <a href="#contents" class="r-guide__back">↑ Contents</a>
+      </header>
       <p>
         Many games are framed by a <b>border</b> (like the edges of the original
         console), and you can switch on an old-TV <b>CRT</b> look with
@@ -555,7 +667,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
     </section>
 
     <section id="music" class="r-guide__section">
-      <h2><span aria-hidden="true">🎵</span> Theme music</h2>
+      <header class="r-guide__section-head">
+        <h2><span aria-hidden="true">🎵</span> Theme music</h2>
+        <a href="#contents" class="r-guide__back">↑ Contents</a>
+      </header>
       <ul class="r-guide__list">
         <li>
           Like Plex, a game's page plays its <b>theme song once</b> when you
@@ -593,7 +708,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
     </section>
 
     <section id="phone" class="r-guide__section">
-      <h2><span aria-hidden="true">📱</span> Phones & tablets</h2>
+      <header class="r-guide__section-head">
+        <h2><span aria-hidden="true">📱</span> Phones & tablets</h2>
+        <a href="#contents" class="r-guide__back">↑ Contents</a>
+      </header>
       <ul class="r-guide__list">
         <li>
           Every game has a <b>QR code</b> button: scan it with your phone to
@@ -636,8 +754,64 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       </div>
     </section>
 
+    <section id="offline" class="r-guide__section">
+      <header class="r-guide__section-head">
+        <h2><span aria-hidden="true">📥</span> Offline play</h2>
+        <a href="#contents" class="r-guide__back">↑ Contents</a>
+      </header>
+      <p>
+        Going on a trip, or the internet is down? Download a game to the device
+        you play on and it works with no connection to RomKing at all.
+      </p>
+      <ol class="r-guide__steps">
+        <li>
+          Open the game's page, open its <b>⋮</b> menu and choose
+          <b>Download for offline play</b>. Do this while you're online and stay
+          on the page until it says the game is ready.
+        </li>
+        <li>
+          Find your downloads under your profile picture ›
+          <b>Downloaded games</b>. When RomKing can't reach the server, the
+          offline bar at the top also has a <b>Downloaded games</b> button.
+        </li>
+        <li>Tap <b>Play</b> there. No internet needed.</li>
+        <li>
+          Saves you make offline stay on that device and are sent to RomKing by
+          themselves the next time you're online. Next time you play offline,
+          the game picks up from your newest save.
+        </li>
+      </ol>
+      <ul class="r-guide__list">
+        <li>
+          <b>Which games?</b> Games that play in the browser: NES, SNES, Game
+          Boy, GBA, Genesis, N64, PlayStation, DS and similar. Streamed games
+          (PlayStation 2, GameCube, Wii, Dreamcast…) need the server, so they
+          can't be downloaded.
+        </li>
+        <li>
+          <b>Multi-disc games:</b> start the disc you want once before you
+          download, because the download takes the disc you used last.
+        </li>
+        <li><b>Achievements</b> don't unlock while you're offline.</li>
+        <li>
+          <b>iPhone and iPad:</b> add RomKing to your Home Screen (Share › Add
+          to Home Screen) and open it from there, so Safari keeps your
+          downloads.
+        </li>
+        <li>
+          Offline play needs the normal secure RomKing address (the one starting
+          with <i>https</i>). The Downloaded games page shows how much space is
+          used; tap <b>Remove</b> on games you've finished. Removing a game
+          never deletes your saves.
+        </li>
+      </ul>
+    </section>
+
     <section id="help" class="r-guide__section">
-      <h2><span aria-hidden="true">🛟</span> Something not working?</h2>
+      <header class="r-guide__section-head">
+        <h2><span aria-hidden="true">🛟</span> Something not working?</h2>
+        <a href="#contents" class="r-guide__back">↑ Contents</a>
+      </header>
       <ul class="r-guide__list">
         <li>
           <b>Page looks old or broken</b>: refresh it (on a computer
@@ -726,23 +900,82 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
   line-height: 1.6;
 }
 .r-guide__toc {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.r-guide__chip {
-  padding: 6px 12px;
+  padding: 16px;
   border: 1px solid var(--r-color-panel-border);
-  border-radius: 999px;
+  border-radius: 14px;
   background: var(--r-color-panel);
+  scroll-margin-top: 80px;
+}
+.r-guide__toc-title {
+  margin: 0 0 12px;
+  font-size: 19px;
+}
+.r-guide__toc-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: toc;
+}
+.r-guide__toc-list li {
+  counter-increment: toc;
+}
+.r-guide__toc-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 1px solid var(--r-color-panel-border);
+  border-radius: 10px;
   color: var(--r-color-fg);
+  text-decoration: none;
+}
+.r-guide__toc-link::before {
+  min-width: 1.6em;
+  color: var(--r-color-brand-primary);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  content: counter(toc) ".";
+}
+.r-guide__toc-link:hover,
+.r-guide__toc-link:focus-visible {
+  border-color: var(--r-color-brand-primary);
+}
+.r-guide__toc-emoji {
+  font-size: 18px;
+}
+.r-guide__toc-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.r-guide__toc-text b {
+  font-size: 14px;
+}
+.r-guide__toc-text span {
+  color: var(--r-color-fg-secondary);
+  font-size: 12px;
+}
+.r-guide__section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.r-guide .r-guide__back {
+  flex: none;
+  color: var(--r-color-fg-secondary);
   font-size: 13px;
   text-decoration: none;
-  white-space: nowrap;
 }
-.r-guide__chip:hover,
-.r-guide__chip:focus-visible {
-  border-color: var(--r-color-brand-primary);
+.r-guide .r-guide__back:hover,
+.r-guide .r-guide__back:focus-visible {
+  color: var(--r-color-brand-primary);
 }
 .r-guide__section {
   display: flex;
@@ -879,7 +1112,7 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
   border-radius: 4px;
   font-size: 12px;
 }
-.r-guide a:not(.r-guide__chip) {
+.r-guide a:not(.r-guide__toc-link, .r-guide__back) {
   color: var(--r-color-brand-primary);
 }
 .r-guide__end {
@@ -922,6 +1155,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
   gap: 12px;
 }
 html[data-bp~="xs"] .r-guide__quick {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-bp~="md-and-down"] .r-guide__toc-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+html[data-bp~="xs"] .r-guide__toc-list {
   grid-template-columns: minmax(0, 1fr);
 }
 html[data-bp~="xs"] .r-guide__pair {

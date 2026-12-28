@@ -166,6 +166,7 @@
   "no-screenshot-available": "사용 가능한 스크린샷이 없습니다",
   "no-state-selected": "선택된 상태 없음",
   "no-states-available": "사용 가능한 상태 없음",
+  "offline-progress-loaded": "최신 오프라인 진행 상황을 불러왔습니다",
   "page-title": "{name} 실행",
   "pause": "일시 정지",
   "pico8-controls": "PICO-8 조작",

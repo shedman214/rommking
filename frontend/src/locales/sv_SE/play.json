@@ -166,6 +166,7 @@
   "no-screenshot-available": "Ingen skärmbild tillgänglig",
   "no-state-selected": "Inget sparläge valt",
   "no-states-available": "Inga sparlägen tillgängliga",
+  "offline-progress-loaded": "Din senaste offlineframsteg har lästs in",
   "page-title": "Spela {name}",
   "pause": "Pausa",
   "pico8-controls": "PICO-8-kontroller",

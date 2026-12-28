@@ -166,6 +166,7 @@
   "no-screenshot-available": "Nicio captură disponibilă",
   "no-state-selected": "Nicio stare selectată",
   "no-states-available": "Nicio stare disponibilă",
+  "offline-progress-loaded": "S-a încărcat cel mai nou progres offline",
   "page-title": "Joacă {name}",
   "pause": "Pauză",
   "pico8-controls": "Comenzi PICO-8",

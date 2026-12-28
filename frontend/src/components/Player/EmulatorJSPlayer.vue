@@ -46,6 +46,7 @@ import {
 import syncApi from "@/services/api/sync";
 import pendingAssetStore, {
   claimPendingAsset,
+  newestHeldSave,
   pendingAssetId,
 } from "@/services/pending-asset";
 import storeAuth from "@/stores/auth";
@@ -764,6 +765,24 @@ function onPageHide() {
   if (push) sendPushOnUnload(push);
 }
 
+// rommking: offline play. A save this device made offline and has not sent yet
+// is newer than any copy the server gave, so the game boots from it; the held
+// rows still go out, oldest first, once the server is back.
+async function bootFromHeldSave(): Promise<boolean> {
+  const held = await newestHeldSave(romRef.value.id).catch(() => null);
+  if (!held) return false;
+  const serverTime = props.save ? Date.parse(props.save.updated_at) : 0;
+  if (!(held.capturedAt > serverTime)) return false;
+  const bytes = new Uint8Array(held.bytes);
+  bootEmulatorJSSave(bytes);
+  saveTracker.seed(bytes);
+  displayMessage(t("play.offline-progress-loaded"), {
+    duration: 4000,
+    icon: "mdi-cloud-off-outline",
+  });
+  return true;
+}
+
 // Saves management
 // Resolves whether this pick reached the core: a later pick, a state load or
 // leaving the player voids a download still in flight.
@@ -1004,6 +1023,8 @@ window.EJS_onGameStart = () => {
           setTimeout(resolve, STATE_APPLY_SETTLE_MS),
         );
         await loadState(props.state);
+      } else if (!heartbeatStore.connected && (await bootFromHeldSave())) {
+        // rommking: offline, the newest progress kept on this device wins.
       } else if (props.save) {
         await loadSave(props.save, bootEmulatorJSSave);
       } else {

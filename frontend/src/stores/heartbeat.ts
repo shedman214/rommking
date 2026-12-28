@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import type { HeartbeatResponse } from "@/__generated__";
 import i18n from "@/locales";
-import api from "@/services/api";
+import api, { isOfflineAnswer } from "@/services/api";
 import storeConfig from "./config";
 
 export type Heartbeat = HeartbeatResponse;
@@ -118,7 +118,9 @@ export default defineStore("heartbeat", {
       try {
         const response = await api.get("/heartbeat", options);
         this.value = { ...this.value, ...response.data };
-        this.connected = true;
+        // rommking: an answer the offline worker kept still tells the app
+        // what it can run, but the server itself did not answer.
+        this.connected = !isOfflineAnswer(response.headers);
         this.loaded = true;
         return this.value;
       } catch (error) {

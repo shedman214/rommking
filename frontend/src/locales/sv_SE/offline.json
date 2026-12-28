@@ -1,0 +1,14 @@
+{
+  "none": "Inga nedladdade spel än",
+  "none-hint": "Öppna ett spel, öppna dess ⋮-meny och välj Ladda ner för offlinespel.",
+  "remove": "Ta bort",
+  "remove-body": "Offlinekopian raderas från den här enheten. Dina sparningar finns kvar i RomKing.",
+  "remove-title": "Ta bort {name}?",
+  "status-offline": "Offline",
+  "storage": "{used} använt",
+  "storage-free": "{free} ledigt",
+  "subtitle": "Spel som sparas på den här enheten. De fungerar utan anslutning till RomKing.",
+  "title": "Nedladdade spel",
+  "unsupported": "Offlinespel är inte tillgängligt här",
+  "unsupported-hint": "Det kräver en säker (https) anslutning och en webbläsare med offlinestöd."
+}

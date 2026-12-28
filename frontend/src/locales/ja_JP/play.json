@@ -166,6 +166,7 @@
   "no-screenshot-available": "スクリーンショットはありません",
   "no-state-selected": "ステートが選択されていません",
   "no-states-available": "利用可能なステートがありません",
+  "offline-progress-loaded": "最新のオフライン進行状況を読み込みました",
   "page-title": "{name} をプレイ",
   "pause": "一時停止",
   "pico8-controls": "PICO-8 の操作",

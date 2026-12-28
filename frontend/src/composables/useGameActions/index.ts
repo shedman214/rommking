@@ -24,6 +24,14 @@ import type { DetailedRom, SimpleRom } from "@/stores/roms";
 import type { Events } from "@/types/emitter";
 import type { PlayingStatus } from "@/utils";
 import { getDownloadLink, getDownloadPath, getSoleRomFile } from "@/utils";
+import {
+  OfflineDownloadError,
+  downloadForOffline,
+  isDownloadedForOffline,
+  offlineDownloads,
+  removeOfflineGame,
+} from "@/utils/offline/offlineGames";
+import { offlineSupported } from "@/utils/offline/serviceWorker";
 import { playerPath, type PlayerSlug } from "@/utils/playerPath";
 
 export interface GameActionsOptions {
@@ -391,7 +399,9 @@ export function useGameActions(
     if (!rom) return null;
     let slug: PlayerSlug | null = null;
     if (player === "stream") slug = canPlayStream.value ? "stream" : null;
-    else if (player === "auto" && canPlayStream.value) slug = "stream";
+    // rommking: a stream needs the server, so offline Play opens the browser player.
+    else if (player === "auto" && canPlayStream.value && heartbeat.connected)
+      slug = "stream";
     else if (canPlayJsDos.value) slug = "jsdos";
     else if (canPlayEJS.value) slug = "ejs";
     else if (canPlayPico8.value) slug = "pico8";
@@ -401,6 +411,58 @@ export function useGameActions(
     // in-browser core the branches above would have picked.
     else if (canPlayNative.value) slug = "ejs";
     return slug ? playerPath(rom.id, slug) : null;
+  }
+
+  // rommking: offline play. Only the in-browser emulator can run without the
+  // server, so only its games can be downloaded to the device.
+  const isOfflineReady = computed(() => {
+    const rom = getRom();
+    return rom ? isDownloadedForOffline(rom.id) : false;
+  });
+  const offlineProgress = computed<number | null>(() => {
+    const rom = getRom();
+    return rom ? (offlineDownloads.value[rom.id] ?? null) : null;
+  });
+  const canDownloadOffline = computed(
+    () =>
+      offlineSupported() &&
+      canPlayEJS.value &&
+      canDownload.value &&
+      heartbeat.connected,
+  );
+
+  async function downloadOffline() {
+    const simple = getRom();
+    if (!simple || offlineProgress.value !== null) return;
+    const name = simple.name ?? simple.fs_name_no_ext;
+    snackbar.info(t("rom.offline-downloading", { name }), {
+      icon: "mdi-cloud-download-outline",
+    });
+    try {
+      const { data: rom } = await romApi.getRom({ romId: simple.id });
+      await downloadForOffline(rom);
+      snackbar.success(t("rom.offline-ready", { name }), {
+        icon: "mdi-cloud-check-outline",
+        timeout: 5000,
+      });
+    } catch (error) {
+      const reason =
+        error instanceof OfflineDownloadError ? error.reason : "failed";
+      snackbar.error(t(`rom.offline-error-${reason}`, { name }), {
+        icon: "mdi-cloud-alert-outline",
+        timeout: 7000,
+      });
+    }
+  }
+
+  async function removeOffline() {
+    const rom = getRom();
+    if (!rom) return;
+    await removeOfflineGame(rom.id);
+    snackbar.success(
+      t("rom.offline-removed", { name: rom.name ?? rom.fs_name_no_ext }),
+      { icon: "mdi-cloud-remove-outline" },
+    );
   }
 
   async function resumePlaying() {
@@ -687,6 +749,11 @@ export function useGameActions(
     needsLaunchConfirm,
     play,
     playPath,
+    isOfflineReady,
+    offlineProgress,
+    canDownloadOffline,
+    downloadOffline,
+    removeOffline,
     canResumePlaying: computed(() => canPlayStream.value || canPlayEJS.value),
     resumePlaying,
     goToPlatform,

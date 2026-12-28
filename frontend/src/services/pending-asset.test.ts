@@ -7,6 +7,7 @@ import type { HeldPush, SnapshotTarget } from "@/islands/snapshots/session";
 import pendingAssetStore, {
   claimPendingAsset,
   hasPendingAssets,
+  newestHeldSave,
   pendingAssetId,
   pendingAssetKinds,
   syncPendingAssets,
@@ -568,5 +569,77 @@ describe("syncPendingAssets", () => {
     );
     await expect(pendingAssetKinds(2)).resolves.toEqual(new Set(["save"]));
     await expect(pendingAssetKinds(3)).resolves.toEqual(new Set());
+  });
+});
+
+// rommking: an offline boot resumes from the newest progress the browser holds.
+describe("newestHeldSave", () => {
+  let rows: Map<string, StoredRow>;
+
+  function row(id: string, capturedAt: number, held: HeldPush, romId = 5) {
+    rows.set(id, {
+      id,
+      kind: held.content.kind,
+      userId: 1,
+      romId,
+      romName: "Offline Game",
+      cover: null,
+      held,
+      capturedAt,
+    });
+  }
+
+  const save = (byte: number): HeldPush => ({
+    target,
+    content: {
+      kind: "save",
+      save: { bytes: new Uint8Array([byte]).buffer, fileName: "game.srm" },
+    },
+  });
+
+  const state = (byte: number | null): HeldPush => ({
+    target,
+    content: {
+      kind: "state",
+      slot: "auto",
+      state: { bytes: new Uint8Array([9]).buffer, fileName: "game.state" },
+      save:
+        byte === null
+          ? null
+          : { bytes: new Uint8Array([byte]).buffer, fileName: "game.srm" },
+    },
+  });
+
+  beforeEach(() => {
+    rows = new Map();
+    auth.userId = 1;
+    installFakeIndexedDB(rows);
+  });
+
+  it("returns the newest save for the game", async () => {
+    row("offline:old", 100, save(1));
+    row("offline:new", 300, save(3));
+    row("offline:other-game", 900, save(8), 6);
+    const held = await newestHeldSave(5);
+    expect(held?.capturedAt).toBe(300);
+    expect([...new Uint8Array(held!.bytes)]).toEqual([3]);
+  });
+
+  it("reads the save carried by a newer state", async () => {
+    row("offline:save", 100, save(1));
+    row("offline:state", 200, state(2));
+    const held = await newestHeldSave(5);
+    expect([...new Uint8Array(held!.bytes)]).toEqual([2]);
+  });
+
+  it("skips a state that carries no save", async () => {
+    row("offline:save-only", 100, save(1));
+    row("offline:bare-state", 200, state(null));
+    const held = await newestHeldSave(5);
+    expect(held?.capturedAt).toBe(100);
+  });
+
+  it("has nothing for a game with nothing held", async () => {
+    await expect(newestHeldSave(5)).resolves.toBeNull();
   });
 });

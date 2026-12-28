@@ -166,6 +166,7 @@
   "no-screenshot-available": "Ekran görüntüsü yok",
   "no-state-selected": "Durum kaydı seçilmedi",
   "no-states-available": "Mevcut durum kaydı yok",
+  "offline-progress-loaded": "En yeni çevrimdışı ilerlemeniz yüklendi",
   "page-title": "{name} oyna",
   "pause": "Duraklat",
   "pico8-controls": "PICO-8 kontrolleri",

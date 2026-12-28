@@ -1,0 +1,14 @@
+{
+  "none": "Aún no hay juegos descargados",
+  "none-hint": "Abre un juego, abre su menú ⋮ y elige Descargar para jugar sin conexión.",
+  "remove": "Quitar",
+  "remove-body": "La copia sin conexión se borra de este dispositivo. Tus partidas guardadas siguen en RomKing.",
+  "remove-title": "¿Quitar {name}?",
+  "status-offline": "Sin conexión",
+  "storage": "{used} usados",
+  "storage-free": "{free} libres",
+  "subtitle": "Juegos guardados en este dispositivo. Se juegan sin conexión con RomKing.",
+  "title": "Juegos descargados",
+  "unsupported": "Jugar sin conexión no está disponible aquí",
+  "unsupported-hint": "Necesita una conexión segura (https) y un navegador compatible con el modo sin conexión."
+}

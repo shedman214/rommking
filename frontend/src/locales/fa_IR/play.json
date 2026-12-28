@@ -166,6 +166,7 @@
   "no-screenshot-available": "تصویری از بازی در دسترس نیست",
   "no-state-selected": "وضعیتی انتخاب نشده است",
   "no-states-available": "وضعیت ذخیره‌شده‌ای در دسترس نیست",
+  "offline-progress-loaded": "تازه‌ترین پیشرفت آفلاین شما بارگذاری شد",
   "page-title": "اجرای {name}",
   "pause": "مکث",
   "pico8-controls": "کنترل‌های PICO-8",

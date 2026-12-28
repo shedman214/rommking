@@ -39,6 +39,7 @@ import storeAuth from "@/stores/auth";
 import storeHeartbeat from "@/stores/heartbeat";
 import storeNotificationInbox from "@/stores/notificationInbox";
 import type { Events } from "@/types/emitter";
+import { clearOfflineApiAnswers } from "@/utils/offline/serviceWorker";
 import { userAvatarUrl } from "@/utils/userAvatar";
 
 defineOptions({ inheritAttrs: false });
@@ -99,6 +100,8 @@ async function onLogout() {
   open.value = false;
   try {
     const { data } = await identityApi.logout();
+    // rommking: the offline worker keeps this account's API answers.
+    clearOfflineApiAnswers();
     // The socket keeps the rooms it joined as this user until it reconnects.
     socket.disconnect();
     const oidcLogoutUrl = (data as { oidc_logout_url?: string })
@@ -193,6 +196,12 @@ async function onLogout() {
         :to="{ name: ROUTES.WRAPPED }"
         icon="mdi-chart-bar"
         :label="t('wrapped.menu')"
+        @click="open = false"
+      />
+      <RMenuItem
+        :to="{ name: ROUTES.OFFLINE_GAMES }"
+        icon="mdi-cloud-download-outline"
+        :label="t('offline.title')"
         @click="open = false"
       />
       <RMenuItem

@@ -1,0 +1,14 @@
+{
+  "none": "Niciun joc descărcat încă",
+  "none-hint": "Deschide un joc, deschide meniul ⋮ și alege Descarcă pentru joc offline.",
+  "remove": "Elimină",
+  "remove-body": "Copia offline se șterge de pe acest dispozitiv. Salvările tale rămân în RomKing.",
+  "remove-title": "Elimini {name}?",
+  "status-offline": "Offline",
+  "storage": "{used} folosiți",
+  "storage-free": "{free} liberi",
+  "subtitle": "Jocuri păstrate pe acest dispozitiv. Merg fără conexiune la RomKing.",
+  "title": "Jocuri descărcate",
+  "unsupported": "Jocul offline nu e disponibil aici",
+  "unsupported-hint": "Necesită o conexiune securizată (https) și un browser cu suport offline."
+}
