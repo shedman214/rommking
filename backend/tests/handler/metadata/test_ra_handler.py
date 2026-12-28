@@ -904,6 +904,8 @@ def test_parse_user_profile_keeps_points_presence_and_recent_progress():
         "https://media.retroachievements.org/UserPic/purifier.png"
     )
     assert (profile["points_softcore"], profile["motto"]) == (258, None)
+    # No Hardcore points: RA sends no rank.
+    assert profile.get("rank") is None
     crash, bad = profile["recently_played"]
     assert (crash["achievements_earned"], crash["achievements_total"]) == (2, 46)
     assert crash["icon_url"] == "https://media.retroachievements.org/Images/081157.png"

@@ -152,6 +152,80 @@ describe("LeaderboardWidget", () => {
     w.unmount();
   });
 
+  it("switches to the RetroAchievements board with ranks and RA's top 10", async () => {
+    const ra = (
+      user: string,
+      hardcore: number,
+      softcore: number,
+      rank: number | null,
+    ) => ({
+      user,
+      profile_url: `https://retroachievements.org/user/${user}`,
+      user_pic_url: null,
+      member_since: null,
+      points_softcore: softcore,
+      points_hardcore: hardcore,
+      true_points: 0,
+      rich_presence: null,
+      rich_presence_date: null,
+      status: null,
+      motto: null,
+      recently_played: [],
+      rank,
+      total_ranked: rank ? 178076 : null,
+    });
+    get.mockImplementation((url: string) =>
+      Promise.resolve(
+        url === "/achievements/leaderboard"
+          ? {
+              data: [
+                { ...row(1, 9, 9), ra: ra("casual", 0, 258, null) },
+                { ...row(2, 1, 1), ra: ra("hard", 50, 10, 1234) },
+              ],
+            }
+          : {
+              data: [
+                {
+                  rank: 1,
+                  user: "Sarconius",
+                  profile_url: "https://retroachievements.org/user/Sarconius",
+                  user_pic_url: null,
+                  points_hardcore: 622377,
+                  true_points: 4944897,
+                },
+              ],
+            },
+      ),
+    );
+    const w = mount(LeaderboardWidget, {
+      attachTo: document.body,
+      global: { stubs: { RouterLink: { template: "<a><slot /></a>" } } },
+    });
+    await flushPromises();
+    await w.find(".r-widget-lb__open").trigger("click");
+    await flushPromises();
+    const boards = document.body.querySelectorAll<HTMLButtonElement>(
+      ".r-lb__boards .r-lb__tab",
+    );
+    boards[1]?.click();
+    await flushPromises();
+
+    expect(get).toHaveBeenCalledWith(
+      "/achievements/leaderboard/retroachievements",
+    );
+    const lists = [...document.body.querySelectorAll(".r-lb__ra-list")];
+    const [players, top] = lists as [Element, Element];
+    const names = [...players.querySelectorAll(".r-lb__name")].map((n) =>
+      n.textContent?.trim(),
+    );
+    // Hardcore points rank first.
+    expect(names).toEqual(["user2", "user1"]);
+    expect(players.textContent).toContain("home.leaderboard-ra-rank");
+    expect(players.textContent).toContain("home.leaderboard-ra-unranked");
+    expect(top.textContent).toContain("Sarconius");
+    w.unmount();
+  });
+
   it("hides itself when nobody has linked an account", async () => {
     get.mockResolvedValue({ data: [] });
     const w = mount(LeaderboardWidget);

@@ -39,6 +39,19 @@ export interface LeaderboardProfile {
   status: string | null;
   motto: string | null;
   recently_played: LeaderboardRecentGame[];
+  // Hardcore rank on RetroAchievements; null until they have Hardcore points.
+  rank?: number | null;
+  total_ranked?: number | null;
+}
+
+// One of RetroAchievements' top 10 players (by Hardcore points).
+export interface RATopUser {
+  rank: number;
+  user: string;
+  profile_url: string;
+  user_pic_url: string | null;
+  points_hardcore: number;
+  true_points: number;
 }
 
 export interface LeaderboardRow {

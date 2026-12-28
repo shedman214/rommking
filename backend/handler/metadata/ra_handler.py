@@ -145,6 +145,9 @@ class RAUserProfile(TypedDict):
     status: str | None
     motto: str | None
     recently_played: list[RARecentGame]
+    # Hardcore rank on RetroAchievements (None until they have Hardcore points).
+    rank: NotRequired[int | None]
+    total_ranked: NotRequired[int | None]
 
 
 def _int(value: object) -> int:
@@ -197,6 +200,8 @@ def parse_user_profile(summary: dict[str, Any]) -> RAUserProfile:
         status=status if isinstance(status, str) else None,
         motto=(summary.get("Motto") or None),
         recently_played=recent,
+        rank=_int(summary.get("Rank")) or None,
+        total_ranked=_int(summary.get("TotalRanked")) or None,
     )
 
 

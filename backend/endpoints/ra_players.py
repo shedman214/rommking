@@ -236,6 +236,8 @@ class RALeaderboardProfile(BaseModel):
     status: str | None
     motto: str | None
     recently_played: list[RALeaderboardRecentGame] = []
+    rank: int | None = None
+    total_ranked: int | None = None
 
 
 def leaderboard_profile(user: Any) -> RALeaderboardProfile | None:
@@ -268,6 +270,8 @@ def leaderboard_profile(user: Any) -> RALeaderboardProfile | None:
         status=stored.get("status"),
         motto=stored.get("motto"),
         recently_played=games,
+        rank=stored.get("rank"),
+        total_ranked=stored.get("total_ranked"),
     )
 
 
@@ -388,3 +392,84 @@ def _link_library_games(request: Request, rows: list[RALeaderboardRow]) -> None:
         for game in row.ra.recently_played if row.ra else []:
             if game.ra_id in games:
                 game.rom_id = games[game.ra_id][0]
+
+
+# ---------------- RetroAchievements top 10 (rommking) ----------------
+import asyncio  # noqa: E402
+import time  # noqa: E402
+
+from fastapi import HTTPException  # noqa: E402
+
+from handler.metadata.ra_handler import ra_media_url  # noqa: E402
+
+# RA's top 10 barely moves; one request per 6 hours serves every viewer.
+RA_TOP_TTL_SECONDS = 6 * 60 * 60
+
+
+class _TopCache:
+    at: float = 0.0
+    rows: "list[RATopUser] | None" = None
+
+
+_ra_top_cache = _TopCache()
+_ra_top_lock = asyncio.Lock()
+
+
+class RATopUser(BaseModel):
+    rank: int
+    user: str
+    profile_url: str
+    user_pic_url: str | None
+    points_hardcore: int
+    true_points: int
+
+
+def parse_top_ten(data: Any) -> list[RATopUser]:
+    """RA answers with numbered keys: 1 = user, 2 = points, 3 = RetroPoints."""
+    rows: list[RATopUser] = []
+    for entry in data if isinstance(data, list) else []:
+        if not isinstance(entry, dict) or not entry.get("1"):
+            continue
+        name = str(entry["1"])
+        try:
+            points, true_points = int(entry.get("2") or 0), int(entry.get("3") or 0)
+        except TypeError, ValueError:
+            continue
+        rows.append(
+            RATopUser(
+                rank=len(rows) + 1,
+                user=name,
+                profile_url=f"https://retroachievements.org/user/{quote(name, safe='')}",
+                user_pic_url=ra_media_url(f"/UserPic/{quote(name, safe='')}.png"),
+                points_hardcore=points,
+                true_points=true_points,
+            )
+        )
+    return rows
+
+
+@protected_route(
+    router.get,
+    "/achievements/leaderboard/retroachievements",
+    [Scope.ROMS_READ],
+    responses=errors(503),
+)
+async def ra_top_ten(request: Request) -> list[RATopUser]:
+    """The ten RetroAchievements players with the most Hardcore points.
+
+    Cached for six hours, so viewers never add RetroAchievements traffic.
+    """
+    if not meta_ra_handler.is_enabled():
+        return []
+    async with _ra_top_lock:
+        cached = _ra_top_cache.rows
+        if cached is not None and time.time() - _ra_top_cache.at < RA_TOP_TTL_SECONDS:
+            return cached
+        try:
+            rows = parse_top_ten(await meta_ra_handler.ra_service.get_top_ten_users())
+        except HTTPException:
+            if cached is not None:
+                return cached
+            raise
+        _ra_top_cache.at, _ra_top_cache.rows = time.time(), rows
+        return rows

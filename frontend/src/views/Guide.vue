@@ -210,6 +210,17 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           See <a href="#find">Finding games</a>.
         </li>
         <li>
+          <b>RomKing or RetroAchievements leaderboard.</b> The leaderboard now
+          has two boards: RomKing players only, or how you all compare on
+          RetroAchievements (world rank and RA's top 10). See
+          <a href="#achievements">Achievements</a>.
+        </li>
+        <li>
+          <b>Back and Reload in the app.</b> When RomKing is installed as an
+          app, ← Back and ⟳ Reload sit next to the logo. See
+          <a href="#phone">Phones &amp; tablets</a>.
+        </li>
+        <li>
           <b>RetroAchievements profiles on the leaderboard.</b> Points, member
           since, last played and recent games for every player, and your RA
           picture becomes your RomKing one if you don't have one. See
@@ -540,7 +551,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           what they played last, and their last games with a progress bar (tap
           one to open it in the library). Their RA name links to their profile,
           and their RA picture shows next to their RomKing one when the two are
-          different. Don't want to be listed? Turn off
+          different. Switch to the <b>RetroAchievements</b> board at the top to
+          compare with everyone on RA: each RomKing player's Hardcore and casual
+          points and world rank (RA ranks by Hardcore points only, so a
+          casual-only player shows as not ranked yet), plus RetroAchievements'
+          top 10. Don't want to be listed? Turn off
           <b>Share my achievement progress</b> in Settings › User interface.
         </li>
         <li>
@@ -739,6 +754,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <a href="#contents" class="r-guide__back">↑ Contents</a>
       </header>
       <ul class="r-guide__list">
+        <li>
+          Installed RomKing as an app (Edge or Chrome <b>Install app</b>, or
+          <b>Add to Home Screen</b>)? The app window has no browser bar, so
+          RomKing shows its own <b>← Back</b> and <b>⟳ Reload</b> buttons next
+          to the logo.
+        </li>
         <li>
           Every game has a <b>QR code</b> button: scan it with your phone to
           open that game there.

@@ -196,3 +196,57 @@ def test_the_ra_picture_is_shown_only_when_it_differs(
 def test_no_stored_profile_means_no_ra_block(admin_user: User):
     admin_user.ra_progression = _progress("2026-12")
     assert leaderboard_row(admin_user, is_me=True, month="2026-12").ra is None
+
+
+def test_ra_top_ten_is_parsed_and_cached(client, admin_user: User, mocker):
+    from endpoints import ra_players
+    from handler.metadata import meta_ra_handler
+
+    ra_players._ra_top_cache.rows = None
+    mocker.patch.object(meta_ra_handler, "is_enabled", return_value=True)
+    fetch = mocker.patch.object(
+        meta_ra_handler.ra_service,
+        "get_top_ten_users",
+        return_value=[
+            {"1": "Sarconius", "2": 622377, "3": 4944897, "4": "01C8"},
+            {"2": 5},  # no user: skipped
+            {"1": "Max", "2": "502375", "3": "2745117"},
+        ],
+    )
+
+    url = "/api/achievements/leaderboard/retroachievements"
+    first = client.get(url, headers=user_headers(admin_user)).json()
+    second = client.get(url, headers=user_headers(admin_user)).json()
+
+    assert [(r["rank"], r["user"], r["points_hardcore"]) for r in first] == [
+        (1, "Sarconius", 622377),
+        (2, "Max", 502375),
+    ]
+    assert first[0]["profile_url"] == "https://retroachievements.org/user/Sarconius"
+    assert second == first
+    fetch.assert_called_once()
+    ra_players._ra_top_cache.rows = None
+
+
+def test_ra_top_ten_failure_without_cache_is_unavailable(
+    client, admin_user: User, mocker
+):
+    from fastapi import HTTPException
+
+    from endpoints import ra_players
+    from handler.metadata import meta_ra_handler
+
+    ra_players._ra_top_cache.rows = None
+    mocker.patch.object(meta_ra_handler, "is_enabled", return_value=True)
+    mocker.patch.object(
+        meta_ra_handler.ra_service,
+        "get_top_ten_users",
+        side_effect=HTTPException(503, "down"),
+    )
+
+    response = client.get(
+        "/api/achievements/leaderboard/retroachievements",
+        headers=user_headers(admin_user),
+    )
+
+    assert response.status_code == 503

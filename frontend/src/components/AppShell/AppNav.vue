@@ -11,17 +11,19 @@
 // destinations: they live in the user menu's Library group, keeping the
 // primary nav focused on browsing destinations.
 import { useWindowScroll } from "@vueuse/core";
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { useRoute, useRouter } from "vue-router";
 import ScanningIndicator from "@/components/AppShell/ScanningIndicator.vue";
 import UserMenu from "@/components/AppShell/UserMenu.vue";
 import { useBreakpoint } from "@/composables/useBreakpoint";
+import { useInstalledApp } from "@/composables/useInstalledApp";
 import { useNavDestinations } from "@/composables/useNavDestinations";
 import { useNavGlass } from "@/composables/useNavGlass";
 import { useNavTitle } from "@/composables/useNavTitle";
 import ConvertingIndicator from "@/islands/conversion/components/ConvertingIndicator.vue";
 import NowPlayingPill from "@/islands/music/components/NowPlayingPill.vue";
-import { RSegmentedControl, RImage } from "@/lib";
+import { RButton, RSegmentedControl, RImage } from "@/lib";
 
 defineOptions({ inheritAttrs: false });
 
@@ -43,6 +45,27 @@ const { y: windowScrollY } = useWindowScroll();
 const scrolled = computed(
   () => windowScrollY.value > threshold || innerScrolled.value,
 );
+
+// rommking: an installed app window (Edge "Install app", home-screen app)
+// has no browser toolbar, so Back and Reload sit next to the logo.
+const { installedApp } = useInstalledApp();
+const router = useRouter();
+const route = useRoute();
+// vue-router keeps the previous in-app location in history.state.back.
+const canGoBack = ref(false);
+watch(
+  () => route?.fullPath,
+  () => {
+    canGoBack.value = Boolean(window.history.state?.back);
+  },
+  { immediate: true },
+);
+function goBack() {
+  if (canGoBack.value) router?.back();
+}
+function reload() {
+  window.location.reload();
+}
 </script>
 
 <template>
@@ -56,22 +79,47 @@ const scrolled = computed(
     }"
   >
     <nav class="r-nav">
-      <router-link to="/" class="r-nav__logo" :aria-label="t('common.home')">
-        <RImage
-          src="/assets/isotipo.svg"
-          alt="RomM isotipo"
-          aria-hidden="true"
-          class="r-nav__logo-mark"
-          :width="32"
-        />
-        <RImage
-          src="/assets/logotipo.svg"
-          alt="RomM logotipo"
-          aria-hidden="true"
-          class="r-nav__logo-word"
-          :width="70"
-        />
-      </router-link>
+      <div class="r-nav__left">
+        <div v-if="installedApp" class="r-nav__app-ctrls">
+          <RButton
+            variant="text"
+            icon="mdi-arrow-left"
+            rounded="circle"
+            size="small"
+            class="r-nav__app-btn"
+            :disabled="!canGoBack"
+            :aria-label="t('common.back')"
+            :title="t('common.back')"
+            @click="goBack"
+          />
+          <RButton
+            variant="text"
+            icon="mdi-refresh"
+            rounded="circle"
+            size="small"
+            class="r-nav__app-btn"
+            :aria-label="t('common.reload')"
+            :title="t('common.reload')"
+            @click="reload"
+          />
+        </div>
+        <router-link to="/" class="r-nav__logo" :aria-label="t('common.home')">
+          <RImage
+            src="/assets/isotipo.svg"
+            alt="RomM isotipo"
+            aria-hidden="true"
+            class="r-nav__logo-mark"
+            :width="32"
+          />
+          <RImage
+            src="/assets/logotipo.svg"
+            alt="RomM logotipo"
+            aria-hidden="true"
+            class="r-nav__logo-word"
+            :width="70"
+          />
+        </router-link>
+      </div>
 
       <span
         v-if="smAndDown"
@@ -166,6 +214,22 @@ const scrolled = computed(
   align-items: center;
   padding: 0 var(--r-row-pad);
   gap: 0;
+}
+
+.r-nav__left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: start;
+  min-width: 0;
+}
+.r-nav__app-ctrls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+html[data-bp~="xs"] .r-nav__left {
+  gap: var(--r-space-2);
 }
 
 .r-nav__logo {

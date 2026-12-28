@@ -254,6 +254,14 @@ class RetroAchievementsService:
             if len(results) < page_size or offset >= response["Total"]:
                 break
 
+    async def get_top_ten_users(self) -> list[dict[str, Any]] | None:
+        """rommking: the ten players with the most Hardcore points.
+
+        Reference: https://api-docs.retroachievements.org/v1/get-top-ten-users.html
+        """
+        url = self.url.joinpath("API_GetTopTenUsers.php")
+        return await self._request(str(url), list[dict[str, Any]])
+
     async def get_user_summary(
         self,
         username: str,
