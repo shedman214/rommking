@@ -338,3 +338,28 @@ def rom_bezel_path(folder: str) -> str:
 
 def platform_bezel_path(slug: str) -> str:
     return f"platform-bezels/{slug}-custom.png"
+
+
+# ---------------- platform icons (rommking) ----------------
+# Keyed by platform id, not slug: two folders mapped to one system with
+# `system.versions` share a slug but each keeps its own icon.
+
+ICON_BOX = (256, 256)
+
+
+def platform_icon_path(platform_id: int) -> str:
+    return f"platform-icons/{platform_id}-custom.png"
+
+
+def platform_icon_url(platform_id: int) -> str | None:
+    return _url(platform_icon_path(platform_id))
+
+
+def save_platform_icon(rel_path: str, data: bytes) -> None:
+    im = _open(data).convert("RGBA")
+    if bbox := im.getbbox():
+        im = im.crop(bbox)
+    im.thumbnail(ICON_BOX, Image.Resampling.LANCZOS)
+    full = os.path.join(RESOURCES_BASE_PATH, rel_path)
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    im.save(full, optimize=True)

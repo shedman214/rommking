@@ -20,11 +20,13 @@ import type { Emitter } from "mitt";
 import { computed, inject, ref, useId, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import DangerZone from "@/components/shared/DangerZone.vue";
+import PlatformIcon from "@/components/shared/PlatformIcon.vue";
 import { AsyncMdEditor as MdEditor } from "@/components/shared/asyncMarkdown";
 import { useCan } from "@/composables/useCan";
 import { useSnackbar } from "@/composables/useSnackbar";
 import { useThemeMode } from "@/composables/useThemeMode";
 import { RButton, RForm, RIcon, RTextField } from "@/lib";
+import pageArtApi from "@/services/api/pageArt";
 import platformApi from "@/services/api/platform";
 import storeGalleryRoms from "@/stores/galleryRoms";
 import storePlatforms, { type Platform } from "@/stores/platforms";
@@ -158,6 +160,55 @@ function discard() {
   description.value = props.platform.description ?? "";
 }
 
+// ── Icon (rommking) ────────────────────────────────────────────
+// Each platform folder can carry its own icon. It is keyed by folder,
+// so a `versions` folder (e.g. n64-underground → N64) keeps its own
+// icon while sharing N64's emulator and metadata.
+const iconInput = ref<HTMLInputElement | null>(null);
+const iconBusy = ref(false);
+
+async function refreshPlatform() {
+  const { data } = await platformApi.getPlatform(props.platform.id);
+  platformsStore.update(data);
+  if (galleryRoms.currentPlatform?.id === data.id) {
+    galleryRoms.setCurrentPlatform(data);
+  }
+}
+
+async function onIconPicked(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = "";
+  if (!file) return;
+  iconBusy.value = true;
+  try {
+    await pageArtApi.setPlatformIcon(props.platform.id, file);
+    await refreshPlatform();
+    snackbar.success(t("platform.icon-updated", "Icon updated"), {
+      icon: "mdi-check-bold",
+    });
+  } catch (err) {
+    snackbar.error(errorMessage(err), { icon: "mdi-close-circle" });
+  } finally {
+    iconBusy.value = false;
+  }
+}
+
+async function removeIcon() {
+  iconBusy.value = true;
+  try {
+    await pageArtApi.deletePlatformIcon(props.platform.id);
+    await refreshPlatform();
+    snackbar.success(t("platform.icon-removed", "Icon reset"), {
+      icon: "mdi-check-bold",
+    });
+  } catch (err) {
+    snackbar.error(errorMessage(err), { icon: "mdi-close-circle" });
+  } finally {
+    iconBusy.value = false;
+  }
+}
+
 // ── Details (read-only) ────────────────────────────────────────
 type DetailRow = { label: string; value: string };
 const details = computed<DetailRow[]>(() => {
@@ -256,6 +307,61 @@ const details = computed<DetailRow[]>(() => {
       </div>
     </section>
 
+    <section class="r-plat-settings__section">
+      <header class="r-section-head">
+        <RIcon icon="mdi-image-outline" size="14" />
+        <span>{{ t("platform.icon", "Icon") }}</span>
+      </header>
+      <div class="r-plat-settings__icon-row">
+        <PlatformIcon
+          :slug="platform.slug"
+          :fs-slug="platform.fs_slug"
+          :alt="platform.display_name"
+          :show-tooltip="false"
+          :size="64"
+          class="r-plat-settings__icon-preview"
+        />
+        <div class="r-plat-settings__icon-body">
+          <p class="r-plat-settings__hint">
+            {{
+              t(
+                "platform.icon-hint",
+                "Give this folder its own icon. It keeps the same emulator and game info, and stays after scans and updates. A square PNG with a transparent background looks best.",
+              )
+            }}
+          </p>
+          <div v-if="canEdit" class="r-plat-settings__icon-actions">
+            <input
+              ref="iconInput"
+              type="file"
+              :aria-label="t('platform.icon-upload', 'Upload icon')"
+              accept="image/png,image/webp,image/jpeg,image/gif"
+              hidden
+              @change="onIconPicked"
+            />
+            <RButton
+              variant="outlined"
+              prepend-icon="mdi-upload"
+              :loading="iconBusy"
+              :disabled="iconBusy"
+              @click="iconInput?.click()"
+            >
+              {{ t("platform.icon-upload", "Upload icon") }}
+            </RButton>
+            <RButton
+              v-if="platform.custom_icon_url"
+              variant="text"
+              prepend-icon="mdi-restore"
+              :disabled="iconBusy"
+              @click="removeIcon"
+            >
+              {{ t("platform.icon-reset", "Use default") }}
+            </RButton>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section v-if="canEditRoms" class="r-plat-settings__section">
       <header class="r-section-head">
         <RIcon icon="mdi-lock-outline" size="14" />
@@ -334,6 +440,28 @@ const details = computed<DetailRow[]>(() => {
   gap: 8px;
 }
 
+.r-plat-settings__icon-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--r-space-3);
+}
+.r-plat-settings__icon-preview {
+  flex: none;
+  padding: 8px;
+  border: 1px solid var(--r-color-border);
+  border-radius: var(--r-radius-md);
+  background: var(--r-color-bg-elevated);
+  box-sizing: content-box;
+}
+.r-plat-settings__icon-body {
+  flex: 1;
+  min-width: 0;
+}
+.r-plat-settings__icon-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .r-plat-settings__hint {
   margin: 0 0 var(--r-space-3);
   font-size: 12px;

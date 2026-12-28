@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
 import type { PlatformSchema } from "@/__generated__";
 import platformApi from "@/services/api/platform";
+import { setCustomPlatformIcons } from "@/utils/platformIcons";
 import { toError } from "@/utils/toError";
 import { uniqueBy } from "@/utils/uniqueBy";
 
@@ -60,6 +61,7 @@ export default defineStore("platforms", {
         .getPlatforms()
         .then(({ data: platforms }) => {
           this.allPlatforms = platforms;
+          setCustomPlatformIcons(platforms);
           return platforms;
         })
         .catch((error) => {
@@ -88,15 +90,18 @@ export default defineStore("platforms", {
     },
     set(platforms: Platform[]) {
       this.allPlatforms = platforms;
+      setCustomPlatformIcons(platforms);
     },
     add(platform: Platform) {
       this.allPlatforms.push(platform);
       this._reorder();
+      setCustomPlatformIcons(this.allPlatforms);
     },
     update(platform: Platform) {
       const index = this.allPlatforms.findIndex((p) => p.id === platform.id);
       this.allPlatforms[index] = platform;
       this._reorder();
+      setCustomPlatformIcons(this.allPlatforms);
     },
     has(id: number) {
       return this.allPlatforms.some((p) => p.id == id);

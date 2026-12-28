@@ -78,6 +78,12 @@ async function setPlatformBezel(platformId: number, file: File) {
 async function deletePlatformBezel(platformId: number) {
   return api.delete(`/platforms/${platformId}/page-art/bezel`);
 }
+async function setPlatformIcon(platformId: number, file: File) {
+  return api.put(`/platforms/${platformId}/page-art/icon`, imageForm(file));
+}
+async function deletePlatformIcon(platformId: number) {
+  return api.delete(`/platforms/${platformId}/page-art/icon`);
+}
 
 export default {
   setBezel,
@@ -85,6 +91,8 @@ export default {
   setBezelFromUrl,
   setPlatformBezel,
   deletePlatformBezel,
+  setPlatformIcon,
+  deletePlatformIcon,
   addFromUrl,
   addBackdrop,
   deleteBackdrop,

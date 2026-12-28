@@ -73,6 +73,10 @@ export type PlatformSchema = {
      */
     readonly display_name: string;
     /**
+     * The icon an admin uploaded for this platform folder, if any.
+     */
+    readonly custom_icon_url: (string | null);
+    /**
      * The short name of the platform.
      */
     readonly abbreviation: string;

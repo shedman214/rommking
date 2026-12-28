@@ -21,6 +21,7 @@ export function platformFixture(overrides: Partial<Platform> = {}): Platform {
     missing_from_fs: false,
     display_name: name,
     firmware_count: 0,
+    custom_icon_url: null,
     abbreviation: "",
     alternative_names: [],
     ...overrides,

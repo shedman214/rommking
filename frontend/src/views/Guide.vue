@@ -205,6 +205,13 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Platform icons</b>: an admin can give any platform folder its own
+          icon in the platform's <b>Settings</b> tab, for example a separate
+          folder for hacks or homebrew. It keeps the same emulator and game
+          info, and stays after scans and updates. See
+          <a href="#hacks">ROM hacks</a>.
+        </li>
+        <li>
           <b>On-screen buttons</b> on a phone held upright are laid out in
           neat rows under the game, with nothing on top of each other. With a
           <b>border</b> on, the buttons turn solid and outlined so you can see
@@ -936,6 +943,7 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           Mario Bros. 3), <b>Ocarina of Time: The Sealed Palace</b> and
           <b>Sands of Time</b> (new Zelda adventures),
           <b>Paper Mario: Star Nova</b>,
+          <b>Paper Mario: The Tower of Trials</b> (with achievements),
           <b>Donkey Kong Country 2: The Lost Levels</b>, and
           <b>Mega Man X6: Survivor</b> (much harder, for experts).
         </li>
@@ -967,6 +975,13 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         </li>
         <li>
           Want a hack that isn't here? Ask with <b>Request a game</b> on Home.
+        </li>
+        <li>
+          <b>Own folder, own icon</b>: hacks or homebrew can live in their own
+          platform folder (set up as a <i>version</i> of the console, so they
+          play and get game info the same way). An admin can give that folder
+          its own name and icon in the platform's <b>Settings</b> tab, so you
+          can tell it apart at a glance.
         </li>
       </ul>
       <figure>

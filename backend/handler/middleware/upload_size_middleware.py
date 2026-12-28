@@ -35,7 +35,7 @@ OWN_LIMIT_PATHS: Final[list[Pattern[str]]] = [
         # achievement sounds; each handler caps its own upload.
         r"^/api/roms/\d+/page-art/(backdrops|logo|theme|bezel)/?$",
         r"^/api/collections/virtual/[^/]+/page-art/(backdrops|logo)/?$",
-        r"^/api/platforms/\d+/page-art/bezel/?$",
+        r"^/api/platforms/\d+/page-art/(bezel|icon)/?$",
         r"^/api/roms/\d+/cover-if-missing/?$",
         r"^/api/users/\d+/achievement-sound/?$",
     )

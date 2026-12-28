@@ -90,11 +90,12 @@ async def merge_duplicate(
     Only byte-identical copies on the same platform can be merged, so nothing
     a user made is ever attached to a different game.
     """
+    # Look the game up first: a hidden game must answer 404 like a missing one.
+    rom = visible_rom_or_404(request, db_rom_handler.get_rom(id), id)
     if id == target_id:
         raise HTTPException(
             status.HTTP_400_BAD_REQUEST, "A ROM can't be merged into itself"
         )
-    rom = visible_rom_or_404(request, db_rom_handler.get_rom(id), id)
     target = visible_rom_or_404(request, db_rom_handler.get_rom(target_id), target_id)
     if rom.platform_id != target.platform_id or target_id not in {
         d.rom_id for d in duplicates.exact_duplicates(id)

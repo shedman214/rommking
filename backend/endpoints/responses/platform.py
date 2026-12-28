@@ -1,5 +1,6 @@
 from pydantic import ConfigDict, Field, computed_field, field_validator
 
+from handler.media import page_art
 from handler.metadata.platform_names import (
     platform_abbreviation,
     platform_alternative_names,
@@ -63,6 +64,12 @@ class PlatformSchema(BaseModel):
     def display_name(self) -> str:
         """The custom name when set, otherwise the platform's name."""
         return self.custom_name or self.name
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def custom_icon_url(self) -> str | None:
+        """The icon an admin uploaded for this platform folder, if any."""
+        return page_art.platform_icon_url(self.id)
 
     @computed_field  # type: ignore[prop-decorator]
     @property

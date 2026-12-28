@@ -5,6 +5,7 @@ import type {
   ExclusionType,
 } from "@/__generated__";
 import api from "@/services/api";
+import { setVersionFolders } from "@/utils/platformIcons";
 
 export type Config = ConfigResponse;
 
@@ -75,6 +76,7 @@ export default defineStore("config", {
       try {
         const response = await api.get("/config");
         this.config = response.data;
+        setVersionFolders(this.config.PLATFORMS_VERSIONS);
         return this.config;
       } catch (error) {
         console.error("Error fetching config: ", error);
@@ -96,9 +98,11 @@ export default defineStore("config", {
     },
     addPlatformVersion(fsSlug: string, slug: string) {
       this.config.PLATFORMS_VERSIONS[normalizeFsSlug(fsSlug)] = slug;
+      setVersionFolders(this.config.PLATFORMS_VERSIONS);
     },
     removePlatformVersion(fsSlug: string) {
       delete this.config.PLATFORMS_VERSIONS[normalizeFsSlug(fsSlug)];
+      setVersionFolders(this.config.PLATFORMS_VERSIONS);
     },
     addExclusion(exclusionType: ExclusionType, exclusionValue: string) {
       this.config[exclusionType].push(exclusionValue);

@@ -436,6 +436,49 @@ async def delete_platform_bezel(request: Request, id: int) -> None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No custom platform bezel")
 
 
+# ---------------- platform icons (rommking) ----------------
+# An admin can give any platform folder its own icon. It wins over the
+# shipped one, survives scans and upgrades (it lives in resources), and is
+# keyed by platform id so `system.versions` folders keep separate icons.
+
+
+def _platform_id_or_404(request: Request, id: int) -> int:
+    platform = visible_platform_or_404(
+        request, db_platform_handler.get_platform(id), id
+    )
+    return platform.id
+
+
+@protected_route(
+    router.put,
+    "/platforms/{id}/page-art/icon",
+    [Scope.PLATFORMS_WRITE],
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses=errors(400, 404, 413),
+)
+async def set_platform_icon(
+    request: Request, id: int, image: UploadFile | None = IMAGE_FILE
+) -> None:
+    """Set this platform folder's own icon (PNG/WebP with transparency works best)."""
+    rel = page_art.platform_icon_path(_platform_id_or_404(request, id))
+    _process(page_art.save_platform_icon, rel, await _read_image(image))
+
+
+@protected_route(
+    router.delete,
+    "/platforms/{id}/page-art/icon",
+    [Scope.PLATFORMS_WRITE],
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses=errors(404),
+)
+async def delete_platform_icon(request: Request, id: int) -> None:
+    """Remove the uploaded icon; the shipped icon shows again."""
+    if not page_art.delete_bezel(
+        page_art.platform_icon_path(_platform_id_or_404(request, id))
+    ):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No custom platform icon")
+
+
 class BezelFromUrl(BaseModel):
     url: str = Field(default="", max_length=2000)
     platform: bool = False
