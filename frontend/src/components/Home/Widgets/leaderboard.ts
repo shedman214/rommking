@@ -2,7 +2,11 @@
 // and its full-leaderboard dialog.
 // Which unlocks the RomKing board ranks by.
 export type LeaderboardPeriod = "week" | "month" | "all";
-export const LEADERBOARD_PERIODS: LeaderboardPeriod[] = ["week", "month", "all"];
+export const LEADERBOARD_PERIODS: LeaderboardPeriod[] = [
+  "week",
+  "month",
+  "all",
+];
 
 export function periodScore(row: LeaderboardRow, period: LeaderboardPeriod) {
   if (period === "week") return row.unlocks_week ?? 0;

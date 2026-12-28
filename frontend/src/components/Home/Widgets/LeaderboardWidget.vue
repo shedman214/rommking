@@ -133,11 +133,7 @@ function tooltip(row: LeaderboardRow): string {
         </li>
       </ol>
     </button>
-    <LeaderboardDialog
-      v-model="details"
-      v-model:period="period"
-      :rows="rows"
-    />
+    <LeaderboardDialog v-model="details" v-model:period="period" :rows="rows" />
   </WidgetCard>
 </template>
 
@@ -165,7 +161,7 @@ function tooltip(row: LeaderboardRow): string {
 }
 .r-widget-lb__period--on {
   background: var(--r-color-brand-primary);
-  color: #fff;
+  color: var(--r-color-brand-on-primary);
   font-weight: var(--r-font-weight-bold);
 }
 .r-widget-lb__period:focus-visible {

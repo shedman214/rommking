@@ -53,7 +53,11 @@ describe("LeaderboardWidget", () => {
 
   it("is called Top players and switches between week, month and all time", async () => {
     get.mockResolvedValue({
-      data: [row(1, 9, 9, false, 1), row(2, 5, 50, false, 0), row(3, 2, 2, false, 4)],
+      data: [
+        row(1, 9, 9, false, 1),
+        row(2, 5, 50, false, 0),
+        row(3, 2, 2, false, 4),
+      ],
     });
     const w = mount(LeaderboardWidget);
     await flushPromises();

@@ -620,15 +620,14 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           achievements unlocked. Use the <b>Week</b>, <b>Month</b> and
           <b>All time</b> switch at the top of the card to pick the period (a
           week starts on Monday). The full leaderboard has the same three tabs.
-          Tap
-          the list to see every player's totals and latest unlocks, plus their
-          RetroAchievements profile: casual and Hardcore points, member since,
-          what they played last, and their last games with a progress bar (tap
-          one to open it in the library). Their RA name links to their profile,
-          and their RA picture shows next to their RomKing one when the two are
-          different. Switch to the <b>RetroAchievements</b> board at the top to
-          compare with everyone on RA: each RomKing player's Hardcore and casual
-          points and world rank (RA ranks by Hardcore points only, so a
+          Tap the list to see every player's totals and latest unlocks, plus
+          their RetroAchievements profile: casual and Hardcore points, member
+          since, what they played last, and their last games with a progress bar
+          (tap one to open it in the library). Their RA name links to their
+          profile, and their RA picture shows next to their RomKing one when the
+          two are different. Switch to the <b>RetroAchievements</b> board at the
+          top to compare with everyone on RA: each RomKing player's Hardcore and
+          casual points and world rank (RA ranks by Hardcore points only, so a
           casual-only player shows as not ranked yet), plus RetroAchievements'
           top 10. Don't want to be listed? Turn off
           <b>Share my achievement progress</b> in Settings › User interface.
