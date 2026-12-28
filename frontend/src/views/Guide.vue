@@ -88,6 +88,12 @@ const SECTIONS: Section[] = [
     blurb: "Unlocks, Softcore, Hardcore",
   },
   {
+    id: "hacks",
+    emoji: "🔧",
+    title: "ROM hacks",
+    blurb: "Fan-made versions of games",
+  },
+  {
     id: "manuals",
     emoji: "📖",
     title: "Manuals & walkthroughs",
@@ -198,6 +204,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       </p>
       <h3>December 2026</h3>
       <ul class="r-guide__list">
+        <li>
+          <b>ROM hacks explained.</b> What they are, what they do and how to
+          play them. See <a href="#hacks">ROM hacks</a>.
+        </li>
         <li>
           <b>Top players</b> (was "Top players this month") now has a
           <b>Week</b> / <b>Month</b> / <b>All time</b> switch. See
@@ -786,6 +796,60 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           Players on this server, on the Achievements tab.
         </figcaption>
       </figure>
+    </section>
+
+    <section id="hacks" class="r-guide__section">
+      <header class="r-guide__section-head">
+        <h2><span aria-hidden="true">🔧</span> ROM hacks</h2>
+        <a href="#contents" class="r-guide__back">↑ Contents</a>
+      </header>
+      <p>
+        A <b>ROM hack</b> is a fan-made version of a game. Fans take the
+        original game and change it: new levels, a new story, new characters,
+        harder bosses, bug fixes, or newer features added to an older game. They
+        aren't official, but the best ones feel like whole new games.
+      </p>
+      <ul class="r-guide__list">
+        <li>
+          <b>What they do</b>, a few from this library:
+          <b>Pokémon Emerald Imperium</b> and <b>Glazed</b> (new regions and
+          Pokémon from later games), <b>Mario Adventure 3</b> (a whole new Super
+          Mario Bros. 3), <b>Ocarina of Time: The Sealed Palace</b> and
+          <b>Sands of Time</b> (new Zelda adventures),
+          <b>Paper Mario: Star Nova</b>,
+          <b>Donkey Kong Country 2: The Lost Levels</b>, and
+          <b>Mega Man X6: Survivor</b> (much harder, for experts).
+        </li>
+        <li>
+          <b>Finding them</b>: hacks show a <b>🔧 Hack</b> badge on their cover
+          and <b>ROM hack</b> under Release types on their page. In any game
+          list, open <b>Filters</b> and set <b>ROM hack</b> to Yes to see only
+          hacks, or No to hide them. Some also show in the version list on the
+          original game's page.
+        </li>
+        <li>
+          <b>Playing them</b>: just like any other game. Open its page and press
+          <b>Play</b>. Nothing to install or patch: RomKing already has the
+          finished game ready.
+        </li>
+        <li>
+          <b>Saves</b> are kept apart from the original game, so a hack never
+          touches your save in the real one.
+        </li>
+        <li>
+          <b>Achievements</b>: many hacks have their own RetroAchievements set,
+          earned separately from the original game. Their page shows it like any
+          other game. A few have none (for example Mega Man X6: Survivor, until
+          a fixed version comes out).
+        </li>
+        <li>
+          <b>Age rating</b>: a hack gets the same rating as the game it's made
+          from. Some are much harder than the original.
+        </li>
+        <li>
+          Want a hack that isn't here? Ask with <b>Request a game</b> on Home.
+        </li>
+      </ul>
     </section>
 
     <section id="manuals" class="r-guide__section">
