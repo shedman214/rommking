@@ -107,7 +107,7 @@ function stats(row: LeaderboardRow) {
   <RDialog
     v-model="open"
     icon="mdi-podium-gold"
-    width="640"
+    width="1180"
     scroll-content
     cancelable
     :cancel-text="t('common.close')"
@@ -192,166 +192,174 @@ function stats(row: LeaderboardRow) {
               {{ score(row) }}
             </span>
           </header>
-          <div v-if="row.ra" class="r-lb__ra">
-            <span class="r-lb__chip">
-              <RIcon icon="mdi-star-four-points-outline" size="14" />
-              {{ t("home.leaderboard-ra-casual") }}
-              <b>{{ num(row.ra.points_softcore) }}</b>
-            </span>
-            <span class="r-lb__chip">
-              <RIcon icon="mdi-fire" size="14" />
-              {{ t("home.leaderboard-ra-hardcore-points") }}
-              <b>{{ num(row.ra.points_hardcore) }}</b>
-            </span>
-            <span v-if="row.ra.member_since" class="r-lb__chip">
-              <RIcon icon="mdi-account-clock-outline" size="14" />
-              {{
-                t("home.leaderboard-ra-member-since", {
-                  date: monthYear(row.ra.member_since),
-                })
-              }}
-            </span>
-          </div>
-          <div
-            v-for="last in lastPlayed(row)"
-            :key="last.ra_id"
-            class="r-lb__playing"
-          >
-            <img
-              v-if="last.icon_url"
-              class="r-lb__badge"
-              :src="last.icon_url"
-              alt=""
-              loading="lazy"
-            />
-            <span class="r-lb__unlock-text">
-              <span class="r-lb__playing-label">
-                <RIcon icon="mdi-controller" size="13" />
-                {{ t("home.leaderboard-ra-playing") }}
-                <template v-if="row.ra?.rich_presence_date">
-                  · {{ day(row.ra.rich_presence_date) }}
-                </template>
-              </span>
-              <span class="r-lb__unlock-title">{{ last.title }}</span>
-              <span v-if="row.ra?.rich_presence" class="r-lb__presence">
-                {{ row.ra.rich_presence }}
-              </span>
-            </span>
-          </div>
-          <dl class="r-lb__stats">
-            <div v-for="s in stats(row)" :key="s.icon" class="r-lb__stat">
-              <dt>
-                <RIcon :icon="s.icon" size="14" />
-                {{ s.label }}
-              </dt>
-              <dd>{{ s.value }}</dd>
-            </div>
-          </dl>
-          <template v-if="row.ra && row.ra.recently_played.length">
-            <h4 class="r-lb__subhead">
-              <RIcon icon="mdi-gamepad-variant-outline" size="14" />
-              {{ t("home.leaderboard-ra-games") }}
-            </h4>
-            <ul class="r-lb__unlocks">
-              <li
-                v-for="g in row.ra.recently_played"
-                :key="g.ra_id"
-                class="r-lb__unlock"
+          <div class="r-lb__cols">
+            <div class="r-lb__col">
+              <div v-if="row.ra" class="r-lb__ra">
+                <span class="r-lb__chip">
+                  <RIcon icon="mdi-star-four-points-outline" size="14" />
+                  {{ t("home.leaderboard-ra-casual") }}
+                  <b>{{ num(row.ra.points_softcore) }}</b>
+                </span>
+                <span class="r-lb__chip">
+                  <RIcon icon="mdi-fire" size="14" />
+                  {{ t("home.leaderboard-ra-hardcore-points") }}
+                  <b>{{ num(row.ra.points_hardcore) }}</b>
+                </span>
+                <span v-if="row.ra.member_since" class="r-lb__chip">
+                  <RIcon icon="mdi-account-clock-outline" size="14" />
+                  {{
+                    t("home.leaderboard-ra-member-since", {
+                      date: monthYear(row.ra.member_since),
+                    })
+                  }}
+                </span>
+              </div>
+              <div
+                v-for="last in lastPlayed(row)"
+                :key="last.ra_id"
+                class="r-lb__playing"
               >
                 <img
-                  v-if="g.icon_url"
+                  v-if="last.icon_url"
                   class="r-lb__badge"
-                  :src="g.icon_url"
+                  :src="last.icon_url"
                   alt=""
                   loading="lazy"
                 />
-                <span v-else class="r-lb__badge r-lb__badge--none">
-                  <RIcon icon="mdi-gamepad-variant-outline" size="18" />
-                </span>
                 <span class="r-lb__unlock-text">
-                  <router-link
-                    v-if="g.rom_id"
-                    class="r-lb__unlock-title r-lb__game-link"
-                    :to="{
-                      name: ROUTES.ROM,
-                      params: { rom: g.rom_id },
-                      query: { tab: 'achievements' },
-                    }"
-                    @click="open = false"
-                  >
-                    {{ g.title }}
-                  </router-link>
-                  <span v-else class="r-lb__unlock-title">{{ g.title }}</span>
-                  <span class="r-lb__unlock-game">
-                    <template v-if="g.console">{{ g.console }} · </template>
-                    {{
-                      t("home.leaderboard-ra-progress", {
-                        earned: g.achievements_earned,
-                        total: g.achievements_total,
-                      })
-                    }}
+                  <span class="r-lb__playing-label">
+                    <RIcon icon="mdi-controller" size="13" />
+                    {{ t("home.leaderboard-ra-playing") }}
+                    <template v-if="row.ra?.rich_presence_date">
+                      · {{ day(row.ra.rich_presence_date) }}
+                    </template>
                   </span>
-                  <span
-                    class="r-lb__bar"
-                    role="progressbar"
-                    :aria-valuenow="percent(g)"
-                    aria-valuemin="0"
-                    aria-valuemax="100"
+                  <span class="r-lb__unlock-title">{{ last.title }}</span>
+                  <span v-if="row.ra?.rich_presence" class="r-lb__presence">
+                    {{ row.ra.rich_presence }}
+                  </span>
+                </span>
+              </div>
+              <dl class="r-lb__stats">
+                <div v-for="s in stats(row)" :key="s.icon" class="r-lb__stat">
+                  <dt>
+                    <RIcon :icon="s.icon" size="14" />
+                    {{ s.label }}
+                  </dt>
+                  <dd>{{ s.value }}</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="r-lb__col">
+              <template v-if="row.ra && row.ra.recently_played.length">
+                <h4 class="r-lb__subhead">
+                  <RIcon icon="mdi-gamepad-variant-outline" size="14" />
+                  {{ t("home.leaderboard-ra-games") }}
+                </h4>
+                <ul class="r-lb__unlocks">
+                  <li
+                    v-for="g in row.ra.recently_played"
+                    :key="g.ra_id"
+                    class="r-lb__unlock"
                   >
-                    <span
-                      class="r-lb__bar-fill"
-                      :style="{ width: `${percent(g)}%` }"
+                    <img
+                      v-if="g.icon_url"
+                      class="r-lb__badge"
+                      :src="g.icon_url"
+                      alt=""
+                      loading="lazy"
                     />
-                  </span>
-                </span>
-                <span class="r-lb__date r-lb__pct">{{ percent(g) }}%</span>
-              </li>
-            </ul>
-          </template>
-          <h4 class="r-lb__subhead">
-            <RIcon icon="mdi-history" size="14" />
-            {{ t("home.leaderboard-recent") }}
-          </h4>
-          <ul v-if="row.recent.length" class="r-lb__unlocks">
-            <li v-for="(u, i) in row.recent" :key="i" class="r-lb__unlock">
-              <img
-                v-if="u.badge_url"
-                class="r-lb__badge"
-                :src="u.badge_url"
-                alt=""
-                loading="lazy"
-              />
-              <span v-else class="r-lb__badge r-lb__badge--none">
-                <RIcon icon="mdi-trophy-outline" size="18" />
-              </span>
-              <span class="r-lb__unlock-text">
-                <span class="r-lb__unlock-title">
-                  {{ u.title }}
-                  <RIcon
-                    v-if="u.hardcore"
-                    icon="mdi-fire"
-                    size="13"
-                    class="r-lb__hc"
-                    :title="t('home.leaderboard-hardcore')"
+                    <span v-else class="r-lb__badge r-lb__badge--none">
+                      <RIcon icon="mdi-gamepad-variant-outline" size="18" />
+                    </span>
+                    <span class="r-lb__unlock-text">
+                      <router-link
+                        v-if="g.rom_id"
+                        class="r-lb__unlock-title r-lb__game-link"
+                        :to="{
+                          name: ROUTES.ROM,
+                          params: { rom: g.rom_id },
+                          query: { tab: 'achievements' },
+                        }"
+                        @click="open = false"
+                      >
+                        {{ g.title }}
+                      </router-link>
+                      <span v-else class="r-lb__unlock-title">{{
+                        g.title
+                      }}</span>
+                      <span class="r-lb__unlock-game">
+                        <template v-if="g.console">{{ g.console }} · </template>
+                        {{
+                          t("home.leaderboard-ra-progress", {
+                            earned: g.achievements_earned,
+                            total: g.achievements_total,
+                          })
+                        }}
+                      </span>
+                      <span
+                        class="r-lb__bar"
+                        role="progressbar"
+                        :aria-valuenow="percent(g)"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                      >
+                        <span
+                          class="r-lb__bar-fill"
+                          :style="{ width: `${percent(g)}%` }"
+                        />
+                      </span>
+                    </span>
+                    <span class="r-lb__date r-lb__pct">{{ percent(g) }}%</span>
+                  </li>
+                </ul>
+              </template>
+              <h4 class="r-lb__subhead">
+                <RIcon icon="mdi-history" size="14" />
+                {{ t("home.leaderboard-recent") }}
+              </h4>
+              <ul v-if="row.recent.length" class="r-lb__unlocks">
+                <li v-for="(u, i) in row.recent" :key="i" class="r-lb__unlock">
+                  <img
+                    v-if="u.badge_url"
+                    class="r-lb__badge"
+                    :src="u.badge_url"
+                    alt=""
+                    loading="lazy"
                   />
-                </span>
-                <router-link
-                  v-if="u.rom_id"
-                  class="r-lb__unlock-game"
-                  :to="{
-                    name: ROUTES.ROM,
-                    params: { rom: u.rom_id },
-                    query: { tab: 'achievements' },
-                  }"
-                  @click="open = false"
-                >
-                  {{ u.rom_name }}
-                </router-link>
-              </span>
-              <span class="r-lb__date">{{ day(u.date) }}</span>
-            </li>
-          </ul>
-          <p v-else class="r-lb__empty">{{ t("home.leaderboard-none") }}</p>
+                  <span v-else class="r-lb__badge r-lb__badge--none">
+                    <RIcon icon="mdi-trophy-outline" size="18" />
+                  </span>
+                  <span class="r-lb__unlock-text">
+                    <span class="r-lb__unlock-title">
+                      {{ u.title }}
+                      <RIcon
+                        v-if="u.hardcore"
+                        icon="mdi-fire"
+                        size="13"
+                        class="r-lb__hc"
+                        :title="t('home.leaderboard-hardcore')"
+                      />
+                    </span>
+                    <router-link
+                      v-if="u.rom_id"
+                      class="r-lb__unlock-game"
+                      :to="{
+                        name: ROUTES.ROM,
+                        params: { rom: u.rom_id },
+                        query: { tab: 'achievements' },
+                      }"
+                      @click="open = false"
+                    >
+                      {{ u.rom_name }}
+                    </router-link>
+                  </span>
+                  <span class="r-lb__date">{{ day(u.date) }}</span>
+                </li>
+              </ul>
+              <p v-else class="r-lb__empty">{{ t("home.leaderboard-none") }}</p>
+            </div>
+          </div>
         </section>
       </div>
     </template>
@@ -396,6 +404,20 @@ function stats(row: LeaderboardRow) {
 }
 .r-lb__player--me {
   border-color: var(--r-color-brand-primary);
+}
+.r-lb__cols,
+.r-lb__col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+/* Wide screens: profile + totals on the left, games + unlocks on the right. */
+html[data-bp~="md-and-up"] .r-lb__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  align-items: start;
+  column-gap: 24px;
 }
 .r-lb__head {
   display: flex;
