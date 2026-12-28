@@ -304,7 +304,7 @@ function stats(row: LeaderboardRow) {
                     />
                   </span>
                 </span>
-                <span class="r-lb__date">{{ percent(g) }}%</span>
+                <span class="r-lb__date r-lb__pct">{{ percent(g) }}%</span>
               </li>
             </ul>
           </template>
@@ -621,6 +621,11 @@ function stats(row: LeaderboardRow) {
   flex-shrink: 0;
   font-size: 12px;
   color: var(--r-color-fg-faint);
+}
+.r-lb__pct {
+  min-width: 4ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 .r-lb__empty {
   margin: 0;
