@@ -100,6 +100,7 @@
   "controller-layout-custom": "自訂配置：{list}",
   "controller-layout-default": "預設",
   "controller-layout-intro": "變更串流復古遊戲（RetroArch 平台）時每個按鍵的功能。可依平台設定，僅套用於您的工作階段，並從下一場遊戲開始生效。",
+  "controller-layout-per-game": "想為某個遊戲單獨設定配置？開啟該遊戲頁面，在那裡使用「手把配置」。",
   "controller-layout-platform": "平台",
   "controller-layout-reset": "恢復預設",
   "controller-layout-sends": "{button} 送出",

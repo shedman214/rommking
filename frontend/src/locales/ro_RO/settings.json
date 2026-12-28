@@ -100,6 +100,7 @@
   "controller-layout-custom": "Layouturi personalizate: {list}",
   "controller-layout-default": "implicit",
   "controller-layout-intro": "Schimbă ce face fiecare buton când streamuiești un joc retro (platforme RetroArch). Setează-l pe platformă; se aplică doar sesiunilor tale și începe cu următorul joc.",
+  "controller-layout-per-game": "Vrei altă configurație pentru un singur joc? Deschide pagina lui și folosește acolo Configurație controller.",
   "controller-layout-platform": "Platformă",
   "controller-layout-reset": "Resetează la implicit",
   "controller-layout-sends": "{button} trimite",

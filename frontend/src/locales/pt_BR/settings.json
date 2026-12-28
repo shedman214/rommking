@@ -100,6 +100,7 @@
   "controller-layout-custom": "Layouts personalizados: {list}",
   "controller-layout-default": "padrão",
   "controller-layout-intro": "Altere a função de cada botão ao transmitir um jogo retrô (plataformas RetroArch). Defina por plataforma; vale apenas para as suas sessões e começa no próximo jogo.",
+  "controller-layout-per-game": "Quer outro layout para um jogo? Abra a página dele e use Layout do controle lá.",
   "controller-layout-platform": "Plataforma",
   "controller-layout-reset": "Restaurar padrão",
   "controller-layout-sends": "{button} envia",

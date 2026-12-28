@@ -100,6 +100,7 @@
   "controller-layout-custom": "カスタム配置: {list}",
   "controller-layout-default": "デフォルト",
   "controller-layout-intro": "レトロゲーム(RetroArchプラットフォーム)をストリーミングするときの各ボタンの動作を変更します。プラットフォームごとに設定でき、お使いのセッションにのみ適用され、次のゲームから有効になります。",
+  "controller-layout-per-game": "特定のゲームだけ配置を変えたい場合は、そのゲームのページの「コントローラー配置」を使ってください。",
   "controller-layout-platform": "プラットフォーム",
   "controller-layout-reset": "デフォルトに戻す",
   "controller-layout-sends": "{button} の送信内容",

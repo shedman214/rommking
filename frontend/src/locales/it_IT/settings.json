@@ -100,6 +100,7 @@
   "controller-layout-custom": "Layout personalizzati: {list}",
   "controller-layout-default": "predefinito",
   "controller-layout-intro": "Cambia la funzione di ogni pulsante quando giochi in streaming a un gioco retro (piattaforme RetroArch). Impostalo per piattaforma; vale solo per le tue sessioni e si applica dal prossimo gioco.",
+  "controller-layout-per-game": "Vuoi una configurazione diversa per un gioco? Apri la sua pagina e usa lì Configurazione controller.",
   "controller-layout-platform": "Piattaforma",
   "controller-layout-reset": "Ripristina predefinito",
   "controller-layout-sends": "{button} invia",

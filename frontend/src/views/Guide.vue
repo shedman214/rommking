@@ -123,6 +123,14 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Controller layout for one game.</b> Swap buttons for just that game
+          from its page. See <a href="#controls">Controls</a>.
+        </li>
+        <li>
+          <b>On-screen buttons match the console</b> on phones and tablets:
+          sticks and triggers for N64 and PlayStation, A/B for Game Boy.
+        </li>
+        <li>
           <b>Softcore or Hardcore achievements.</b> Everyone starts on Softcore;
           pick Hardcore in Profile › RetroAchievements if you want the
           challenge. See <a href="#achievements">RetroAchievements</a>.
@@ -140,7 +148,7 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           month, or all time. Tap it for everyone's details.
         </li>
         <li>
-          <b>264 more PlayStation games</b> now have achievements, and over
+          <b>279 more PlayStation games</b> now have achievements, and over
           <b>2,300 English Nintendo DS games</b> were added.
         </li>
         <li>
@@ -230,9 +238,19 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         </li>
         <li><b>Keyboard</b>: works too, on a computer.</li>
         <li>
-          <b>Phone or tablet</b>: on-screen buttons appear by themselves. Tap
-          <b>Size</b> (M or L) to resize them and <b>Buttons</b> to keep them
-          showing or let them fade away.
+          <b>Phone or tablet</b>: on-screen buttons appear by themselves and
+          match the console: N64, PlayStation and GameCube get two sticks and
+          triggers (on N64 the right stick is the C-buttons), Game Boy and NES
+          just A and B. Tap <b>Size</b> (M or L) to resize them and
+          <b>Buttons</b> to keep them showing or let them fade away. A layout
+          you pick with the gear is remembered for that console.
+        </li>
+        <li>
+          <b>Change what a button does</b> (streamed games): set it for a whole
+          console in Settings › User interface › <b>Controller layout</b>, or
+          for one game with <b>Controller layout</b> on its page (under the
+          borders). A game's own layout wins over the console's. It applies only
+          to you and starts with your next game.
         </li>
         <li>
           Every game page has a <b>How to play</b> card with tips for that game:

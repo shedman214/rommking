@@ -100,6 +100,7 @@
   "controller-layout-custom": "自定义布局:{list}",
   "controller-layout-default": "默认",
   "controller-layout-intro": "更改串流复古游戏(RetroArch 平台)时每个按键的功能。按平台单独设置;仅对你的本次会话生效,并从下一款游戏开始应用。",
+  "controller-layout-per-game": "想为某个游戏单独设置布局？打开该游戏页面，在那里使用“手柄布局”。",
   "controller-layout-platform": "平台",
   "controller-layout-reset": "恢复默认",
   "controller-layout-sends": "{button} 发送",

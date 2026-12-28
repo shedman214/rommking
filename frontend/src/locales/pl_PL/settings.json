@@ -100,6 +100,7 @@
   "controller-layout-custom": "Własne układy: {list}",
   "controller-layout-default": "domyślny",
   "controller-layout-intro": "Zmień działanie każdego przycisku podczas strumieniowania gry retro (platformy RetroArch). Ustawiasz to osobno dla każdej platformy; działa tylko w Twoich sesjach i zacznie obowiązywać od następnej gry.",
+  "controller-layout-per-game": "Chcesz inny układ dla jednej gry? Otwórz jej stronę i użyj tam opcji Układ kontrolera.",
   "controller-layout-platform": "Platforma",
   "controller-layout-reset": "Przywróć domyślne",
   "controller-layout-sends": "{button} wysyła",

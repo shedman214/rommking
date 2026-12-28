@@ -100,6 +100,7 @@
   "controller-layout-custom": "Eigene Belegungen: {list}",
   "controller-layout-default": "Standard",
   "controller-layout-intro": "Lege fest, was jede Taste bei Retro-Spielen per Streaming macht (RetroArch-Plattformen). Die Einstellung gilt pro Plattform, nur für deine Sitzungen, und wird ab dem nächsten Spiel angewendet.",
+  "controller-layout-per-game": "Andere Belegung für ein einzelnes Spiel? Öffne seine Seite und nutze dort „Controller-Belegung“.",
   "controller-layout-platform": "Plattform",
   "controller-layout-reset": "Auf Standard zurücksetzen",
   "controller-layout-sends": "{button} sendet",

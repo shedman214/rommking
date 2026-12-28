@@ -100,6 +100,7 @@
   "controller-layout-custom": "Vlastní rozložení: {list}",
   "controller-layout-default": "výchozí",
   "controller-layout-intro": "Změňte, co každé tlačítko dělá při streamování retro hry (platformy RetroArch). Nastavte to pro každou platformu; platí jen pro vaše relace a začne fungovat s vaší další hrou.",
+  "controller-layout-per-game": "Chcete pro jednu hru jiné rozložení? Otevřete její stránku a použijte tam Rozložení ovladače.",
   "controller-layout-platform": "Platforma",
   "controller-layout-reset": "Obnovit výchozí",
   "controller-layout-sends": "{button} posílá",

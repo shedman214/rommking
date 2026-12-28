@@ -100,6 +100,7 @@
   "controller-layout-custom": "사용자 지정 배치: {list}",
   "controller-layout-default": "기본값",
   "controller-layout-intro": "레트로 게임(RetroArch 플랫폼)을 스트리밍할 때 각 버튼의 기능을 변경할 수 있습니다. 플랫폼별로 설정하며, 현재 세션에만 적용되고 다음 게임부터 시작됩니다.",
+  "controller-layout-per-game": "한 게임만 다른 배치를 원하면 해당 게임 페이지에서 컨트롤러 배치를 사용하세요.",
   "controller-layout-platform": "플랫폼",
   "controller-layout-reset": "기본값으로 재설정",
   "controller-layout-sends": "{button} 전송",

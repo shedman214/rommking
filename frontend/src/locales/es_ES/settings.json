@@ -100,6 +100,7 @@
   "controller-layout-custom": "Diseños personalizados: {list}",
   "controller-layout-default": "predeterminado",
   "controller-layout-intro": "Cambia la función de cada botón al hacer streaming de un juego retro (plataformas de RetroArch). Configúralo por plataforma; solo se aplica a tus sesiones y empieza con tu próximo juego.",
+  "controller-layout-per-game": "¿Quieres otra distribución para un juego? Abre su página y usa allí Distribución del mando.",
   "controller-layout-platform": "Plataforma",
   "controller-layout-reset": "Restablecer valores predeterminados",
   "controller-layout-sends": "{button} envía",

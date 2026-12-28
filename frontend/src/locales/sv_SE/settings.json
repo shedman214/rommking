@@ -100,6 +100,7 @@
   "controller-layout-custom": "Anpassade layouter: {list}",
   "controller-layout-default": "standard",
   "controller-layout-intro": "Ändra vad varje knapp gör när du streamar ett retrospel (RetroArch-plattformar). Ställ in per plattform; det gäller bara dina sessioner och börjar med ditt nästa spel.",
+  "controller-layout-per-game": "Vill du ha en annan layout för ett spel? Öppna dess sida och använd Handkontrollslayout där.",
   "controller-layout-platform": "Plattform",
   "controller-layout-reset": "Återställ till standard",
   "controller-layout-sends": "{button} skickar",

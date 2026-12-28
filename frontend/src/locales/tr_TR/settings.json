@@ -100,6 +100,7 @@
   "controller-layout-custom": "Özel düzenler: {list}",
   "controller-layout-default": "varsayılan",
   "controller-layout-intro": "Retro oyun akışı yaparken her düğmenin ne yaptığını değiştirin (RetroArch platformları). Her platform için ayrı ayarlayın; yalnızca kendi oturumlarınızda geçerlidir ve bir sonraki oyununuzla başlar.",
+  "controller-layout-per-game": "Tek bir oyun için farklı düzen mi istiyorsunuz? Oyunun sayfasını açıp oradaki Kontrolcü düzenini kullanın.",
   "controller-layout-platform": "Platform",
   "controller-layout-reset": "Varsayılana sıfırla",
   "controller-layout-sends": "{button} gönderir",

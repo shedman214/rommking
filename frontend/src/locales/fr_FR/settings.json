@@ -100,6 +100,7 @@
   "controller-layout-custom": "Dispositions personnalisées : {list}",
   "controller-layout-default": "par défaut",
   "controller-layout-intro": "Modifiez la fonction de chaque bouton lorsque vous diffusez un jeu rétro (plateformes RetroArch). Réglez-la par plateforme ; elle ne s'applique qu'à vos sessions et prend effet dès votre prochain jeu.",
+  "controller-layout-per-game": "Une autre disposition pour un seul jeu ? Ouvrez sa page et utilisez Disposition de la manette.",
   "controller-layout-platform": "Plateforme",
   "controller-layout-reset": "Rétablir par défaut",
   "controller-layout-sends": "{button} envoie",

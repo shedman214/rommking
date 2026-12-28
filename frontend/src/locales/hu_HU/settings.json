@@ -100,6 +100,7 @@
   "controller-layout-custom": "Egyéni elrendezések: {list}",
   "controller-layout-default": "alapértelmezett",
   "controller-layout-intro": "Itt módosíthatod, mit csinál az egyes gombok, amikor retro játékot streamelsz (RetroArch platformok). Platformonként állítható be; csak a saját munkameneteidre vonatkozik, és a következő játékkal lép életbe.",
+  "controller-layout-per-game": "Másik kiosztást szeretnél egy játékhoz? Nyisd meg az oldalát, és ott használd a Kontrollerkiosztást.",
   "controller-layout-platform": "Platform",
   "controller-layout-reset": "Visszaállítás alapértelmezettre",
   "controller-layout-sends": "{button} küldi",

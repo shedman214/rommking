@@ -100,6 +100,7 @@
   "controller-layout-custom": "Персонални оформления: {list}",
   "controller-layout-default": "по подразбиране",
   "controller-layout-intro": "Променете действието на всеки бутон при стрийминг на ретро игра (платформи на RetroArch). Задавайте го за всяка платформа; важи само за вашите сесии и започва от следващата ви игра.",
+  "controller-layout-per-game": "Искате друга подредба за една игра? Отворете страницата ѝ и използвайте „Подредба на контролера“ там.",
   "controller-layout-platform": "Платформа",
   "controller-layout-reset": "Възстановяване по подразбиране",
   "controller-layout-sends": "{button} изпраща",

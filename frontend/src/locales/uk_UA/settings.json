@@ -100,6 +100,7 @@
   "controller-layout-custom": "Власні розкладки: {list}",
   "controller-layout-default": "типова",
   "controller-layout-intro": "Змініть, що робить кожна кнопка під час стрімінгу ретро-гри (платформи RetroArch). Налаштовується для кожної платформи; діє лише у ваших сеансах і застосовується з наступної гри.",
+  "controller-layout-per-game": "Потрібна інша розкладка для однієї гри? Відкрийте її сторінку й використайте там «Розкладку контролера».",
   "controller-layout-platform": "Платформа",
   "controller-layout-reset": "Скинути до типової",
   "controller-layout-sends": "{button} надсилає",

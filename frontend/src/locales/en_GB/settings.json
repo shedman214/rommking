@@ -100,6 +100,7 @@
   "controller-layout-custom": "Custom layouts: {list}",
   "controller-layout-default": "default",
   "controller-layout-intro": "Change what each button does when you stream a retro game (RetroArch platforms). Set it per platform; it applies only to your sessions and starts with your next game.",
+  "controller-layout-per-game": "Want a different layout for one game? Open its page and use Controller layout there.",
   "controller-layout-platform": "Platform",
   "controller-layout-reset": "Reset to default",
   "controller-layout-sends": "{button} sends",

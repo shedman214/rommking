@@ -100,6 +100,7 @@
   "controller-layout-custom": "چیدمان‌های سفارشی: {list}",
   "controller-layout-default": "پیش‌فرض",
   "controller-layout-intro": "تعیین کنید هر دکمه هنگام استریم یک بازی retro چه کاری انجام دهد (پلتفرم‌های RetroArch). این تنظیم را برای هر پلتفرم جداگانه انجام دهید؛ فقط برای جلسه‌های شما اعمال می‌شود و از بازی بعدی شما شروع می‌شود.",
+  "controller-layout-per-game": "برای یک بازی چیدمان دیگری می‌خواهید؟ صفحهٔ آن را باز کنید و از «چیدمان دسته» استفاده کنید.",
   "controller-layout-platform": "پلتفرم",
   "controller-layout-reset": "بازگشت به پیش‌فرض",
   "controller-layout-sends": "{button} ارسال می‌کند",
