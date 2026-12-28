@@ -199,6 +199,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>How to change your controller layout</b>: step-by-step help, plus
+          which button is which on PlayStation and Xbox pads. See
+          <a href="#controller-layout">Change your controller layout</a>.
+        </li>
+        <li>
           <b>Want to play.</b> The Wishlist is now <b>Want to play</b>, and it
           brings in your RetroAchievements Want to Play list. See
           <a href="#want-to-play">Want to play</a>.
@@ -384,13 +389,59 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           console in Settings › User interface › <b>Controller layout</b>, or
           for one game with <b>Controller layout</b> on its page (under the
           borders). A game's own layout wins over the console's. It applies only
-          to you and starts with your next game.
+          to you and starts with your next game. Step by step:
+          <a href="#controller-layout">Change your controller layout</a>.
         </li>
         <li>
           Every game page has a <b>How to play</b> card with tips for that game:
           touch screens, mouse games, arcade coins and more.
         </li>
       </ul>
+      <h3 id="controller-layout">Change your controller layout</h3>
+      <p>
+        Pick what each button does when you stream a retro game. Your layout is
+        saved to your account, so other players keep theirs.
+      </p>
+      <ol class="r-guide__steps">
+        <li>
+          <b>For a whole console</b>: open Settings › User interface ›
+          <b>Controller layout (streamed games)</b>, choose the console under
+          <b>Platform</b>, then for each button pick what it sends.
+        </li>
+        <li>
+          <b>For one game</b>: open the game's page, find
+          <b>Controller layout</b> (under the borders) and press
+          <b>Change for this game</b>. Press <b>Done</b> when you're finished. A
+          game's own layout wins over the console's.
+        </li>
+        <li>
+          <b>Swap A and B</b> flips the two main buttons in one tap (handy for
+          "confirm" and "back"). <b>Reset to default</b> (or
+          <b>Use my … layout</b> on a game page) puts it back.
+        </li>
+        <li>
+          Start a new game to use it. A game that's already running keeps the
+          old layout.
+        </li>
+      </ol>
+      <p>
+        The names are the buttons' places on a Super Nintendo pad, not the
+        letters printed on yours:
+      </p>
+      <ul class="r-guide__list">
+        <li><b>A</b> = right button: ○ on PlayStation, B on Xbox.</li>
+        <li><b>B</b> = bottom button: ✕ on PlayStation, A on Xbox.</li>
+        <li><b>X</b> = top button: △ on PlayStation, Y on Xbox.</li>
+        <li><b>Y</b> = left button: □ on PlayStation, X on Xbox.</li>
+        <li>
+          <b>L</b> / <b>R</b> are the shoulder buttons, and <b>L2</b> /
+          <b>R2</b> the triggers.
+        </li>
+      </ul>
+      <p>
+        Works for streamed RetroArch games (most retro consoles). GameCube, Wii
+        and PS2 use their own controls.
+      </p>
       <figure>
         <img
           :src="img('howto-card')"
