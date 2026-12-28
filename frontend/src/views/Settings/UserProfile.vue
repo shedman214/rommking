@@ -20,6 +20,7 @@ import type { Emitter } from "mitt";
 import { storeToRefs } from "pinia";
 import { computed, inject, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import AchievementSoundSection from "@/components/Settings/AchievementSoundSection.vue";
 import ChangePasswordDialog from "@/components/Settings/ChangePasswordDialog.vue";
 import RetroAchievementsSection from "@/components/Settings/RetroAchievementsSection.vue";
 import SettingsSection from "@/components/Settings/SettingsSection.vue";
@@ -353,6 +354,10 @@ onMounted(reset);
       <!-- rommking: anchor for the RetroAchievements welcome guide -->
       <div id="retroachievements" class="r-ra-anchor">
         <RetroAchievementsSection />
+      </div>
+      <!-- rommking: anchor for the Guide's achievement sound section -->
+      <div id="achievement-sound" class="r-ra-anchor">
+        <AchievementSoundSection />
       </div>
       <SteamLibrarySection
         v-if="heartbeat.value.METADATA_SOURCES.STEAM_LIBRARY_ENABLED"

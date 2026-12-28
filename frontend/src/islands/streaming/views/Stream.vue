@@ -38,6 +38,7 @@ import AssetStrip, {
 } from "@/components/shared/AssetStrip.vue";
 import GameCover from "@/components/shared/GameCover.vue";
 import { noteStreamStart } from "@/composables/useAchievementRecap";
+import { useAchievementSound } from "@/composables/useAchievementSound";
 import { useActivityPresence } from "@/composables/useActivityPresence";
 import { useAutosavePref } from "@/composables/useAutosavePref";
 import { useBackgroundArt } from "@/composables/useBackgroundArt";
@@ -1082,6 +1083,64 @@ const hardcoreBlocksLoad = computed(
     auth.user?.ra_login_stored === true &&
     hasAchievements.value,
 );
+
+// rommking: unlock sound. The room tells us the moment RetroArch unlocks an
+// achievement; we play the player's sound and, unless they turned it off,
+// turn the game down while it plays (like a sat-nav voice over music).
+const { playUnlock, achievementSoundDuck } = useAchievementSound();
+const DUCK_LEVEL = 0.2;
+let duckTimer: number | undefined;
+let duckRamp: number | undefined;
+let ducked = false;
+
+function rampStreamVolume(from: number, to: number, ms: number): void {
+  window.clearInterval(duckRamp);
+  const start = Date.now();
+  duckRamp = window.setInterval(() => {
+    // Muted mid-ramp: a volume message would make the stream audible again.
+    if (isMuted.value) return window.clearInterval(duckRamp);
+    const t = Math.min(1, (Date.now() - start) / ms);
+    stage.value?.postToStream({
+      type: "setVolume",
+      value: from + (to - from) * t,
+    });
+    if (t >= 1) window.clearInterval(duckRamp);
+  }, 30);
+}
+
+function duckStream(ms: number): void {
+  const full = Math.round(volume.value) / 100;
+  if (isMuted.value || full <= 0) return;
+  // Only a stream we reach directly: the broker fallback moves every viewer's mixer.
+  if (!ducked && !stage.value?.postToStream({ type: "setVolume", value: full }))
+    return;
+  if (!ducked) rampStreamVolume(full, full * DUCK_LEVEL, 150);
+  ducked = true;
+  window.clearTimeout(duckTimer);
+  duckTimer = window.setTimeout(() => {
+    ducked = false;
+    const now = Math.round(volume.value) / 100;
+    if (!isMuted.value) {
+      rampStreamVolume(now * DUCK_LEVEL, now, 500);
+      return;
+    }
+    // Muted meanwhile: put the level back, then mute again (a volume message
+    // alone would make the stream audible).
+    window.clearInterval(duckRamp);
+    stage.value?.postToStream({ type: "setVolume", value: now });
+    stage.value?.postToStream({ type: "setMute", value: true });
+  }, ms + 250);
+}
+
+async function onAchievementUnlocked(): Promise<void> {
+  const ms = await playUnlock();
+  if (ms !== null && achievementSoundDuck.value) duckStream(ms);
+}
+
+onBeforeUnmount(() => {
+  window.clearTimeout(duckTimer);
+  window.clearInterval(duckRamp);
+});
 
 // The room's own trophy button (shown in fullscreen and on phones) waits to be
 // told whether this game has achievements. The room attaches a moment after
@@ -2799,6 +2858,7 @@ onBeforeUnmount(() => {
       :active="gameRunning"
       @exit-request="openExitDialog"
       @achievements-request="openAchievements"
+      @achievement-unlocked="onAchievementUnlocked"
     >
       <template #bar="{ isFullscreen, toggleFullscreen }">
         <span class="r-stream__bar-title">{{ title }}</span>

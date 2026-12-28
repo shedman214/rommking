@@ -55,6 +55,8 @@ def _retroarch(login) -> None:
         "cheevos_verbose_enable": "true",
         "cheevos_richpresence_enable": "true",
         "cheevos_badges_enable": "true",
+        # rommking: unlock lines in the log, for the room's unlock sound.
+        "log_verbosity": "true" if login else "false",
     }
     text = RETROARCH_CFG.read_text() if RETROARCH_CFG.exists() else ""
     for key, value in want.items():
@@ -103,6 +105,12 @@ def _dolphin(login) -> None:
 def apply(raw) -> None:
     """Point RetroArch, PCSX2 and Dolphin at this player's account (or switch achievements off)."""
     login = _login(raw)
+    try:
+        from . import rommking_cheevo
+
+        rommking_cheevo.trim_log()
+    except Exception as exc:  # never fail a launch over the log
+        log.warning("rommking_ra: could not trim the RetroArch log: %s", exc)
     for name, fn in (
         ("retroarch", _retroarch),
         ("pcsx2", _pcsx2),

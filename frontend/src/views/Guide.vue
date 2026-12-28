@@ -199,6 +199,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Achievement sounds.</b> A sound plays the moment you unlock an
+          achievement while streaming, and the game turns down so you hear it.
+          Pick one of four sounds, add your own, get a random one each time, or
+          turn it off. See <a href="#achievement-sounds">Achievement sounds</a>.
+        </li>
+        <li>
           <b>Offline play.</b> Download a game to your phone, tablet or computer
           and play it with no internet; saves sync when you're back online. See
           <a href="#offline">Offline play</a>.
@@ -561,6 +567,52 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <li>
           No profile picture? Link RetroAchievements and RomKing uses your RA
           picture.
+        </li>
+      </ul>
+      <h3 id="achievement-sounds">Achievement sounds</h3>
+      <p>
+        When you unlock an achievement while streaming a game, RomKing plays a
+        sound, like a console does. It's on for everyone, with the
+        <b>Retro</b> sound, until you change it. To change it:
+      </p>
+      <ol class="r-guide__steps">
+        <li>Click your <b>avatar</b> (top right) and choose <b>Profile</b>.</li>
+        <li>
+          Find <b>Achievement sound</b> (under RetroAchievements). Tap a sound
+          to pick it, or its <b>▶</b> button to hear it first. It saves straight
+          away, on every device you use.
+        </li>
+      </ol>
+      <ul class="r-guide__list">
+        <li>
+          <b>Four sounds</b>: Crystal, Retro (the default), Trophy and Pop.
+        </li>
+        <li>
+          <b>Your own sound</b>: press <b>Add your own sound</b> and choose an
+          MP3, OGG, M4A or WAV file up to 1 MB (a short 1–3 second sound works
+          best). Only you hear it. <b>Replace</b> or <b>Remove</b> it any time;
+          removing it puts you back on Retro.
+        </li>
+        <li>
+          <b>Random sound each time</b> (off unless you turn it on): every
+          unlock plays one of the sounds at random, yours included if you added
+          one.
+        </li>
+        <li>
+          <b>Turn the game down</b> (on by default): the game gets quieter while
+          the sound plays and comes back up after, like a sat-nav voice over
+          your music. A muted game stays muted.
+        </li>
+        <li>
+          <b>Sound volume</b> sets how loud the sound is, apart from the game.
+        </li>
+        <li>
+          Don't like sounds? Pick <b>Off</b>. The unlock pop-up in the game
+          still shows.
+        </li>
+        <li>
+          Works for games that run in RetroArch (most systems). GameCube, Wii
+          and PS2 games still show their own unlock pop-ups, without the sound.
         </li>
       </ul>
       <h3>Softcore and Hardcore</h3>

@@ -24,7 +24,7 @@ COPY patch_crt.py /tmp/patch_crt.py
 RUN /lsiopy/bin/python3 /tmp/patch_crt.py && rm /tmp/patch_crt.py \
  && /lsiopy/bin/python3 -c "import webstation_broker.api as a; assert any(getattr(r,'path','')=='/api/session/crt' for r in a.router.routes); print('crt route ok')"
 COPY rommking-crt.js /usr/share/webstation-broker/www/rommking-crt.js
-RUN sed -i 's#</body>#<script src="rommking-crt.js?v=9"></script></body>#' /usr/share/webstation-broker/www/index.html \
+RUN sed -i 's#</body>#<script src="rommking-crt.js?v=10"></script></body>#' /usr/share/webstation-broker/www/index.html \
  && grep -q rommking-crt /usr/share/webstation-broker/www/index.html
 # rommking: per-player button layouts (RomM sends them; written as the core remap for the session).
 COPY rommking_remap.py /lsiopy/lib/python3.14/site-packages/webstation_broker/rommking_remap.py
@@ -40,6 +40,11 @@ RUN /lsiopy/bin/python3 /tmp/patch_bezel.py && rm /tmp/patch_bezel.py \
 COPY patch_pause.py /tmp/patch_pause.py
 RUN /lsiopy/bin/python3 /tmp/patch_pause.py && rm /tmp/patch_pause.py \
  && /lsiopy/bin/python3 -c "import webstation_broker.api as a; assert any(getattr(r,'path','')=='/api/session/pause' for r in a.router.routes); print('pause ok')"
+# rommking: achievement unlocks from RetroArch's log, for RomKing's unlock sound.
+COPY rommking_cheevo.py /lsiopy/lib/python3.14/site-packages/webstation_broker/rommking_cheevo.py
+COPY patch_cheevo.py /tmp/patch_cheevo.py
+RUN /lsiopy/bin/python3 /tmp/patch_cheevo.py && rm /tmp/patch_cheevo.py \
+ && /lsiopy/bin/python3 -c "import webstation_broker.api as a, webstation_broker.rommking_cheevo as c; assert any(getattr(r,'path','')=='/api/session/achievements' for r in a.router.routes); assert c.parse(b'=== x launch (r) ===\\n[INFO] [RCHEEVOS] Awarding achievement 7: Hi\\n')['awards'] == [{'id': 7, 'title': 'Hi'}]; print('cheevo ok')"
 # rommking: N64 Transfer Pak for Pokemon Stadium 1/2 (cartridge + save sent by RomM).
 COPY rommking_tpak.py /lsiopy/lib/python3.14/site-packages/webstation_broker/rommking_tpak.py
 COPY patch_tpak.py /tmp/patch_tpak.py

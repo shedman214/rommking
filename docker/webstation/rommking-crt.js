@@ -394,6 +394,59 @@
     }
   });
 
+  // rommking: achievement unlock sound. RetroArch logs each unlock; we ask for
+  // this launch's unlocks every couple of seconds and tell RomKing (around this
+  // room) about new ones, so it can play the player's chosen sound (and turn
+  // the game down for a moment so it is heard).
+  var cheevo = { started: false, launch: null, seen: 0 };
+  async function cheevoPoll() {
+    var wait = document.hidden ? 6000 : 2000;
+    if (trophy.available && state.tok) {
+      try {
+        var r = await fetch(
+          "api/session/achievements?" +
+            new URLSearchParams({ token: state.tok }),
+        );
+        // Session over, or a broker without the route: stop asking.
+        if (r.status === 403 || r.status === 404) return;
+        if (r.ok) {
+          var d = await r.json();
+          var awards = Array.isArray(d.awards) ? d.awards : [];
+          if (cheevo.launch === null || d.launch !== cheevo.launch) {
+            // First look: what is already there is old news. A relaunch
+            // (new launch marker) starts counting from zero.
+            var relaunch = cheevo.launch !== null;
+            cheevo.launch = d.launch;
+            cheevo.seen = relaunch ? 0 : awards.length;
+          }
+          for (; cheevo.seen < awards.length; cheevo.seen++) {
+            var a = awards[cheevo.seen];
+            try {
+              window.parent.postMessage(
+                {
+                  type: "rommking:achievement-unlocked",
+                  id: a.id,
+                  title: a.title,
+                },
+                "*",
+              );
+            } catch (e) {
+              /* ignore */
+            }
+          }
+        }
+      } catch (e) {
+        /* try again */
+      }
+    }
+    setTimeout(cheevoPoll, wait);
+  }
+  function startCheevo() {
+    if (cheevo.started) return;
+    cheevo.started = true;
+    if (window.parent && window.parent !== window) cheevoPoll();
+  }
+
   // Find out whether this player controls a RetroArch game; retry while the session starts.
   var tries = 0;
   async function probe() {
@@ -416,6 +469,7 @@
           c.phase !== "ended"
         ) {
           state.game = String(c.gameName || c.sessionId || "game");
+          startCheevo();
           btn.style.display = "inline-flex";
           bprobe();
           if (!state.ready) {

@@ -107,6 +107,25 @@ export const UI_SETTINGS_KEYS = {
   shareAchievements: { key: "settings.shareAchievements", default: true },
   // rommking: RetroAchievements mode for streamed games: "softcore" | "hardcore".
   achievementMode: { key: "settings.achievementMode", default: "softcore" },
+  // rommking: the sound played when an achievement unlocks while streaming:
+  // "crystal" | "retro" | "trophy" | "pop" | "custom" (the player's upload) | "off".
+  achievementSound: { key: "settings.achievementSound", default: "retro" },
+  // A different sound each unlock (from the four, plus the player's own).
+  achievementSoundRandom: {
+    key: "settings.achievementSoundRandom",
+    default: false,
+  },
+  achievementSoundVolume: {
+    key: "settings.achievementSoundVolume",
+    default: "70",
+  },
+  // Turn the game down while the sound plays (like a sat-nav over music).
+  achievementSoundDuck: { key: "settings.achievementSoundDuck", default: true },
+  // Whether the player has uploaded a sound of their own.
+  achievementSoundCustom: {
+    key: "settings.achievementSoundCustom",
+    default: false,
+  },
   // rommking: the user confirmed they read the RomKing guide (first login).
   guideAcknowledged: { key: "settings.guideAcknowledged", default: false },
   showActionBar: { key: "settings.showActionBar", default: false },

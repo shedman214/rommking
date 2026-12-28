@@ -28,6 +28,7 @@ from config import (
     ROMM_SESSION_SECURE_COOKIE,
     cors_allow_credentials,
 )
+from endpoints.achievement_sound import router as achievement_sound_router
 from endpoints.activity import router as activity_router
 from endpoints.age_exceptions import router as age_exceptions_router
 from endpoints.also_on import router as also_on_router
@@ -231,6 +232,7 @@ app.include_router(auth_router, prefix="/api")
 app.include_router(activity_router, prefix="/api")
 app.include_router(audit_events_router, prefix="/api")
 app.include_router(user_router, prefix="/api")
+app.include_router(achievement_sound_router, prefix="/api")
 app.include_router(client_tokens_router, prefix="/api")
 app.include_router(notifications_router, prefix="/api")
 app.include_router(notification_channels_router, prefix="/api")

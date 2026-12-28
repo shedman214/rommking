@@ -53,6 +53,7 @@ export type { Body_rename_save_api_saves__id__file_name_put } from './models/Bod
 export type { Body_rename_state_api_states__id__file_name_put } from './models/Body_rename_state_api_states__id__file_name_put';
 export type { Body_request_password_reset_api_forgot_password_post } from './models/Body_request_password_reset_api_forgot_password_post';
 export type { Body_reset_password_api_reset_password_post } from './models/Body_reset_password_api_reset_password_post';
+export type { Body_set_achievement_sound_api_users__id__achievement_sound_put } from './models/Body_set_achievement_sound_api_users__id__achievement_sound_put';
 export type { Body_set_collection_logo_api_collections_virtual__id__page_art_logo_put } from './models/Body_set_collection_logo_api_collections_virtual__id__page_art_logo_put';
 export type { Body_set_cover_if_missing_api_roms__id__cover_if_missing_post } from './models/Body_set_cover_if_missing_api_roms__id__cover_if_missing_post';
 export type { Body_set_platform_bezel_api_platforms__id__page_art_bezel_put } from './models/Body_set_platform_bezel_api_platforms__id__page_art_bezel_put';

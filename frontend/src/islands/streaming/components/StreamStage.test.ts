@@ -198,4 +198,31 @@ describe("StreamStage double Esc", () => {
     expect(wrapper.emitted("achievementsRequest")).toHaveLength(1);
     wrapper.unmount();
   });
+  it("passes on achievement unlocks from the room, and only from it", () => {
+    const wrapper = mount(StreamStage, {
+      props: { src: "http://box:3010/room", frameTitle: "Stream" },
+      global: { stubs: { teleport: true } },
+      attachTo: document.body,
+    });
+    const room = (wrapper.find("iframe").element as HTMLIFrameElement)
+      .contentWindow;
+    const unlock = (source: Window | null) =>
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          data: {
+            type: "rommking:achievement-unlocked",
+            id: 42,
+            title: "First steps",
+          },
+          source,
+        }),
+      );
+    unlock(window);
+    expect(wrapper.emitted("achievementUnlocked")).toBeUndefined();
+    unlock(room);
+    expect(wrapper.emitted("achievementUnlocked")).toEqual([
+      [{ id: 42, title: "First steps" }],
+    ]);
+    wrapper.unmount();
+  });
 });

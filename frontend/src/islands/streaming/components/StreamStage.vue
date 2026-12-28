@@ -36,6 +36,8 @@ const emit = defineEmits<{
   exitRequest: [];
   /** rommking: the room's trophy button (touch screens) asked for the achievements panel. */
   achievementsRequest: [];
+  /** rommking: the room saw RetroArch unlock an achievement. */
+  achievementUnlocked: [{ id: number; title: string }];
 }>();
 
 // rommking: Esc twice opens the exit dialog on desktop. A single Esc still
@@ -207,6 +209,18 @@ function onFrameAnnounce(event: MessageEvent): void {
     (event.data as { type?: string } | null)?.type === "rommking:achievements"
   ) {
     emit("achievementsRequest");
+    return;
+  }
+  const data = event.data as {
+    type?: string;
+    id?: unknown;
+    title?: unknown;
+  } | null;
+  if (data?.type === "rommking:achievement-unlocked") {
+    emit("achievementUnlocked", {
+      id: Number(data.id) || 0,
+      title: typeof data.title === "string" ? data.title : "",
+    });
     return;
   }
   if ((event.data as { type?: string } | null)?.type !== "roomReady") return;
