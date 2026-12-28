@@ -3,7 +3,8 @@
 // copy. Feeds the library's Status filter ("Owned physically"), so a player
 // can see what they own for real next to what they emulate. Any game can go
 // on "Want to play" (the "wishlist" flag and Status filter), which also takes
-// in the player's RetroAchievements Want to Play list.
+// in the player's RetroAchievements Want to Play list. Marking a game also
+// makes (once) and refreshes the player's "Want to play" smart collection.
 // Optimistic like MainSiblingToggle: flip locally, save, revert on failure.
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
@@ -12,6 +13,7 @@ import { useRomSync } from "@/composables/useRomSync";
 import { useSnackbar } from "@/composables/useSnackbar";
 import { RButton } from "@/lib";
 import romApi from "@/services/api/rom";
+import storeCollections from "@/stores/collections";
 import type { DetailedRom } from "@/stores/roms";
 
 const props = defineProps<{ rom: DetailedRom }>();
@@ -19,6 +21,7 @@ const props = defineProps<{ rom: DetailedRom }>();
 const { t } = useI18n();
 const snackbar = useSnackbar();
 const { syncCachedRom } = useRomSync();
+const collectionsStore = storeCollections();
 
 const COMMON_REGIONS = ["USA", "Europe", "Japan"];
 
@@ -52,6 +55,8 @@ async function save(data: Partial<RomUserData>) {
   syncCachedRom(props.rom);
   try {
     await romApi.updateUserRomProps({ romId: props.rom.id, data });
+    // The server keeps the Want to play collection; show its new count.
+    if ("wishlist" in data) void collectionsStore.fetchSmartCollections();
   } catch {
     Object.assign(ru, before);
     syncCachedRom(props.rom);

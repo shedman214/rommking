@@ -52,6 +52,14 @@ COLLECTIONS_BATCH_SIZE = 100
 SMART_COLLECTION_COVERS_BATCH_SIZE = 10 * MAX_COLLECTION_COVERS
 
 
+# rommking: the automatic smart collection of a player's Want to play games.
+WANT_TO_PLAY_NAME = "Want to play"
+WANT_TO_PLAY_DESCRIPTION = (
+    "Games you marked Want to play. It updates by itself when you mark or "
+    "unmark a game."
+)
+
+
 class DBCollectionsHandler(DBBaseHandler):
     def _with_members(
         self,
@@ -944,6 +952,41 @@ class DBCollectionsHandler(DBBaseHandler):
             },
             session=session,
         )
+
+    @begin_session
+    def ensure_want_to_play_collection(
+        self,
+        user_id: int,
+        session: Session = INJECTED_SESSION,
+    ) -> SmartCollection | None:
+        """rommking: give the player a private "Want to play" smart collection.
+
+        It is a saved filter (Status: Want to play), so it always matches the
+        games the player marked. Made the first time they mark one; if they
+        already have it (any smart collection with just that filter, or that
+        name) nothing changes, so a rename sticks. Deleting it only lasts
+        until the next game they mark.
+        """
+        mine = session.scalars(select(SmartCollection).filter_by(user_id=user_id)).all()
+        for collection in mine:
+            criteria = collection.filter_criteria or {}
+            statuses = criteria.get("statuses") or criteria.get("selected_status")
+            if collection.name == WANT_TO_PLAY_NAME or statuses in (
+                ["wishlist"],
+                "wishlist",
+            ):
+                return None
+        created = self.add_smart_collection(
+            SmartCollection(
+                name=WANT_TO_PLAY_NAME,
+                description=WANT_TO_PLAY_DESCRIPTION,
+                filter_criteria={"statuses": ["wishlist"]},
+                is_public=False,
+                user_id=user_id,
+            ),
+            session=session,
+        )
+        return self.refresh_smart_collection(created.id, session=session) or created
 
     @begin_session
     def refresh_smart_collections(

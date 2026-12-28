@@ -682,7 +682,7 @@
   "widget-anniversaries": "Výročí",
   "widget-anniversaries-desc": "Zobrazí hry vydané v dnešní den v dřívějším roce, se šipkami pro procházení.",
   "widget-leaderboard": "Žebříček RetroAchievements",
-  "widget-leaderboard-desc": "Seřadí hráče serveru podle úspěchů získaných tento měsíc nebo celkově. Hráči se skrytým postupem se nezobrazují.",
+  "widget-leaderboard-desc": "Seřadí hráče tohoto serveru podle úspěchů odemčených tento týden, tento měsíc nebo celkem. Hráči, kteří skrývají svůj postup, se nezobrazují.",
   "widget-library-stats": "Statistiky knihovny",
   "widget-library-stats-compact": "Kompaktní (hry, platformy, oblíbené)",
   "widget-library-stats-desc": "Číselný přehled vaší knihovny: hry, platformy, oblíbené a další.",

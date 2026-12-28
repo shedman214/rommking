@@ -1,17 +1,21 @@
 <script setup lang="ts">
 // LeaderboardWidget (rommking): this server's RetroAchievements players,
-// most unlocks this month first, or all time. Built from everyone's synced
+// most unlocks this week, this month or all time (a switch on the card). Built from everyone's synced
 // progress; players who hide their progress are left out. Shows the top
 // three, with the viewer in the last row when they rank lower. Tapping the
 // list opens the full leaderboard with each player's details.
 import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { RButton } from "@/lib";
 import api from "@/services/api";
 import { userAvatarUrl } from "@/utils/userAvatar";
 import LeaderboardDialog from "./LeaderboardDialog.vue";
 import WidgetCard from "./WidgetCard.vue";
-import type { LeaderboardRow } from "./leaderboard";
+import {
+  LEADERBOARD_PERIODS,
+  type LeaderboardPeriod,
+  type LeaderboardRow,
+  periodScore,
+} from "./leaderboard";
 
 defineOptions({ inheritAttrs: false });
 
@@ -19,7 +23,7 @@ const SHOWN = 3;
 const { t } = useI18n();
 const rows = ref<LeaderboardRow[]>([]);
 const loading = ref(true);
-const allTime = ref(false);
+const period = ref<LeaderboardPeriod>("month");
 const details = ref(false);
 
 onMounted(async () => {
@@ -35,8 +39,12 @@ onMounted(async () => {
   }
 });
 
-const score = (row: LeaderboardRow) =>
-  allTime.value ? row.unlocks_total : row.unlocks_month;
+const score = (row: LeaderboardRow) => periodScore(row, period.value);
+const PERIOD_LABEL: Record<LeaderboardPeriod, string> = {
+  week: "home.widget-leaderboard-week",
+  month: "home.widget-leaderboard-month",
+  all: "home.widget-leaderboard-all-time",
+};
 
 const ranked = computed(() =>
   [...rows.value]
@@ -53,6 +61,7 @@ const shown = computed(() => {
 
 function tooltip(row: LeaderboardRow): string {
   return t("home.widget-leaderboard-row", {
+    week: row.unlocks_week ?? 0,
     month: row.unlocks_month,
     total: row.unlocks_total,
     beaten: row.beaten,
@@ -64,31 +73,29 @@ function tooltip(row: LeaderboardRow): string {
 <template>
   <WidgetCard
     v-if="loading || rows.length"
-    :title="
-      allTime
-        ? t('home.widget-leaderboard-all-time')
-        : t('home.widget-leaderboard-month')
-    "
+    :title="t('home.widget-leaderboard')"
     :loading="loading"
     width="260px"
   >
     <template #action>
-      <RButton
-        variant="text"
-        size="x-small"
-        :icon="allTime ? 'mdi-calendar-month-outline' : 'mdi-infinity'"
-        :tooltip="
-          allTime
-            ? t('home.widget-leaderboard-show-month')
-            : t('home.widget-leaderboard-show-all-time')
-        "
-        :aria-label="
-          allTime
-            ? t('home.widget-leaderboard-show-month')
-            : t('home.widget-leaderboard-show-all-time')
-        "
-        @click="allTime = !allTime"
-      />
+      <div
+        class="r-widget-lb__periods"
+        role="radiogroup"
+        :aria-label="t('home.widget-leaderboard-period')"
+      >
+        <button
+          v-for="p in LEADERBOARD_PERIODS"
+          :key="p"
+          type="button"
+          role="radio"
+          class="r-widget-lb__period"
+          :class="{ 'r-widget-lb__period--on': period === p }"
+          :aria-checked="period === p"
+          @click="period = p"
+        >
+          {{ t(PERIOD_LABEL[p]) }}
+        </button>
+      </div>
     </template>
     <button
       type="button"
@@ -128,13 +135,43 @@ function tooltip(row: LeaderboardRow): string {
     </button>
     <LeaderboardDialog
       v-model="details"
-      v-model:all-time="allTime"
+      v-model:period="period"
       :rows="rows"
     />
   </WidgetCard>
 </template>
 
 <style scoped>
+.r-widget-lb__periods {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--r-color-surface);
+}
+.r-widget-lb__period {
+  padding: 0 7px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--r-color-fg-muted);
+  font: inherit;
+  font-size: 11px;
+  line-height: 18px;
+  cursor: pointer;
+}
+.r-widget-lb__period:hover {
+  color: var(--r-color-fg);
+}
+.r-widget-lb__period--on {
+  background: var(--r-color-brand-primary);
+  color: #fff;
+  font-weight: var(--r-font-weight-bold);
+}
+.r-widget-lb__period:focus-visible {
+  outline: 2px solid var(--r-color-brand-primary);
+  outline-offset: 1px;
+}
 .r-widget-lb__open {
   display: block;
   width: 100%;

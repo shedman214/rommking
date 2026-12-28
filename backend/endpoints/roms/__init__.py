@@ -262,6 +262,17 @@ def refresh_affected_smart_collections(
         log.error(f"Couldn't refresh smart collections for {rom_ids}: {e}")
 
 
+def ensure_want_to_play_collection(user_id: int) -> None:
+    """rommking: make the player's "Want to play" smart collection if missing.
+
+    The game is already marked, so failing here must not fail the request.
+    """
+    try:
+        db_collection_handler.ensure_want_to_play_collection(user_id)
+    except Exception as e:
+        log.error(f"Couldn't make the Want to play collection for {user_id}: {e}")
+
+
 def refresh_scoped_smart_collections(collection_id: int) -> None:
     """Like `refresh_affected_smart_collections`, for the smart collections
     scoped to a collection whose visibility or existence changed."""
@@ -2843,6 +2854,9 @@ async def update_rom_user(
     # ROM from every user-scoped query, so any of them can move membership.
     if STATUS_MEMBERSHIP_FIELDS & cleaned_data.keys():
         refresh_affected_smart_collections([id], membership_only=True)
+
+    if cleaned_data.get("wishlist"):
+        ensure_want_to_play_collection(request.user.id)
 
     return RomUserSchema.model_validate(rom_user)
 

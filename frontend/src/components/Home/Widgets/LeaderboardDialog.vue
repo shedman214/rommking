@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // LeaderboardDialog (rommking): the whole RetroAchievements leaderboard,
 // opened from the Home "Top players" card. Every listed player with their
-// totals (this month, all time, Hardcore, games, beaten, mastered), their
+// totals (this week, this month, all time, Hardcore, games, beaten, mastered), their
 // RetroAchievements profile (points, member since, what they played last,
 // last games with progress, their RA picture when it differs from the RomKing
 // one) and their latest unlocks, each linking to the library game.
@@ -12,20 +12,27 @@ import { ROUTES } from "@/plugins/router";
 import api from "@/services/api";
 import { toBrowserLocale } from "@/utils";
 import { userAvatarUrl } from "@/utils/userAvatar";
-import type {
-  LeaderboardProfile,
-  LeaderboardRecentGame,
-  LeaderboardRow,
-  RATopUser,
+import {
+  LEADERBOARD_PERIODS,
+  type LeaderboardPeriod,
+  type LeaderboardProfile,
+  type LeaderboardRecentGame,
+  type LeaderboardRow,
+  periodScore,
+  type RATopUser,
 } from "./leaderboard";
 
 const props = defineProps<{ rows: LeaderboardRow[] }>();
 const open = defineModel<boolean>({ required: true });
-const allTime = defineModel<boolean>("allTime", { default: false });
+const period = defineModel<LeaderboardPeriod>("period", { default: "month" });
 const { t, locale } = useI18n();
 
-const score = (row: LeaderboardRow) =>
-  allTime.value ? row.unlocks_total : row.unlocks_month;
+const score = (row: LeaderboardRow) => periodScore(row, period.value);
+const PERIOD_LABEL: Record<LeaderboardPeriod, string> = {
+  week: "home.leaderboard-week",
+  month: "home.leaderboard-month",
+  all: "home.leaderboard-total",
+};
 
 const ranked = computed(() =>
   [...props.rows]
@@ -114,6 +121,11 @@ function rankText(ra: LeaderboardProfile): string {
 function stats(row: LeaderboardRow) {
   return [
     {
+      icon: "mdi-calendar-week-outline",
+      label: t("home.leaderboard-week"),
+      value: row.unlocks_week ?? 0,
+    },
+    {
       icon: "mdi-calendar-month-outline",
       label: t("home.leaderboard-month"),
       value: row.unlocks_month,
@@ -188,24 +200,16 @@ function stats(row: LeaderboardRow) {
         <template v-if="board === 'romking'">
           <div class="r-lb__tabs" role="tablist">
             <button
+              v-for="p in LEADERBOARD_PERIODS"
+              :key="p"
               type="button"
               role="tab"
               class="r-lb__tab"
-              :class="{ 'r-lb__tab--on': !allTime }"
-              :aria-selected="!allTime"
-              @click="allTime = false"
+              :class="{ 'r-lb__tab--on': period === p }"
+              :aria-selected="period === p"
+              @click="period = p"
             >
-              {{ t("home.leaderboard-month") }}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              class="r-lb__tab"
-              :class="{ 'r-lb__tab--on': allTime }"
-              :aria-selected="allTime"
-              @click="allTime = true"
-            >
-              {{ t("home.leaderboard-total") }}
+              {{ t(PERIOD_LABEL[p]) }}
             </button>
           </div>
           <section

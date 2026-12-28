@@ -511,6 +511,14 @@ class TestWantToPlay:
             side_effect=lambda ids: [r for i in ids for r in lookups.get(i, [])],
         )
         wish = mocker.patch.object(DBRomsHandler, "set_rom_user_wishlist")
+        from handler.database.collections_handler import DBCollectionsHandler
+
+        self.ensure = mocker.patch.object(
+            DBCollectionsHandler, "ensure_want_to_play_collection"
+        )
+        self.refresh = mocker.patch.object(
+            DBCollectionsHandler, "refresh_smart_collections_for_roms"
+        )
         result = await _sync_want_to_play(user, "retro_viewer")
         return result, wish, fetch
 
@@ -523,6 +531,21 @@ class TestWantToPlay:
         assert result["status"] == "ok"
         assert result["ra_ids"] == [1, 2, 99]
         assert result["count"] == 3 and result["in_library"] == 3
+
+    async def test_imported_games_make_the_collection_and_refresh_it(
+        self, viewer_user, mocker
+    ):
+        await self._sync(mocker, viewer_user, None, self._games(1))
+        self.ensure.assert_called_once_with(viewer_user.id)
+        self.refresh.assert_called_once_with(
+            [101], membership_only=True, user_id=viewer_user.id
+        )
+
+    async def test_only_removals_do_not_make_the_collection(self, viewer_user, mocker):
+        previous = {"user": "retro_viewer", "status": "ok", "ra_ids": [1]}
+        await self._sync(mocker, viewer_user, previous, self._games())
+        self.ensure.assert_not_called()
+        self.refresh.assert_called_once()
 
     async def test_only_what_changed_on_ra_is_applied(self, viewer_user, mocker):
         previous = {"user": "retro_viewer", "status": "ok", "ra_ids": [1, 2]}

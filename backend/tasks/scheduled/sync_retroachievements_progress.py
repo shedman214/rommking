@@ -7,7 +7,7 @@ from fastapi import HTTPException
 from adapters.services.retroachievements import RARequestRejectedError
 from adapters.services.retroachievements_types import RAUserCompletionProgressKind
 from handler.auth.ra_avatar import sync_ra_avatar
-from handler.database import db_rom_handler, db_user_handler
+from handler.database import db_collection_handler, db_rom_handler, db_user_handler
 from handler.metadata import meta_ra_handler
 from handler.metadata.ra_handler import RAUserProgression
 from handler.socket_handler import socket_handler
@@ -170,12 +170,24 @@ async def _sync_want_to_play(user: User, ra_username: str) -> Any:
     added = [i for i in ids if i not in known]
     removed = sorted(known - set(ids))
     try:
+        changed: list[int] = []
+        marked: list[int] = []
         if added:
             roms = db_rom_handler.get_roms_by_ra_ids(added)
-            db_rom_handler.set_rom_user_wishlist(user.id, [r.id for r in roms], True)
+            marked = [r.id for r in roms]
+            db_rom_handler.set_rom_user_wishlist(user.id, marked, True)
+            changed += marked
         if removed:
             roms = db_rom_handler.get_roms_by_ra_ids(removed)
             db_rom_handler.set_rom_user_wishlist(user.id, [r.id for r in roms], False)
+            changed += [r.id for r in roms]
+        if changed:
+            # Smart collections cache their members; follow the new marks.
+            db_collection_handler.refresh_smart_collections_for_roms(
+                changed, membership_only=True, user_id=user.id
+            )
+        if marked:
+            db_collection_handler.ensure_want_to_play_collection(user.id)
     except Exception as e:
         log.error(
             f"Failed to apply the RetroAchievements Want to Play list for user: {user.username}, error: {e}"

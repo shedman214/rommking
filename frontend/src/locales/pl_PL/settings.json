@@ -682,7 +682,7 @@
   "widget-anniversaries": "Rocznice",
   "widget-anniversaries-desc": "Pokazuje gry wydane w dzisiejszą datę we wcześniejszym roku, ze strzałkami do przewijania.",
   "widget-leaderboard": "Ranking RetroAchievements",
-  "widget-leaderboard-desc": "Szereguje graczy serwera według osiągnięć zdobytych w tym miesiącu lub łącznie. Gracze ukrywający postępy nie są pokazywani.",
+  "widget-leaderboard-desc": "Szereguje graczy tego serwera według osiągnięć odblokowanych w tym tygodniu, w tym miesiącu lub łącznie. Osoby ukrywające postępy nie są pokazywane.",
   "widget-library-stats": "Statystyki biblioteki",
   "widget-library-stats-compact": "Kompaktowy (gry, platformy, ulubione)",
   "widget-library-stats-desc": "Liczbowy przegląd Twojej biblioteki: gry, platformy, ulubione i więcej.",

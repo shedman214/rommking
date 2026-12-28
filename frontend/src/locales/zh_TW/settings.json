@@ -682,7 +682,7 @@
   "widget-anniversaries": "週年紀念",
   "widget-anniversaries-desc": "顯示往年今日發行的遊戲，可用箭頭翻閱。",
   "widget-leaderboard": "RetroAchievements 排行榜",
-  "widget-leaderboard-desc": "依本月或總計解鎖的成就為本伺服器的玩家排名。隱藏進度的玩家不會顯示。",
+  "widget-leaderboard-desc": "依本週、本月或全部時間解鎖的成就為本伺服器的玩家排名。隱藏進度的玩家不會顯示。",
   "widget-library-stats": "庫統計",
   "widget-library-stats-compact": "精簡（遊戲、平台、收藏）",
   "widget-library-stats-desc": "你的庫的數量概覽：遊戲、平台、收藏等。",

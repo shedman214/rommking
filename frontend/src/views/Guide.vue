@@ -199,6 +199,16 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Top players</b> (was "Top players this month") now has a
+          <b>Week</b> / <b>Month</b> / <b>All time</b> switch. See
+          <a href="#achievements">Achievements</a>.
+        </li>
+        <li>
+          <b>Want to play collection.</b> Marking a game Want to play now makes
+          a <b>Want to play</b> collection in Collections that keeps itself up
+          to date. See <a href="#want-to-play">Want to play</a>.
+        </li>
+        <li>
           <b>How to change your controller layout</b>: step-by-step help, plus
           which button is which on PlayStation and Xbox pads. See
           <a href="#controller-layout">Change your controller layout</a>.
@@ -607,7 +617,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         </li>
         <li>
           The <b>Top players</b> card on Home ranks everyone on the server by
-          achievements unlocked this month; its button switches to all time. Tap
+          achievements unlocked. Use the <b>Week</b>, <b>Month</b> and
+          <b>All time</b> switch at the top of the card to pick the period (a
+          week starts on Monday). The full leaderboard has the same three tabs.
+          Tap
           the list to see every player's totals and latest unlocks, plus their
           RetroAchievements profile: casual and Hardcore points, member since,
           what they played last, and their last games with a progress bar (tap
@@ -628,11 +641,21 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3 id="want-to-play">Want to play</h3>
       <p>
         Keep a list of games you want to get to. On a game's page press
-        <b>Want to play</b> (press it again to take it off). To see your list,
-        open <b>Filters</b> in any game list and pick <b>Want to play</b> under
-        Status. Owning a physical copy doesn't take a game off the list.
+        <b>Want to play</b> (press it again to take it off). Owning a physical
+        copy doesn't take a game off the list.
       </p>
       <ul class="r-guide__list">
+        <li>
+          The first time you mark a game, RomKing makes you a
+          <b>Want to play</b> collection in <b>Collections</b>. It's a smart
+          collection, so it fills and empties by itself as you mark and unmark
+          games. Only you can see it unless you make it public.
+        </li>
+        <li>
+          You can rename it and it stays. If you delete it, it comes back the
+          next time you mark a game. You can also open <b>Filters</b> in any
+          game list and pick <b>Want to play</b> under Status.
+        </li>
         <li>
           Linked to RetroAchievements? Games on your RetroAchievements
           <b>Want to Play</b> list show up on your RomKing list by themselves

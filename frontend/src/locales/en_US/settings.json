@@ -682,7 +682,7 @@
   "widget-anniversaries": "Anniversaries",
   "widget-anniversaries-desc": "Show games released on today's date in an earlier year, with arrows to page through them.",
   "widget-leaderboard": "RetroAchievements leaderboard",
-  "widget-leaderboard-desc": "Rank this server's players by achievements unlocked this month or all time. Players who hide their progress aren't shown.",
+  "widget-leaderboard-desc": "Rank this server's players by achievements unlocked this week, this month or all time. Players who hide their progress aren't shown.",
   "widget-library-stats": "Library stats",
   "widget-library-stats-compact": "Compact (games, platforms, favorites)",
   "widget-library-stats-desc": "Counts overview of your library: games, platforms, favorites, and more.",

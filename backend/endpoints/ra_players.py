@@ -185,7 +185,7 @@ async def rom_ra_live_progress(request: Request, id: RomIdPath) -> RALiveProgres
 
 
 # ---------------- leaderboard (rommking) ----------------
-from datetime import datetime, timezone  # noqa: E402
+from datetime import datetime, timedelta, timezone  # noqa: E402
 
 BEATEN_KINDS = frozenset({"beaten-softcore", "beaten-hardcore"})
 MASTERED_KINDS = frozenset({"completed", "mastered"})
@@ -280,6 +280,7 @@ class RALeaderboardRow(BaseModel):
     username: str
     avatar_path: str
     is_me: bool
+    unlocks_week: int = 0
     unlocks_month: int
     unlocks_total: int
     unlocks_hardcore: int
@@ -291,10 +292,22 @@ class RALeaderboardRow(BaseModel):
     ra: RALeaderboardProfile | None = None
 
 
-def leaderboard_row(user: Any, *, is_me: bool, month: str) -> RALeaderboardRow:
-    """One player's totals from their synced progress; `month` is "YYYY-MM"."""
+def week_start(now: datetime) -> str:
+    """This week's Monday as "YYYY-MM-DD" (weeks start on Monday, UTC)."""
+    return (now - timedelta(days=now.weekday())).strftime("%Y-%m-%d")
+
+
+def leaderboard_row(
+    user: Any, *, is_me: bool, month: str, week: str | None = None
+) -> RALeaderboardRow:
+    """One player's totals from their synced progress.
+
+    `month` is "YYYY-MM"; `week` is the Monday the week starts on, as
+    "YYYY-MM-DD" (defaults to this week).
+    """
+    week = week or week_start(datetime.now(timezone.utc))
     results = (user.ra_progression or {}).get("results") or []
-    month_count = total = hardcore = games = beaten = mastered = 0
+    week_count = month_count = total = hardcore = games = beaten = mastered = 0
     last: str | None = None
     unlocks: list[RALeaderboardUnlock] = []
     for game in results:
@@ -318,6 +331,8 @@ def leaderboard_row(user: Any, *, is_me: bool, month: str) -> RALeaderboardRow:
             if isinstance(date, str) and date:
                 if date.startswith(month):
                     month_count += 1
+                if date[:10] >= week:
+                    week_count += 1
                 if last is None or date > last:
                     last = date
                 unlocks.append(
@@ -335,6 +350,7 @@ def leaderboard_row(user: Any, *, is_me: bool, month: str) -> RALeaderboardRow:
         username=user.username,
         avatar_path=user.avatar_path or "",
         is_me=is_me,
+        unlocks_week=week_count,
         unlocks_month=month_count,
         unlocks_total=total,
         unlocks_hardcore=hardcore,
@@ -359,13 +375,15 @@ def ra_leaderboard(request: Request) -> list[RALeaderboardRow]:
     Players who turned off sharing their achievement progress are left out
     for everyone but themselves.
     """
-    month = datetime.now(timezone.utc).strftime("%Y-%m")
+    now = datetime.now(timezone.utc)
+    month = now.strftime("%Y-%m")
+    week = week_start(now)
     rows: list[RALeaderboardRow] = []
     for user in db_user_handler.get_users():
         is_me = user.id == request.user.id
         if not user.ra_username or not (is_me or _shares(user)):
             continue
-        rows.append(leaderboard_row(user, is_me=is_me, month=month))
+        rows.append(leaderboard_row(user, is_me=is_me, month=month, week=week))
     _link_library_games(request, rows)
     rows.sort(key=lambda r: (-r.unlocks_month, -r.unlocks_total, r.username.lower()))
     return rows

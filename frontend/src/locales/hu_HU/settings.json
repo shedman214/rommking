@@ -682,7 +682,7 @@
   "widget-anniversaries": "Évfordulók",
   "widget-anniversaries-desc": "Megjeleníti a mai napon, egy korábbi évben megjelent játékokat, nyilakkal lapozva.",
   "widget-leaderboard": "RetroAchievements ranglista",
-  "widget-leaderboard-desc": "A szerver játékosait rangsorolja az e havi vagy az összes feloldott teljesítmény alapján. A rejtett előrehaladású játékosok nem látszanak.",
+  "widget-leaderboard-desc": "Rangsorolja a szerver játékosait az ezen a héten, ebben a hónapban vagy összesen feloldott teljesítmények szerint. Aki elrejti a haladását, nem jelenik meg.",
   "widget-library-stats": "Könyvtárstatisztika",
   "widget-library-stats-compact": "Kompakt (játékok, platformok, kedvencek)",
   "widget-library-stats-desc": "Számszerű áttekintés a könyvtáradról: játékok, platformok, kedvencek és más.",

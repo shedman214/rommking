@@ -6,11 +6,18 @@ const { get } = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock("@/services/api", () => ({ default: { get } }));
 vi.mock("vue-i18n");
 
-const row = (id: number, month: number, total: number, is_me = false) => ({
+const row = (
+  id: number,
+  month: number,
+  total: number,
+  is_me = false,
+  week = 0,
+) => ({
   user_id: id,
   username: `user${id}`,
   avatar_path: "",
   is_me,
+  unlocks_week: week,
   unlocks_month: month,
   unlocks_total: total,
   unlocks_hardcore: 0,
@@ -44,13 +51,32 @@ describe("LeaderboardWidget", () => {
     expect(w.find(".r-widget-lb__row--me").text()).toContain("user4");
   });
 
-  it("switches to all time", async () => {
-    get.mockResolvedValue({ data: [row(1, 9, 9), row(2, 5, 50)] });
+  it("is called Top players and switches between week, month and all time", async () => {
+    get.mockResolvedValue({
+      data: [row(1, 9, 9, false, 1), row(2, 5, 50, false, 0), row(3, 2, 2, false, 4)],
+    });
     const w = mount(LeaderboardWidget);
     await flushPromises();
-    await w.find(".r-widget__action button").trigger("click");
+    expect(w.find(".r-widget__title").text()).toBe("home.widget-leaderboard");
+    const tabs = w.findAll(".r-widget-lb__period");
+    expect(tabs.map((b) => b.text())).toEqual([
+      "home.widget-leaderboard-week",
+      "home.widget-leaderboard-month",
+      "home.widget-leaderboard-all-time",
+    ]);
+    expect(tabs[1]!.attributes("aria-checked")).toBe("true");
+    expect(names(w)).toEqual(["user1", "user2", "user3"]);
 
-    expect(names(w)).toEqual(["user2", "user1"]);
+    await tabs[0]!.trigger("click");
+    expect(names(w)).toEqual(["user3", "user1", "user2"]);
+    expect(w.findAll(".r-widget-lb__score").map((s) => s.text())).toEqual([
+      "4",
+      "1",
+      "0",
+    ]);
+
+    await tabs[2]!.trigger("click");
+    expect(names(w)).toEqual(["user2", "user1", "user3"]);
   });
 
   it("opens the full leaderboard with each player's details", async () => {

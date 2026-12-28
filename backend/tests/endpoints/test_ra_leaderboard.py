@@ -6,7 +6,7 @@ from typing import Any
 import pytest
 from tests.auth_helpers import user_headers
 
-from endpoints.ra_players import leaderboard_row
+from endpoints.ra_players import leaderboard_row, week_start
 from handler.database import db_user_handler
 from models.user import User
 
@@ -250,3 +250,25 @@ def test_ra_top_ten_failure_without_cache_is_unavailable(
     )
 
     assert response.status_code == 503
+
+
+def test_week_counts_unlocks_since_monday(admin_user: User):
+    # 2026-12-28 is a Monday; Sunday 27th belongs to the week before.
+    assert week_start(datetime(2026, 12, 30, 9, tzinfo=timezone.utc)) == "2026-12-28"
+    assert week_start(datetime(2026, 12, 28, 0, tzinfo=timezone.utc)) == "2026-12-28"
+    admin_user.ra_progression = {
+        "total": 1,
+        "results": [
+            {
+                "rom_ra_id": 1,
+                "num_awarded": 3,
+                "earned_achievements": [
+                    {"id": "a", "date": "2026-12-27 23:59:00"},
+                    {"id": "b", "date": "2026-12-28 08:00:00"},
+                    {"id": "c", "date": "2026-12-30 10:00:00"},
+                ],
+            }
+        ],
+    }
+    row = leaderboard_row(admin_user, is_me=True, month="2026-12", week="2026-12-28")
+    assert (row.unlocks_week, row.unlocks_month, row.unlocks_total) == (2, 3, 3)

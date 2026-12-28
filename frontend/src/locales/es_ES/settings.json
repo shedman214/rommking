@@ -682,7 +682,7 @@
   "widget-anniversaries": "Aniversarios",
   "widget-anniversaries-desc": "Muestra juegos publicados en la fecha de hoy de un año anterior, con flechas para recorrerlos.",
   "widget-leaderboard": "Clasificación de RetroAchievements",
-  "widget-leaderboard-desc": "Ordena a los jugadores del servidor por logros desbloqueados este mes o en total. No aparece quien oculta su progreso.",
+  "widget-leaderboard-desc": "Ordena a los jugadores de este servidor por logros desbloqueados esta semana, este mes o en total. No se muestra a quien oculta su progreso.",
   "widget-library-stats": "Estadísticas de la biblioteca",
   "widget-library-stats-compact": "Compacto (juegos, plataformas, favoritos)",
   "widget-library-stats-desc": "Resumen de recuentos de tu biblioteca: juegos, plataformas, favoritos y más.",

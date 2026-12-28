@@ -9,6 +9,7 @@ export type RALeaderboardRow = {
     username: string;
     avatar_path: string;
     is_me: boolean;
+    unlocks_week?: number;
     unlocks_month: number;
     unlocks_total: number;
     unlocks_hardcore: number;
