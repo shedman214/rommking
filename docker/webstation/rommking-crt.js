@@ -232,6 +232,10 @@
   }
   function bshow(on) {
     bstate.on = on;
+    // rommking: the touch controls (selkies page, same origin) turn solid while a border shows.
+    try {
+      localStorage.setItem("rommking_border_on", on ? "1" : "0");
+    } catch (e) {}
     bbtn.classList.toggle("on", on);
     bbtn.setAttribute("aria-pressed", on ? "true" : "false");
     bbtn.lastChild.textContent = on ? "Border on" : "Border";

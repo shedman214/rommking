@@ -205,6 +205,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>On-screen buttons</b> on a phone held upright are laid out in
+          neat rows under the game, with nothing on top of each other. With a
+          <b>border</b> on, the buttons turn solid and outlined so you can see
+          them over the border art.
+        </li>
+        <li>
           <b>Wii U games</b> now stream (on Cemu), and your
           <b>controller layout</b> works for Wii U too. Wii and Wii U games
           that arrive zipped are unpacked for you so they can be played. See

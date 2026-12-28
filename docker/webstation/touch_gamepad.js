@@ -334,7 +334,10 @@
     });
   }
   window.addEventListener("resize", function () {
-    setTimeout(inset, 300);
+    setTimeout(function () {
+      portraitLayout();
+      if (!portraitOn) inset();
+    }, 300);
   });
   function realPad() {
     try {
@@ -358,6 +361,165 @@
       window.location.origin,
     );
   }
+
+  // rommking: a game border paints bright art behind the side buttons, where
+  // the see-through style vanished. While a border is on (the room page keeps
+  // that in localStorage, same origin) the buttons turn solid and outlined.
+  var BORDER_KEY = "rommking_border_on";
+  css.textContent +=
+    ".rk-border " + O + TOP +
+    "{opacity:0.95;background-color:rgba(16,16,24,0.92) !important;color:#fff !important;" +
+    "border:2px solid rgba(255,255,255,0.9) !important;box-shadow:0 0 0 1px rgba(0,0,0,0.55),0 3px 8px rgba(0,0,0,0.45);}" +
+    ".rk-border " + O + ".touch-joystick-handle{background:rgba(255,255,255,0.9) !important;}" +
+    ".rk-border " + O + ".touch-gamepad-control.pressed,.rk-border " + O + TOP + ":active" +
+    "{background-color:rgba(124,92,255,0.95) !important;opacity:1;}";
+  function applyBorder() {
+    var on = false;
+    try {
+      on = localStorage.getItem(BORDER_KEY) === "1";
+    } catch (e) {}
+    document.documentElement.classList.toggle("rk-border", on);
+  }
+  applyBorder();
+  window.addEventListener("storage", function (e) {
+    if (!e.key || e.key === BORDER_KEY) applyBorder();
+  });
+
+  // rommking: phone held upright. The library's own portrait layout crammed
+  // the d-pad into Select/Start and Home onto the right stick, so in portrait
+  // every control is placed here, in rows under the picture:
+  //   L2 L1 ............ R1 R2
+  //   d-pad     Home     A B X Y
+  //   (stick)  VIEW MENU  (stick)
+  // Sizes come from the drawn buttons, so Size M and L both fit. Each group's
+  // invisible touch area (cluster) is moved over its buttons so taps land.
+  var DPAD = { "M4 14h16l-8-8z": "up", "M4 10h16l-8 8z": "down", "M14 4v16l-8-8z": "left", "M10 4v16l8-8z": "right" };
+  var portraitOn = false;
+  function controlsByRole(o) {
+    var roles = {}, sticks = [];
+    o.querySelectorAll(".touch-gamepad-control").forEach(function (el) {
+      if (el.parentElement && el.parentElement.closest(".touch-gamepad-control")) return;
+      if (el.classList.contains("touch-joystick-base")) return sticks.push(el);
+      var path = el.querySelector("svg path");
+      var d = path && path.getAttribute("d");
+      if (d && DPAD[d]) return (roles[DPAD[d]] = el);
+      if (d && d.indexOf("M10 20v-6") === 0) return (roles.home = el);
+      var t = (el.firstChild && el.firstChild.nodeType === 3 ? el.firstChild.nodeValue : el.textContent || "").trim().toUpperCase();
+      if (t) roles[t] = el;
+    });
+    sticks.sort(function (a, b) {
+      return (a._rkOrigLeft || a.getBoundingClientRect().left) - (b._rkOrigLeft || b.getBoundingClientRect().left);
+    });
+    if (sticks[0]) roles.lstick = sticks[0];
+    if (sticks[1]) roles.rstick = sticks[1];
+    return roles;
+  }
+  function remember(el) {
+    if (el._rkOrig) return;
+    el._rkOrig = { left: el.style.left, right: el.style.right, top: el.style.top, bottom: el.style.bottom, width: el.style.width, height: el.style.height };
+    el._rkOrigLeft = el.getBoundingClientRect().left;
+  }
+  function restore(el) {
+    if (!el._rkOrig) return;
+    for (var k in el._rkOrig) el.style[k] = el._rkOrig[k];
+    el._rkOrig = null;
+  }
+  function place(el, cx, cy, H) {
+    if (!el) return;
+    remember(el);
+    var r = el.getBoundingClientRect();
+    var z = parseFloat(getComputedStyle(el).zoom) || 1;
+    el.style.transform = "";
+    el.style.right = "auto";
+    el.style.top = "auto";
+    el.style.left = (cx - r.width / 2) / z + "px";
+    el.style.bottom = (H - (cy + r.height / 2)) / z + "px";
+  }
+  function fitCluster(o, id, members, H) {
+    var cl = o.querySelector("[id^='cluster-" + id + "']");
+    members = members.filter(Boolean);
+    if (!cl || !members.length) return;
+    remember(cl);
+    var L = 1e9, T = 1e9, R = -1e9, B = -1e9, pad = 10;
+    members.forEach(function (m) {
+      var r = m.getBoundingClientRect();
+      L = Math.min(L, r.left); T = Math.min(T, r.top); R = Math.max(R, r.right); B = Math.max(B, r.bottom);
+    });
+    cl.style.transform = "";
+    cl.style.right = "auto";
+    cl.style.top = "auto";
+    cl.style.left = L - pad + "px";
+    cl.style.bottom = H - B - pad + "px";
+    cl.style.width = R - L + 2 * pad + "px";
+    cl.style.height = B - T + 2 * pad + "px";
+  }
+  function dims(el) {
+    var r = el ? el.getBoundingClientRect() : { width: 0, height: 0 };
+    return [r.width, r.height];
+  }
+  function portraitLayout() {
+    var o = overlayEl();
+    if (!o) return;
+    var W = window.innerWidth, H = window.innerHeight;
+    var want = H > W * 1.15;
+    if (!want) {
+      if (portraitOn) {
+        o.querySelectorAll(".touch-gamepad-control,.touch-gamepad-cluster").forEach(restore);
+        portraitOn = false;
+        o.querySelectorAll(".touch-gamepad-cluster").forEach(function (c) { c._rkMembers = null; c._rkKey = null; });
+      }
+      return;
+    }
+    var c = controlsByRole(o);
+    if (!c.A && !c.up) return;
+    portraitOn = true;
+    // Where the picture ends: the stream is letterboxed (contain) and centred.
+    var v = document.getElementById("videoStream");
+    var vw = (v && v.videoWidth) || 4, vh = (v && v.videoHeight) || 3;
+    var top = Math.min(H * 0.62, (H + W * (vh / vw)) / 2) + 10, bottom = H - 16;
+    var m = Math.max(14, Math.round(W * 0.04)), g = 6;
+    var sh = Math.max(dims(c.L2)[1], dims(c.L1)[1], dims(c.R1)[1], dims(c.R2)[1]);
+    var d = dims(c.up)[0] || 27, f = dims(c.A)[0] || 31;
+    var cross = 3 * d + 2 * g, face = 3 * f + 2 * g;
+    var stick = Math.max(dims(c.lstick)[1], dims(c.rstick)[1]);
+    var mid = Math.max(cross, face), low = Math.max(stick, dims(c.VIEW)[1]);
+    var gap = Math.max(10, Math.min(36, (bottom - top - sh - mid - low) / 3));
+    var y1 = Math.max(top, bottom - (sh + mid + low + 2 * gap)) + sh / 2;
+    var y2 = y1 + sh / 2 + gap + mid / 2;
+    var y3 = y2 + mid / 2 + gap + low / 2;
+    // Shoulders.
+    var w2 = dims(c.L2)[0], w1 = dims(c.L1)[0];
+    place(c.L2, m + w2 / 2, y1, H);
+    place(c.L1, m + w2 + 8 + w1 / 2, y1, H);
+    place(c.R2, W - m - dims(c.R2)[0] / 2, y1, H);
+    place(c.R1, W - m - dims(c.R2)[0] - 8 - dims(c.R1)[0] / 2, y1, H);
+    // D-pad on the left, face buttons on the right, Home between.
+    var dx = m + cross / 2;
+    place(c.up, dx, y2 - d - g, H);
+    place(c.down, dx, y2 + d + g, H);
+    place(c.left, dx - d - g, y2, H);
+    place(c.right, dx + d + g, y2, H);
+    var fx = W - m - face / 2;
+    place(c.Y, fx, y2 - f - g, H);
+    place(c.A, fx, y2 + f + g, H);
+    place(c.X, fx - f - g, y2, H);
+    place(c.B, fx + f + g, y2, H);
+    place(c.home, W / 2, y2, H);
+    // Sticks low and inward, Select/Start between them.
+    place(c.lstick, W * 0.24, y3, H);
+    place(c.rstick, W * 0.76, y3, H);
+    var vwid = dims(c.VIEW)[0];
+    place(c.VIEW, W / 2 - 6 - vwid / 2, y3, H);
+    place(c.MENU, W / 2 + 6 + dims(c.MENU)[0] / 2, y3, H);
+    // Selkies names some buttons SELECT/START instead of VIEW/MENU.
+    place(c.SELECT, W / 2 - 6 - dims(c.SELECT)[0] / 2, y3, H);
+    place(c.START, W / 2 + 6 + dims(c.START)[0] / 2, y3, H);
+    fitCluster(o, "dpadCluster", [c.up, c.down, c.left, c.right], H);
+    fitCluster(o, "faceCluster", [c.A, c.B, c.X, c.Y], H);
+    fitCluster(o, "systemCluster", [c.home, c.VIEW, c.MENU, c.SELECT, c.START], H);
+    fitCluster(o, "shoulderL", [c.L1, c.L2], H);
+    fitCluster(o, "shoulderR", [c.R1, c.R2], H);
+  }
   function check() {
     if (!document.getElementById(HOST) || realPad()) return;
     rememberChoice();
@@ -371,7 +533,12 @@
       send("TOUCH_GAMEPAD_VISIBILITY");
     if (o && o.classList.contains("rk-faded") !== faded)
       o.classList.toggle("rk-faded", faded);
-    inset();
+    applyBorder();
+    if (window.innerHeight > window.innerWidth * 1.15) portraitLayout();
+    else {
+      portraitLayout();
+      inset();
+    }
   }
   // A swap can move the room to another platform: re-read it now and then and
   // rebuild the controller when the layout should change.
