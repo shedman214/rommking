@@ -205,6 +205,16 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>More pictures</b> in the Guide, and
+          <b>why use RetroAchievements</b> with a short video. See
+          <a href="#achievements">RetroAchievements</a>.
+        </li>
+        <li>
+          <b>Back and Reload</b> in the installed app now use thin,
+          browser-style icons, like other installed apps. See
+          <a href="#phone">Phones &amp; tablets</a>.
+        </li>
+        <li>
           <b>ROM hacks explained.</b> What they are, what they do and how to
           play them. See <a href="#hacks">ROM hacks</a>.
         </li>
@@ -464,6 +474,16 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       </p>
       <figure>
         <img
+          :src="img('controller-layout')"
+          alt="Controller layout on a game page with Swap A and B"
+          loading="lazy"
+        />
+        <figcaption>
+          On a game page: pick what each button sends, or tap Swap A and B.
+        </figcaption>
+      </figure>
+      <figure>
+        <img
           :src="img('howto-card')"
           alt="The How to play card"
           loading="lazy"
@@ -586,6 +606,44 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <h2><span aria-hidden="true">🏆</span> RetroAchievements</h2>
         <a href="#contents" class="r-guide__back">↑ Contents</a>
       </header>
+      <h3 id="why-ra">Why use it?</h3>
+      <ul class="r-guide__list">
+        <li>
+          <b>New goals in old games.</b> Fans made achievement sets for
+          thousands of retro games: beat a boss without getting hit, find every
+          secret, finish under a time. It gives you a reason to replay games you
+          already know.
+        </li>
+        <li>
+          <b>See how far you've got.</b> Every game shows your progress, and
+          getting every achievement in a game "masters" it.
+        </li>
+        <li>
+          <b>Play with friends.</b> Compare with everyone on this server on
+          <b>Top players</b>, and with players around the world on
+          RetroAchievements.
+        </li>
+        <li>
+          <b>Hardcore mode</b> for a real challenge: no save states or rewind,
+          and only Hardcore points count for the world rankings.
+        </li>
+        <li>
+          <b>Free, and nothing to set up</b> in RomKing besides your account.
+          Your achievements follow you to any RetroAchievements app, on any
+          device.
+        </li>
+      </ul>
+      <p>
+        Want the full picture? This 11-minute video explains what
+        RetroAchievements is and why people love it:
+        <a
+          href="https://www.youtube.com/watch?v=3QjFCgl-J0M"
+          target="_blank"
+          rel="noopener"
+          >The World of Retro Achievements (YouTube)</a
+        >.
+      </p>
+      <h3 id="ra-setup">Set it up</h3>
       <p>
         Earn trophies in classic games, like on Xbox and PlayStation. It's free:
       </p>
@@ -647,12 +705,33 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           picture.
         </li>
       </ul>
+      <figure>
+        <img
+          :src="img('top-players')"
+          alt="The Top players card with Week, Month and All time"
+          loading="lazy"
+        />
+        <figcaption>
+          The Top players card on Home. Pick Week, Month or All time.
+        </figcaption>
+      </figure>
       <h3 id="want-to-play">Want to play</h3>
       <p>
         Keep a list of games you want to get to. On a game's page press
         <b>Want to play</b> (press it again to take it off). Owning a physical
         copy doesn't take a game off the list.
       </p>
+      <figure>
+        <img
+          :src="img('want-to-play-button')"
+          alt="The Want to play button on a game page"
+          loading="lazy"
+        />
+        <figcaption>
+          On a game page, press Want to play. It turns purple when the game is
+          on your list.
+        </figcaption>
+      </figure>
       <ul class="r-guide__list">
         <li>
           The first time you mark a game, RomKing makes you a
@@ -688,6 +767,16 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           ask the server owner to follow you back.
         </li>
       </ul>
+      <figure>
+        <img
+          :src="img('collections')"
+          alt="Collections page with the Want to play collection"
+          loading="lazy"
+        />
+        <figcaption>
+          Your Want to play collection appears in Collections by itself.
+        </figcaption>
+      </figure>
       <h3 id="achievement-sounds">Achievement sounds</h3>
       <p>
         When you unlock an achievement while streaming a game, RomKing plays a
@@ -850,6 +939,26 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           Want a hack that isn't here? Ask with <b>Request a game</b> on Home.
         </li>
       </ul>
+      <figure>
+        <img
+          :src="img('hack-page')"
+          alt="A ROM hack game page showing the ROM hack badge"
+          loading="lazy"
+        />
+        <figcaption>
+          A hack's page: the ROM hack badge, its own achievements, and Play.
+        </figcaption>
+      </figure>
+      <figure>
+        <img
+          :src="img('hack-filter')"
+          alt="The ROM hack switch in Filters"
+          loading="lazy"
+        />
+        <figcaption>
+          In Filters, set ROM hack to see only hacks, or to hide them.
+        </figcaption>
+      </figure>
     </section>
 
     <section id="manuals" class="r-guide__section">

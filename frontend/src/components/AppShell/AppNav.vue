@@ -23,7 +23,7 @@ import { useNavGlass } from "@/composables/useNavGlass";
 import { useNavTitle } from "@/composables/useNavTitle";
 import ConvertingIndicator from "@/islands/conversion/components/ConvertingIndicator.vue";
 import NowPlayingPill from "@/islands/music/components/NowPlayingPill.vue";
-import { RButton, RSegmentedControl, RImage } from "@/lib";
+import { RSegmentedControl, RImage } from "@/lib";
 
 defineOptions({ inheritAttrs: false });
 
@@ -81,27 +81,32 @@ function reload() {
     <nav class="r-nav">
       <div class="r-nav__left">
         <div v-if="installedApp" class="r-nav__app-ctrls">
-          <RButton
-            variant="text"
-            icon="mdi-arrow-left"
-            rounded="circle"
-            size="small"
+          <!-- Thin outline icons like a browser app window's title bar
+               (Chrome/Edge installed apps, e.g. YouTube). -->
+          <button
+            type="button"
             class="r-nav__app-btn"
             :disabled="!canGoBack"
             :aria-label="t('common.back')"
             :title="t('common.back')"
             @click="goBack"
-          />
-          <RButton
-            variant="text"
-            icon="mdi-refresh"
-            rounded="circle"
-            size="small"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 12H4.5M11 5l-7 7 7 7" />
+            </svg>
+          </button>
+          <button
+            type="button"
             class="r-nav__app-btn"
             :aria-label="t('common.reload')"
             :title="t('common.reload')"
             @click="reload"
-          />
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" />
+              <path d="M19.5 4.5v4.2h-4.2" />
+            </svg>
+          </button>
         </div>
         <router-link to="/" class="r-nav__logo" :aria-label="t('common.home')">
           <RImage
@@ -226,7 +231,45 @@ function reload() {
 .r-nav__app-ctrls {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
+}
+.r-nav__app-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--r-color-fg-muted);
+  cursor: pointer;
+  transition:
+    background var(--r-motion-fast) ease,
+    color var(--r-motion-fast) ease;
+}
+.r-nav__app-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.r-nav__app-btn:hover:not(:disabled),
+.r-nav__app-btn:focus-visible {
+  background: color-mix(in srgb, var(--r-color-fg) 12%, transparent);
+  color: var(--r-color-fg);
+}
+.r-nav__app-btn:focus-visible {
+  outline: 2px solid var(--r-color-brand-primary);
+  outline-offset: 1px;
+}
+.r-nav__app-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 html[data-bp~="xs"] .r-nav__left {
   gap: var(--r-space-2);
