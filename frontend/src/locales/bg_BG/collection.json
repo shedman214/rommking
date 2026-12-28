@@ -5,6 +5,7 @@
   "create-failed": "Неуспешно създаване на колекция",
   "create-smart-collection": "Създай умна колекция",
   "created-add-games": "Колекцията е създадена. Добавете игри от менюто ••• на всяка игра.",
+  "created-success": "Колекцията {name} е създадена успешно!",
   "current-filters": "Текущи филтри",
   "delete-collection": "Изтрий колекция",
   "delete-collection-body": "Премахва „{name}“ ({count} ROM в колекцията). Самите ROM файлове не се изтриват.",

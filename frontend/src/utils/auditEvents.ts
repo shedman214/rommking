@@ -185,6 +185,24 @@ const DESCRIBERS: Record<AuditAction, Describer> = {
     "audit.action-rom-unmatch",
     (e) => providers(e.data),
   ),
+  "rom.lock": (event, target) => {
+    const n = count(event.data.count);
+    const action = event.data.locked ? "lock" : "unlock";
+    return {
+      icon: event.data.locked
+        ? "mdi-lock-outline"
+        : "mdi-lock-open-variant-outline",
+      title: event.target_type
+        ? t(`audit.action-rom-${action}`, n, { named: { n, target } })
+        : t(`audit.action-rom-${action}-selection`, n, { named: { n } }),
+      // The fields are LockableField values; url_cover reads as "cover".
+      detail: names(
+        list(event.data.fields).map((f) =>
+          t(`audit.field-${kebab(f.replace(/^url_/, ""))}`),
+        ),
+      ),
+    };
+  },
   "rom.delete": simple(
     "mdi-trash-can-outline",
     "audit.action-rom-delete",
@@ -376,6 +394,10 @@ const DESCRIBERS: Record<AuditAction, Describer> = {
   "client_token.create": simple(
     "mdi-key-plus",
     "audit.action-client-token-create",
+  ),
+  "client_token.edit": edited(
+    "mdi-key-outline",
+    "audit.action-client-token-edit",
   ),
   "client_token.regenerate": simple(
     "mdi-key-change",

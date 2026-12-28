@@ -37,6 +37,9 @@ def _get_env_set(var: str, fallback: str | None = None) -> frozenset[str]:
 ROMM_BASE_URL: Final[str] = _get_env("ROMM_BASE_URL", "http://0.0.0.0")
 ROMM_PORT: Final[int] = safe_int(_get_env("ROMM_PORT"), 8080)
 
+# The largest Socket.IO message a client may send, attachments included.
+MAX_SOCKET_MESSAGE_BYTES: Final = 1_000_000
+
 # GUNICORN
 DEV_MODE: Final[bool] = safe_str_to_bool(_get_env("DEV_MODE"))
 DEV_HOST: Final[str] = _get_env("DEV_HOST", "127.0.0.1")
@@ -198,6 +201,9 @@ GOG_API_ENABLED: Final[bool] = safe_str_to_bool(_get_env("GOG_API_ENABLED"))
 
 # ARCADE DATABASE (adb.arcadeitalia.net, no API key)
 ARCADEDB_API_ENABLED: Final[bool] = safe_str_to_bool(_get_env("ARCADEDB_API_ENABLED"))
+
+# IFDB (ifdb.org, no API key)
+IFDB_API_ENABLED: Final[bool] = safe_str_to_bool(_get_env("IFDB_API_ENABLED"))
 
 # UPC LOOKUP (barcode -> title, used when adding physical games by UPC)
 UPC_LOOKUP_ENABLED: Final[bool] = safe_str_to_bool(
@@ -517,6 +523,7 @@ DISABLE_RUFFLE_RS: Final[bool] = safe_str_to_bool(_get_env("DISABLE_RUFFLE_RS"))
 DISABLE_JSDOS: Final[bool] = safe_str_to_bool(_get_env("DISABLE_JSDOS"))
 DISABLE_PICO8: Final[bool] = safe_str_to_bool(_get_env("DISABLE_PICO8"))
 DISABLE_EASYRPG: Final[bool] = safe_str_to_bool(_get_env("DISABLE_EASYRPG"))
+DISABLE_PARCHMENT: Final[bool] = safe_str_to_bool(_get_env("DISABLE_PARCHMENT"))
 
 # FRONTEND
 KIOSK_MODE: Final[bool] = safe_str_to_bool(_get_env("KIOSK_MODE"))
@@ -526,12 +533,16 @@ DISABLE_LOGS_VIEWER: Final[bool] = safe_str_to_bool(_get_env("DISABLE_LOGS_VIEWE
 MAX_ASSET_UPLOAD_SIZE_BYTES: Final[int] = safe_int(
     _get_env("MAX_ASSET_UPLOAD_SIZE_BYTES"), 512 * 1024 * 1024  # 512 MiB
 )
+# Per-user app data at /api/users/me/appdata.
+APPDATA_MAX_USER_BYTES: Final[int] = max(
+    1, safe_int(_get_env("APPDATA_MAX_USER_BYTES"), 16 * 1024 * 1024)  # 16 MiB
+)
 MAX_AUTOCLEANUP_LIMIT: Final[int] = max(
     1, safe_int(_get_env("MAX_AUTOCLEANUP_LIMIT"), 100)
 )
 # Versions the server keeps per save slot whatever the client asks; 0 disables.
 MAX_SAVES_PER_SLOT: Final[int] = max(0, safe_int(_get_env("MAX_SAVES_PER_SLOT"), 50))
-# Snapshots each save channel keeps, current included and pinned ones uncounted.
+# Snapshots each author keeps in a save channel. The current one counts, pinned ones don't.
 SNAPSHOT_RETENTION: Final[int] = max(1, safe_int(_get_env("SNAPSHOT_RETENTION"), 10))
 # Days a branch a stale push left behind is kept, pinned ones excepted.
 SNAPSHOT_BRANCH_LIFETIME_DAYS: Final[int] = max(

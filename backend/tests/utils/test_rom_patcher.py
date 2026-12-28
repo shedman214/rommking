@@ -1,7 +1,16 @@
+import asyncio
+import binascii
+import bz2
+import gzip
+import io
 import json
+import lzma
 import os
+import resource
 import shutil
 import struct
+import tarfile
+import time
 import zipfile
 import zlib
 from collections.abc import Awaitable, Callable, Iterator
@@ -368,25 +377,200 @@ async def test_apply_patch_rejects_encrypted_zip(tmp_path: Path):
         await apply_patch(source, tmp_path / "patch.bps", tmp_path / "patched.zip")
 
 
+def _write_tar(path: Path, members: dict[str, bytes]) -> None:
+    with tarfile.open(path, "w:gz") as archive:
+        for name, content in members.items():
+            info = tarfile.TarInfo(name)
+            info.size = len(content)
+            archive.addfile(info, io.BytesIO(content))
+
+
+def _zip_contents(path: Path) -> dict[str, bytes]:
+    with zipfile.ZipFile(path) as archive:
+        return {name: archive.read(name) for name in archive.namelist()}
+
+
 @pytest.mark.asyncio
-async def test_apply_patch_rejects_unsupported_archive_format(tmp_path: Path):
-    with pytest.raises(PatcherInputError, match="not supported"):
+async def test_apply_patch_repacks_a_tarball_as_zip(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    source = tmp_path / "game.tar.gz"
+    output = tmp_path / "patched.zip"
+    _write_tar(source, {"readme.txt": b"hi", "roms/game.sfc": b"source"})
+    monkeypatch.setattr(
+        rom_patcher, "_apply_binary_patch", _fake_patcher(b"source", b"patched")
+    )
+
+    await apply_patch(source, tmp_path / "patch.bps", output, "roms/game.sfc")
+
+    assert _zip_contents(output) == {"readme.txt": b"hi", "roms/game.sfc": b"patched"}
+    left = [p.name async for p in AnyioPath(tmp_path).iterdir()]
+    assert sorted(left) == ["game.tar.gz", "patched.zip"]
+
+
+@pytest.mark.parametrize(
+    ("suffix", "compress"),
+    [(".gz", gzip.compress), (".bz2", bz2.compress), (".xz", lzma.compress)],
+)
+@pytest.mark.asyncio
+async def test_apply_patch_repacks_a_compressed_rom_as_zip(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    suffix: str,
+    compress: Callable[[bytes], bytes],
+):
+    source = tmp_path / f"game.sfc{suffix}"
+    output = tmp_path / "patched.zip"
+    source.write_bytes(compress(b"source"))
+    monkeypatch.setattr(
+        rom_patcher, "_apply_binary_patch", _fake_patcher(b"source", b"patched")
+    )
+
+    await apply_patch(source, tmp_path / "patch.bps", output)
+
+    assert _zip_contents(output) == {"game.sfc": b"patched"}
+
+
+@pytest.mark.asyncio
+async def test_apply_patch_keeps_repacked_member_paths_inside_the_archive(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    source = tmp_path / "game.tar.gz"
+    output = tmp_path / "patched.zip"
+    _write_tar(source, {"../../escape.txt": b"hi", "/abs/game.sfc": b"source"})
+    monkeypatch.setattr(
+        rom_patcher, "_apply_binary_patch", _fake_patcher(b"source", b"patched")
+    )
+
+    await apply_patch(source, tmp_path / "patch.bps", output, "/abs/game.sfc")
+
+    assert _zip_contents(output) == {"escape.txt": b"hi", "abs/game.sfc": b"patched"}
+
+
+@pytest.mark.parametrize("name", ["game.gz", "game.sfc.gz"])
+@pytest.mark.asyncio
+async def test_apply_patch_opens_a_tarball_under_a_plain_suffix(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str
+):
+    source = tmp_path / name
+    output = tmp_path / "patched.zip"
+    _write_tar(source, {"game.sfc": b"source"})
+    monkeypatch.setattr(
+        rom_patcher, "_apply_binary_patch", _fake_patcher(b"source", b"patched")
+    )
+
+    await apply_patch(source, tmp_path / "patch.bps", output)
+
+    assert _zip_contents(output) == {"game.sfc": b"patched"}
+
+
+@pytest.mark.parametrize("kind", [tarfile.SYMTYPE, tarfile.LNKTYPE])
+@pytest.mark.asyncio
+async def test_apply_patch_rejects_a_tar_with_links(tmp_path: Path, kind: bytes):
+    source = tmp_path / "game.tar"
+    with tarfile.open(source, "w") as archive:
+        link = tarfile.TarInfo("alias.sfc")
+        link.type = kind
+        link.linkname = "game.sfc"
+        archive.addfile(link)
+
+    with pytest.raises(PatcherInputError, match="links"):
+        await apply_patch(source, tmp_path / "patch.bps", tmp_path / "patched.zip")
+
+
+@pytest.mark.asyncio
+async def test_apply_patch_rejects_names_that_would_collide(tmp_path: Path):
+    source = tmp_path / "game.tar.gz"
+    _write_tar(source, {"game.sfc": b"a", "../game.sfc": b"b"})
+
+    with pytest.raises(PatcherInputError, match="collide"):
         await apply_patch(
-            tmp_path / "game.7z",
-            tmp_path / "patch.bps",
-            tmp_path / "patched.7z",
+            source, tmp_path / "patch.bps", tmp_path / "patched.zip", "game.sfc"
         )
 
 
 @pytest.mark.asyncio
+async def test_apply_patch_stops_listing_a_tar_at_the_size_limit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    source = tmp_path / "game.tar.gz"
+    _write_tar(source, {"big.bin": b"x" * 65, "game.sfc": b"a"})
+    # Truncated inside the first member, so reading on would fail differently.
+    data = gzip.decompress(source.read_bytes())
+    source.write_bytes(gzip.compress(data[: tarfile.BLOCKSIZE + 1]))
+    monkeypatch.setattr(rom_patcher, "ROM_PATCHER_MAX_FILE_SIZE_BYTES", 64)
+
+    with pytest.raises(PatcherInputError, match="too large"):
+        await apply_patch(
+            source, tmp_path / "patch.bps", tmp_path / "patched.zip", "game.sfc"
+        )
+
+
+@pytest.mark.asyncio
+async def test_apply_patch_keeps_small_repacked_members_without_zip64(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    source = tmp_path / "game.tar.gz"
+    output = tmp_path / "patched.zip"
+    _write_tar(source, {"game.sfc": b"source", "readme.txt": b"hi"})
+    monkeypatch.setattr(
+        rom_patcher, "_apply_binary_patch", _fake_patcher(b"source", b"patched")
+    )
+
+    await apply_patch(source, tmp_path / "patch.bps", output, "game.sfc")
+
+    with zipfile.ZipFile(output) as archive:
+        assert [info.extract_version for info in archive.infolist()] == [20, 20]
+
+
+@pytest.mark.parametrize("name", ["game.tar.gz", "game.gz", "game.xz"])
+@pytest.mark.asyncio
+async def test_apply_patch_rejects_a_corrupt_archive(tmp_path: Path, name: str):
+    source = tmp_path / name
+    source.write_bytes(b"not an archive")
+
+    with pytest.raises(PatcherInputError, match="could not be read"):
+        await apply_patch(source, tmp_path / "patch.bps", tmp_path / "patched.zip")
+
+
+@pytest.mark.asyncio
+async def test_apply_patch_rejects_a_repacked_archive_too_large(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    source = tmp_path / "game.sfc.gz"
+    source.write_bytes(gzip.compress(b"x" * 65))
+    monkeypatch.setattr(rom_patcher, "ROM_PATCHER_MAX_FILE_SIZE_BYTES", 64)
+
+    with pytest.raises(PatcherInputError, match="too large"):
+        await apply_patch(source, tmp_path / "patch.bps", tmp_path / "patched.zip")
+
+
+@pytest.mark.asyncio
 async def test_apply_patch_rejects_a_member_name_for_a_raw_rom(tmp_path: Path):
-    with pytest.raises(PatcherInputError, match="requires a ZIP"):
+    with pytest.raises(PatcherInputError, match="requires an archive"):
         await apply_patch(
             tmp_path / "game.sfc",
             tmp_path / "patch.bps",
             tmp_path / "patched.sfc",
             archive_member_name="game.sfc",
         )
+
+
+def _written_pid(path: Path) -> int:
+    while not path.exists() or not path.read_text():
+        time.sleep(0.02)
+    return int(path.read_text())
+
+
+def _exits(pid: int) -> bool:
+    """Whether a process is gone within a few seconds."""
+    for _ in range(100):
+        try:
+            os.kill(pid, 0)
+        except OSError:
+            return True
+        time.sleep(0.05)
+    return False
 
 
 class TestPatcherProcess:
@@ -426,6 +610,54 @@ class TestPatcherProcess:
             str(output),
             str(max_patch_output_size(len(b"rom"))),
         ]
+
+    @pytest.mark.skipif(
+        not hasattr(resource, "prlimit"), reason="needs prlimit, which only Linux has"
+    )
+    async def test_the_patcher_runs_under_a_memory_limit(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        files: tuple[Path, Path, Path],
+    ):
+        rom, patch, output = files
+        limit = rom_patcher._patcher_memory_limit(len(b"rom"), len(b"+patch"))
+        install_fake_node(
+            tmp_path,
+            monkeypatch,
+            f"""
+            time.sleep(0.2)
+            try:
+                bytearray({limit})
+            except MemoryError:
+                sys.stderr.write(json.dumps({{"error": "out of memory"}}))
+                sys.exit(2)
+            """,
+        )
+
+        with pytest.raises(PatcherError, match="out of memory"):
+            await apply_patch(rom, patch, output)
+
+    async def test_the_patcher_stops_when_its_caller_does(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        files: tuple[Path, Path, Path],
+    ):
+        pid_file = tmp_path / "pid"
+        install_fake_node(
+            tmp_path,
+            monkeypatch,
+            f"open({str(pid_file)!r}, 'w').write(str(os.getpid()))\ntime.sleep(60)",
+        )
+        task = asyncio.create_task(apply_patch(*files))
+        pid = await asyncio.to_thread(_written_pid, pid_file)
+
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+
+        assert await asyncio.to_thread(_exits, pid)
 
     async def test_an_output_over_the_cap_is_an_input_error(
         self,
@@ -649,6 +881,140 @@ class TestRealPatcher:
         assert await apply_patch(rom, patch, output) is True
 
         assert output.read_bytes() == b"ABCD\0\0"
+
+    @pytest.mark.parametrize(
+        "patch_bytes",
+        [
+            b"PMSR" + struct.pack(">I", 0xFFFFFFF0) + b"\0" * 20,
+            b"PMSR" + struct.pack(">III", 1, 0, 0x40000000) + b"\0" * 20,
+            b"UPS1" + b"\0" * 64,
+            b"BPS1" + b"\0" * 64,
+            # An app header whose length overflows to a negative number.
+            b"\xd6\xc3\xc4\0\x04\x8f\xff\xff\xff\x70" + b"\0" * 64,
+        ],
+        ids=["pmsr-records", "pmsr-length", "ups", "bps", "vcdiff"],
+    )
+    async def test_a_patch_ending_before_its_data_fails_at_once(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, patch_bytes: bytes
+    ):
+        rom = tmp_path / "game.bin"
+        patch = tmp_path / "patch.bin"
+        rom.write_bytes(b"ABCD")
+        patch.write_bytes(patch_bytes)
+        monkeypatch.setattr(rom_patcher, "ROM_PATCHER_TIMEOUT", 20)
+
+        with pytest.raises(PatcherError, match="The patch"):
+            await apply_patch(rom, patch, tmp_path / "patched.bin")
+
+    async def test_a_patch_of_single_byte_changes_fits_the_memory_limit(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ):
+        """UPS spends the most memory per patch byte, at three bytes a change."""
+        # Leaves a patch this small little more than its own share.
+        monkeypatch.setattr(rom_patcher, "_PATCHER_BASE_MEMORY_BYTES", 640 << 20)
+        changes = (8 << 20) // 3
+        source = b"\0" * changes * 2
+        target = b"\x01\0" * changes
+        body = b"UPS1" + _ups_number(len(source)) * 2 + b"\x80\x01\0" * changes
+        body += struct.pack("<II", zlib.crc32(source), zlib.crc32(target))
+        rom = tmp_path / "game.bin"
+        patch = tmp_path / "patch.ups"
+        output = tmp_path / "patched.bin"
+        rom.write_bytes(source)
+        patch.write_bytes(body + struct.pack("<I", zlib.crc32(body)))
+
+        assert await apply_patch(rom, patch, output) is True
+
+        assert output.read_bytes() == target
+
+    async def test_a_pmsr_patch_applies(self, tmp_path: Path):
+        rom = tmp_path / "game.bin"
+        patch = tmp_path / "patch.pmsr"
+        output = tmp_path / "patched.bin"
+        # The format is for one game, whose size every output is padded to.
+        size = 40 << 20
+        expected = bytearray(b"rom" * 1000 + bytes(size - 3000 + 10))
+        records = [(5, b"a" * 10), (12, b"b" * 300), (size - 90, b"c" * 100)]
+        rom.write_bytes(b"rom" * 1000)
+        data = b"PMSR" + struct.pack(">I", len(records))
+        for offset, change in records:
+            data += struct.pack(">II", offset, len(change)) + change
+            expected[offset : offset + len(change)] = change
+        patch.write_bytes(data)
+
+        await apply_patch(rom, patch, output)
+
+        assert output.read_bytes() == expected
+
+    async def test_a_vcdiff_patch_applies(self, tmp_path: Path):
+        rom = tmp_path / "game.bin"
+        patch = tmp_path / "patch.xdelta"
+        output = tmp_path / "patched.bin"
+        rom.write_bytes(bytes(range(100)))
+        # Add 3 bytes, run 5, copy 20 from the ROM and 10 from the output.
+        instructions = bytes([4, 0, 5, 19, 20, 19, 10])
+        data, addresses = b"newz", bytes([40, 100])
+        lengths = bytes([38, 0, len(data), len(instructions), len(addresses)])
+        delta = lengths + data + instructions + addresses
+        window = bytes([1, 100, 0, len(delta)]) + delta
+        # Each window copies from the start of its own output.
+        patch.write_bytes(b"\xd6\xc3\xc4\0\x04\x03app" + window * 2)
+
+        assert await apply_patch(rom, patch, output) is True
+
+        once = b"newzzzzz" + bytes(range(40, 60)) + b"newzzzzz" + b"\x28\x29"
+        assert output.read_bytes() == once * 2
+
+    async def test_a_gba_aps_patch_applies_to_a_rom_with_an_uneven_last_block(
+        self, tmp_path: Path
+    ):
+        rom = tmp_path / "game.gba"
+        patch = tmp_path / "patch.aps"
+        output = tmp_path / "patched.gba"
+        block = 1 << 16
+        source = b"\x11" * (block + 1000)
+        target = source[:block] + b"\x22" * 1000
+        rom.write_bytes(source)
+        patch.write_bytes(
+            b"APS1"
+            + struct.pack("<II", len(source), len(target))
+            + struct.pack(
+                "<IHH",
+                block,
+                binascii.crc_hqx(source[block:], 0xFFFF),
+                binascii.crc_hqx(target[block:], 0xFFFF),
+            )
+            + (b"\x33" * 1000).ljust(block, b"\0")
+        )
+
+        assert await apply_patch(rom, patch, output) is True
+
+        assert output.read_bytes() == target
+
+    async def test_an_ips_patch_with_long_records_and_a_stray_end_byte_applies(
+        self, tmp_path: Path
+    ):
+        rom = tmp_path / "game.bin"
+        patch = tmp_path / "patch.ips"
+        output = tmp_path / "patched.bin"
+        rom.write_bytes(b"\0" * 1000)
+        patch.write_bytes(
+            b"PATCH"
+            + b"\0\0\x0a"
+            + struct.pack(">H", 300)
+            + b"x" * 300
+            + b"\0\x01\xf4"
+            + struct.pack(">HHB", 0, 100, 0x79)
+            + b"EOF\n"
+        )
+
+        await apply_patch(rom, patch, output)
+
+        expected = bytearray(1000)
+        expected[10:310] = b"x" * 300
+        expected[500:600] = b"y" * 100
+        # The stray byte reads as an empty record past the end, which grows the file.
+        assert output.read_bytes()[:1000] == expected
 
 
 @pytest.mark.asyncio

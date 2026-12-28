@@ -4,7 +4,6 @@
 // picking the viewer by extension. A comic book archive is only offered for
 // download. Mirrors ManualSubtab's chrome, plus an "add from GameFAQs URL"
 // affordance.
-import axios from "axios";
 import { computed, defineAsyncComponent, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useCan } from "@/composables/useCan";
@@ -18,6 +17,8 @@ import { useSnackbar } from "@/composables/useSnackbar";
 import { RButton, RDropzone, RSelect, RTextField } from "@/lib";
 import romApi from "@/services/api/rom";
 import type { DetailedRom } from "@/stores/roms";
+import { toBrowserLocale } from "@/utils";
+import { errorMessage } from "@/utils/errorMessage";
 import {
   type DocumentViewerKind,
   documentViewerKind,
@@ -34,15 +35,6 @@ const MarkdownViewer = defineAsyncComponent(
 const TextViewer = defineAsyncComponent(
   () => import("@/components/GameDetails/TextViewer.vue"),
 );
-
-function errorMessage(err: unknown): string {
-  if (axios.isAxiosError(err)) {
-    const detail = err.response?.data?.detail;
-    if (typeof detail === "string" && detail) return detail;
-    return err.message;
-  }
-  return err instanceof Error ? err.message : String(err);
-}
 
 type WalkthroughEntry = {
   id: string;
@@ -66,7 +58,7 @@ const snackbar = useSnackbar();
 const confirm = useConfirm();
 const { refetchRom } = useRomSync();
 const { uploadFiles } = useRomFileUpload();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 // rommking: PDF strategy guides live in the Manual tab's files; list them
 // here too, since this is where players look for help.
@@ -175,10 +167,21 @@ async function addFromUrl() {
   if (!(await confirmFolderConversionIfNeeded())) return;
   addingUrl.value = true;
   try {
-    await romApi.addGamefaqsWalkthrough({ romId: props.rom.id, url });
+    const { data } = await romApi.addGamefaqsWalkthrough({
+      romId: props.rom.id,
+      url,
+    });
     gamefaqsUrl.value = "";
     await refreshRom();
-    snackbar.success(t("rom.walkthrough-added"), { icon: "mdi-check-bold" });
+    const message = data.archived_at
+      ? t("rom.walkthrough-added-archived", {
+          date: new Date(data.archived_at).toLocaleDateString(
+            toBrowserLocale(locale.value),
+            { dateStyle: "medium" },
+          ),
+        })
+      : t("rom.walkthrough-added");
+    snackbar.success(message, { icon: "mdi-check-bold" });
   } catch (error: unknown) {
     snackbar.error(
       t("rom.walkthrough-add-failed", { error: errorMessage(error) }),

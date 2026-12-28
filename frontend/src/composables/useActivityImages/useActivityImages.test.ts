@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ActivityEntry } from "@/services/api/activity";
-import storeHeartbeat from "@/stores/heartbeat";
-import { defaultAvatarPath, FRONTEND_RESOURCES_PATH } from "@/utils";
+import { FRONTEND_RESOURCES_PATH } from "@/utils";
+import { themedArt } from "@/utils/themedArt";
 import { useActivityImages } from ".";
 
 function entry(overrides: Partial<ActivityEntry> = {}): ActivityEntry {
@@ -31,22 +31,6 @@ describe("useActivityImages", () => {
     );
   });
 
-  it("points the cover at its webp sibling when the server converts covers", () => {
-    const heartbeat = storeHeartbeat();
-    heartbeat.value = {
-      ...heartbeat.value,
-      TASKS: {
-        ...heartbeat.value.TASKS,
-        ENABLE_SCHEDULED_CONVERT_IMAGES_TO_WEBP: true,
-      },
-    };
-    const { coverArtSrc } = useActivityImages();
-
-    expect(coverArtSrc(entry())).toBe(
-      `${FRONTEND_RESOURCES_PATH}/roms/1/1/cover/big.webp`,
-    );
-  });
-
   it("returns null for a ROM without a cover", () => {
     const { coverArtSrc } = useActivityImages();
 
@@ -62,6 +46,6 @@ describe("useActivityImages", () => {
   it("falls back to the default avatar when the user has none", () => {
     const { avatarSrc } = useActivityImages();
 
-    expect(avatarSrc(entry({ avatar_path: "" }))).toBe(defaultAvatarPath);
+    expect(avatarSrc(entry({ avatar_path: "" }))).toBe(themedArt.value.avatar);
   });
 });

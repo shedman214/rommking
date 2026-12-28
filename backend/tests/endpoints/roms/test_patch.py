@@ -1,3 +1,4 @@
+import gzip
 import io
 import tempfile
 import zipfile
@@ -215,6 +216,31 @@ class TestPatchingALibraryFile:
             "My Hack.sfc"
         )
 
+    @pytest.mark.parametrize("name", ["n" * 5000, "a\0b", "ü" * 200])
+    def test_an_output_name_no_disk_can_hold_still_names_the_download(
+        self,
+        client: TestClient,
+        access_token: str,
+        rom: Rom,
+        library: Path,
+        node: None,
+        name: str,
+    ):
+        game = _file(library, rom, "game.sfc", b"rom")
+        patch = _file(library, rom, "translation.bps", b"+patch", RomFileCategory.PATCH)
+
+        response = client.post(
+            f"/api/roms/{game.id}/patch",
+            headers=bearer(access_token),
+            data={"patch_file_id": str(patch.id), "output_file_name": f"{name}.bin"},
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.content == b"rom+patch"
+        assert response.headers["content-disposition"] == content_disposition(
+            f"{name}.sfc"
+        )
+
     def test_patches_a_member_of_a_zipped_rom(
         self,
         client: TestClient,
@@ -241,6 +267,31 @@ class TestPatchingALibraryFile:
         with zipfile.ZipFile(io.BytesIO(response.content)) as zipped:
             assert zipped.read("game.sfc") == b"rom+patch"
             assert zipped.read("readme.txt") == b"hi"
+
+    def test_returns_a_compressed_rom_as_a_zip(
+        self,
+        client: TestClient,
+        access_token: str,
+        rom: Rom,
+        library: Path,
+        scratch: Scratch,
+        node: None,
+    ):
+        game = _file(library, rom, "game.sfc.gz", gzip.compress(b"rom"))
+
+        response = client.post(
+            f"/api/roms/{game.id}/patch",
+            headers=bearer(access_token),
+            files={"patch_file": ("fix.ips", b"+upload")},
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.headers["content-disposition"] == content_disposition(
+            "game.sfc (patched-fix).zip"
+        )
+        with zipfile.ZipFile(io.BytesIO(response.content)) as zipped:
+            assert zipped.read("game.sfc") == b"rom+upload"
+        assert scratch.all_removed()
 
 
 class TestPatchingWithAnUpload:

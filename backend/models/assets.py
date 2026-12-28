@@ -189,6 +189,10 @@ class Save(ChannelContent):
     identity_hash: Mapped[str | None] = mapped_column(
         String(length=CONTENT_HASH_MAX_LENGTH), default=None
     )
+    # The hash of the app data value the save was made with, such as a console identity.
+    appdata_hash: Mapped[str | None] = mapped_column(
+        String(length=CONTENT_HASH_MAX_LENGTH), default=None
+    )
     shape: Mapped[SaveShape | None] = mapped_column(Enum(SaveShape), default=None)
     format: Mapped[SaveFormat | None] = mapped_column(Enum(SaveFormat), default=None)
     emulator_version: Mapped[str | None] = mapped_column(
@@ -282,6 +286,14 @@ class State(ChannelContent):
     origin_device_id: Mapped[str | None] = mapped_column(
         String(length=255),
         ForeignKey("devices.id", ondelete="SET NULL"),
+        default=None,
+        index=True,
+    )
+    # The saves archive a streaming exit filed alongside this state, which a
+    # resume restores so the in-game save matches the state.
+    save_id: Mapped[int | None] = mapped_column(
+        ForeignKey("saves.id", ondelete="SET NULL"),
+        nullable=True,
         default=None,
         index=True,
     )

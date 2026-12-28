@@ -7,9 +7,10 @@ a patch file to a ROM file.
 import asyncio
 import copy
 import json
+import resource
 import shutil
+import time
 import zipfile
-import zlib
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -21,12 +22,16 @@ from config import (
     ROM_PATCHER_MAX_FILE_SIZE_BYTES,
     ROM_PATCHER_TIMEOUT,
 )
+from logger.logger import log
 from utils.archives import (
     FILE_READ_CHUNK_SIZE,
     ArchiveReadError,
+    ArchiveRejectedError,
+    open_archive,
     read_zip_archive_files,
 )
-from utils.filesystem import COMPRESSED_FILE_EXTENSIONS
+from utils.filesystem import archive_suffix
+from utils.zip_bounds import ZIP_MEMBER_ERRORS
 
 PATCHER_SCRIPT = Path(__file__).parent / "patcher.js"
 
@@ -54,6 +59,13 @@ def is_patch_file_name(file_name: str) -> bool:
 # Hacks may double a ROM or expand a small one to its console's largest
 # cartridge, but never further; the patch's own declared size is not trusted.
 MIN_PATCH_OUTPUT_GROWTH_BYTES = 64 * 1024 * 1024
+
+# What Node needs besides the files it loads. It maps over half of this at start,
+# and touches little of it.
+_PATCHER_BASE_MEMORY_BYTES = 1024 * 1024 * 1024
+# RomPatcher.js keeps a patch as one JavaScript object per change, so one made of
+# tiny changes takes many times its size.
+_PATCHER_MEMORY_PER_PATCH_BYTE = 96
 
 # Exit code patcher.js uses when the patch declares too large an output.
 _OUTPUT_TOO_LARGE_EXIT_CODE = 3
@@ -89,28 +101,100 @@ class PatcherInputError(PatcherError):
     """Raised when a ROM cannot be safely prepared for patching."""
 
 
+def patched_extension(rom_file_name: str) -> str:
+    """Extension of the file patching `rom_file_name` produces."""
+    return ".zip" if archive_suffix(rom_file_name) else Path(rom_file_name).suffix
+
+
+def _select_member(names: list[str], member_name: str | None) -> str:
+    if not names:
+        raise PatcherInputError("The ROM archive contains no files")
+    if member_name is None:
+        if len(names) != 1:
+            raise PatcherInputError("Select which file inside the ROM archive to patch")
+        return names[0]
+    if names.count(member_name) != 1:
+        raise PatcherInputError(
+            "The selected file was not found uniquely in the ROM archive"
+        )
+    return member_name
+
+
+def _safe_entry_name(member_name: str) -> str:
+    """A member name that can't escape the folder the output is extracted into."""
+    parts = member_name.replace("\\", "/").split("/")
+    return "/".join(p for p in parts if p not in ("", ".", "..")) or "rom"
+
+
+def _repack_as_zip(
+    archive_path: Path,
+    output_path: Path,
+    extracted_path: Path,
+    member_name: str | None,
+) -> str:
+    """Write a ZIP of every member but the selected one, which goes to `extracted_path`.
+
+    Returns:
+        The selected member's name.
+    """
+    try:
+        names, members = open_archive(archive_path, ROM_PATCHER_MAX_FILE_SIZE_BYTES)
+        selected = _select_member(names, member_name)
+        if len({_safe_entry_name(name) for name in names}) != len(names):
+            raise PatcherInputError(
+                "The ROM archive holds files whose names would collide"
+            )
+        total = 0
+        found = False
+        with zipfile.ZipFile(
+            output_path, "w", zipfile.ZIP_DEFLATED, allowZip64=True
+        ) as output_archive:
+            for name, size, chunks in members:
+                is_selected = name == selected
+                found = found or is_selected
+                entry = zipfile.ZipInfo(_safe_entry_name(name), time.localtime()[:6])
+                entry.compress_type = zipfile.ZIP_DEFLATED
+                # Declaring the size lets zipfile use ZIP64 only where needed.
+                entry.file_size = size
+                with (
+                    extracted_path.open("wb")
+                    if is_selected
+                    else output_archive.open(entry, "w")
+                ) as output:
+                    for chunk in chunks:
+                        # Budgeted as the bytes come out, whatever a header claims.
+                        total += len(chunk)
+                        if total > ROM_PATCHER_MAX_FILE_SIZE_BYTES:
+                            raise PatcherInputError(
+                                "The uncompressed ROM archive is too large"
+                            )
+                        output.write(chunk)
+    except ArchiveRejectedError as e:
+        raise PatcherInputError(str(e)) from e
+    except ArchiveReadError as e:
+        raise PatcherInputError("The ROM archive could not be read") from e
+    if not found:
+        raise PatcherInputError("The ROM archive could not be read")
+    return selected
+
+
+def _append_to_zip(zip_path: Path, patched_path: Path, member_name: str) -> None:
+    with zipfile.ZipFile(
+        zip_path, "a", zipfile.ZIP_DEFLATED, allowZip64=True
+    ) as archive:
+        archive.write(patched_path, _safe_entry_name(member_name))
+
+
 def _extract_zip_member(
     archive_path: Path, output_path: Path, member_name: str | None
 ) -> str:
     try:
         with zipfile.ZipFile(archive_path, "r") as archive:
             members = [entry for entry in archive.infolist() if not entry.is_dir()]
-            if not members:
-                raise PatcherInputError("The ROM archive contains no files")
-
-            if member_name is None:
-                if len(members) != 1:
-                    raise PatcherInputError(
-                        "Select which file inside the ROM archive to patch"
-                    )
-                selected = members[0]
-            else:
-                matches = [entry for entry in members if entry.filename == member_name]
-                if len(matches) != 1:
-                    raise PatcherInputError(
-                        "The selected file was not found uniquely in the ROM archive"
-                    )
-                selected = matches[0]
+            selected_name = _select_member(
+                [entry.filename for entry in members], member_name
+            )
+            selected = next(e for e in members if e.filename == selected_name)
 
             if any(entry.flag_bits & 0x1 for entry in members):
                 raise PatcherInputError("Encrypted ROM archives are not supported")
@@ -124,13 +208,11 @@ def _extract_zip_member(
                 > ROM_PATCHER_MAX_FILE_SIZE_BYTES
             ):
                 raise PatcherInputError("The uncompressed ROM archive is too large")
-
-            selected_name = selected.filename
     except PatcherInputError:
         raise
     # Looked up at raise time: several test modules reload zipfile, which
     # rebinds BadZipFile and would let it escape a module-level tuple.
-    except (EOFError, OSError, RuntimeError, zipfile.BadZipFile, zlib.error) as e:
+    except (zipfile.BadZipFile, *ZIP_MEMBER_ERRORS) as e:
         raise PatcherInputError("The ROM archive could not be read") from e
 
     try:
@@ -172,7 +254,7 @@ def _read_zip_entry(
         with archive.open(entry, "r") as source:
             while chunk := source.read(FILE_READ_CHUNK_SIZE):
                 yield chunk
-    except (EOFError, OSError, RuntimeError, zipfile.BadZipFile, zlib.error) as e:
+    except (zipfile.BadZipFile, *ZIP_MEMBER_ERRORS) as e:
         raise PatcherInputError("The ROM archive could not be read") from e
 
 
@@ -185,7 +267,7 @@ def _rebuild_zip(
 ) -> None:
     try:
         source_archive = zipfile.ZipFile(archive_path, "r")
-    except (EOFError, OSError, RuntimeError, zipfile.BadZipFile, zlib.error) as e:
+    except (zipfile.BadZipFile, *ZIP_MEMBER_ERRORS) as e:
         raise PatcherInputError("The ROM archive could not be read") from e
 
     try:
@@ -221,6 +303,28 @@ def _rebuild_zip(
         raise
 
 
+def _patcher_memory_limit(rom_size: int, patch_size: int) -> int:
+    """Bytes of memory the patcher may allocate for files of these sizes."""
+    return (
+        _PATCHER_BASE_MEMORY_BYTES
+        + rom_size
+        + max_patch_output_size(rom_size)
+        + patch_size * _PATCHER_MEMORY_PER_PATCH_BYTE
+    )
+
+
+def _limit_memory(pid: int, limit: int) -> None:
+    """Cap the memory a running child process can allocate, where the OS can."""
+    # macOS has no prlimit.
+    if not hasattr(resource, "prlimit"):
+        return
+    try:
+        # RLIMIT_AS would also count address space V8 reserves and never uses.
+        resource.prlimit(pid, resource.RLIMIT_DATA, (limit, limit))
+    except (OSError, ValueError) as e:
+        log.warning(f"Could not limit the patcher's memory: {e}")
+
+
 async def _apply_binary_patch(
     rom_path: Path, patch_path: Path, output_path: Path
 ) -> bool:
@@ -235,6 +339,7 @@ async def _apply_binary_patch(
     declares an output larger than :func:`max_patch_output_size` allows.
     """
     rom_size = (await AnyioPath(rom_path).stat()).st_size
+    patch_size = (await AnyioPath(patch_path).stat()).st_size
     proc = await asyncio.create_subprocess_exec(
         "node",
         str(PATCHER_SCRIPT),
@@ -245,10 +350,14 @@ async def _apply_binary_patch(
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.PIPE,
     )
+    _limit_memory(proc.pid, _patcher_memory_limit(rom_size, patch_size))
     try:
         stdout, stderr = await asyncio.wait_for(
             proc.communicate(), timeout=ROM_PATCHER_TIMEOUT
         )
+    except asyncio.CancelledError:
+        proc.kill()
+        raise
     except TimeoutError as e:
         proc.kill()
         await proc.wait()
@@ -287,31 +396,40 @@ async def apply_patch(
     output_path: Path,
     archive_member_name: str | None = None,
 ) -> bool:
-    """Apply a patch to a raw ROM or to one member of a ZIP archive.
+    """Apply a patch to a raw ROM or to one member of an archived ROM.
 
-    Returns whether the patch's embedded source checksum matched the ROM (always
-    ``True`` for formats that carry no source checksum); the patch is applied
-    either way.
+    Args:
+        output_path: Should end in `patched_extension(rom_path.name)`, since any
+            archive other than a ZIP is repacked as one.
+
+    Returns:
+        Whether the patch's source checksum matched the ROM (``True`` for formats
+        without one); the patch is applied either way.
     """
     async with _patch_semaphore:
-        extension = rom_path.suffix.lower()
-        if extension != ".zip":
+        suffix = archive_suffix(rom_path.name)
+        if suffix is None:
             if archive_member_name is not None:
-                raise PatcherInputError("Archive member selection requires a ZIP ROM")
-            if extension in COMPRESSED_FILE_EXTENSIONS:
-                raise PatcherInputError(
-                    f"ROM archives in '{extension}' format are not supported for patching"
-                )
+                raise PatcherInputError("Archive member selection requires an archive")
             return await _apply_binary_patch(rom_path, patch_path, output_path)
 
         extracted_path = output_path.parent / "source_rom"
-        member_name = await asyncio.to_thread(
-            _extract_zip_member, rom_path, extracted_path, archive_member_name
-        )
+        if suffix == ".zip":
+            member_name = await asyncio.to_thread(
+                _extract_zip_member, rom_path, extracted_path, archive_member_name
+            )
+        else:
+            member_name = await asyncio.to_thread(
+                _repack_as_zip,
+                rom_path,
+                output_path,
+                extracted_path,
+                archive_member_name,
+            )
         patched_path = output_path.parent / "patched_rom"
         validated = await _apply_binary_patch(extracted_path, patch_path, patched_path)
-        # The intermediates are each as large as the ROM; only the rebuilt
-        # archive is streamed back, so don't keep three copies on disk.
+        # The intermediates are each as large as the ROM; only the archive is
+        # streamed back, so don't keep three copies on disk.
         await AnyioPath(extracted_path).unlink(missing_ok=True)
         patched_size = (await AnyioPath(patched_path).stat()).st_size
         if patched_size > ROM_PATCHER_MAX_FILE_SIZE_BYTES:
@@ -319,13 +437,18 @@ async def apply_patch(
                 "The patched ROM is too large "
                 f"({patched_size} bytes, max {ROM_PATCHER_MAX_FILE_SIZE_BYTES})"
             )
-        await asyncio.to_thread(
-            _rebuild_zip,
-            rom_path,
-            output_path,
-            patched_path,
-            patched_size,
-            member_name,
-        )
+        if suffix == ".zip":
+            await asyncio.to_thread(
+                _rebuild_zip,
+                rom_path,
+                output_path,
+                patched_path,
+                patched_size,
+                member_name,
+            )
+        else:
+            await asyncio.to_thread(
+                _append_to_zip, output_path, patched_path, member_name
+            )
         await AnyioPath(patched_path).unlink(missing_ok=True)
         return validated

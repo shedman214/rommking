@@ -23,6 +23,7 @@ export type ProviderIdKey =
   | "steam_id"
   | "gog_id"
   | "arcadedb_id"
+  | "ifdb_id"
   | "gamelist_id"
   | "libretro_id";
 
@@ -31,9 +32,9 @@ export interface MetadataProvider {
   key: ProviderIdKey;
   /** Short brand name (e.g. "IGDB"), used as the gallery filter label. */
   name: string;
-  /** Tooltip text, also used as the chip's `alt`. */
-  title: string;
-  /** File under `/assets/scrappers/`. */
+  /** Tooltip and chip `alt` text, translated with `name` as `provider`. */
+  titleKey: "rom.provider-match" | "rom.verified-with";
+  /** File under `/assets/scrapers/`. */
   logo: string;
   /** Brand background tint when the logo needs one to read on the chip
    * (LaunchBox ships a white isotype that disappears on a light chip). */
@@ -44,78 +45,104 @@ export const METADATA_PROVIDERS: readonly MetadataProvider[] = [
   {
     key: "hasheous_id",
     name: "Hasheous",
-    title: "Verified with Hasheous",
+    titleKey: "rom.verified-with",
     logo: "hasheous.png",
   },
-  { key: "igdb_id", name: "IGDB", title: "IGDB match", logo: "igdb.png" },
+  {
+    key: "igdb_id",
+    name: "IGDB",
+    titleKey: "rom.provider-match",
+    logo: "igdb.png",
+  },
   {
     key: "ss_id",
     name: "ScreenScraper",
-    title: "ScreenScraper match",
+    titleKey: "rom.provider-match",
     logo: "ss.png",
   },
   {
     key: "moby_id",
     name: "MobyGames",
-    title: "MobyGames match",
+    titleKey: "rom.provider-match",
     logo: "moby.png",
   },
   {
     key: "launchbox_id",
     name: "LaunchBox",
-    title: "LaunchBox match",
+    titleKey: "rom.provider-match",
     logo: "launchbox.png",
     bg: "#185a7c",
   },
   {
     key: "ra_id",
     name: "RetroAchievements",
-    title: "RetroAchievements match",
+    titleKey: "rom.provider-match",
     logo: "ra.png",
   },
   {
     key: "flashpoint_id",
     name: "Flashpoint",
-    title: "Flashpoint match",
+    titleKey: "rom.provider-match",
     logo: "flashpoint.png",
   },
   {
     key: "hltb_id",
     name: "HowLongToBeat",
-    title: "HowLongToBeat match",
+    titleKey: "rom.provider-match",
     logo: "hltb.png",
   },
   {
     key: "demozoo_id",
     name: "Demozoo",
-    title: "Demozoo match",
-    logo: "demozoo.png?v=2",
+    titleKey: "rom.provider-match",
+    logo: "demozoo.png",
   },
   {
     key: "pouet_id",
     name: "Pouët",
-    title: "Pouët match",
-    logo: "pouet.png?v=2",
+    titleKey: "rom.provider-match",
+    logo: "pouet.png",
   },
   {
     key: "csdb_id",
     name: "CSDb",
-    title: "CSDb match",
+    titleKey: "rom.provider-match",
     logo: "csdb.png",
   },
-  { key: "steam_id", name: "Steam", title: "Steam match", logo: "steam.png" },
-  { key: "gog_id", name: "GOG", title: "GOG match", logo: "gog.png" },
+  {
+    key: "steam_id",
+    name: "Steam",
+    titleKey: "rom.provider-match",
+    logo: "steam.png",
+  },
+  {
+    key: "gog_id",
+    name: "GOG",
+    titleKey: "rom.provider-match",
+    logo: "gog.png",
+  },
   {
     key: "arcadedb_id",
     name: "Arcade Database",
-    title: "Arcade Database match",
+    titleKey: "rom.provider-match",
     logo: "arcadedb.png",
   },
-  { key: "gamelist_id", name: "ES-DE", title: "ES-DE match", logo: "esde.png" },
+  {
+    key: "ifdb_id",
+    name: "IFDB",
+    titleKey: "rom.provider-match",
+    logo: "ifdb.png",
+  },
+  {
+    key: "gamelist_id",
+    name: "ES-DE",
+    titleKey: "rom.provider-match",
+    logo: "esde.png",
+  },
   {
     key: "libretro_id",
     name: "Libretro",
-    title: "Libretro match",
+    titleKey: "rom.provider-match",
     logo: "libretro.png",
   },
 ];

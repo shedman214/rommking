@@ -2,6 +2,7 @@
 
 import asyncio
 import enum
+import os
 import uuid
 from collections.abc import Mapping
 from dataclasses import dataclass, field
@@ -13,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from handler.assets.store import (
     AssetContent,
+    claim_screenshot_name,
     remove_asset_file,
     reserve_version_name,
 )
@@ -33,6 +35,7 @@ from islands.snapshots.content.manifest import (
     Carry,
     Manifest,
     Resolved,
+    SaveEntry,
     resolve,
 )
 from islands.snapshots.db import db_snapshot_handler
@@ -178,6 +181,9 @@ class _Plan:
     # so their sharing and deletion stay theirs.
     copy_saves: dict[str, Save] = field(default_factory=dict)
     copy_states: dict[str, State] = field(default_factory=dict)
+    # Filled by `_held_save`, so a push looks its held save up once.
+    held_save: Save | None = None
+    held_save_known: bool = False
     # Set when someone other than the owner pushes into the owner's shared
     # channel: content by hash comes only from rows that channel already holds.
     lookup_channel: uuid.UUID | None = None
@@ -216,6 +222,14 @@ def _content(write: SnapshotWrite, key: str) -> AssetContent | None:
     return part.content if part else None
 
 
+def _same_form(save: Save, entry: SaveEntry | None) -> bool:
+    """Whether a stored save can stand for `entry`, which needs the same shape and format."""
+    return entry is not None and (save.shape, save.format) == (
+        entry.shape,
+        entry.format,
+    )
+
+
 async def _same_save_identity(
     write: SnapshotWrite, plan: _Plan, current: Snapshot
 ) -> bool:
@@ -228,8 +242,7 @@ async def _same_save_identity(
     if (
         held.save is None
         or not held.save.identity_hash
-        or (held.save.shape, held.save.format)
-        != (plan.resolved.save.shape, plan.resolved.save.format)
+        or not _same_form(held.save, plan.resolved.save)
         or held.resolved().bank != plan.resolved.bank
     ):
         return False
@@ -293,8 +306,7 @@ def _rom_hidden(write: SnapshotWrite, rom_id: int | None) -> bool:
 
 
 def _check_visible(channel: Channel, write: SnapshotWrite) -> None:
-    owned = channel.user_id == write.author.id
-    if not (owned or channel.is_public) or _rom_hidden(write, channel.rom_id):
+    if not channel.readable_by(write.author.id) or _rom_hidden(write, channel.rom_id):
         raise NotVisible("channel")
 
 
@@ -370,7 +382,10 @@ async def _plan(write: SnapshotWrite, match_current: bool = True) -> _Plan:
 
     parent_save = parent_content.save
     if parent_save and parent_save.content_hash:
-        held_saves = plan.saves if parent_save.user_id == owner.id else plan.copy_saves
+        reusable = parent_save.user_id == owner.id and _same_form(
+            parent_save, resolved.save
+        )
+        held_saves = plan.saves if reusable else plan.copy_saves
         held_saves[parent_save.content_hash] = parent_save
     if write.adopt_save is not None and write.adopt_save.content_hash:
         plan.saves[write.adopt_save.content_hash] = write.adopt_save
@@ -382,15 +397,10 @@ async def _plan(write: SnapshotWrite, match_current: bool = True) -> _Plan:
                 )
                 held_states[state.content_hash] = state
 
-    save_hashes = {resolved.save.hash} if resolved.save else set()
-    plan.saves.update(
-        db_snapshot_handler.get_saves_by_hash(
-            owner.id,
-            write.rom.id,
-            save_hashes - plan.saves.keys(),
-            channel_id=plan.lookup_channel,
-        )
-    )
+    if resolved.save and resolved.save.hash not in plan.saves:
+        held_save = _held_save(write, plan)
+        if held_save is not None:
+            plan.saves[resolved.save.hash] = held_save
     state_hashes = {h for slots in resolved.bank.values() for h in slots.values()}
     plan.states.update(
         db_snapshot_handler.get_states_by_hash(
@@ -569,7 +579,8 @@ async def _store_screenshot(
     upload_name: str | None,
     written: list[str],
 ) -> Screenshot:
-    """Write a screenshot named after the content row it belongs to."""
+    """Write a screenshot named after the content row it belongs to, or under a
+    name of its own when the owner has one by that name."""
     stem = file_name.rsplit(".", 1)[0]
     extension = (upload_name or "screenshot.png").rsplit(".", 1)[-1]
     shot_name = sanitize_asset_filename(f"{stem}.{extension}", "screenshot")
@@ -578,6 +589,10 @@ async def _store_screenshot(
         platform_fs_slug=write.rom.platform_slug,
         rom_id=write.rom.id,
     )
+    if not await claim_screenshot_name(
+        plan.owner.id, write.rom.id, shot_folder, shot_name
+    ):
+        shot_name = f"{uuid.uuid4().hex}{os.path.splitext(shot_name)[1]}"
     await fs_asset_handler.write_file(
         file=content, path=shot_folder, filename=shot_name
     )
@@ -590,6 +605,19 @@ async def _store_screenshot(
         rom_id=write.rom.id,
         user_id=plan.owner.id,
     )
+
+
+def _held_save(write: SnapshotWrite, plan: _Plan) -> Save | None:
+    """The owner's stored save in the push's content, shape and format, looked up once."""
+    if not plan.held_save_known and plan.resolved.save:
+        plan.held_save = db_snapshot_handler.get_held_save(
+            plan.owner.id,
+            write.rom.id,
+            plan.resolved.save,
+            channel_id=plan.lookup_channel,
+        )
+        plan.held_save_known = True
+    return plan.held_save
 
 
 async def _attach_screenshots(
@@ -612,12 +640,11 @@ async def _attach_screenshots(
     if not wanted:
         return []
 
-    saves = db_snapshot_handler.get_saves_by_hash(
-        plan.owner.id,
-        write.rom.id,
-        {h for h, is_save, _ in wanted if is_save},
-        channel_id=plan.lookup_channel,
-    )
+    saves: dict[str, Save] = {}
+    if plan.resolved.save and any(is_save for _, is_save, _ in wanted):
+        held_save = _held_save(write, plan)
+        if held_save is not None:
+            saves[plan.resolved.save.hash] = held_save
     states = db_snapshot_handler.get_states_by_hash(
         plan.owner.id,
         write.rom.id,
@@ -883,5 +910,5 @@ async def _write(write: SnapshotWrite, match_current: bool) -> WriteResult:
         for path in plan.written_paths:
             await remove_asset_file(path, "Snapshot content")
     if result.outcome == Outcome.CREATED and result.snapshot.channel_id:
-        await retention.prune(result.snapshot.channel_id)
+        await retention.prune(result.snapshot.channel_id, write.author.id)
     return result

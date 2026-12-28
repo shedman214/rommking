@@ -11,7 +11,11 @@ import { useI18n } from "vue-i18n";
 import MatchRomBodyGrid from "@/components/MatchRom/MatchRomBodyGrid.vue";
 import MatchRomBodyList from "@/components/MatchRom/MatchRomBodyList.vue";
 import MatchRomProviderFilter from "@/components/MatchRom/MatchRomProviderFilter.vue";
-import type { ConfirmPayload, MatchVariant } from "@/components/MatchRom/types";
+import type {
+  ConfirmPayload,
+  MatchVariant,
+  SourceName,
+} from "@/components/MatchRom/types";
 import { useBreakpoint } from "@/composables/useBreakpoint";
 import { useEmitterEvent } from "@/composables/useEmitterEvent";
 import { useIsAlive } from "@/composables/useIsAlive";
@@ -32,18 +36,10 @@ import type { SimpleRom, SearchRom } from "@/stores/roms";
 
 defineOptions({ inheritAttrs: false });
 
-type SourceName =
-  | "IGDB"
-  | "Mobygames"
-  | "Screenscraper"
-  | "Flashpoint"
-  | "Launchbox"
-  | "Libretro"
-  | "Steam"
-  | "GOG";
+type MatchSourceName = Exclude<SourceName, "SteamGridDB">;
 
 type SourceFilter = {
-  name: SourceName;
+  name: MatchSourceName;
   label: string;
   logo: string;
   enabled: boolean;
@@ -104,71 +100,87 @@ const isIGDBFiltered = ref(true);
 const isMobyFiltered = ref(true);
 const isSSFiltered = ref(true);
 const isFlashpointFiltered = ref(true);
+const isDemozooFiltered = ref(true);
 const isLaunchboxFiltered = ref(true);
 const isLibretroFiltered = ref(true);
 const isSteamFiltered = ref(true);
 const isGogFiltered = ref(true);
+const isIfdbFiltered = ref(true);
 
 const sourceFilters = computed<SourceFilter[]>(() => [
   {
     name: "IGDB",
     label: "IGDB",
-    logo: "/assets/scrappers/igdb.png",
+    logo: "/assets/scrapers/igdb.png",
     enabled: !!heartbeat.value.METADATA_SOURCES.IGDB_API_ENABLED,
     active: isIGDBFiltered.value,
   },
   {
     name: "Mobygames",
     label: "MobyGames",
-    logo: "/assets/scrappers/moby.png",
+    logo: "/assets/scrapers/moby.png",
     enabled: !!heartbeat.value.METADATA_SOURCES.MOBY_API_ENABLED,
     active: isMobyFiltered.value,
   },
   {
     name: "Screenscraper",
     label: "Screenscraper",
-    logo: "/assets/scrappers/ss.png",
+    logo: "/assets/scrapers/ss.png",
     enabled: !!heartbeat.value.METADATA_SOURCES.SS_API_ENABLED,
     active: isSSFiltered.value,
   },
   {
     name: "Launchbox",
     label: "Launchbox",
-    logo: "/assets/scrappers/launchbox.png",
+    logo: "/assets/scrapers/launchbox.png",
     enabled: !!heartbeat.value.METADATA_SOURCES.LAUNCHBOX_API_ENABLED,
     active: isLaunchboxFiltered.value,
   },
   {
     name: "Flashpoint",
     label: "Flashpoint",
-    logo: "/assets/scrappers/flashpoint.png",
+    logo: "/assets/scrapers/flashpoint.png",
     enabled: !!heartbeat.value.METADATA_SOURCES.FLASHPOINT_API_ENABLED,
     active: isFlashpointFiltered.value,
   },
   {
+    name: "Demozoo",
+    label: "Demozoo",
+    logo: "/assets/scrapers/demozoo.png",
+    enabled: !!heartbeat.value.METADATA_SOURCES.DEMOZOO_API_ENABLED,
+    active: isDemozooFiltered.value,
+  },
+  {
     name: "Libretro",
     label: "Libretro",
-    logo: "/assets/scrappers/libretro.png",
+    logo: "/assets/scrapers/libretro.png",
     enabled: !!heartbeat.value.METADATA_SOURCES.LIBRETRO_API_ENABLED,
     active: isLibretroFiltered.value,
   },
   {
     name: "Steam",
     label: "Steam",
-    logo: "/assets/scrappers/steam.png",
+    logo: "/assets/scrapers/steam.png",
     enabled: !!heartbeat.value.METADATA_SOURCES.STEAM_API_ENABLED,
     active: isSteamFiltered.value,
   },
   {
     name: "GOG",
     label: "GOG",
-    logo: "/assets/scrappers/gog.png",
+    logo: "/assets/scrapers/gog.png",
     enabled: !!heartbeat.value.METADATA_SOURCES.GOG_API_ENABLED,
     active: isGogFiltered.value,
   },
+  {
+    name: "IFDB",
+    label: "IFDB",
+    logo: "/assets/scrapers/ifdb.png",
+    enabled: !!heartbeat.value.METADATA_SOURCES.IFDB_API_ENABLED,
+    active: isIfdbFiltered.value,
+  },
 ]);
 
-function toggleSourceFilter(name: SourceName) {
+function toggleSourceFilter(name: MatchSourceName) {
   const source = sourceFilters.value.find((s) => s.name === name);
   if (!source || !source.enabled) return;
   if (name === "IGDB") isIGDBFiltered.value = !isIGDBFiltered.value;
@@ -176,12 +188,15 @@ function toggleSourceFilter(name: SourceName) {
   else if (name === "Screenscraper") isSSFiltered.value = !isSSFiltered.value;
   else if (name === "Flashpoint")
     isFlashpointFiltered.value = !isFlashpointFiltered.value;
+  else if (name === "Demozoo")
+    isDemozooFiltered.value = !isDemozooFiltered.value;
   else if (name === "Launchbox")
     isLaunchboxFiltered.value = !isLaunchboxFiltered.value;
   else if (name === "Libretro")
     isLibretroFiltered.value = !isLibretroFiltered.value;
   else if (name === "Steam") isSteamFiltered.value = !isSteamFiltered.value;
   else if (name === "GOG") isGogFiltered.value = !isGogFiltered.value;
+  else if (name === "IFDB") isIfdbFiltered.value = !isIfdbFiltered.value;
 }
 
 const filteredMatchedRoms = computed(() =>
@@ -192,9 +207,11 @@ const filteredMatchedRoms = computed(() =>
       (r.ss_id && isSSFiltered.value) ||
       (r.flashpoint_id && isFlashpointFiltered.value) ||
       (r.launchbox_id && isLaunchboxFiltered.value) ||
+      (r.demozoo_id && isDemozooFiltered.value) ||
       (r.libretro_id && isLibretroFiltered.value) ||
       (r.steam_id && isSteamFiltered.value) ||
-      (r.gog_id && isGogFiltered.value),
+      (r.gog_id && isGogFiltered.value) ||
+      (r.ifdb_id && isIfdbFiltered.value),
   ),
 );
 
@@ -259,9 +276,11 @@ async function onBodyConfirm(payload: ConfirmPayload) {
     moby_id: matchedRom.moby_id || null,
     flashpoint_id: matchedRom.flashpoint_id || null,
     launchbox_id: matchedRom.launchbox_id || null,
+    demozoo_id: matchedRom.demozoo_id || null,
     libretro_id: matchedRom.libretro_id || null,
     steam_id: matchedRom.steam_id || null,
     gog_id: matchedRom.gog_id || null,
+    ifdb_id: matchedRom.ifdb_id || null,
     name: matchedRom.name || null,
     slug: matchedRom.slug || null,
     summary: matchedRom.summary || null,
@@ -272,9 +291,11 @@ async function onBodyConfirm(payload: ConfirmPayload) {
       matchedRom.moby_url_cover ||
       matchedRom.flashpoint_url_cover ||
       matchedRom.launchbox_url_cover ||
+      matchedRom.demozoo_url_cover ||
       matchedRom.libretro_url_cover ||
       matchedRom.steam_url_cover ||
       matchedRom.gog_url_cover ||
+      matchedRom.ifdb_url_cover ||
       null,
   };
 
@@ -283,7 +304,7 @@ async function onBodyConfirm(payload: ConfirmPayload) {
   }
 
   try {
-    const { data } = await romApi.updateRom({ rom: rom.value });
+    const { data } = await romApi.updateRom({ rom: rom.value, rematch: true });
     snackbar.success(t("rom.rom-updated-successfully"), {
       icon: "mdi-check-bold",
     });

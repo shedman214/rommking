@@ -39,7 +39,6 @@ import { useRomScanRefresh } from "@/composables/useRomScanRefresh";
 import { romIdFromRoute, useRouteRom } from "@/composables/useRouteRom";
 import { useSnackbar } from "@/composables/useSnackbar";
 import { useUISettings } from "@/composables/useUISettings";
-import { useWebpSupport } from "@/composables/useWebpSupport";
 import { saveDataCounts } from "@/islands/snapshots/utils";
 import { useStreamingStore } from "@/islands/streaming/store";
 import { RTabNav, type RTabNavItem } from "@/lib";
@@ -48,11 +47,7 @@ import { pendingAssetKinds } from "@/services/pending-asset";
 import storeAuth from "@/stores/auth";
 import storeRoms from "@/stores/roms";
 import { toBrowserLocale } from "@/utils";
-import {
-  earnedAchievementKeys,
-  raAchievementRows,
-  steamAchievementRows,
-} from "@/utils/achievements";
+import { raAchievementRows, steamAchievementRows } from "@/utils/achievements";
 import { releaseTypeLabel } from "@/utils/releaseTypes";
 import { isRomVerified } from "@/utils/romVerification";
 import { patchQuery } from "@/utils/routeQuery";
@@ -64,7 +59,6 @@ const romsStore = storeRoms();
 const authStore = storeAuth();
 const streamingStore = useStreamingStore();
 const currentRom = useRouteRom();
-const { toWebp } = useWebpSupport();
 const { showRecommendations } = useUISettings();
 const { locale, t } = useI18n();
 const { smAndDown } = useBreakpoint();
@@ -225,8 +219,7 @@ const verified = computed(() =>
 const coverPath = computed(() => {
   const r = currentRom.value;
   if (!r) return null;
-  const path = r.path_cover_large ?? r.path_cover_small ?? null;
-  return path ? toWebp(path) : null;
+  return r.path_cover_large || r.path_cover_small || null;
 });
 
 const coverFallback = computed(() => currentRom.value?.url_cover ?? null);
@@ -268,44 +261,44 @@ const showMergedCompanies = computed(
 // headings match (rommking rule for anything added here).
 const overviewSections = computed<InfoGridSection[]>(() => [
   {
-    label: t("rom.genres"),
+    label: t("rom.genres", genres.value.length),
     icon: "mdi-shape-outline",
     items: genres.value,
     filter: "genres",
   },
   {
-    label: t("rom.release-types"),
+    label: t("rom.release-types", releaseTypes.value.length),
     icon: "mdi-tag-outline",
     items: releaseTypes.value,
     filter: "releaseTypes",
     itemTitle: (item) => releaseTypeLabel(item, t),
   },
   {
-    label: t("rom.developers"),
+    label: t("rom.developers", developers.value.length),
     icon: "mdi-code-braces",
     items: developers.value,
     filter: "developers",
   },
   {
-    label: t("rom.publishers"),
+    label: t("rom.publishers", publishers.value.length),
     icon: "mdi-domain",
     items: publishers.value,
     filter: "publishers",
   },
   {
-    label: t("rom.companies"),
+    label: t("rom.companies", companies.value.length),
     icon: "mdi-office-building-outline",
     items: showMergedCompanies.value ? companies.value : [],
     filter: "companies",
   },
   {
-    label: t("rom.franchises"),
+    label: t("rom.franchises", franchises.value.length),
     icon: "mdi-bookshelf",
     items: franchises.value,
     filter: "franchises",
   },
   {
-    label: t("rom.collections"),
+    label: t("rom.collections", collections.value.length),
     icon: "mdi-bookmark-multiple-outline",
     items: collections.value,
     filter: "collections",
@@ -340,7 +333,7 @@ const achievementSources = computed<AchievementSource[]>(() => {
       name: providerName("ra_id"),
       rows: raAchievementRows(
         raAchievements,
-        earnedAchievementKeys(progression?.earned_achievements ?? []),
+        progression?.earned_achievements ?? [],
       ),
     });
   }

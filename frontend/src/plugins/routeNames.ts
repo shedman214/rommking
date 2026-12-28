@@ -16,6 +16,7 @@ export const ROUTES = {
   JSDOS: "jsdos",
   PICO8: "pico8",
   EASYRPG: "easyrpg",
+  PARCHMENT: "parchment",
   RUFFLE: "ruffle",
   STREAM: "stream",
   STREAM_DESKTOP: "stream-desktop",
@@ -50,11 +51,11 @@ export const ROUTES = {
 
 export type RouteName = (typeof ROUTES)[keyof typeof ROUTES];
 
-/** Scopes a route needs; the router sends a user without them to the 404 page. */
+/** Scopes that open a route; the router sends a user with none of them to the 404 page. */
 export const ROUTE_SCOPES: Partial<Record<RouteName, readonly string[]>> = {
   [ROUTES.CLIENT_API_TOKENS]: ["me.write"],
   [ROUTES.DEVICES]: ["devices.read"],
-  [ROUTES.SCAN]: ["platforms.write"],
+  [ROUTES.SCAN]: ["platforms.write", "tasks.run"],
   [ROUTES.UPLOAD]: ["roms.write"],
   [ROUTES.LIBRARY_MANAGEMENT]: ["platforms.write"],
   [ROUTES.SCAN_SETTINGS]: ["platforms.write"],

@@ -23,6 +23,9 @@ from utils.router import APIRouter
 
 router = APIRouter(prefix="/roms", tags=["roms"])
 
+# A player screenshot; the upload middleware leaves this route to its own limit.
+MAX_SCREENSHOT_BYTES = 30 * 1024 * 1024
+
 
 class CoverFromScreenshotSchema(BaseModel):
     set: bool
@@ -32,7 +35,7 @@ class CoverFromScreenshotSchema(BaseModel):
     router.post,
     "/{id}/cover-if-missing",
     [Scope.ROMS_WRITE],
-    responses=errors(400, 404),
+    responses=errors(400, 404, 413),
 )
 async def set_cover_if_missing(
     request: Request,
@@ -52,8 +55,14 @@ async def set_cover_if_missing(
         return CoverFromScreenshotSchema(set=False)
 
     file_ext = validate_image_upload(image, label="Screenshot", allow_converted=True)
+    data = await image.read(MAX_SCREENSHOT_BYTES + 1)
+    if len(data) > MAX_SCREENSHOT_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+            detail="The screenshot is larger than 30 MB.",
+        )
     path_cover_l, path_cover_s = await fs_resource_handler.store_artwork(
-        rom, BytesIO(await image.read()), file_ext
+        rom, BytesIO(data), file_ext
     )
     db_rom_handler.update_rom(
         rom.id,

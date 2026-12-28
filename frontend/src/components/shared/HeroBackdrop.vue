@@ -8,7 +8,6 @@
 // renders without an image; images that fail to load are skipped.
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useUISettings } from "@/composables/useUISettings";
-import { useWebpSupport } from "@/composables/useWebpSupport";
 
 const props = defineProps<{
   srcs: string[];
@@ -16,7 +15,6 @@ const props = defineProps<{
   fill?: boolean;
 }>();
 
-const { toWebp } = useWebpSupport();
 const { backdropInterval, disableAnimations } = useUISettings();
 
 const failed = ref(new Set<string>());
@@ -99,7 +97,7 @@ onBeforeUnmount(stop);
         :class="{
           'r-hero__img--on': loaded[layer] && active === layer,
         }"
-        :src="toWebp(layers[layer]!)"
+        :src="layers[layer]!"
         alt=""
         decoding="async"
         @load="onLoad(layer)"

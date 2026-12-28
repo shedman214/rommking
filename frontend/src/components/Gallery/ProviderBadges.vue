@@ -3,10 +3,13 @@
 // logo chips. Rendered twice by GameListRow (the column layout's title cell
 // and the compact row's detail panel), so it lives here rather than twice
 // in that template.
+import { useI18n } from "vue-i18n";
 import { RTooltip } from "@/lib";
 import type { MetadataProvider } from "@/utils/metadataProviders";
 
 defineProps<{ providers: readonly MetadataProvider[] }>();
+
+const { t } = useI18n();
 </script>
 
 <template>
@@ -18,12 +21,16 @@ defineProps<{ providers: readonly MetadataProvider[] }>();
       :style="provider.bg ? { background: provider.bg } : undefined"
     >
       <img
-        :src="`/assets/scrappers/${provider.logo}`"
-        :alt="provider.title"
+        :src="`/assets/scrapers/${provider.logo}`"
+        :alt="t(provider.titleKey, { provider: provider.name })"
         width="14"
         height="14"
       />
-      <RTooltip activator="parent" :text="provider.title" location="top" />
+      <RTooltip
+        activator="parent"
+        :text="t(provider.titleKey, { provider: provider.name })"
+        location="top"
+      />
     </span>
   </span>
 </template>

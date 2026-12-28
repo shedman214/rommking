@@ -4,7 +4,7 @@ import enum
 import hashlib
 import re
 import sys
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from functools import cache, cached_property
@@ -47,6 +47,7 @@ from sqlalchemy.sql.elements import ColumnElement
 from sqlalchemy.sql.selectable import ScalarSelect
 
 from config import FRONTEND_RESOURCES_PATH
+from config.config_manager import MEDIA_FOLDER_TYPES, MetadataMediaType
 from models.base import (
     FILE_EXTENSION_MAX_LENGTH,
     FILE_NAME_MAX_LENGTH,
@@ -58,11 +59,14 @@ from models.limits import ROM_SHA1_MAX_LENGTH, TITLE_ID_MAX_LENGTH
 from utils import valid_youtube_id
 from utils.age_ratings import MIN_AGE_SOURCE_COLUMNS, compute_min_age
 from utils.database import CustomJSON, ExactText, is_non_blank
+from utils.genre_sources import GENRE_SOURCE_COLUMNS, compute_genre_source
 from utils.release_types import RELEASE_TYPE_SOURCE_COLUMNS, compute_release_types
 from utils.title_folding import SEARCH_TITLE_SEPARATOR, alias_key, fold_search_title
 
 # Max length of the precomputed natural-sort key column.
 NAME_SORT_KEY_MAX_LENGTH = 500
+ROM_NAME_MAX_LENGTH = 350
+UPC_MAX_LENGTH = 64
 # Length of the sha256 hex digest stored in `Rom.full_path_hash`.
 FULL_PATH_HASH_LENGTH = 64
 
@@ -78,6 +82,9 @@ ROM_RANGE_COLUMNS = (
 AUDIO_TAG_MAX_LENGTH = 512
 # Max length of an Arcade Database id, a MAME romset's short name.
 ARCADEDB_ID_MAX_LENGTH = 32
+# Max length of an IFDB id; the ones issued so far have at most 16 characters.
+IFDB_ID_MAX_LENGTH = 32
+GENRE_SOURCE_MAX_LENGTH = 32
 
 # Every provider's metadata column; `manual_metadata` holds the user's own overrides.
 PROVIDER_METADATA_COLUMNS: Final = (
@@ -95,6 +102,7 @@ PROVIDER_METADATA_COLUMNS: Final = (
     "steam_metadata",
     "gog_metadata",
     "arcadedb_metadata",
+    "ifdb_metadata",
     "gamelist_metadata",
 )
 
@@ -260,6 +268,16 @@ if TYPE_CHECKING:
     from models.user import User
 
 
+class LockableField(enum.StrEnum):
+    """A rom column a user can lock, so scans and rematches leave it alone."""
+
+    NAME = "name"
+    SUMMARY = "summary"
+    COVER = "url_cover"
+    SCREENSHOTS = "url_screenshots"
+    MANUAL = "url_manual"
+
+
 class RomFileCategory(enum.StrEnum):
     GAME = "game"
     DLC = "dlc"
@@ -275,6 +293,60 @@ class RomFileCategory(enum.StrEnum):
     CHEAT = "cheat"
     SOUNDTRACK = "soundtrack"
     SCREENSHOT = "screenshot"
+
+
+# The `manual_metadata` key holding the rom's media folder overrides, by media type.
+MEDIA_OVERRIDES_KEY: Final = "media"
+
+
+@dataclass(frozen=True)
+class RomMediaOverride:
+    """A file in the platform's media folders that a rom shows ahead of any provider's."""
+
+    rom_id: int
+    media_type: MetadataMediaType
+    # Relative to the library root, as `RomFile.full_path` is.
+    file_path: str
+    file_size_bytes: int
+    # The file's mtime, so a scan can tell a replaced file from the recorded one.
+    last_modified: float
+
+    @property
+    def url(self) -> str:
+        """Where the file is served from, versioned so a replaced file is refetched."""
+        version = int(self.last_modified * 1000)
+        return f"/api/roms/{self.rom_id}/media/{self.media_type.value}?ts={version}"
+
+    @classmethod
+    def from_json(
+        cls, rom_id: int, media_type: MetadataMediaType, entry: Mapping[str, Any]
+    ) -> RomMediaOverride:
+        return cls(
+            rom_id=rom_id,
+            media_type=media_type,
+            file_path=entry["file_path"],
+            file_size_bytes=entry["file_size_bytes"],
+            last_modified=entry["last_modified"],
+        )
+
+    def to_json(self) -> dict[str, Any]:
+        return {
+            "file_path": self.file_path,
+            "file_size_bytes": self.file_size_bytes,
+            "last_modified": self.last_modified,
+        }
+
+
+def media_overrides_from(
+    rom_id: int, manual_metadata: Mapping[str, Any] | None
+) -> dict[MetadataMediaType, RomMediaOverride]:
+    """The media folder overrides a rom's `manual_metadata` records, by media type."""
+    stored = (manual_metadata or {}).get(MEDIA_OVERRIDES_KEY) or {}
+    return {
+        media_type: RomMediaOverride.from_json(rom_id, media_type, entry)
+        for media_type in MEDIA_FOLDER_TYPES
+        if (entry := stored.get(media_type.value))
+    }
 
 
 class SaveTargetLayout(enum.StrEnum):
@@ -313,6 +385,36 @@ class RomIdentity:
             "save_target": self.save_target,
             "save_target_layout": self.save_target_layout,
         }
+
+
+class QuickScanRom(NamedTuple):
+    """The columns of a ROM that decide whether a quick scan has to refresh it."""
+
+    id: int
+    fs_path: str
+    fs_name: str
+    fs_size_bytes: int
+    title_id: str | None
+    save_target_layout: SaveTargetLayout | None
+
+    @property
+    def full_path(self) -> str:
+        return f"{self.fs_path}/{self.fs_name}"
+
+
+class QuickScanFile(NamedTuple):
+    """The columns of a ROM's file that decide whether a quick scan has to refresh it."""
+
+    rom_id: int
+    file_path: str
+    file_name: str
+    file_size_bytes: int
+    last_modified: float | None
+    md5_hash: str | None
+    category: RomFileCategory | None
+    title_id: str | None
+    converto_read_at: datetime | None
+    n64_sha256: str | None
 
 
 # Document-category files (manuals, walkthroughs) share one substrate: a
@@ -363,6 +465,11 @@ OWNED_REGION_MAX_LENGTH: Final = 50
 EASYRPG_GAME_DATABASE: Final = "rpg_rt.ldb"
 
 JSDOS_BUNDLE_EXTENSION: Final = ".jsdos"
+# Matches the lowercase name of a Z-machine, Glulx, Hugo or TADS story file. The
+# pattern means the same in Python and in every supported database.
+IF_STORY_NAME_PATTERN: Final = (
+    "[.](z[1-8]|zlb|zblorb|ulx|glb|gblorb|blb|blorb|hex|gam|t3)$"
+)
 
 
 class RomIdentityKey(BaseModel):
@@ -493,6 +600,18 @@ class RomFile(BaseModel):
     )
     n64_md5: Mapped[str | None] = mapped_column(String(100), default=None)
     n64_md5_n64: Mapped[str | None] = mapped_column(String(100), default=None)
+    n64_sha256: Mapped[str | None] = mapped_column(String(100), default=None)
+    n64_gopher64_name: Mapped[str | None] = mapped_column(String(100), default=None)
+    xbox_signature_key: Mapped[str | None] = mapped_column(
+        String(100),
+        default=None,
+        doc="The key from the disc that an Xbox game signs its saves with, in hex",
+    )
+    header_title: Mapped[str | None] = mapped_column(
+        String(128),
+        default=None,
+        doc="The game's name in a Sega disc header, which tells apart games sharing a title id",
+    )
     playlist_title_ids: Mapped[list[str] | None] = mapped_column(
         CustomJSON(),
         default=None,
@@ -790,6 +909,9 @@ class RomFacets(BaseModel):
     arcadedb_id: Mapped[str | None] = mapped_column(
         String(length=ARCADEDB_ID_MAX_LENGTH), default=None
     )
+    ifdb_id: Mapped[str | None] = mapped_column(
+        String(length=IFDB_ID_MAX_LENGTH), default=None
+    )
     gamelist_id: Mapped[str | None] = mapped_column(String(length=100), default=None)
     libretro_id: Mapped[str | None] = mapped_column(String(length=64), default=None)
     min_age: Mapped[int | None] = mapped_column(Integer(), default=None)
@@ -890,17 +1012,6 @@ def steam_achievement_icon_path(
     )
 
 
-_ROM_RESOURCE_URL_ID = re.compile(
-    rf"^{re.escape(FRONTEND_RESOURCES_PATH)}/roms/\d+/(\d+)/"
-)
-
-
-def rom_id_from_resource_url(url: str) -> int | None:
-    """The rom id in a URL under `rom_fs_resources_path`, or None for any other URL."""
-    match = _ROM_RESOURCE_URL_ID.match(url)
-    return int(match[1]) if match else None
-
-
 class Rom(BaseModel):
     __tablename__ = "roms"
 
@@ -923,6 +1034,9 @@ class Rom(BaseModel):
     gog_id: Mapped[int | None] = mapped_column(BigInteger(), default=None)
     arcadedb_id: Mapped[str | None] = mapped_column(
         String(length=ARCADEDB_ID_MAX_LENGTH), default=None
+    )
+    ifdb_id: Mapped[str | None] = mapped_column(
+        String(length=IFDB_ID_MAX_LENGTH), default=None
     )
     gamelist_id: Mapped[str | None] = mapped_column(String(length=100), default=None)
     libretro_id: Mapped[str | None] = mapped_column(String(length=64), default=None)
@@ -1045,6 +1159,7 @@ class Rom(BaseModel):
         Index("idx_roms_steam_id", "steam_id"),
         Index("idx_roms_gog_id", "gog_id"),
         Index("idx_roms_arcadedb_id", "arcadedb_id"),
+        Index("idx_roms_ifdb_id", "ifdb_id"),
         Index("idx_roms_gamelist_id", "gamelist_id"),
         Index("idx_roms_libretro_id", "libretro_id"),
         Index("idx_roms_title_id", "title_id"),
@@ -1064,7 +1179,7 @@ class Rom(BaseModel):
     full_path_hash: Mapped[str] = mapped_column(String(length=FULL_PATH_HASH_LENGTH))
     fs_size_bytes: Mapped[int] = mapped_column(BigInteger(), default=0)
 
-    name: Mapped[str | None] = mapped_column(String(length=350))
+    name: Mapped[str | None] = mapped_column(String(length=ROM_NAME_MAX_LENGTH))
     name_sort_key: Mapped[str | None] = mapped_column(
         String(length=NAME_SORT_KEY_MAX_LENGTH), default=None
     )
@@ -1114,6 +1229,9 @@ class Rom(BaseModel):
         CustomJSON(), default=dict
     )
     arcadedb_metadata: Mapped[dict[str, Any] | None] = mapped_column(
+        CustomJSON(), default=dict
+    )
+    ifdb_metadata: Mapped[dict[str, Any] | None] = mapped_column(
         CustomJSON(), default=dict
     )
     gamelist_metadata: Mapped[dict[str, Any] | None] = mapped_column(
@@ -1173,13 +1291,18 @@ class Rom(BaseModel):
         server_onupdate=FetchedValue(),
     )
 
-    path_cover_s: Mapped[str | None] = mapped_column(Text, default="")
-    path_cover_l: Mapped[str | None] = mapped_column(Text, default="")
+    # A plain Text would turn an explicit None into the default when inserted.
+    path_cover_s: Mapped[str | None] = mapped_column(
+        Text().evaluates_none(), default=""
+    )
+    path_cover_l: Mapped[str | None] = mapped_column(
+        Text().evaluates_none(), default=""
+    )
     url_cover: Mapped[str | None] = mapped_column(
         Text, default="", doc="URL to cover image stored in IGDB"
     )
 
-    path_manual: Mapped[str | None] = mapped_column(Text, default="")
+    path_manual: Mapped[str | None] = mapped_column(Text().evaluates_none(), default="")
     url_manual: Mapped[str | None] = mapped_column(
         Text, default="", doc="URL to manual stored in ScreenScraper"
     )
@@ -1192,7 +1315,7 @@ class Rom(BaseModel):
     locked_fields: Mapped[list[str] | None] = mapped_column(
         CustomJSON(),
         default=[],
-        doc="Slots a user owns, whose stored file a scan must leave alone",
+        doc="The `LockableField`s a user owns, which scans and rematches leave alone",
     )
 
     revision: Mapped[str | None] = mapped_column(String(length=100))
@@ -1217,6 +1340,11 @@ class Rom(BaseModel):
     # The strictest age any of the ROM's ratings sets, kept by `compute_min_age`
     # on every write; NULL when unrated. Visibility rules compare against it.
     min_age: Mapped[int | None] = mapped_column(Integer(), nullable=True)
+    # The provider column whose genres `generated_genres` tries first after the
+    # manual ones, kept by `compute_genre_source` on every write and scan.
+    genre_source: Mapped[str | None] = mapped_column(
+        String(length=GENRE_SOURCE_MAX_LENGTH), default=None
+    )
 
     crc_hash: Mapped[str | None] = mapped_column(String(length=100))
     md5_hash: Mapped[str | None] = mapped_column(String(length=100))
@@ -1241,7 +1369,7 @@ class Rom(BaseModel):
     # Physical games are manually-added rows with no file on disk; they carry the
     # same metadata as digital ROMs but must never be flagged missing or cleaned up.
     is_physical: Mapped[bool] = mapped_column(default=False, nullable=False)
-    upc: Mapped[str | None] = mapped_column(String(length=64), default=None)
+    upc: Mapped[str | None] = mapped_column(String(length=UPC_MAX_LENGTH), default=None)
     # A game RomM only has metadata for: owned in a store library, or not owned yet.
     is_metadata_only: Mapped[bool] = mapped_column(default=False, nullable=False)
 
@@ -1281,6 +1409,11 @@ class Rom(BaseModel):
         back_populates="rom",
         passive_deletes=True,
     )
+
+    @property
+    def media_overrides(self) -> list[RomMediaOverride]:
+        """The media folder files the rom shows ahead of any provider's."""
+        return list(media_overrides_from(self.id, self.manual_metadata).values())
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
@@ -1379,6 +1512,7 @@ class Rom(BaseModel):
         top_level_file_count: Mapped[int]
         is_easyrpg_game: Mapped[bool]
         has_jsdos_bundle: Mapped[bool]
+        has_if_story: Mapped[bool]
 
     @property
     def has_simple_single_file(self) -> bool:
@@ -1422,7 +1556,7 @@ class Rom(BaseModel):
         )
 
     def is_field_locked(self, field: str) -> bool:
-        """Whether a user supplied this field by hand, so scans must leave it."""
+        """Whether the user locked this field, so scans and rematches must leave it unchanged."""
         return field in (self.locked_fields or [])
 
     def locked_fields_with(self, field: str) -> list[str]:
@@ -1609,6 +1743,14 @@ Rom.has_jsdos_bundle = column_property(
     deferred=True,
 )
 
+Rom.has_if_story = column_property(
+    _rom_has_present_file(
+        TOP_LEVEL_FILE_CLAUSE,
+        func.lower(RomFile.file_name).regexp_match(IF_STORY_NAME_PATTERN),
+    ),
+    deferred=True,
+)
+
 
 def rom_without_file() -> ColumnElement[bool]:
     """Matches rows that never had a file: physical games and metadata-only ones."""
@@ -1651,6 +1793,15 @@ def apply_file_stats(rom: Rom, files: Sequence[RomFile]) -> None:
             for f in top_level
         ),
     )
+    set_committed_value(
+        rom,
+        "has_if_story",
+        any(
+            re.search(IF_STORY_NAME_PATTERN, f.file_name.lower())
+            and not f.missing_from_fs
+            for f in top_level
+        ),
+    )
 
 
 SEARCH_TITLE_COLUMNS = (
@@ -1675,10 +1826,19 @@ def rom_search_titles(rom: Rom) -> str:
     )
 
 
+# (column, the columns it is computed from, how) for the columns the mapper events
+# keep in sync, which a bulk UPDATE has to recompute itself.
+DERIVED_ROM_COLUMNS: tuple[
+    tuple[str, tuple[str, ...], Callable[[Mapping[str, Any]], Any]], ...
+] = (
+    ("min_age", MIN_AGE_SOURCE_COLUMNS, compute_min_age),
+    ("release_types", RELEASE_TYPE_SOURCE_COLUMNS, compute_release_types),
+    ("genre_source", GENRE_SOURCE_COLUMNS, compute_genre_source),
+)
+
 DERIVED_SOURCE_COLUMNS = (
     *SEARCH_TITLE_COLUMNS,
-    *MIN_AGE_SOURCE_COLUMNS,
-    *RELEASE_TYPE_SOURCE_COLUMNS,
+    *(column for _, sources, _ in DERIVED_ROM_COLUMNS for column in sources),
 )
 
 
@@ -1692,8 +1852,7 @@ def compute_derived_columns(values: Mapping[str, Any]) -> dict[str, Any]:
         "search_titles": compute_search_titles(
             values.get("name"), values, fs_name=values.get("fs_name")
         ),
-        "min_age": compute_min_age(values),
-        "release_types": compute_release_types(values),
+        **{target: compute(values) for target, _, compute in DERIVED_ROM_COLUMNS},
     }
 
 
@@ -1713,37 +1872,12 @@ def _refresh_search_titles(_mapper: Any, _connection: Any, rom: Rom) -> None:
         rom.search_titles = rom_search_titles(rom)
 
 
-def rom_min_age(rom: Rom) -> int | None:
-    """`compute_min_age` over the ROM's current metadata."""
-    return compute_min_age(
-        {column: getattr(rom, column) for column in MIN_AGE_SOURCE_COLUMNS}
-    )
-
-
 @event.listens_for(Rom, "before_update")
-def _refresh_min_age(_mapper: Any, _connection: Any, rom: Rom) -> None:
+def _refresh_derived_columns(_mapper: Any, _connection: Any, rom: Rom) -> None:
     state = inspect(rom)
-    if any(
-        state.attrs[column].history.has_changes() for column in MIN_AGE_SOURCE_COLUMNS
-    ):
-        rom.min_age = rom_min_age(rom)
-
-
-def rom_release_types(rom: Rom) -> list[str]:
-    """Run `compute_release_types` over the ROM's manual metadata, tags and regions."""
-    return compute_release_types(
-        {column: getattr(rom, column) for column in RELEASE_TYPE_SOURCE_COLUMNS}
-    )
-
-
-@event.listens_for(Rom, "before_update")
-def _refresh_release_types(_mapper: Any, _connection: Any, rom: Rom) -> None:
-    state = inspect(rom)
-    if any(
-        state.attrs[column].history.has_changes()
-        for column in RELEASE_TYPE_SOURCE_COLUMNS
-    ):
-        rom.release_types = rom_release_types(rom)
+    for target, sources, compute in DERIVED_ROM_COLUMNS:
+        if any(state.attrs[column].history.has_changes() for column in sources):
+            setattr(rom, target, compute({c: getattr(rom, c) for c in sources}))
 
 
 class HasFileOnDiskFilters(TypedDict):
@@ -1782,6 +1916,7 @@ METADATA_SOURCE_COLUMNS: dict[str, InstrumentedAttribute[Any]] = {
     "steam": Rom.steam_id,
     "gog": Rom.gog_id,
     "arcadedb": Rom.arcadedb_id,
+    "ifdb": Rom.ifdb_id,
     "gamelist": Rom.gamelist_id,
     "libretro": Rom.libretro_id,
 }
@@ -1811,6 +1946,7 @@ METADATA_SOURCE_FACET_COLUMNS: dict[str, InstrumentedAttribute[Any]] = {
     "steam": RomFacets.steam_id,
     "gog": RomFacets.gog_id,
     "arcadedb": RomFacets.arcadedb_id,
+    "ifdb": RomFacets.ifdb_id,
     "gamelist": RomFacets.gamelist_id,
     "libretro": RomFacets.libretro_id,
 }
@@ -1822,6 +1958,9 @@ class RomUserStatus(enum.StrEnum):
     COMPLETED_100 = "completed_100"  # Completed 100%
     RETIRED = "retired"  # Won't play again
     NEVER_PLAYING = "never_playing"  # Will never play
+
+
+ROM_NOTE_TITLE_MAX_LENGTH = 400
 
 
 class RomNote(BaseModel):
@@ -1837,7 +1976,7 @@ class RomNote(BaseModel):
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
 
     # Core note fields
-    title: Mapped[str] = mapped_column(String(400))
+    title: Mapped[str] = mapped_column(String(ROM_NOTE_TITLE_MAX_LENGTH))
     content: Mapped[str] = mapped_column(Text)
     is_public: Mapped[bool] = mapped_column(default=False)
 

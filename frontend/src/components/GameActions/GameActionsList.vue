@@ -23,9 +23,10 @@ const favLabel = computed(() =>
 
 const hasPrimaryActions = computed(
   () =>
-    actions.canPlayLocally.value ||
+    actions.canPlayInBrowser.value ||
     actions.canPlayStream.value ||
     actions.canJoinStream.value ||
+    actions.canPlayInApp.value ||
     actions.canDownload.value ||
     actions.canDownloadOffline.value ||
     actions.isOfflineReady.value ||
@@ -51,7 +52,7 @@ function run(fn: () => void | Promise<void>) {
   <!-- Primary actions -->
   <!-- rommking: one Play entry; it streams when the platform can. -->
   <RMenuItem
-    v-if="actions.canPlayLocally.value || actions.canPlayStream.value"
+    v-if="actions.canPlayInBrowser.value || actions.canPlayStream.value"
     :label="t('rom.play')"
     icon="mdi-play"
     @click="run(() => actions.play('auto'))"
@@ -61,6 +62,12 @@ function run(fn: () => void | Promise<void>) {
     :label="actions.joinActionLabel.value"
     icon="mdi-account-multiple-plus"
     @click="run(actions.joinStream)"
+  />
+  <RMenuItem
+    v-if="actions.canPlayInApp.value"
+    :label="t('rom.open-in-app')"
+    icon="mdi-laptop"
+    @click="run(actions.playInApp)"
   />
   <RMenuItem
     v-if="actions.canDownload.value"

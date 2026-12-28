@@ -35,7 +35,7 @@ async def _read_image(upload: UploadFile | None) -> bytes:
     if upload is None:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Choose an image file")
     validate_image_upload(upload, label="Image")
-    data = await upload.read()
+    data = await upload.read(MAX_UPLOAD_BYTES + 1)
     if len(data) > MAX_UPLOAD_BYTES:
         raise HTTPException(
             status_code=status.HTTP_413_CONTENT_TOO_LARGE,
@@ -166,7 +166,7 @@ async def set_rom_theme(
             status.HTTP_400_BAD_REQUEST,
             "Theme music must be MP3, OGG, M4A, Opus, FLAC or WAV",
         )
-    data = await audio.read()
+    data = await audio.read(MAX_THEME_BYTES + 1)
     if len(data) > MAX_THEME_BYTES:
         raise HTTPException(
             status.HTTP_413_CONTENT_TOO_LARGE, "Theme music is larger than 40 MB"

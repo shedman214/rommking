@@ -69,6 +69,13 @@ def test_neo_geo_mvs_has_a_hasheous_platform():
     assert platform["igdb_id"] == 79
 
 
+def test_supergrafx_has_a_hasheous_platform():
+    platform = HasheousHandler().get_platform("supergrafx")
+
+    assert platform["hasheous_id"] == 270327
+    assert platform["igdb_id"] == 128
+
+
 def test_alternative_names_hold_every_title_the_proxy_returns():
     # Shaped as the proxy answers for IGDB game 427; a localization may have no name.
     metadata = extract_metadata_from_igdb_rom(
@@ -132,7 +139,7 @@ async def test_request_propagates_an_unreachable_hasheous(failure: Exception):
     client.request = AsyncMock(side_effect=failure)
 
     with (
-        patch("handler.metadata.hasheous_handler.ctx_httpx_client") as ctx,
+        patch("adapters.services.provider_http.ctx_httpx_client") as ctx,
         pytest.raises(HTTPException),
     ):
         ctx.get.return_value = client

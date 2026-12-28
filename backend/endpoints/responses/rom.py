@@ -17,9 +17,9 @@ from pydantic import (
     model_validator,
 )
 
-from config import FRONTEND_RESOURCES_PATH
 from endpoints.responses.assets import (
     HIDDEN_ASSET_ANNOTATIONS,
+    HIDDEN_STATE_FIELDS,
     SaveSchema,
     ScreenshotSchema,
     StateSchema,
@@ -35,6 +35,7 @@ from handler.metadata.gamelist_handler import GamelistMetadata
 from handler.metadata.gog_handler import GogMetadata
 from handler.metadata.hasheous_handler import HasheousMetadata
 from handler.metadata.hltb_handler import HLTBMetadata
+from handler.metadata.ifdb_handler import IfdbMetadata
 from handler.metadata.igdb_handler import IGDBMetadata
 from handler.metadata.launchbox_handler.types import LaunchboxMetadata
 from handler.metadata.moby_handler import MobyMetadata
@@ -50,6 +51,7 @@ from models.collection import Collection, SmartCollection
 from models.rom import (
     PROVIDER_METADATA_COLUMNS,
     DocSource,
+    LockableField,
     Rom,
     RomArchiveMember,
     RomFile,
@@ -171,6 +173,11 @@ RomArcadeDBMetadata = TypedDict(  # type: ignore[misc]
     {k: NotRequired[v] for k, v in get_type_hints(ArcadeDBMetadata).items()},
     total=False,
 )
+RomIfdbMetadata = TypedDict(  # type: ignore[misc]
+    "RomIfdbMetadata",
+    {k: NotRequired[v] for k, v in get_type_hints(IfdbMetadata).items()},
+    total=False,
+)
 RomGamelistMetadata = TypedDict(  # type: ignore[misc]
     "RomGamelistMetadata",
     {k: NotRequired[v] for k, v in get_type_hints(GamelistMetadata).items()},
@@ -217,6 +224,7 @@ _METADATA_NAME_LIST_KEYS: Final = {
     "steam_metadata": _name_list_keys(RomSteamMetadata),
     "gog_metadata": _name_list_keys(RomGogMetadata),
     "arcadedb_metadata": _name_list_keys(RomArcadeDBMetadata),
+    "ifdb_metadata": _name_list_keys(RomIfdbMetadata),
     "gamelist_metadata": _name_list_keys(RomGamelistMetadata),
     "manual_metadata": _name_list_keys(ManualMetadata),
     "merged_ra_metadata": _name_list_keys(RomRAMetadata),
@@ -321,6 +329,11 @@ class DocMetaSchema(BaseModel):
     source_url: str | None = None
     author: str | None = None
     title: str | None = None
+
+
+class AddedWalkthroughSchema(BaseModel):
+    archived_at: UTCDatetime | None = None
+    """When the Wayback Machine captured the stored copy. Null when the guide came from GameFAQs."""
 
 
 class RomFileUserSchema(BaseModel):
@@ -457,6 +470,8 @@ class RomSchema(BaseModel):
     """The GOG product ID, for games sold on GOG."""
     arcadedb_id: str | None
     """The Arcade Database ID, a MAME romset's short name."""
+    ifdb_id: str | None
+    """The Interactive Fiction Database (IFDB) ID, which IFDB calls a TUID."""
     gamelist_id: str | None
     """A random ID generated for the ES-DE `gamelist.xml` entry when it was read."""
     libretro_id: str | None
@@ -524,6 +539,8 @@ class RomSchema(BaseModel):
     """The raw GOG metadata. An empty object when there is no match, and null when `with_provider_metadata` is false."""
     arcadedb_metadata: RomArcadeDBMetadata | None
     """The raw Arcade Database metadata. An empty object when there is no match, and null when `with_provider_metadata` is false."""
+    ifdb_metadata: RomIfdbMetadata | None
+    """The raw IFDB metadata. An empty object when there is no match, and null when `with_provider_metadata` is false."""
     gamelist_metadata: RomGamelistMetadata | None
     """The raw ES-DE `gamelist.xml` metadata. An empty object when there is no entry, and null when `with_provider_metadata` is false."""
     manual_metadata: ManualMetadata | None
@@ -544,6 +561,8 @@ class RomSchema(BaseModel):
 
     path_video: str | None
     """The path to a video, taken from the ScreenScraper, ES-DE or LaunchBox metadata, in that order of preference."""
+    media_urls: dict[str, str]
+    """The URL of the file each artwork slot shows, keyed by slot such as `bezel` or `box3d`: the platform's media folder file when there is one, or otherwise the first metadata provider's. A slot with no file is left out."""
 
     is_identifying: bool = False
     """True while a scan is looking up metadata for the rom."""
@@ -587,6 +606,8 @@ class RomSchema(BaseModel):
     """True for an RPG Maker 2000 or 2003 game: a folder containing an `rpg_rt.ldb` database."""
     has_jsdos_bundle: bool
     """True when the ROM is a `.jsdos` bundle, or a folder with one at its top level."""
+    has_if_story: bool
+    """True when the ROM is an interactive fiction story file by its extension, or a folder with one at its top level."""
     full_path: str
     """The path of the file or folder relative to the library root: `fs_path` joined with `fs_name`."""
     created_at: UTCDatetime
@@ -642,7 +663,10 @@ class RomSchema(BaseModel):
     def populate_properties(
         cls, db_rom: Rom, request: Request, has_notes: bool | None = None
     ) -> Rom:
+        from handler.media.artwork import resolved_media_urls
+
         db_rom.rom_user = RomUserSchema.for_user(request.user.id, db_rom)  # type: ignore[attr-defined]
+        db_rom.media_urls = resolved_media_urls(db_rom)  # type: ignore[attr-defined]
         # Callers that batched the flag pass it in and never load `Rom.notes`.
         db_rom.has_notes = (  # type: ignore[attr-defined]
             any(
@@ -768,6 +792,9 @@ class RomArtworkSchema(BaseModel):
     label: str | None = None
     """A readable title, for entries that have one (a theme song's)."""
 
+    is_override: bool = False
+    """Whether the file comes from the platform's media folders rather than a metadata provider."""
+
     # Logo and backdrops stored beside the rom's other resources (uploaded
     # or fetched from SteamGridDB), used when no provider supplies the slot.
     @classmethod
@@ -883,9 +910,10 @@ class RomArtworkSchema(BaseModel):
         artwork += [
             cls(
                 slot=pick.slot,
-                url=f"{FRONTEND_RESOURCES_PATH}/{pick.path}?ts={quote(str(db_rom.updated_at))}",
+                url=pick.url(db_rom),
                 is_video=pick.is_video,
                 disc=pick.disc,
+                is_override=pick.override is not None,
             )
             for pick in pick_artwork(db_rom)
         ]
@@ -964,7 +992,10 @@ class SimpleRomSchema(RomSchema):
 
     @classmethod
     def from_orm_with_factory(cls, db_rom: Rom) -> SimpleRomSchema:
+        from handler.media.artwork import resolved_media_urls
+
         db_rom.rom_user = rom_user_schema_factory()  # type: ignore[attr-defined]
+        db_rom.media_urls = resolved_media_urls(db_rom)  # type: ignore[attr-defined]
         db_rom.included_files = []  # type: ignore[attr-defined]
         db_rom.included_sibling_roms = []  # type: ignore[attr-defined]
         db_rom.has_notes = False  # type: ignore[attr-defined]
@@ -1033,6 +1064,15 @@ class DetailedRomSchema(RomSchema):
     """The formats the caller can request with `?format=` when downloading the rom's file. Only set for roms with a single file."""
     resolved_artwork: list[RomArtworkSchema]
     """The art and videos the details view shows, in display order: the cover, each provider slot's winning file, then library files."""
+    locked_fields: list[LockableField]
+    """The fields the user locked, which scans and rematches leave unchanged."""
+
+    @field_validator("locked_fields", mode="before")
+    def known_locks(cls, v: object) -> list[str]:
+        # The column is free-form JSON, so anything but a known lock is dropped.
+        if not isinstance(v, list):
+            return []
+        return [f for f in v if isinstance(f, str) and f in LockableField]
 
     @classmethod
     def from_orm_with_request(cls, db_rom: Rom, request: Request) -> DetailedRomSchema:
@@ -1147,7 +1187,7 @@ class DetailedRomSchema(RomSchema):
             UserStateSchema.model_validate(
                 {
                     **StateSchema.model_validate(s).model_dump(),
-                    **({} if s.user_id == user_id else HIDDEN_ASSET_ANNOTATIONS),
+                    **({} if s.user_id == user_id else HIDDEN_STATE_FIELDS),
                     "username": s.user.username,
                     "user_avatar_path": s.user.avatar_path,
                     "user_updated_at": s.user.updated_at,

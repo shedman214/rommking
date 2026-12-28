@@ -21,6 +21,7 @@ from tests.factories import (
     make_esrb_rated_rom,
     make_platform,
     make_rom,
+    make_rom_file,
     make_save,
     make_state,
 )
@@ -722,13 +723,15 @@ class TestSyncRomFiles:
     @pytest.mark.parametrize(
         ("size", "kept"), [(200, True), (300, False)], ids=["unchanged", "changed"]
     )
-    def test_the_n64_and_playlist_reads_track_content(
-        self, rom: Rom, size: int, kept: bool
-    ):
+    def test_the_sigil_reads_track_content(self, rom: Rom, size: int, kept: bool):
         read = {
             "n64_header": "1080 SNOWBOARDING",
             "n64_md5": "FA27089C425DBAB99F19245C5C997613",
             "n64_md5_n64": "10C93DD78B695CD32B6938534ED0EDD5",
+            "n64_sha256": "5C" * 32,
+            "n64_gopher64_name": "1080 SNOWBOARDING",
+            "xbox_signature_key": "00112233445566778899AABBCCDDEEFF",
+            "header_title": "STREET FIGHTER ALPHA3",
             "playlist_title_ids": ["SLUS-00892", "SLUS-00908"],
         }
         scanned = _scanned_file(rom, "game.z64", size=200, sha1=None)
@@ -961,6 +964,42 @@ class TestScanFileLoaders:
 
         assert sorted(f.file_name for f in files) == ["disc1.bin", "disc2.bin"]
         assert all(f.rom.full_path == multi_file_rom.full_path for f in files)
+
+    def test_quick_scan_roms_leave_out_missing_and_fileless_roms(
+        self, platform: Platform
+    ):
+        present = make_rom(platform, "Present")
+        make_rom(platform, "Missing", missing_from_fs=True)
+        make_rom(platform, "Physical", is_physical=True)
+        make_rom(platform, "Unlisted")
+
+        roms = db_rom_handler.get_quick_scan_roms(
+            platform.id, ["Present.zip", "Missing.zip", "Physical.zip"]
+        )
+
+        assert [(rom.id, rom.full_path) for rom in roms] == [
+            (present.id, present.full_path)
+        ]
+
+    def test_quick_scan_files_stay_within_the_limit(self, platform: Platform):
+        counts = {"None": 0, "Two": 2, "Four": 4, "One": 1, "Last": 1}
+        roms = {name: make_rom(platform, name) for name in counts}
+        for name, count in counts.items():
+            for i in range(count):
+                make_rom_file(roms[name], f"{i}.bin")
+
+        read: list[dict[int, int]] = []
+        unread = [rom.id for rom in roms.values()]
+        while unread:
+            files, unread = db_rom_handler.get_quick_scan_files(unread, max_files=3)
+            read.append({rom_id: len(rows) for rom_id, rows in files.items()})
+
+        # "Four" never fits, so it is left out.
+        assert read == [
+            {roms["Two"].id: 2},
+            {},
+            {roms["One"].id: 1, roms["Last"].id: 1},
+        ]
 
 
 class TestSyncRomFilesWithReusedRows:

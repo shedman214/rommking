@@ -1,14 +1,10 @@
 <script setup lang="ts">
-// Inside the RomM desktop shell the hero leads with the native launch, above
-// the in-browser one; a platform the shell alone can run opens this page with
-// the hero by itself, since nothing EmulatorJS owns applies to that launch.
-//
 // Layout: three columns:
-//   1. Hero: cover + title + play CTAs + back links.
+//   1. Hero: cover + title + Play CTA + back links.
 //   2. Resume: tabs (Saves/States), big <AssetPreview> of the selected
 //      asset, and an <AssetStrip> below to swap between options inline.
 //   3. Setup: disc / core / firmware + fullscreen + clear-cache.
-import { useEventListener } from "@vueuse/core";
+import { until, useEventListener } from "@vueuse/core";
 import type { Emitter } from "mitt";
 import {
   computed,
@@ -31,9 +27,9 @@ import type {
 import AssetPreview from "@/components/Player/AssetPreview.vue";
 import AssetList from "@/components/shared/AssetList.vue";
 import AssetStrip from "@/components/shared/AssetStrip.vue";
+import DocsLink from "@/components/shared/DocsLink.vue";
 import GameCover from "@/components/shared/GameCover.vue";
 import { useActivityPresence } from "@/composables/useActivityPresence";
-import { useCanPlay } from "@/composables/useCanPlay";
 import { useConfirm } from "@/composables/useConfirm";
 import { useCoverArt } from "@/composables/useCoverArt";
 import { useEmitterEvent } from "@/composables/useEmitterEvent";
@@ -81,7 +77,6 @@ import stateApi from "@/services/api/state";
 import storeAuth from "@/stores/auth";
 import storeConfig from "@/stores/config";
 import storeHeartbeat from "@/stores/heartbeat";
-import { useNativeStore } from "@/stores/native";
 import type { DetailedRom } from "@/stores/roms";
 import type { Events } from "@/types/emitter";
 import {
@@ -96,8 +91,7 @@ import {
   type AssetType,
 } from "@/utils/assets";
 import { errorMessage } from "@/utils/errorMessage";
-import { joinNames } from "@/utils/lists";
-import { resolveBezelHost, resolveBezelUrl } from "@/utils/playerBezel";
+import { resolveBezelHost } from "@/utils/playerBezel";
 import {
   ALL_DISCS,
   bootFileIds,
@@ -145,17 +139,15 @@ import {
   type ResumeSelection,
 } from "./resumeSelection";
 
-const Player = defineAsyncComponent(
-  () => import("@/components/Player/EmulatorJSPlayer.vue"),
-);
+const loadPlayer = () => import("@/components/Player/EmulatorJSPlayer.vue");
+const Player = defineAsyncComponent(loadPlayer);
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const snackbar = useSnackbar();
 const emitter = inject<Emitter<Events>>("emitter");
 const authStore = storeAuth();
 const configStore = storeConfig();
 const heartbeatStore = storeHeartbeat();
-const nativeStore = useNativeStore();
 const { fullscreenOnPlay } = useFullscreenPref();
 useFullscreenFallback();
 const playSession = usePlaySession();
@@ -198,9 +190,7 @@ const {
 } = useIsolatedLaunch<LaunchIntent>("ejs", romId, isLaunchIntent);
 
 const playReady = computed(() => !!rom.value && !relaunching.value);
-// The first CTA is the native launch where the desktop shell offers one; a
-// launch in flight disables it, so the in-browser route takes the focus.
-usePlayFocus(".r-ejs__play:not([disabled])", playReady, gameRunning);
+usePlayFocus(".r-ejs__play", playReady, gameRunning);
 
 // The EmulatorJS loader declares top-level classes, so a document it reached
 // cannot host another launch. Tracked from the injection, which a departure
@@ -291,10 +281,11 @@ const heroIsAlt = computed(
 );
 const coverRef = ref<InstanceType<typeof GameCover> | null>(null);
 
-// Scraped bezel drawn around the running game. `bezel_path` is stored relative
-// to the resources folder, so prefix it like every other resource URL (#3939).
-// rommking: the resolved bezel slot (this game's upload, ScreenScraper's,
-// the admin's platform frame, then The Bezel Project's platform frame).
+// Bezel drawn around the running game: a media folder file, or otherwise the
+// scraped one (upstream's media_urls.bezel).
+// rommking: the resolved bezel slot comes first (this game's upload,
+// ScreenScraper's, the admin's platform frame, then The Bezel Project's
+// platform frame).
 // rommking: phones and tablets get EmulatorJS's on-screen buttons (it shows
 // them on any touch screen), and those sit in the same side strips as the
 // border art, which drew over them. Touch screens play without the border.
@@ -302,7 +293,8 @@ const touchScreen = navigator.maxTouchPoints > 0;
 const defaultBezelUrl = computed(
   () =>
     rom.value?.resolved_artwork?.find((a) => a.slot === "bezel")?.url ??
-    resolveBezelUrl(rom.value?.ss_metadata?.bezel_path),
+    rom.value?.media_urls.bezel ??
+    null,
 );
 
 // rommking: every border this game can be played with (its own, The Bezel
@@ -337,160 +329,6 @@ const bezelHost = ref<HTMLElement | null>(null);
 useEventListener(document, "fullscreenchange", () => {
   bezelHost.value = resolveBezelHost(document.fullscreenElement);
 });
-
-const { canPlayEJS, canPlayNative } = useCanPlay(() => heroRom.value);
-
-// A platform the shell can run but no in-browser core can. Everything this
-// page offers besides the hero belongs to EmulatorJS, so none of it is shown.
-const nativeOnly = computed(() => canPlayNative.value && !canPlayEJS.value);
-
-const nativeLaunching = computed(() => nativeStore.isLaunching(romId));
-
-// The shell qualifies the emulator with the core it would load, or with a hint
-// that it has yet to be installed ("RetroArch (snes9x)", "PCSX2 (to install)").
-// The button names the emulator alone: the qualifier does not fit beside it,
-// and the launch's own progress readout says what is being set up.
-function emulatorName(label: string | null | undefined): string {
-  return (label ?? "").replace(/\s*\([^()]*\)\s*$/, "").trim();
-}
-
-const nativeEmulator = computed(() =>
-  emulatorName(nativeStore.labelForPlatform(heroRom.value?.platform_slug)),
-);
-
-// The controls above that a native launch takes with it, in the order they are
-// rendered. Only those actually on screen: a choice nobody was offered needs no
-// explaining, and one the shell does not advertise is not carried at all.
-const nativeCarriedControls = computed(() => {
-  const carried: string[] = [];
-  if (nativeStore.honoursDisc && bootableRomFiles.value.length > 1) {
-    carried.push(t("rom.file"));
-  }
-  if (supportedCores.value.length > 1) carried.push(t("common.core"));
-  if (nativeStore.honoursFullscreen) carried.push(t("play.full-screen"));
-  return carried;
-});
-
-// The controls above that stay with the in-browser player, in the order they
-// are rendered. Both are EmulatorJS' own: the BIOS it loads into its core, and
-// the bezel it draws over the canvas.
-const nativeBrowserOnlyControls = computed(() => {
-  const browserOnly: string[] = [];
-  if (firmwareOptions.value.length > 0) {
-    browserOnly.push(t("common.firmware"));
-  }
-  if (bezelUrl.value && !touchScreen) browserOnly.push(t("play.show-bezel"));
-  return browserOnly;
-});
-
-// What the settings panel says about the other route, one line per route.
-// Empty outside the shell and on a platform with no in-browser core at all,
-// where the panel is not rendered. Either half can stand alone: a panel whose
-// every control stays behind says only that, and one with nothing left behind
-// says only what carries.
-const nativeSettingsLines = computed(() => {
-  if (!canPlayNative.value || nativeOnly.value) return [];
-  const lines: string[] = [];
-  const carried = nativeCarriedControls.value;
-  if (carried.length > 0) {
-    // Not named after the emulator: what the line has to say is which of these
-    // controls survive the choice of player, and the buttons above have already
-    // named the emulator.
-    lines.push(
-      t("play.native-applies", { controls: joinNames(carried, locale.value) }),
-    );
-  }
-  const browserOnly = nativeBrowserOnlyControls.value;
-  if (browserOnly.length > 0) {
-    lines.push(
-      t("play.native-browser-only", {
-        controls: joinNames(browserOnly, locale.value),
-      }),
-    );
-  }
-  return lines;
-});
-
-// The native button is its own progress readout, so while the shell works the
-// label says what it is waiting for.
-const nativeLabel = computed(() => {
-  if (!nativeLaunching.value) {
-    return nativeEmulator.value
-      ? t("play.play-native-in", { emulator: nativeEmulator.value })
-      : t("play.play-native");
-  }
-  const state = nativeStore.launchStateFor(romId);
-  if (state?.stage === "core" && state.core) {
-    return t("play.native-installing-core", { core: state.core });
-  }
-  // Named rather than left to the percentage below, which is absent whenever
-  // the server declares no length.
-  if (state?.stage === "firmware" && state.firmware) {
-    return t("play.native-fetching-firmware", { firmware: state.firmware });
-  }
-  if (state?.stage === "emulator") {
-    return t("play.native-preparing", {
-      emulator: emulatorName(state.emulator) || nativeEmulator.value,
-    });
-  }
-  // No percentage: whether anything moves is the server's answer, and a save is
-  // kilobytes, so the wait is the round trip rather than the transfer.
-  if (state?.stage === "save") {
-    return t("play.native-syncing-save");
-  }
-  // Same reasoning as the save: whether anything moves is the server's answer,
-  // and a state is megabytes rather than the gigabytes a percentage is for.
-  if (state?.stage === "state") {
-    return t("play.native-syncing-states");
-  }
-  if (state?.progress != null) {
-    return t("play.native-downloading", {
-      percent: Math.round(state.progress * 100),
-    });
-  }
-  return t("play.native-starting");
-});
-
-// A launch the shell accepted reports itself through the launch state (see
-// `installNativeLaunchFeedback`), so only a request it never took is surfaced
-// here. The refusal's own wording is English, hence the console.
-async function onPlayNative() {
-  if (!rom.value) return;
-  // Remembered for both routes: the core and the disc are choices about this
-  // game, not about which player runs it.
-  rememberCore(romId, rom.value.platform_slug, selectedCore.value);
-  rememberDisc(romId, selectedDisc.value);
-  const refusal = await nativeStore.launch(rom.value, {
-    // No core leaves the shell to pick one from the platform's candidates.
-    core: selectedCore.value ?? undefined,
-    fullscreen: fullscreenOnPlay.value,
-    disc: selectedDisc.value,
-  });
-  if (!refusal) return;
-  console.error("[native] The shell refused the launch:", refusal);
-  snackbar.error(t("play.native-launch-failed", { name: title.value }), {
-    icon: "mdi-alert-circle-outline",
-  });
-}
-
-// Held from the click until the request settles: the control stays on screen
-// while the shell answers, and a second press would ask twice and report twice.
-const cancelling = ref(false);
-
-// Whether the launch actually stopped is the shell's to say, and it says it by
-// aborting the transfer (see `installNativeLaunchFeedback`). Only a request
-// that never reached it is reported from here.
-async function onCancelNative() {
-  if (cancelling.value) return;
-  cancelling.value = true;
-  try {
-    if (!(await nativeStore.cancel(romId))) {
-      snackbar.error(t("play.native-cancel-failed"));
-    }
-  } finally {
-    cancelling.value = false;
-  }
-}
 
 async function onPlay() {
   if (rom.value) {
@@ -539,6 +377,10 @@ async function onPlay() {
 
   await loadEmulatorJSShaders();
   try {
+    // The loader reads the EJS_* globals and the #game element as it runs, and
+    // both only exist once the player has mounted.
+    await loadPlayer();
+    await until(playerRef).toBeTruthy();
     try {
       await attemptLoad(EJS_NETPLAY_ENABLED ? CDN_PATH : LOCAL_PATH);
     } catch (e) {
@@ -709,37 +551,6 @@ function thisDeviceId(): string | null {
   const userId = authStore.user?.id;
   return userId == null ? null : cachedBrowserDeviceId(userId);
 }
-
-// A native launch moves saves on the server's side of this page, so the rom
-// fetched on mount goes stale. Re-read it: it carries the save list.
-async function refreshRomAfterSync(): Promise<void> {
-  try {
-    const { data } = await romApi.getRom({ romId });
-    rom.value = data;
-    resume.value = defaultResumeSelection(
-      data.user_saves,
-      compatibleStates.value,
-      thisDeviceId(),
-    );
-    slotChoice.value = existingSlot(preferredSlot(data.user_saves));
-    isSavesTabSelected.value = !resume.value.state;
-  } catch (error) {
-    // The old list is kept: a save list that is a launch out of date is not
-    // worth an error on top of whatever the launch itself reported.
-    console.error("[native] Could not re-read the rom:", error);
-  }
-}
-
-// Only what the shell wrote to the server is worth re-reading: a pull writes
-// nothing back, and re-reading it would cost the user their slot and tab.
-watch(
-  () => nativeStore.syncFor(romId),
-  (outcome) => {
-    if (!outcome) return;
-    if (outcome.action === "uploaded" || outcome.action === "archived")
-      void refreshRomAfterSync();
-  },
-);
 
 onMounted(async () => {
   const romResponse = await romApi.getRom({
@@ -1044,11 +855,8 @@ const saveSlot = computed(() => chosenSlot(slotChoice.value, customSlot.value));
     :class="{ 'r-ejs--config': !gameRunning }"
   >
     <!-- Pre-game configuration -->
-    <div
-      v-if="!gameRunning"
-      :class="nativeOnly ? 'r-ejs__solo' : 'r-ejs__config'"
-    >
-      <!-- Hero: cover + title + play CTAs -->
+    <div v-if="!gameRunning" class="r-ejs__config">
+      <!-- Hero: cover + title + Play CTA -->
       <RCard class="r-ejs__panel r-ejs__hero" variant="flat">
         <div
           class="r-ejs__cover"
@@ -1071,52 +879,18 @@ const saveSlot = computed(() => chosenSlot(slotChoice.value, customSlot.value));
           <h1 class="r-ejs__title">{{ title }}</h1>
           <p class="r-ejs__subtitle">{{ platformLabel }}</p>
         </div>
-        <!-- Someone who has an emulator installed on this machine came to the
-             page for it, so it leads and keeps the play glyph; the in-browser
-             route follows, marked for the browser. -->
         <RButton
-          v-if="canPlayNative"
           size="x-large"
           variant="flat"
           color="primary"
           block
-          :prepend-icon="nativeLaunching ? 'mdi-loading mdi-spin' : 'mdi-play'"
+          prepend-icon="mdi-play"
           class="r-ejs__play"
-          :loading="!rom"
-          :disabled="!playReady || nativeLaunching"
-          @click="onPlayNative"
-        >
-          {{ nativeLabel }}
-        </RButton>
-        <!-- Its own control rather than a second press on the button above, so
-             neither changes meaning under the pointer. -->
-        <RButton
-          v-if="nativeLaunching"
-          variant="text"
-          size="small"
-          color="error"
-          block
-          class="r-ejs__native-cancel"
-          prepend-icon="mdi-close-circle-outline"
-          :disabled="cancelling"
-          @click="onCancelNative"
-        >
-          {{ t("play.native-cancel") }}
-        </RButton>
-        <RButton
-          v-if="!nativeOnly"
-          size="x-large"
-          :variant="canPlayNative ? 'outlined' : 'flat'"
-          :color="canPlayNative ? undefined : 'primary'"
-          block
-          :prepend-icon="canPlayNative ? 'mdi-web' : 'mdi-play'"
-          class="r-ejs__play"
-          :class="{ 'r-ejs__play--secondary': canPlayNative }"
           :loading="!playReady"
-          :disabled="!playReady || nativeLaunching"
+          :disabled="!playReady"
           @click="onPlay"
         >
-          {{ canPlayNative ? t("play.play-in-browser") : t("play.play") }}
+          {{ t("play.play") }}
         </RButton>
         <div class="r-ejs__hero-links">
           <RButton
@@ -1141,11 +915,7 @@ const saveSlot = computed(() => chosenSlot(slotChoice.value, customSlot.value));
 
       <!-- Resume: tabs, then preview over the saves list, or the states grid
            beside the preview on wide screens. -->
-      <RCard
-        v-if="!nativeOnly"
-        class="r-ejs__panel r-ejs__resume"
-        variant="flat"
-      >
+      <RCard class="r-ejs__panel r-ejs__resume" variant="flat">
         <div class="r-ejs__panel-head">
           <RSegmentedControl
             variant="tab"
@@ -1207,26 +977,35 @@ const saveSlot = computed(() => chosenSlot(slotChoice.value, customSlot.value));
               </RAlert>
 
               <div v-if="isSavesTabSelected" class="r-ejs__slot">
-                <RSelect
-                  :model-value="slotChoice"
-                  :disabled="!!boundSlot"
-                  variant="outlined"
-                  density="compact"
-                  prefix-label="inline"
-                  hide-details
-                  :items="slotItems"
-                  :item-title="slotChoiceTitle"
-                  :item-value="slotChoiceKey"
-                  return-object
-                  :divider-after="isNewSlotChoice"
-                  :info="t('play.slot-tooltip')"
-                  @update:model-value="onSlotChoice"
-                >
-                  <template #prefix-label>
-                    <RIcon icon="mdi-content-save-all-outline" size="14" />
-                    {{ t("play.slot") }}
-                  </template>
-                </RSelect>
+                <div class="r-ejs__slot-row">
+                  <RSelect
+                    :model-value="slotChoice"
+                    :disabled="!!boundSlot"
+                    variant="outlined"
+                    density="compact"
+                    prefix-label="inline"
+                    hide-details
+                    :items="slotItems"
+                    :item-title="slotChoiceTitle"
+                    :item-value="slotChoiceKey"
+                    return-object
+                    :divider-after="isNewSlotChoice"
+                    @update:model-value="onSlotChoice"
+                  >
+                    <template #prefix-label>
+                      <RIcon icon="mdi-content-save-all-outline" size="14" />
+                      {{ t("play.slot") }}
+                    </template>
+                    <template #append-label>
+                      <span class="r-ejs__slot-docs-space" />
+                    </template>
+                  </RSelect>
+                  <DocsLink
+                    class="r-ejs__slot-docs"
+                    docs="save-slots"
+                    :topic="t('play.slot')"
+                  />
+                </div>
                 <RTextField
                   v-if="!boundSlot && slotChoice.kind === 'new'"
                   v-model="customSlot"
@@ -1297,11 +1076,7 @@ const saveSlot = computed(() => chosenSlot(slotChoice.value, customSlot.value));
       </RCard>
 
       <!-- Setup: disc / core / firmware / fullscreen / clear cache -->
-      <RCard
-        v-if="!nativeOnly"
-        class="r-ejs__panel r-ejs__setup"
-        variant="flat"
-      >
+      <RCard class="r-ejs__panel r-ejs__setup" variant="flat">
         <div class="r-ejs__panel-head r-ejs__panel-head--label">
           <RIcon icon="mdi-cog-outline" size="14" />
           <span>{{ t("common.settings") }}</span>
@@ -1364,17 +1139,6 @@ const saveSlot = computed(() => chosenSlot(slotChoice.value, customSlot.value));
             v-model="showBezel"
             :label="t('play.show-bezel')"
           />
-          <!-- Which of the above the native route takes with it, one line per
-               route. Said here rather than left to be discovered: the rest of
-               this panel is EmulatorJS' own, and a choice that silently applies
-               to one player and not the other is worse than a line of text. -->
-          <p
-            v-for="line in nativeSettingsLines"
-            :key="line"
-            class="r-ejs__setup-note"
-          >
-            {{ line }}
-          </p>
         </div>
         <div class="r-ejs__setup-foot">
           <RButton
@@ -1389,7 +1153,7 @@ const saveSlot = computed(() => chosenSlot(slotChoice.value, customSlot.value));
         </div>
       </RCard>
 
-      <div v-if="!nativeOnly" class="r-ejs__brand">
+      <div class="r-ejs__brand">
         <span>{{ t("play.powered-by") }}</span>
         <img
           src="/assets/emulatorjs/emulatorjs-logotype.svg"
@@ -1459,16 +1223,6 @@ const saveSlot = computed(() => chosenSlot(slotChoice.value, customSlot.value));
   max-width: 1280px;
   margin: 0 auto;
   align-items: stretch;
-}
-
-/* Native-only: the hero is the whole page, so it gets its own wrapper rather
-   than a column of the grid above and the breakpoint rules that reshape it. */
-.r-ejs__solo {
-  display: grid;
-  grid-template-columns: minmax(0, 380px);
-  justify-content: center;
-  max-width: 1280px;
-  margin: 0 auto;
 }
 
 /* Shared glass-panel skin: single visual vocabulary across panels. */
@@ -1560,26 +1314,13 @@ const saveSlot = computed(() => chosenSlot(slotChoice.value, customSlot.value));
 }
 
 .r-ejs__play {
+  /* On a short viewport the hero scrolls; its button keeps its height. */
+  flex-shrink: 0;
   margin-top: 4px;
   font-weight: var(--r-font-weight-semibold) !important;
   letter-spacing: 0.02em;
   box-shadow: 0 10px 24px
     color-mix(in srgb, var(--r-color-brand-primary) 35%, transparent);
-}
-/* The in-browser route below a native launch, which holds the brand glow. */
-.r-ejs__play--secondary {
-  box-shadow: none;
-}
-/* Secondary in weight, not in reach: `small` is 32px and touch wants 44px. */
-.r-ejs__native-cancel {
-  min-height: var(--r-touch-target);
-}
-/* A user-configured emulator can be named anything, so the label is clipped
-   rather than allowed to run out of the button. */
-.r-ejs__play :deep(.r-button__label) {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .r-ejs__hero-links {
   display: flex;
@@ -1675,6 +1416,20 @@ html[data-bp~="md-and-up"]
   flex-direction: column;
   gap: 8px;
 }
+.r-ejs__slot-row {
+  position: relative;
+}
+.r-ejs__slot-docs-space {
+  width: 16px;
+}
+/* Laid over the select's label well: the select is a button, which can't
+   hold a link. */
+.r-ejs__slot-row > .r-ejs__slot-docs {
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  margin-block: -12px;
+}
 .r-ejs__assets {
   flex: 1;
   min-height: 0;
@@ -1716,11 +1471,6 @@ html[data-bp~="md-and-up"]
   flex-direction: column;
   gap: 12px;
   flex: 1;
-}
-.r-ejs__setup-note {
-  margin: 0;
-  font-size: var(--r-font-size-xs);
-  color: var(--r-color-fg-faint);
 }
 .r-ejs__setup-foot {
   border-top: 1px solid var(--r-color-border);

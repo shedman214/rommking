@@ -19,6 +19,7 @@ import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { FirmwareSchema } from "@/__generated__";
 import DeleteFirmwareDialog from "@/components/Gallery/DeleteFirmwareDialog.vue";
+import DocsLink from "@/components/shared/DocsLink.vue";
 import HashChip from "@/components/shared/HashChip.vue";
 import { useCan } from "@/composables/useCan";
 import { useIdSelection } from "@/composables/useIdSelection";
@@ -37,6 +38,7 @@ import storeGalleryRoms from "@/stores/galleryRoms";
 import type { Platform } from "@/stores/platforms";
 import storePlatforms from "@/stores/platforms";
 import { formatBytes } from "@/utils";
+import { errorMessage } from "@/utils/errorMessage";
 
 defineOptions({ inheritAttrs: false });
 
@@ -104,16 +106,9 @@ async function uploadFirmware() {
     syncFirmware(firmware);
     pendingFiles.value = [];
   } catch (err) {
-    const e = err as {
-      response?: { data?: { detail?: string } };
-      message?: string;
-    };
-    snackbar.error(
-      `Failed to upload firmware: ${
-        e?.response?.data?.detail || e?.message || "unknown error"
-      }`,
-      { icon: "mdi-close-circle" },
-    );
+    snackbar.error(`Failed to upload firmware: ${errorMessage(err)}`, {
+      icon: "mdi-close-circle",
+    });
   } finally {
     uploading.value = false;
   }
@@ -157,16 +152,9 @@ function syncFirmware(next: FirmwareSchema[]) {
 }
 
 function onDeleteError(err: unknown) {
-  const e = err as {
-    response?: { data?: { detail?: string } };
-    message?: string;
-  };
-  snackbar.error(
-    `Failed to delete firmware: ${
-      e?.response?.data?.detail || e?.message || "unknown error"
-    }`,
-    { icon: "mdi-close-circle" },
-  );
+  snackbar.error(`Failed to delete firmware: ${errorMessage(err)}`, {
+    icon: "mdi-close-circle",
+  });
 }
 
 async function performDelete(
@@ -199,7 +187,11 @@ async function performDelete(
     :input-label="t('platform.upload-firmware')"
     multiple
     @files="addFiles"
-  />
+  >
+    <template #corner>
+      <DocsLink docs="firmware" :topic="t('platform.firmware-bios')" />
+    </template>
+  </RDropzone>
 
   <!-- Otherwise the whole tab is a drop target (overlay): dropping anywhere
        adds files to the pending list. -->
@@ -285,6 +277,7 @@ async function performDelete(
           @update:model-value="toggleAll"
         />
         <div class="r-fw__toolbar-actions">
+          <DocsLink docs="firmware" :topic="t('platform.firmware-bios')" />
           <RButton
             v-if="canWrite"
             variant="text"
@@ -438,6 +431,9 @@ async function performDelete(
             {{ t("platform.upload-firmware", "Upload firmware") }}
           </RButton>
         </template>
+        <template #corner>
+          <DocsLink docs="firmware" :topic="t('platform.firmware-bios')" />
+        </template>
       </REmptyState>
     </div>
   </RDropzone>
@@ -511,6 +507,7 @@ async function performDelete(
 /* ── Toolbar ───────────────────────────────────────────────────── */
 .r-fw__toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;

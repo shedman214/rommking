@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import DocsLink from "@/components/shared/DocsLink.vue";
 import { REmptyState, RSegmentedControl } from "@/lib";
 import api from "@/services/api";
 import { toBrowserLocale } from "@/utils";
@@ -131,6 +132,9 @@ const missableCount = computed(
 const earnedCount = computed(
   () => achievements.value.filter((a) => a.earned).length,
 );
+const hardcoreCount = computed(
+  () => achievements.value.filter((a) => a.hardcore).length,
+);
 const completion = computed(() =>
   achievements.value.length
     ? Math.floor((earnedCount.value / achievements.value.length) * 100)
@@ -220,7 +224,11 @@ function achievementTypeLabel(type: string | null | undefined): string {
       v-if="!achievements.length"
       icon="mdi-trophy-outline"
       :title="t('rom.achievements-no-data')"
-    />
+    >
+      <template #corner>
+        <DocsLink docs="achievements" :topic="t('rom.tab-achievements')" />
+      </template>
+    </REmptyState>
 
     <template v-else>
       <header class="r-det-ach__summary">
@@ -229,6 +237,14 @@ function achievementTypeLabel(type: string | null | undefined): string {
             {{ earnedCount }} / {{ achievements.length }}
           </div>
           <div class="r-det-ach__stat-lbl">{{ t("rom.achievements") }}</div>
+        </div>
+        <div v-if="hardcoreCount" class="r-det-ach__stat">
+          <div class="r-det-ach__stat-val r-det-ach__stat-val--hardcore">
+            {{ hardcoreCount }}
+          </div>
+          <div class="r-det-ach__stat-lbl">
+            {{ t("rom.achievements-hardcore") }}
+          </div>
         </div>
         <div v-if="hasPoints" class="r-det-ach__stat">
           <div class="r-det-ach__stat-val">
@@ -354,6 +370,11 @@ function achievementTypeLabel(type: string | null | undefined): string {
         >
           ⊘ {{ t("rom.achievements-locked") }}
         </button>
+        <DocsLink
+          class="r-det-ach__docs"
+          docs="achievements"
+          :topic="t('rom.tab-achievements')"
+        />
       </div>
 
       <div class="r-det-ach__grid">
@@ -361,7 +382,10 @@ function achievementTypeLabel(type: string | null | undefined): string {
           v-for="a in filtered"
           :key="a.key"
           class="r-det-ach__row"
-          :class="{ 'r-det-ach__row--locked': !a.earned }"
+          :class="{
+            'r-det-ach__row--locked': !a.earned,
+            'r-det-ach__row--hardcore': a.hardcore,
+          }"
         >
           <div class="r-det-ach__badge">
             <img
@@ -561,7 +585,8 @@ function achievementTypeLabel(type: string | null | undefined): string {
 }
 .r-det-ach__summary {
   display: flex;
-  gap: 0;
+  flex-wrap: wrap;
+  gap: 14px 0;
   background: var(--r-color-bg-elevated);
   border: 1px solid var(--r-color-border);
   border-radius: var(--r-radius-lg);
@@ -585,6 +610,9 @@ function achievementTypeLabel(type: string | null | undefined): string {
   color: var(--r-color-fg);
   font-variant-numeric: tabular-nums;
 }
+.r-det-ach__stat-val--hardcore {
+  color: var(--r-color-romm-gold);
+}
 .r-det-ach__stat-val--missable {
   color: var(--r-color-warning);
 }
@@ -602,6 +630,9 @@ function achievementTypeLabel(type: string | null | undefined): string {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+}
+.r-det-ach__docs {
+  margin-inline-start: auto;
 }
 .r-det-ach__filter {
   appearance: none;
@@ -704,6 +735,10 @@ function achievementTypeLabel(type: string | null | undefined): string {
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.r-det-ach__row--hardcore .r-det-ach__badge {
+  box-shadow: 0 0 0 2px var(--r-color-romm-gold);
 }
 
 .r-det-ach__title {

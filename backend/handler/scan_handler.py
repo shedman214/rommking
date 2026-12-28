@@ -34,6 +34,7 @@ from handler.metadata.gamelist_handler import GamelistRom
 from handler.metadata.gog_handler import GogRom
 from handler.metadata.hasheous_handler import HasheousRom
 from handler.metadata.hltb_handler import HLTBRom
+from handler.metadata.ifdb_handler import IfdbRom
 from handler.metadata.igdb_handler import IGDBRom
 from handler.metadata.launchbox_handler.types import LaunchboxRom
 from handler.metadata.libretro_handler import LibretroRom
@@ -57,6 +58,7 @@ from handler.scan.merge import (
     build_metadata_handlers,
     clear_rehash_misses,
     follow_demozoo_link,
+    hold_locked_fields,
     keep_base_fields,
     merge_tags,
     order_artwork_sources,
@@ -78,6 +80,7 @@ from models.firmware import Firmware
 from models.platform import Platform
 from models.rom import (
     METADATA_SOURCE_COLUMNS,
+    PROVIDER_METADATA_COLUMNS,
     Rom,
     RomFile,
     RomFileCategory,
@@ -85,9 +88,9 @@ from models.rom import (
 )
 from models.user import User
 from utils import emoji
-from utils.audio_tags import persist_embedded_cover, remove_persisted_cover
 from utils.concurrency import gather_all
 from utils.filesystem import sanitize_filename
+from utils.genre_sources import GENRE_SOURCE_COLUMNS, compute_genre_source
 from utils.platform_aliases import (
     resolve_fs_folder,
     resolve_fs_slug,
@@ -119,7 +122,7 @@ def build_hashless_fs_rom(fs_name: str, fs_path: str, *, flat: bool) -> FSRom:
     return build_empty_fs_rom(fs_name, fs_path, flat=flat)
 
 
-def persist_soundtrack_cover(rom_file: RomFile, rom: Rom) -> None:
+async def persist_soundtrack_cover(rom_file: RomFile, rom: Rom) -> None:
     """Persist a scanned soundtrack file's embedded cover and record its path on
     the track_meta row. No-op for non-soundtrack files or ones without a cover."""
     track_meta = rom_file.track_meta
@@ -130,16 +133,15 @@ def persist_soundtrack_cover(rom_file: RomFile, rom: Rom) -> None:
         # The cover was stripped from the file since the last scan. Keep the
         # path when the unlink fails, so the next scan retries it rather than
         # stranding the file with nothing pointing at it.
-        if track_meta.cover_path and remove_persisted_cover(track_meta.cover_path):
+        if track_meta.cover_path and await fs_resource_handler.remove_soundtrack_cover(
+            track_meta.cover_path
+        ):
             db_rom_handler.upsert_track_meta(rom_file.id, rom.id, {"cover_path": None})
         return
 
     abs_audio_path = fs_rom_handler.validate_path(rom_file.full_path)
-    cover_path = persist_embedded_cover(
-        audio_full_path=str(abs_audio_path),
-        platform_id=rom.platform_id,
-        rom_id=rom.id,
-        file_id=rom_file.id,
+    cover_path = await fs_resource_handler.store_soundtrack_cover(
+        abs_audio_path, rom, rom_file.id
     )
     if cover_path:
         db_rom_handler.upsert_track_meta(
@@ -353,6 +355,37 @@ def _log_identified(rom_attrs: dict[str, Any], fs_rom: FSRom) -> None:
             )
 
 
+def _set_genre_source(rom_attrs: dict[str, Any], rom: Rom) -> None:
+    """Rank the providers' genres by the current metadata priority."""
+    # The mapper event misses a new priority over unchanged metadata. Columns
+    # absent from `rom_attrs` keep their stored value, so rank those too.
+    rom_attrs["genre_source"] = compute_genre_source(
+        {
+            column: rom_attrs[column] if column in rom_attrs else getattr(rom, column)
+            for column in GENRE_SOURCE_COLUMNS
+        }
+    )
+
+
+def _set_pico8_cover(rom_attrs: dict[str, Any], platform: Platform) -> None:
+    """Use a PICO-8 cartridge as its own cover when no cover is set."""
+    # A .p8.png file is a valid PNG image that shows the cartridge label.
+    if not rom_attrs.get("url_cover") and not rom_attrs.get("path_cover_s"):
+        pico8_url = fs_rom_handler.get_pico8_cover_url(
+            platform.slug, rom_attrs["fs_name"], rom_attrs["fs_path"]
+        )
+        if pico8_url:
+            rom_attrs["url_cover"] = pico8_url
+
+
+def _unidentified_rom(
+    rom_attrs: dict[str, Any], rom: Rom, inconclusive_sources: set[MetadataSource]
+) -> Rom:
+    _log_unidentified(rom_attrs, inconclusive_sources)
+    hold_locked_fields(rom_attrs, rom)
+    return Rom(**rom_attrs)
+
+
 async def scan_rom(
     scan_type: ScanType,
     platform: Platform,
@@ -391,6 +424,14 @@ async def scan_rom(
             files=scanned_files,
             identifying=True,
         )
+
+    if newly_added and not metadata_sources:
+        # There is no source to ask and no stored match to settle. The tags are read
+        # again because embedding a title id can have renamed the file.
+        merge_tags(rom_attrs, {}, [], [])
+        _set_genre_source(rom_attrs, rom)
+        _set_pico8_cover(rom_attrs, platform)
+        return _unidentified_rom(rom_attrs, rom, set())
 
     # Run hash fetches concurrently
     (
@@ -450,6 +491,7 @@ async def scan_rom(
             lookups.fetch_arcadedb_rom(),
             ArcadeDBRom(arcadedb_id=None),
         ),
+        (MetadataSource.IFDB, lookups.fetch_ifdb_rom(), IfdbRom(ifdb_id=None)),
         (
             MetadataSource.GAMELIST,
             lookups.fetch_gamelist_rom(),
@@ -526,22 +568,14 @@ async def scan_rom(
         )
         keep_base_fields(rom_attrs, rom)
 
-    # Use PICO-8 cartridge PNG as cover art if no cover is set.
-    # PICO-8 .p8.png files are valid PNG images whose visual content is the
-    # cartridge label, so the ROM file itself serves as the cover art.
-    if not rom_attrs.get("url_cover") and not rom_attrs.get("path_cover_s"):
-        pico8_url = fs_rom_handler.get_pico8_cover_url(
-            platform.slug, rom_attrs["fs_name"], rom_attrs["fs_path"]
-        )
-        if pico8_url:
-            rom_attrs["url_cover"] = pico8_url
+    _set_genre_source(rom_attrs, rom)
+    _set_pico8_cover(rom_attrs, platform)
 
     # If not found in any metadata source, we return the rom with the default values
     if not any(
         rom_attrs.get(column.key) for column in METADATA_SOURCE_COLUMNS.values()
     ):
-        _log_unidentified(rom_attrs, lookups.inconclusive_sources)
-        return Rom(**rom_attrs)
+        return _unidentified_rom(rom_attrs, rom, lookups.inconclusive_sources)
 
     # SteamGridDB searches on the names the other providers just produced, so it
     # can't join the gather above, but it resolves the same way.
@@ -571,6 +605,7 @@ async def scan_rom(
             newly_added and rom.name
         ) or fs_rom_handler.get_file_name_with_no_tags(rom_attrs["fs_name"])
 
+    hold_locked_fields(rom_attrs, rom)
     _log_identified(rom_attrs, fs_rom)
 
     rom_attrs["missing_from_fs"] = False
@@ -585,6 +620,16 @@ MEDIA_PROVIDERS: Final[tuple[tuple[str, str, Callable[[str], str] | None], ...]]
     ("launchbox_metadata", MetadataSource.LAUNCHBOX, None),
     ("gog_metadata", MetadataSource.GOG, None),
 )
+
+
+async def has_resources(rom: Rom) -> bool:
+    """Whether a new rom has media to fetch, or files left under its id by an earlier one."""
+    return bool(
+        rom.url_cover
+        or rom.url_manual
+        or rom.url_screenshots
+        or any(getattr(rom, column) for column in PROVIDER_METADATA_COLUMNS)
+    ) or await fs_resource_handler.directory_exists(rom.fs_resources_path)
 
 
 async def download_rom_resources(

@@ -32,7 +32,6 @@ import PlatformListHeader from "@/components/Platforms/PlatformListHeader.vue";
 import PlatformListRow from "@/components/Platforms/PlatformListRow.vue";
 import PlatformTile from "@/components/Platforms/PlatformTile.vue";
 import {
-  platformGenerationLabel,
   type PlatformSortKey,
   prettifyPlatformCategory,
 } from "@/components/Platforms/platformListColumns";
@@ -71,8 +70,7 @@ const phase = useLoadingPhase(
 const { groupBy, layout } = useGalleryMode();
 useGalleryViewModeUrl();
 const searchTerm = useTileSearchUrl();
-const { isPlayable, isStreamable, isNativeSupported } =
-  usePlatformPlayableChecker();
+const { isPlayable, isStreamable } = usePlatformPlayableChecker();
 
 // Empty (0-game) platforms are leftovers: rows whose folder vanished from
 // disk, whose ROMs were all deleted, or that a config exclusion keeps out
@@ -98,26 +96,19 @@ const visiblePlatforms = computed<Platform[]>(() =>
 const gridRoot = ref<HTMLElement | null>(null);
 useGridNav(gridRoot, { cellSelector: ".plat-tile" });
 
-// Pre-compute the play flag per platform: sort comparator and every row
-// read this map so the column, the badge on the tile, and the playable
-// bucket all agree on a single source of truth. "Playable" here means by
-// any means: in this tab through EmulatorJS or Ruffle, on a configured
-// streaming container, or in a local emulator when the desktop shell is
-// there to launch one -- a platform with no in-browser core at all, PS2
-// being the example, is playable inside the shell and has to sort as such.
-const PLAY_MODES = ["browser", "stream", "native"] as const;
+// How each platform can be played: in this tab, or on a streaming container.
+// Sorting, facets and the playable bucket all read this map, so they agree.
+const PLAY_MODES = ["browser", "stream"] as const;
 type PlayMode = (typeof PLAY_MODES)[number];
 
 const playModesById = computed(() => {
   const playableFn = isPlayable.value;
   const streamableFn = isStreamable.value;
-  const nativeFn = isNativeSupported.value;
   const map = new Map<number | string, PlayMode[]>();
   for (const p of allPlatforms.value) {
     const modes: PlayMode[] = [];
     if (playableFn(p.slug)) modes.push("browser");
     if (streamableFn(p.slug)) modes.push("stream");
-    if (nativeFn(p.slug)) modes.push("native");
     map.set(p.id, modes);
   }
   return map;
@@ -360,7 +351,6 @@ const familyNames = computed(() => {
 const PLAY_MODE_LABEL_KEYS: Record<PlayMode, string> = {
   browser: "platform.play-mode-browser",
   stream: "platform.play-mode-stream",
-  native: "platform.play-mode-native",
 };
 
 function facetLabel(key: PlatformFacetKey, value: string): string {
@@ -368,7 +358,7 @@ function facetLabel(key: PlatformFacetKey, value: string): string {
     case "category":
       return prettifyPlatformCategory(value);
     case "generation":
-      return platformGenerationLabel(Number(value));
+      return t("rom.generation-n", { n: Number(value) });
     case "family":
       return familyNames.value.get(value) ?? value;
     case "play":
@@ -579,7 +569,7 @@ const generationGroups = computed<Bucket[]>(() =>
         // Pad the key so string sort puts "9" before "10".
         return {
           key: g.toString().padStart(4, "0"),
-          label: platformGenerationLabel(g),
+          label: t("rom.generation-n", { n: g }),
         };
       }
       return { key: "__unknown", label: t("platform.generation-unknown") };

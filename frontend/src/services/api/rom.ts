@@ -1,13 +1,19 @@
 import type { AxiosProgressEvent } from "axios";
 import Bowser from "bowser";
 import type {
+  AddedWalkthroughSchema,
   Body_delete_roms_api_roms_delete_post as DeleteRomsInput,
   Body_update_rom_api_roms__id__put as UpdateRomInput,
   BulkOperationResponse,
   DetailedRomSchema,
+  LockableField,
   ManualMetadata,
+  MetadataMediaType,
   PhysicalRomCreateForm,
   RecommendedRomSchema,
+  RomLocksScope,
+  RomLocksSummary,
+  RomLocksUpdate,
   RomUserData,
   RomUserSchema,
   RomFileUserSchema,
@@ -15,6 +21,8 @@ import type {
   SimilarRomSchema,
   SimpleRomSchema,
   SoundtrackTrackMetaSchema,
+  RomNoteCreatePayload,
+  RomNoteUpdatePayload,
   UploadTargetPayload,
   UserNoteSchema,
   RomFiltersDict,
@@ -25,6 +33,7 @@ import socket from "@/services/socket";
 import type { PlatformFilterLogic } from "@/stores/galleryFilter";
 import storeUpload from "@/stores/upload";
 import { getDownloadPath } from "@/utils/downloadPath";
+import { errorMessage } from "@/utils/errorMessage";
 import { buildFormInput, type FormInputField } from "@/utils/formData";
 import { newYearUtcOffsetMinutes } from "@/utils/time";
 import { toError } from "@/utils/toError";
@@ -163,10 +172,7 @@ async function uploadRoms({
     return uploadRomChunked({ platformId, file, romId, folder, overwrite })
       .then(() => null as null)
       .catch((error) => {
-        uploadStore.fail(
-          file.name,
-          error.response?.data?.detail ?? error.message,
-        );
+        uploadStore.fail(file.name, errorMessage(error));
         return Promise.reject(toError(error));
       });
   });
@@ -215,6 +221,10 @@ export interface GetRomsParams {
   // HowLongToBeat main-story bounds, in seconds (the unit the backend stores).
   hltbMainStoryMin?: number | null;
   hltbMainStoryMax?: number | null;
+  releaseYearMin?: number | null;
+  releaseYearMax?: number | null;
+  averageRatingMin?: number | null;
+  averageRatingMax?: number | null;
   // Logic operators for multi-value filters
   platformsLogic?: PlatformFilterLogic | null;
   genresLogic?: string | null;
@@ -286,6 +296,10 @@ export function buildGetRomsQuery({
   selectedStatuses = null,
   hltbMainStoryMin = null,
   hltbMainStoryMax = null,
+  releaseYearMin = null,
+  releaseYearMax = null,
+  averageRatingMin = null,
+  averageRatingMax = null,
   // Logic operators
   genresLogic = null,
   franchisesLogic = null,
@@ -435,6 +449,14 @@ export function buildGetRomsQuery({
       : {}),
     ...(hltbMainStoryMax !== null
       ? { hltb_main_story_max: hltbMainStoryMax }
+      : {}),
+    ...(releaseYearMin !== null ? { release_year_min: releaseYearMin } : {}),
+    ...(releaseYearMax !== null ? { release_year_max: releaseYearMax } : {}),
+    ...(averageRatingMin !== null
+      ? { average_rating_min: averageRatingMin }
+      : {}),
+    ...(averageRatingMax !== null
+      ? { average_rating_max: averageRatingMax }
       : {}),
     ...(filterMatched !== null ? { matched: filterMatched } : {}),
     ...(filterFavorites !== null ? { favorite: filterFavorites } : {}),
@@ -740,6 +762,7 @@ export type UpdateRom = SimpleRom & {
     steam_metadata?: string;
     gog_metadata?: string;
     arcadedb_metadata?: string;
+    ifdb_metadata?: string;
   };
 };
 
@@ -747,10 +770,19 @@ async function updateRom({
   rom,
   removeCover = false,
   unmatch = false,
+  rematch = false,
+  lock = [],
+  unlock = [],
 }: {
   rom: UpdateRom;
   removeCover?: boolean;
   unmatch?: boolean;
+  /** The edit applies a match, so locked fields keep their stored values. */
+  rematch?: boolean;
+  /** Fields to lock, on top of the ones the edit changes. */
+  lock?: LockableField[];
+  /** Fields to unlock; the server still keeps every other stored lock. */
+  unlock?: LockableField[];
 }) {
   const toFormIdValue = (value: number | string | null | undefined): string =>
     value === null || value === undefined ? "" : String(value);
@@ -776,12 +808,16 @@ async function updateRom({
     ["steam_id", toFormIdValue(rom.steam_id)],
     ["gog_id", toFormIdValue(rom.gog_id)],
     ["arcadedb_id", toFormIdValue(rom.arcadedb_id)],
+    ["ifdb_id", toFormIdValue(rom.ifdb_id)],
     ["libretro_id", toFormIdValue(rom.libretro_id)],
   ];
 
   if (rom.manual_metadata) {
     fields.push(["raw_manual_metadata", JSON.stringify(rom.manual_metadata)]);
   }
+
+  if (lock.length) fields.push(["lock_fields", JSON.stringify(lock)]);
+  if (unlock.length) fields.push(["unlock_fields", JSON.stringify(unlock)]);
 
   for (const [provider, raw] of Object.entries(rom.raw_metadata ?? {})) {
     if (raw) {
@@ -801,6 +837,7 @@ async function updateRom({
     params: {
       remove_cover: removeCover,
       unmatch_metadata: unmatch,
+      rematch,
     },
   });
 }
@@ -833,7 +870,7 @@ async function uploadManuals({
         })
         .then(resolve)
         .catch((error) => {
-          uploadStore.fail(file.name, error.response?.data?.detail);
+          uploadStore.fail(file.name, errorMessage(error));
           reject(toError(error));
         });
     });
@@ -844,6 +881,63 @@ async function uploadManuals({
 
 async function removeManual({ romId }: { romId: number }) {
   return api.delete<DetailedRom>(`/roms/${romId}/manuals`);
+}
+
+/** The kinds of artwork a ROM's platform media folders hold; the edit endpoint refuses the rest. */
+export type MediaFolderType = Exclude<
+  MetadataMediaType,
+  "screenshot" | "manual" | "video_normalized"
+>;
+
+// Display order, as a record so a new media type can't be left out.
+export const MEDIA_FOLDER_TYPES = Object.keys({
+  box2d: true,
+  box2d_back: true,
+  box2d_side: true,
+  box3d: true,
+  physical: true,
+  title_screen: true,
+  fanart: true,
+  logo: true,
+  marquee: true,
+  bezel: true,
+  miximage: true,
+  miximage_v2: true,
+  video: true,
+} satisfies Record<MediaFolderType, true>) as MediaFolderType[];
+
+export function isMediaFolderType(slot: string): slot is MediaFolderType {
+  return (MEDIA_FOLDER_TYPES as string[]).includes(slot);
+}
+
+/** Put a file in the ROM's platform media folder as its `mediaType` artwork. */
+async function uploadRomMedia({
+  romId,
+  mediaType,
+  file,
+}: {
+  romId: number;
+  mediaType: MediaFolderType;
+  file: File;
+}) {
+  const formData = buildFormInput<UpdateRomInput>([["media_file", file]]);
+  return api.put<DetailedRom>(`/roms/${romId}`, formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+    params: { media_type: mediaType },
+  });
+}
+
+/** Delete the ROM's media folder file for `mediaType`, so scraped art shows again. */
+async function removeRomMedia({
+  romId,
+  mediaType,
+}: {
+  romId: number;
+  mediaType: MediaFolderType;
+}) {
+  return api.put<DetailedRom>(`/roms/${romId}`, new FormData(), {
+    params: { remove_media: [mediaType] },
+  });
 }
 
 async function redownloadManual({ romId }: { romId: number }) {
@@ -878,7 +972,7 @@ async function uploadSoundtracks({
         })
         .then(resolve)
         .catch((error) => {
-          uploadStore.fail(file.name, error.response?.data?.detail);
+          uploadStore.fail(file.name, errorMessage(error));
           reject(toError(error));
         });
     });
@@ -948,7 +1042,7 @@ async function uploadManualFiles({
         })
         .then(resolve)
         .catch((error) => {
-          uploadStore.fail(file.name, error.response?.data?.detail);
+          uploadStore.fail(file.name, errorMessage(error));
           reject(toError(error));
         });
     });
@@ -994,7 +1088,10 @@ async function addGamefaqsWalkthrough({
   romId: number;
   url: string;
 }) {
-  return api.post(`/roms/${romId}/walkthroughs/gamefaqs`, { url });
+  return api.post<AddedWalkthroughSchema>(
+    `/roms/${romId}/walkthroughs/gamefaqs`,
+    { url },
+  );
 }
 
 async function getFileProgress({
@@ -1060,18 +1157,37 @@ async function deleteRoms({
   return api.post<BulkOperationResponse>("/roms/delete", payload);
 }
 
+type RomLocksTarget = { romIds?: number[]; platformId?: number };
+
+function romLocksScope({ romIds, platformId }: RomLocksTarget): RomLocksScope {
+  return { rom_ids: romIds ?? null, platform_id: platformId ?? null };
+}
+
+/** Count how many of the given ROMs, a platform's ROMs, or the whole library lock each field. */
+async function getRomLocksSummary(target: RomLocksTarget) {
+  return api.post<RomLocksSummary>(
+    "/roms/locks/summary",
+    romLocksScope(target),
+  );
+}
+
+/** Lock or unlock fields on the given ROMs, a platform's ROMs, or the whole library. */
+async function setRomLocks({
+  fields,
+  locked,
+  ...target
+}: RomLocksTarget & { fields: LockableField[]; locked: boolean }) {
+  const payload: RomLocksUpdate = { ...romLocksScope(target), fields, locked };
+  return api.post<BulkOperationResponse>("/roms/locks", payload);
+}
+
 // Multi-note management functions
 async function createRomNote({
   romId,
   noteData,
 }: {
   romId: number;
-  noteData: {
-    title: string;
-    content?: string;
-    is_public?: boolean;
-    tags?: string[];
-  };
+  noteData: RomNoteCreatePayload;
 }) {
   return api.post<UserNoteSchema>(`/roms/${romId}/notes`, noteData);
 }
@@ -1083,12 +1199,7 @@ async function updateRomNote({
 }: {
   romId: number;
   noteId: number;
-  noteData: {
-    title?: string;
-    content?: string;
-    is_public?: boolean;
-    tags?: string[];
-  };
+  noteData: RomNoteUpdatePayload;
 }) {
   return api.put<UserNoteSchema>(`/roms/${romId}/notes/${noteId}`, noteData);
 }
@@ -1177,6 +1288,8 @@ export default {
   uploadManuals,
   removeManual,
   redownloadManual,
+  uploadRomMedia,
+  removeRomMedia,
   uploadManualFiles,
   deleteManualFile,
   deleteRomFile,
@@ -1190,6 +1303,8 @@ export default {
   removeScreenshot,
   updateUserRomProps,
   deleteRoms,
+  getRomLocksSummary,
+  setRomLocks,
   createRomNote,
   updateRomNote,
   deleteRomNote,

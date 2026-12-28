@@ -65,16 +65,6 @@ const options = computed<Option[]>(() => {
       run: () => void actions.play("stream"),
     });
   }
-  if (actions.canPlayNative.value) {
-    out.push({
-      id: "native",
-      icon: "mdi-gamepad-variant-outline",
-      label: t("rom.play-option-native"),
-      title: t("rom.play-option-native-title"),
-      disabled: false,
-      run: () => void actions.play("local"),
-    });
-  }
   return out;
 });
 

@@ -13,12 +13,9 @@ import { RIcon } from "@/lib";
 
 interface Props {
   session: JoinableSession;
-  webp?: boolean | undefined;
 }
 
-const props = withDefaults(defineProps<Props>(), {
-  webp: undefined,
-});
+const props = defineProps<Props>();
 
 const { t } = useI18n();
 const { joinStream } = useJoinStreamConfirm();
@@ -28,13 +25,10 @@ const title = computed(() => props.session.rom_name ?? "");
 // The listing carries only the cover slice of the ROM; the rest of the
 // cover chain (alt art, video) is left empty on purpose.
 const coverRom = computed<CoverArtRom>(() => ({
-  ss_metadata: null,
-  gamelist_metadata: null,
-  launchbox_metadata: null,
+  media_urls: {},
   path_cover_large: props.session.path_cover_large ?? "",
   path_cover_small: props.session.path_cover_small ?? "",
   url_cover: props.session.url_cover ?? "",
-  path_video: null,
   platform_slug: props.session.platform ?? "",
 }));
 
@@ -73,7 +67,7 @@ async function join(): Promise<void> {
     @click="join"
   >
     <div class="r-live-card__cover">
-      <GameCover :rom="coverRom" :title="title" :webp="webp" morph-static />
+      <GameCover :rom="coverRom" :title="title" morph-static />
       <LiveChip class="r-live-card__live" />
       <div class="r-live-card__join">
         <RIcon icon="mdi-account-multiple-plus" size="18" />

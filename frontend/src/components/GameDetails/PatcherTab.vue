@@ -7,6 +7,7 @@ import { storeToRefs } from "pinia";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { DetailedRomSchema, RomFileSchema } from "@/__generated__";
+import DocsLink from "@/components/shared/DocsLink.vue";
 import MissingFSBadge from "@/components/shared/MissingFSBadge.vue";
 import PlatformIcon from "@/components/shared/PlatformIcon.vue";
 import PlatformSelect from "@/components/shared/PlatformSelect.vue";
@@ -31,7 +32,7 @@ import storeHeartbeat from "@/stores/heartbeat";
 import storePlatforms, { type Platform } from "@/stores/platforms";
 import storeUpload from "@/stores/upload";
 import { formatBytes } from "@/utils";
-import { fileExtension } from "@/utils/romFiles";
+import { archiveSuffix, fileExtension } from "@/utils/romFiles";
 
 const props = defineProps<{ rom: DetailedRomSchema }>();
 
@@ -95,22 +96,30 @@ const hasPatch = computed(
   () => !!uploadedPatch.value || !!selectedPatchFile.value,
 );
 
-const romExtension = computed(() => {
-  const ext = selectedRomFile.value
-    ? fileExtension(selectedRomFile.value.file_name)
-    : "";
+const romArchiveSuffix = computed(() =>
+  archiveSuffix(
+    selectedRomFile.value?.file_name ?? "",
+    heartbeat.value.ROM_PATCHER.ARCHIVE_EXTENSIONS,
+  ),
+);
+
+// An archived ROM comes back as a ZIP, whatever it was packed as.
+const outputExtension = computed(() => {
+  if (romArchiveSuffix.value) return ".zip";
+  const ext = fileExtension(selectedRomFile.value?.file_name ?? "");
   return ext ? `.${ext}` : "";
 });
 
 const archiveMembers = computed(() =>
-  romExtension.value === ".zip"
-    ? (selectedRomFile.value?.archive_members ?? [])
-    : [],
+  romArchiveSuffix.value ? (selectedRomFile.value?.archive_members ?? []) : [],
 );
 
 const filenamePlaceholder = computed(() => {
   if (selectedRomFile.value && activePatchName.value) {
-    const romBase = selectedRomFile.value.file_name.replace(/\.[^.]+$/, "");
+    const fileName = selectedRomFile.value.file_name;
+    const romBase = romArchiveSuffix.value
+      ? fileName.slice(0, -romArchiveSuffix.value.length)
+      : fileName.replace(/\.[^.]+$/, "");
     const patchBase = activePatchName.value.replace(/\.[^.]+$/, "");
     return `${romBase} (patched-${patchBase})`;
   }
@@ -198,7 +207,7 @@ async function patchRom() {
     const customBase = (
       customFileName.value || filenamePlaceholder.value
     ).trim();
-    const outputFileName = customBase + romExtension.value;
+    const outputFileName = customBase + outputExtension.value;
 
     // Multipart so the patch can be either a library file (id) or an uploaded
     // blob that never gets stored in the library.
@@ -333,6 +342,7 @@ const applyLabel = computed(() => {
   <div class="r-section-stack r-patch">
     <p class="r-patch__subtitle">
       {{ t("patcher.subtitle") }}
+      <DocsLink docs="rom-patcher" :topic="t('common.patcher')" />
     </p>
 
     <div v-if="loadError || statusMessage" class="r-patch__status">
@@ -572,7 +582,7 @@ const applyLabel = computed(() => {
         v-model="customFileName"
         prefix-label="stacked"
         :placeholder="filenamePlaceholder"
-        :suffix="romExtension"
+        :suffix="outputExtension"
         density="compact"
         hide-details
         clearable

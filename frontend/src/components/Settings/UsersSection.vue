@@ -14,6 +14,8 @@ import { storeToRefs } from "pinia";
 import { computed, inject, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { PermissionGroupSchema } from "@/__generated__";
+import DocsLink from "@/components/shared/DocsLink.vue";
+import { useBreakpoint } from "@/composables/useBreakpoint";
 import { useConfirm } from "@/composables/useConfirm";
 import { useFetchState } from "@/composables/useFetchState";
 import { useSnackbar } from "@/composables/useSnackbar";
@@ -34,12 +36,14 @@ import storePermissionGroups from "@/stores/permissionGroups";
 import storeUsers, { type User } from "@/stores/users";
 import type { Events } from "@/types/emitter";
 import { formatTimestamp } from "@/utils";
+import { errorMessage } from "@/utils/errorMessage";
 import { groupColor } from "@/utils/groupColor";
 import { userAvatarUrl } from "@/utils/userAvatar";
 
 defineOptions({ inheritAttrs: false });
 
 const { t, locale } = useI18n();
+const { xs } = useBreakpoint();
 const usersStore = storeUsers();
 const { allUsers } = storeToRefs(usersStore);
 const auth = storeAuth();
@@ -204,12 +208,7 @@ async function toggleEnabled(user: User, enabled: boolean) {
     await userApi.updateUser(user);
   } catch (err) {
     user.enabled = !enabled; // revert on failure
-    const e = err as {
-      response?: { data?: { detail?: string }; statusText?: string };
-      message?: string;
-    };
-    const detail =
-      e?.response?.data?.detail || e?.response?.statusText || e?.message;
+    const detail = errorMessage(err);
     snackbar.error(
       enabled
         ? t("settings.unable-to-enable-user", { detail })
@@ -235,15 +234,10 @@ async function deleteUser(user: User) {
       icon: "mdi-check-bold",
     });
   } catch (err) {
-    const e = err as {
-      response?: { data?: { detail?: string }; statusText?: string };
-      message?: string;
-    };
     snackbar.error(
       t("settings.unable-to-delete-user", {
         username: user.username,
-        detail:
-          e?.response?.data?.detail || e?.response?.statusText || e?.message,
+        detail: errorMessage(err),
       }),
       { icon: "mdi-close-circle" },
     );
@@ -265,19 +259,23 @@ const { isLoading: loading } = useFetchState(
 
 <template>
   <div class="r-users">
-    <RTextField
-      v-model="search"
-      prefix-label="inline"
-      :placeholder="t('common.search')"
-      hide-details
-      density="compact"
-      :aria-label="t('settings.search-users')"
-      class="r-users__search"
-    >
-      <template #prefix-label>
-        <RIcon icon="mdi-magnify" size="15" />
-      </template>
-    </RTextField>
+    <div class="r-users__toolbar">
+      <RTextField
+        v-model="search"
+        prefix-label="inline"
+        :placeholder="t('common.search')"
+        hide-details
+        density="compact"
+        :aria-label="t('settings.search-users')"
+        class="r-users__search"
+      >
+        <template #prefix-label>
+          <RIcon icon="mdi-magnify" size="15" />
+        </template>
+      </RTextField>
+      <!-- The table hides its header on phones. -->
+      <DocsLink v-if="xs" docs="users" :topic="t('settings.users')" />
+    </div>
 
     <RTable
       :columns="columns"
@@ -290,6 +288,9 @@ const { isLoading: loading } = useFetchState(
       :empty-message="t('settings.users-empty')"
       @update:sort="onSort"
     >
+      <template v-if="!xs" #header.actions>
+        <DocsLink docs="users" :topic="t('settings.users')" />
+      </template>
       <template #cell.username="{ row }">
         <div class="r-users__name">
           <img
@@ -398,6 +399,12 @@ const { isLoading: loading } = useFetchState(
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.r-users__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .r-users__name {

@@ -7,6 +7,7 @@ import pytest
 import socketio
 from tests.redis_stubs import fail_expire, record_pipelines
 
+from handler.auth.constants import Scope
 from handler.database import db_user_handler
 from handler.redis_handler import REDIS_CLIENT_OPTIONS, async_cache, sync_cache
 from handler.socket_handler import (
@@ -15,6 +16,7 @@ from handler.socket_handler import (
     SocketHandler,
     close_client_token_sockets,
     close_login_session_sockets,
+    is_allowed_origin,
     netplay_socket_handler,
     socket_handler,
 )
@@ -28,6 +30,79 @@ def test_netplay_cannot_join_the_main_servers_rooms():
     netplay = netplay_socket_handler.socket_server.manager
     main = socket_handler.socket_server.manager
     assert netplay.channel != main.channel
+
+
+class TestIsAllowedOrigin:
+    @pytest.mark.parametrize(
+        "origin, environ",
+        [
+            (
+                "http://localhost:3000",
+                {"wsgi.url_scheme": "http", "HTTP_HOST": "localhost:3000"},
+            ),
+            (
+                "https://RomM.example.com",
+                {"HTTP_X_FORWARDED_PROTO": "https", "HTTP_HOST": "romm.example.com"},
+            ),
+            (
+                "https://romm.example.com",
+                {
+                    "wsgi.url_scheme": "http",
+                    "HTTP_HOST": "romm:8080",
+                    "HTTP_X_FORWARDED_HOST": "romm.example.com, proxy",
+                    "HTTP_X_FORWARDED_PROTO": "https, http",
+                },
+            ),
+        ],
+    )
+    def test_accepts_the_instances_own_origin(self, mocker, origin, environ):
+        mocker.patch("handler.socket_handler.ROMM_CORS_ALLOWED_ORIGINS", [])
+        assert is_allowed_origin(origin, environ)
+
+    @pytest.mark.parametrize(
+        "origin, environ",
+        [
+            (
+                "http://localhost:8080",
+                {"wsgi.url_scheme": "http", "HTTP_HOST": "localhost:3000"},
+            ),
+            (
+                "https://other.example.com",
+                {"HTTP_X_FORWARDED_PROTO": "https", "HTTP_HOST": "romm.example.com"},
+            ),
+            (
+                "http://romm.example.com",
+                {"HTTP_X_FORWARDED_PROTO": "https", "HTTP_HOST": "romm.example.com"},
+            ),
+            ("https://romm.example.com", {"wsgi.url_scheme": "https"}),
+        ],
+    )
+    def test_rejects_another_origin(self, mocker, origin, environ):
+        mocker.patch("handler.socket_handler.ROMM_CORS_ALLOWED_ORIGINS", [])
+        assert not is_allowed_origin(origin, environ)
+
+    def test_accepts_a_configured_origin(self, mocker):
+        mocker.patch(
+            "handler.socket_handler.ROMM_CORS_ALLOWED_ORIGINS",
+            ["https://app.example.com"],
+        )
+        environ = {"HTTP_HOST": "romm.example.com"}
+        assert is_allowed_origin("https://app.example.com", environ)
+        assert not is_allowed_origin("https://other.example.com", environ)
+
+    def test_a_wildcard_accepts_any_origin(self, mocker):
+        mocker.patch("handler.socket_handler.ROMM_CORS_ALLOWED_ORIGINS", ["*"])
+        assert is_allowed_origin("https://other.example.com", {"HTTP_HOST": "x"})
+
+    def test_a_handshake_without_an_origin_gets_no_cors_origin(self, mocker):
+        mocker.patch("handler.socket_handler.ROMM_CORS_ALLOWED_ORIGINS", [])
+        environ = {"wsgi.url_scheme": "http", "HTTP_HOST": "localhost:3000"}
+        assert not is_allowed_origin(None, environ)
+
+    def test_the_servers_check_the_origin(self):
+        for handler in (socket_handler, netplay_socket_handler):
+            server = handler.socket_server.eio
+            assert server.cors_allowed_origins is is_allowed_origin
 
 
 @pytest.mark.filterwarnings(
@@ -67,7 +142,9 @@ class TestEmitToUser:
         make = mocker.patch.object(socketio, "AsyncRedisManager", return_value=manager)
         handler = SocketHandler(path="/test", channel="test-channel")
 
-        await handler.emit_to_user(5, "notifications:read", {"ids": None})
+        await handler.emit_to_user(
+            5, "notifications:read", {"ids": None}, scope=Scope.ME_READ
+        )
 
         assert make.call_args.kwargs == {
             "channel": "test-channel",
@@ -77,7 +154,21 @@ class TestEmitToUser:
         }
         assert [c.kwargs for c in manager.emit.await_args_list] == [
             {"room": "user:5"},
-            {"room": "user:5", "namespace": DEVICES_NAMESPACE},
+            {"room": "me.read:user:5", "namespace": DEVICES_NAMESPACE},
+        ]
+
+    async def test_an_event_about_a_device_reaches_no_other_device(self, mocker):
+        manager = MagicMock(emit=AsyncMock())
+        mocker.patch.object(socketio, "AsyncRedisManager", return_value=manager)
+        handler = SocketHandler(path="/test")
+
+        await handler.emit_to_user(
+            5, "sync:started", {}, scope=Scope.ASSETS_READ, device_id="ps3"
+        )
+
+        assert [c.kwargs for c in manager.emit.await_args_list] == [
+            {"room": "user:5"},
+            {"room": "assets.read:device:ps3", "namespace": DEVICES_NAMESPACE},
         ]
 
     async def test_reuses_one_client_on_the_same_loop(self, mocker):
@@ -86,8 +177,12 @@ class TestEmitToUser:
         handler = SocketHandler(path="/test")
         make.reset_mock()
 
-        await handler.emit_to_user(5, "notifications:read", {"ids": None})
-        await handler.emit_to_user(6, "notifications:read", {"ids": None})
+        await handler.emit_to_user(
+            5, "notifications:read", {"ids": None}, scope=Scope.ME_READ
+        )
+        await handler.emit_to_user(
+            6, "notifications:read", {"ids": None}, scope=Scope.ME_READ
+        )
 
         make.assert_called_once()
         assert manager.emit.await_count == 4
@@ -97,7 +192,9 @@ class TestEmitToUser:
         mocker.patch.object(socketio, "AsyncRedisManager", return_value=manager)
         handler = SocketHandler(path="/test")
 
-        await handler.emit_to_user(5, "notifications:read", {"ids": None})
+        await handler.emit_to_user(
+            5, "notifications:read", {"ids": None}, scope=Scope.ME_READ
+        )
 
 
 @pytest.fixture
@@ -241,6 +338,32 @@ class TestLoginSessionSockets:
 
         assert await cache.smembers("session_sockets:netplay:s1") == {b"sid-1"}
         assert not await cache.exists("session_sockets:socketio:s1")
+
+
+class TestUserRooms:
+    async def test_every_open_socket_of_the_user_changes_rooms(self, mocker, cache):
+        handler = SocketHandler(path="/test")
+        enter = mocker.patch.object(handler.socket_server, "enter_room", AsyncMock())
+        leave = mocker.patch.object(handler.socket_server, "leave_room", AsyncMock())
+        await cache.sadd("user_sessions:maria", "s1", "s2")
+        await cache.sadd("user_sessions:other", "s3")
+        for number in (1, 2, 3):
+            await cache.sadd(f"session_sockets:socketio:s{number}", f"sid-{number}")
+
+        await handler.set_user_room("maria", "admin", joined=False)
+
+        assert {c.args for c in leave.await_args_list} == {
+            ("sid-1", "admin"),
+            ("sid-2", "admin"),
+        }
+        enter.assert_not_awaited()
+
+        await handler.set_user_room("maria", "admin", joined=True)
+
+        assert enter.await_count == 2
+
+    async def test_a_user_without_sessions_has_no_sockets(self, cache):
+        assert await SocketHandler(path="/test").user_sids("maria") == []
 
 
 class TestTrackedSockets:
@@ -399,6 +522,14 @@ class TestAuthenticate:
         self._session(mocker, iss="romm:auth", sub="sam", session_id="s1")
 
         assert await handler.authenticate("sid-1", {}) is None
+
+    async def test_rejects_a_session_it_cannot_bind_to(
+        self, mocker, handler, bind, user
+    ):
+        self._session(mocker, iss="romm:auth", sub="sam")
+
+        assert await handler.authenticate("sid-1", {}) is None
+        bind.assert_not_awaited()
 
     async def test_rejects_a_foreign_issuer(self, mocker, handler, bind, user):
         self._session(mocker, iss="other", sub="sam", session_id="s1")

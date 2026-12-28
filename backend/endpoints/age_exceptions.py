@@ -11,14 +11,15 @@ from pydantic import BaseModel
 from sqlalchemy import delete, select
 
 from decorators.auth import protected_route
-from endpoints.permissions import emit_permissions_changed
 from handler.auth.constants import Scope
 from handler.auth.dependencies import assert_admin
+from handler.auth.permission_events import emit_permissions_changed
 from handler.database import db_rom_handler, db_user_handler
 from handler.database.base_handler import sync_session
 from models.permission import AgeException
 from utils.rommking_responses import errors
 from utils.router import APIRouter
+from utils.validation import BulkIds
 
 router = APIRouter(prefix="/rommking", tags=["rommking"])
 
@@ -31,7 +32,7 @@ class AgeExceptionGame(BaseModel):
 
 
 class AgeExceptionsUpdate(BaseModel):
-    rom_ids: list[int] = []
+    rom_ids: BulkIds = []
 
 
 def _games(user_id: int) -> list[AgeExceptionGame]:

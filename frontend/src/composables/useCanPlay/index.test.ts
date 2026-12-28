@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
+import { useAppLaunch } from "@/composables/useAppLaunch";
 import type { SimpleRom } from "@/stores/roms";
 import { romFixture } from "@/utils/rom.fixtures";
 import { useCanPlay } from "./index";
@@ -13,6 +14,8 @@ const support = vi.hoisted(() => ({
   pico8Rom: vi.fn(() => false),
   easyRpg: vi.fn(() => false),
   easyRpgGame: vi.fn(() => false),
+  parchment: vi.fn(() => false),
+  parchmentStory: vi.fn(() => false),
   ruffle: vi.fn(() => false),
   // js-dos also demands its own bundle format; on by default so the engine
   // stubs stay the only variable.
@@ -23,9 +26,6 @@ const heartbeat = ref({});
 // The streaming route is a store lookup rather than an engine check: a
 // container configured for the platform makes the rom streamable.
 const streamContainer = ref<object | null>(null);
-// Same for native: the desktop shell has already answered per platform, so the
-// composable only reads the cached answer.
-const nativeSupported = ref(false);
 
 vi.mock("pinia", () => ({
   storeToRefs: () => ({ value: heartbeat }),
@@ -43,11 +43,6 @@ vi.mock("@/composables/useCan", () => ({
   useCan: (action: string) =>
     action === "rom.play" ? canPlayInBrowser : canStartStream,
 }));
-vi.mock("@/stores/native", () => ({
-  useNativeStore: () => ({
-    isSupportedPlatform: () => nativeSupported.value,
-  }),
-}));
 vi.mock("@/utils", () => ({
   isEJSEmulationSupported: support.ejs,
   isJsDosEmulationSupported: support.jsDos,
@@ -55,6 +50,8 @@ vi.mock("@/utils", () => ({
   isPico8Rom: support.pico8Rom,
   isEasyRpgEmulationSupported: support.easyRpg,
   isEasyRpgGame: support.easyRpgGame,
+  isParchmentEmulationSupported: support.parchment,
+  hasParchmentStory: support.parchmentStory,
   isRuffleEmulationSupported: support.ruffle,
   hasJsDosBundle: support.jsDosBundle,
 }));
@@ -75,12 +72,14 @@ beforeEach(() => {
   support.pico8Rom.mockReturnValue(false);
   support.easyRpg.mockReturnValue(false);
   support.easyRpgGame.mockReturnValue(false);
+  support.parchment.mockReturnValue(false);
+  support.parchmentStory.mockReturnValue(false);
   support.ruffle.mockReturnValue(false);
   support.jsDosBundle.mockReturnValue(true);
   streamContainer.value = null;
   canStartStream.value = true;
   canPlayInBrowser.value = true;
-  nativeSupported.value = false;
+  useAppLaunch().enabled.value = false;
 });
 
 describe("useCanPlay", () => {
@@ -89,6 +88,7 @@ describe("useCanPlay", () => {
     ["js-dos", "jsDos", "canPlayJsDos", []],
     ["PICO-8", "pico8", "canPlayPico8", ["pico8Rom"]],
     ["EasyRPG", "easyRpg", "canPlayEasyRpg", ["easyRpgGame"]],
+    ["Parchment", "parchment", "canPlayParchment", ["parchmentStory"]],
     ["Ruffle", "ruffle", "canPlayRuffle", []],
   ] as const)(
     "reports %s support on its own flag",
@@ -104,7 +104,7 @@ describe("useCanPlay", () => {
 
   // A physical game, or one whose file vanished from the library, has nothing
   // to hand the emulator: every route boots from the download endpoint.
-  it.each(["ejs", "jsDos", "pico8", "easyRpg", "ruffle"] as const)(
+  it.each(["ejs", "jsDos", "pico8", "easyRpg", "parchment", "ruffle"] as const)(
     "refuses %s for a rom with no file on disk",
     (stub) => {
       support[stub].mockReturnValue(true);
@@ -126,7 +126,6 @@ describe("useCanPlay", () => {
     support.easyRpgGame.mockReturnValue(true);
     support.ruffle.mockReturnValue(true);
     streamContainer.value = {};
-    nativeSupported.value = true;
     const {
       canPlay,
       canPlayEJS,
@@ -135,7 +134,6 @@ describe("useCanPlay", () => {
       canPlayEasyRpg,
       canPlayRuffle,
       canPlayStream,
-      canPlayNative,
     } = useCanPlay(() => null);
 
     expect(canPlay.value).toBe(false);
@@ -145,7 +143,6 @@ describe("useCanPlay", () => {
     expect(canPlayEasyRpg.value).toBe(false);
     expect(canPlayRuffle.value).toBe(false);
     expect(canPlayStream.value).toBe(false);
-    expect(canPlayNative.value).toBe(false);
   });
 
   // Streaming runs the platform's real emulator in a container, so it makes a
@@ -175,6 +172,7 @@ describe("useCanPlay", () => {
     ["js-dos", "jsDos", "canPlayJsDos", []],
     ["PICO-8", "pico8", "canPlayPico8", ["pico8Rom"]],
     ["EasyRPG", "easyRpg", "canPlayEasyRpg", ["easyRpgGame"]],
+    ["Parchment", "parchment", "canPlayParchment", ["parchmentStory"]],
     ["Ruffle", "ruffle", "canPlayRuffle", []],
   ] as const)(
     "withholds %s without the in-browser play grant",
@@ -207,28 +205,6 @@ describe("useCanPlay", () => {
     expect(canPlayStream.value).toBe(false);
   });
 
-  // The desktop shell runs a locally installed emulator, so it makes a rom
-  // playable on its own even where nothing on the server can touch it.
-  it("reports native support on its own flag", () => {
-    nativeSupported.value = true;
-    const { canPlay, canPlayNative } = useCanPlay(() => playableRom());
-
-    expect(canPlayNative.value).toBe(true);
-    expect(canPlay.value).toBe(true);
-  });
-
-  // The shell downloads the file from the server or reads it off disk, so it
-  // needs one just as the in-browser engines do.
-  it("refuses native play for a rom with no file on disk", () => {
-    nativeSupported.value = true;
-    const { canPlay, canPlayNative } = useCanPlay(() =>
-      playableRom({ has_file_on_disk: false }),
-    );
-
-    expect(canPlayNative.value).toBe(false);
-    expect(canPlay.value).toBe(false);
-  });
-
   // A bare game folder or plain archive makes js-dos panic with
   // "Broken bundle", so offering Play would hand the user a dead player.
   it("refuses js-dos for a rom that is not a bundle", () => {
@@ -259,6 +235,14 @@ describe("useCanPlay", () => {
     expect(canPlay.value).toBe(false);
   });
 
+  it("refuses Parchment for a rom without a story file", () => {
+    support.parchment.mockReturnValue(true);
+    const { canPlay, canPlayParchment } = useCanPlay(() => playableRom());
+
+    expect(canPlayParchment.value).toBe(false);
+    expect(canPlay.value).toBe(false);
+  });
+
   it("stays unplayable when no engine supports the platform", () => {
     const { canPlay } = useCanPlay(() => playableRom());
 
@@ -274,5 +258,29 @@ describe("useCanPlay", () => {
 
     rom.value = playableRom();
     expect(canPlay.value).toBe(true);
+  });
+});
+
+describe("useCanPlay: an installed app", () => {
+  beforeEach(() => {
+    useAppLaunch().enabled.value = true;
+  });
+
+  it("is offered on its own flag without making the rom playable", () => {
+    const { canPlay, canPlayInApp } = useCanPlay(() => playableRom());
+    expect(canPlayInApp.value).toBe(true);
+    expect(canPlay.value).toBe(false);
+  });
+
+  it("stays off until the user opts in", () => {
+    useAppLaunch().enabled.value = false;
+    expect(useCanPlay(() => playableRom()).canPlayInApp.value).toBe(false);
+  });
+
+  it("needs a file for the app to download", () => {
+    const { canPlayInApp } = useCanPlay(() =>
+      playableRom({ has_file_on_disk: false }),
+    );
+    expect(canPlayInApp.value).toBe(false);
   });
 });

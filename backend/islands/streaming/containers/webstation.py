@@ -828,6 +828,26 @@ def launch_phase(container: ResolvedContainer) -> str | None:
     return phase if isinstance(phase, str) else None
 
 
+def _take_seat(
+    container: ResolvedContainer,
+    user_id: int,
+    username: str,
+    permission: Literal["participant", "readonly"],
+    action: str,
+) -> dict[str, Any] | None:
+    body = broker.request_safe(
+        container,
+        container.protocol.session_route("/join"),
+        action,
+        body={
+            "user": {"id": user_id, "username": username, "display_name": username},
+            "permission": permission,
+        },
+        timeout=ACK_TIMEOUT,
+    )
+    return body if isinstance(body, dict) else None
+
+
 def join(container: ResolvedContainer, user: User) -> dict[str, Any] | None:
     """POST /api/session/join. The broker's answer, or None if it refused.
 
@@ -835,21 +855,16 @@ def join(container: ResolvedContainer, user: User) -> dict[str, Any] | None:
     viewer's own token. Nothing here grants control of the container: every
     control route still goes through access.assert_session_owner.
     """
-    body = broker.request_safe(
-        container,
-        container.protocol.session_route("/join"),
-        "join",
-        body={
-            "user": {
-                "id": user.id,
-                "username": user.username,
-                "display_name": user.username,
-            },
-            "permission": "participant",
-        },
-        timeout=ACK_TIMEOUT,
-    )
-    return body if isinstance(body, dict) else None
+    return _take_seat(container, user.id, user.username, "participant", "join")
+
+
+def unseat(container: ResolvedContainer, user_id: int, username: str) -> bool:
+    """Close a guest's seat and stream, leaving the rest of the room as it is.
+
+    The broker has no route for this, but seating a user again replaces their
+    seat and drops its token. The new seat's URL is never handed out.
+    """
+    return _take_seat(container, user_id, username, "readonly", "unseat") is not None
 
 
 def exit_session(
@@ -888,8 +903,8 @@ def upload_archive(
     return str(body["path"])
 
 
-def exports(container: ResolvedContainer) -> list[dict[str, Any]]:
-    """Save archives waiting on the container, newest first."""
+def exports(container: ResolvedContainer) -> list[dict[str, Any]] | None:
+    """Save archives waiting on the container, newest first, or None when the broker failed."""
     body = broker.request_safe(
         container,
         container.protocol.session_route("/exports"),
@@ -897,6 +912,8 @@ def exports(container: ResolvedContainer) -> list[dict[str, Any]]:
         method="GET",
         timeout=ACK_TIMEOUT,
     )
+    if body is None:
+        return None
     exports = body.get("exports") if isinstance(body, dict) else None
     return exports if isinstance(exports, list) else []
 

@@ -80,7 +80,6 @@ interface Props {
   size?: "xs" | "sm" | "md" | "lg" | "xl";
   focused?: boolean;
   offerResume?: boolean;
-  webp?: boolean;
   showPlatformIcon?: boolean;
   /** Passive mode: root is `<article role="button">` instead of a
    *  router-link; action overlay / rating / status / platform-icon /
@@ -104,7 +103,7 @@ interface Props {
   showTitle?: boolean;
   /** Override the resolved cover URL. Used for local preview blobs
    *  (edit dialog) and external provider URLs (match dialog source
-   *  variants). Bypasses the path/webp/url_cover chain. */
+   *  variants). Bypasses every other cover source. */
   coverSrc?: string | null | undefined;
   /** When a `coverSrc` override is shown (e.g. the continue-playing
    *  screenshot), float a small 2D cover-art thumbnail in the bottom-right
@@ -155,7 +154,6 @@ const props = withDefaults(defineProps<Props>(), {
 // alt-art class that drops the card frame for a floating disc/cartridge.
 const art = useCoverArt(() => props.rom, {
   coverSrc: () => props.coverSrc,
-  webp: () => props.webp,
 });
 const coverUrl = art.coverUrl;
 const fallbackUrl = art.fallbackUrl;
@@ -403,7 +401,6 @@ function onCardKeydown(e: KeyboardEvent) {
       :title="title"
       :identified="rom.is_identified"
       :cover-src="coverSrc"
-      :webp="webp"
       :active="coverActive"
       :responsive="!hero && size !== 'lg' && size !== 'xl'"
       :morph-id="isSynthetic ? null : rom.id"
@@ -440,7 +437,7 @@ function onCardKeydown(e: KeyboardEvent) {
       <!-- Cover-art PIP: small box-art thumbnail floated bottom-right while a
            screenshot covers the rom's own art. Fades out on hover (below) so
            it never collides with the action overlay. -->
-      <CoverArtPip v-if="showCoverPip" :rom="rom" :title="title" :webp="webp" />
+      <CoverArtPip v-if="showCoverPip" :rom="rom" :title="title" />
 
       <!-- Gallery chrome: all suppressed in static / decorative mode. -->
       <template v-if="!static && !decorative">
@@ -497,7 +494,7 @@ function onCardKeydown(e: KeyboardEvent) {
             </RButton>
             <GameActionButton
               v-else-if="
-                actions?.canPlayLocally.value || actions?.canPlayStream.value
+                actions?.canPlayInBrowser.value || actions?.canPlayStream.value
               "
               :rom="rom"
               action="play"
@@ -992,8 +989,8 @@ html:not([data-input="pad"]) .r-gc:hover .r-gc__check,
 .r-gc__check.r-checkbox--indeterminate :deep(.r-checkbox__box) {
   /* Let RCheckbox's checked styles win: clear our scrim overrides
      so the brand fill + glow apply unmodified. */
-  background: var(--r-color-brand-primary);
-  border-color: var(--r-color-brand-primary);
+  background: var(--r-color-brand-primary-solid);
+  border-color: var(--r-color-brand-primary-solid);
 }
 
 /* ── Size tiers ───────────────────────────────────────────────

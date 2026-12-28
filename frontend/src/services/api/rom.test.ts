@@ -241,6 +241,26 @@ describe("getRoms game-length range", () => {
   });
 });
 
+describe("getRoms release year range", () => {
+  beforeEach(() => {
+    get.mockReset();
+    get.mockResolvedValue({ data: {} });
+  });
+
+  it("sends the bounds and omits an unset one", async () => {
+    await romApi.getRoms({ releaseYearMin: 1990, releaseYearMax: 1999 });
+    await romApi.getRoms({ releaseYearMin: 1990 });
+
+    const [both, open] = get.mock.calls.map((call) => call[1].params);
+    expect(both).toMatchObject({
+      release_year_min: 1990,
+      release_year_max: 1999,
+    });
+    expect(open).toMatchObject({ release_year_min: 1990 });
+    expect(open).not.toHaveProperty("release_year_max");
+  });
+});
+
 describe("getRoms platform logic", () => {
   beforeEach(() => {
     get.mockReset();
@@ -278,5 +298,20 @@ describe("getRoms by id", () => {
     await romApi.getRoms({ offset: 72 });
 
     expect(get.mock.calls[0]![1].params.rom_ids).toBeUndefined();
+  });
+});
+
+describe("getRoms rating range", () => {
+  it("sends the set bound and omits the other", async () => {
+    get.mockReset();
+    get.mockResolvedValue({ data: {} });
+
+    await romApi.getRoms({ averageRatingMin: 80 });
+
+    const params = get.mock.calls[0]![1].params;
+    expect(params).toMatchObject({
+      average_rating_min: 80,
+    });
+    expect(params).not.toHaveProperty("average_rating_max");
   });
 });

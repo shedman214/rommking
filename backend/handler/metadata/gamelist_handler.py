@@ -1,8 +1,9 @@
 import os
 import re
+import unicodedata
 import uuid
 from collections.abc import Callable, Collection, Iterator
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Final, Literal, NotRequired, TypedDict
 from urllib.parse import unquote, urlsplit
 from xml.etree.ElementTree import Element  # trunk-ignore(bandit/B405)
@@ -12,30 +13,53 @@ from defusedxml import ElementTree as ET
 
 from config.config_manager import PLATFORM_MEDIA_DIRS, MetadataMediaType
 from config.config_manager import config_manager as cm
+from handler.database import db_permission_handler, db_rom_handler
+from handler.database.roms_handler import RomLocation
 from handler.filesystem import fs_platform_handler, fs_resource_handler
 from handler.filesystem.base_handler import (
     normalize_provider_languages,
     normalize_provider_regions,
 )
+from handler.filesystem.resources_handler import ALLOWED_MANUAL_EXTENSIONS
 from logger.logger import log
 from models.platform import Platform
 from models.rom import Rom, compute_name_sort_key
 from utils.filesystem import join_rel_path, rel_platform_folder
+from utils.media_types import (
+    ALLOWED_IMAGE_EXTENSIONS,
+    ALLOWED_VIDEO_EXTENSIONS,
+    esde_media_rank,
+)
 
 from .base_handler import BaseRom, MetadataHandler
 
 # https://github.com/Aloshi/EmulationStation/blob/master/GAMELISTS.md#reference
 
 # ES-DE writes a top-level <alternativeEmulator> sibling to <gameList>, which produces
-# invalid multi-root XML. These patterns strip both self-closing and paired forms so the
-# remaining document can be parsed.
-ALTERNATIVE_EMULATOR_SELF_CLOSING_RE: Final = re.compile(
-    r"<alternativeEmulator\b[^>]*/>"
-)
-ALTERNATIVE_EMULATOR_PAIRED_RE: Final = re.compile(
-    r"<alternativeEmulator\b[^>]*>.*?</alternativeEmulator>",
-    re.DOTALL,
-)
+# invalid multi-root XML.
+_ALTERNATIVE_EMULATOR_START: Final = re.compile(r"<alternativeEmulator\b")
+_ALTERNATIVE_EMULATOR_END: Final = "</alternativeEmulator>"
+
+
+def _strip_alternative_emulators(xml: str) -> str:
+    """The document without its <alternativeEmulator> elements, in one pass."""
+    kept: list[str] = []
+    position = 0
+    while start := _ALTERNATIVE_EMULATOR_START.search(xml, position):
+        tag_end = xml.find(">", start.end())
+        if tag_end == -1:
+            break
+        if xml[tag_end - 1] == "/":
+            end = tag_end + 1
+        else:
+            close = xml.find(_ALTERNATIVE_EMULATOR_END, tag_end + 1)
+            if close == -1:
+                break
+            end = close + len(_ALTERNATIVE_EMULATOR_END)
+        kept.append(xml[position : start.start()])
+        position = end
+    kept.append(xml[position:])
+    return "".join(kept)
 
 
 def get_preferred_media_types() -> list[MetadataMediaType]:
@@ -153,6 +177,26 @@ XML_TAG_MAP: Final[dict[MediaUrlKey, str]] = {
     "video_url": "video",
 }
 
+# Scrapers also save videos in containers a browser can't play.
+_VIDEO_EXTENSIONS: Final = ALLOWED_VIDEO_EXTENSIONS | {
+    ".avi",
+    ".flv",
+    ".mkv",
+    ".mpeg",
+    ".mpg",
+    ".wmv",
+}
+
+
+def _is_media_file_name(media_key: MediaUrlKey, file_name: str) -> bool:
+    """Whether a file's extension suits the kind of media a gamelist lists it as."""
+    extension = os.path.splitext(file_name)[1].lower()
+    if media_key == "manual_url":
+        return extension in ALLOWED_MANUAL_EXTENSIONS
+    if media_key == "video_url":
+        return extension in _VIDEO_EXTENSIONS
+    return extension in ALLOWED_IMAGE_EXTENSIONS
+
 
 def _url_file_name(raw_path: str) -> str | None:
     """The decoded last segment of an http(s) <path>, as a URL export writes it."""
@@ -208,34 +252,6 @@ def _split_comma_separated_values(value: str | None) -> list[str]:
 
 MediaFileIndex = dict[MediaUrlKey, dict[str, str]]
 
-# The order ES-DE probes extensions in when a ROM has media in several formats
-ESDE_MEDIA_EXTENSION_PRIORITY: Final = (
-    ".png",
-    ".jpg",
-    ".webp",
-    ".mp4",
-    ".mkv",
-    ".avi",
-    ".wmv",
-    ".mov",
-    ".webm",
-    ".m4v",
-    ".pdf",
-)
-
-
-_ESDE_MEDIA_EXTENSION_RANK: Final = {
-    extension: rank for rank, extension in enumerate(ESDE_MEDIA_EXTENSION_PRIORITY)
-}
-
-
-def _esde_media_rank(file_name: str) -> tuple[int, str]:
-    extension = os.path.splitext(file_name)[1].lower()
-    return (
-        _ESDE_MEDIA_EXTENSION_RANK.get(extension, len(_ESDE_MEDIA_EXTENSION_RANK)),
-        file_name,
-    )
-
 
 def build_media_file_index(platform: Platform) -> MediaFileIndex:
     """Index each ES-DE media folder's files by stem, listing each folder once.
@@ -255,8 +271,13 @@ def build_media_file_index(platform: Platform) -> MediaFileIndex:
             uri_prefix = f"file://{folder.relative_to(fs_platform_handler.base_path)}"
             with os.scandir(folder) as it:
                 file_names = sorted(
-                    (entry.name for entry in it if entry.is_file()),
-                    key=_esde_media_rank,
+                    (
+                        entry.name
+                        for entry in it
+                        if _is_media_file_name(media_key, entry.name)
+                        and entry.is_file()
+                    ),
+                    key=esde_media_rank,
                 )
         except OSError, ValueError:
             file_names = []
@@ -301,6 +322,9 @@ def extract_media_from_gamelist_rom(
     for media_key, xml_tag in XML_TAG_MAP.items():
         elem = game.find(xml_tag)
         if elem is not None and elem.text:
+            if not _is_media_file_name(media_key, elem.text.strip()):
+                log.debug(f"Skipping gamelist <{xml_tag}>, not a media file")
+                continue
             try:
                 gamelist_media[media_key] = _make_file_uri(
                     platform_dir, elem.text, validate_path
@@ -492,10 +516,64 @@ def populate_rom_specific_paths(
     return updated_metadata
 
 
+def _path_key(path: str) -> str:
+    # A disk can ignore case and Unicode composition, so the comparison does too.
+    return unicodedata.normalize("NFC", path).casefold()
+
+
+class RomTerritories:
+    """Which files in a platform's folder belong to a ROM only some users can see."""
+
+    def __init__(self, platform: Platform) -> None:
+        self._roms_by_path: dict[str, list[RomLocation]] = {}
+        for location in db_rom_handler.get_rom_locations(platform.id):
+            key = _path_key(f"{location.fs_path}/{location.fs_name}")
+            self._roms_by_path.setdefault(key, []).append(location)
+        self._visibilities = db_permission_handler.get_user_visibilities().values()
+
+    def withholds(self, uri: str, rom: Rom) -> bool:
+        """Whether a local file is part of another ROM, hidden from a user who sees `rom`."""
+        path = PurePosixPath(_path_key(uri.removeprefix("file://")))
+        others = [
+            other
+            for part in (path, *path.parents)
+            for other in self._roms_by_path.get(str(part), ())
+            if other.id != rom.id
+        ]
+        return any(
+            visibility.allows(rom) and not visibility.allows(other)
+            for other in others
+            for visibility in self._visibilities
+        )
+
+
+def drop_withheld_media(
+    gamelist_rom: GamelistRom, rom: Rom, territories: RomTerritories
+) -> None:
+    """Remove the media `rom` may not take, since what it takes is shown to all who see it."""
+
+    def withheld(uri: str | None) -> bool:
+        return bool(uri) and territories.withholds(str(uri), rom)
+
+    if withheld(gamelist_rom.get("url_cover")):
+        gamelist_rom.pop("url_cover", None)
+    if withheld(gamelist_rom.get("url_manual")):
+        gamelist_rom.pop("url_manual", None)
+    gamelist_rom["url_screenshots"] = [
+        uri for uri in gamelist_rom.get("url_screenshots", []) if not withheld(uri)
+    ]
+    metadata = gamelist_rom.get("gamelist_metadata")
+    if metadata:
+        for media_key in XML_TAG_MAP:
+            if withheld(metadata.get(media_key)):
+                metadata[media_key] = None
+
+
 class GamelistHandler(MetadataHandler):
     """Handler for ES-DE gamelist.xml metadata source"""
 
     def __init__(self) -> None:
+        self._territories: dict[int, RomTerritories] = {}
         # Cache for storing parsed gamelist data by platform ID
         self._gamelist_cache: dict[int, dict[str, GamelistRom]] = {}
         # The file names a platform's cached entries were limited to, absent when complete
@@ -528,6 +606,7 @@ class GamelistHandler(MetadataHandler):
         """Clear the gamelist cache"""
         self._gamelist_cache.clear()
         self._gamelist_cache_scope.clear()
+        self._territories.clear()
 
     def _cache_covers(self, platform_id: int, fs_names: frozenset[str] | None) -> bool:
         """Whether the platform's cached entries include every one for `fs_names`.
@@ -581,9 +660,7 @@ class GamelistHandler(MetadataHandler):
             pass
 
         xml_content = gamelist_path.read_text(encoding="utf-8", errors="replace")
-        xml_content = ALTERNATIVE_EMULATOR_SELF_CLOSING_RE.sub("", xml_content)
-        xml_content = ALTERNATIVE_EMULATOR_PAIRED_RE.sub("", xml_content)
-        for elem in ET.fromstring(xml_content):
+        for elem in ET.fromstring(_strip_alternative_emulators(xml_content)):
             if elem.tag in ("game", "folder"):
                 yield elem
 
@@ -772,6 +849,9 @@ class GamelistHandler(MetadataHandler):
         if matched_key is not None:
             log.debug(f"Found exact gamelist match for {matched_key}")
             matched_rom = pydash.clone_deep(all_roms_data[matched_key])
+            if platform.id not in self._territories:
+                self._territories[platform.id] = RomTerritories(platform)
+            drop_withheld_media(matched_rom, rom, self._territories[platform.id])
             gamelist_metadata = matched_rom.get("gamelist_metadata")
 
             # Populate ROM-specific paths using the actual rom object

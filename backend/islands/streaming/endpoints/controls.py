@@ -54,10 +54,11 @@ from islands.streaming.session_store import (
     release_own_session,
     same_claim,
     session_disc_id,
+    session_game_id,
     session_platform_matches,
     set_session_disc,
 )
-from islands.streaming.sessions import access, game_swap, lifecycle
+from islands.streaming.sessions import access, game_swap, lifecycle, revocation
 from islands.streaming.sync import memory_cards, states
 from logger.logger import log
 from utils.router import APIRouter
@@ -257,6 +258,7 @@ async def _save_and_exit(
             effective_slot,
             disc_file_id=session_disc_id(session),
             label="autosave",
+            exit_session=session_game_id(session),
         )
         if req.autosave and isinstance(rom_id, int) and (saved or not effective_wait)
         else None
@@ -497,6 +499,9 @@ async def join_session(
         # policy the claim route enforces. Masked as the not-found above so a
         # hidden ROM's existence stays hidden.
         access.assert_session_rom_visible(request, session, not_found_detail=not_found)
+        # Read again under the lock, which a change of access waits for.
+        if not await asyncio.to_thread(revocation.may_watch, request.user.id, session):
+            raise HTTPException(status_code=404, detail=not_found)
 
         if not candidate.protocol.supports_join:
             raise HTTPException(

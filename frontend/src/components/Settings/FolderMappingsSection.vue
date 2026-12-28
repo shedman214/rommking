@@ -16,6 +16,8 @@ import { useI18n } from "vue-i18n";
 import FolderMappingPlatformCell from "@/components/Settings/FolderMappingPlatformCell.vue";
 import FolderMappingTypeCell from "@/components/Settings/FolderMappingTypeCell.vue";
 import type { Row, RowType } from "@/components/Settings/folderMappingRow";
+import DocsLink from "@/components/shared/DocsLink.vue";
+import { useBreakpoint } from "@/composables/useBreakpoint";
 import { prefetchPlatformIcons } from "@/composables/usePlatformIconCache";
 import { useSnackbar } from "@/composables/useSnackbar";
 import {
@@ -33,10 +35,12 @@ import storeAuth from "@/stores/auth";
 import storeConfig from "@/stores/config";
 import storeHeartbeat from "@/stores/heartbeat";
 import type { Platform } from "@/stores/platforms";
+import { errorMessage } from "@/utils/errorMessage";
 
 defineOptions({ inheritAttrs: false });
 
 const { t } = useI18n();
+const { xs } = useBreakpoint();
 const authStore = storeAuth();
 const configStore = storeConfig();
 const { config } = storeToRefs(configStore);
@@ -243,12 +247,7 @@ async function setPlatform(row: Row, slug: string | undefined) {
       snackbar.success(t("settings.platform-mapping-updated"));
     }
   } catch (err) {
-    const e = err as {
-      response?: { data?: { detail?: string }; statusText?: string };
-      message?: string;
-    };
-    const detail =
-      e?.response?.data?.detail || e?.response?.statusText || e?.message;
+    const detail = errorMessage(err);
     snackbar.error(t("settings.unable-to-update-platform-mapping", { detail }));
   } finally {
     loading.value = false;
@@ -278,12 +277,7 @@ async function setType(row: Row, newType: "alias" | "variant") {
     await configStore.fetchConfig();
     snackbar.success(t("settings.platform-mapping-updated"));
   } catch (err) {
-    const e = err as {
-      response?: { data?: { detail?: string }; statusText?: string };
-      message?: string;
-    };
-    const detail =
-      e?.response?.data?.detail || e?.response?.statusText || e?.message;
+    const detail = errorMessage(err);
     snackbar.error(t("settings.unable-to-update-platform-mapping", { detail }));
   } finally {
     loading.value = false;
@@ -305,12 +299,7 @@ onMounted(async () => {
     // instead of refetching. Fires in idle time, non-blocking.
     prefetchPlatformIcons(supportedPlatforms.value.map((p) => p.slug));
   } catch (err) {
-    const e = err as {
-      response?: { data?: { detail?: string }; statusText?: string };
-      message?: string;
-    };
-    const detail =
-      e?.response?.data?.detail || e?.response?.statusText || e?.message;
+    const detail = errorMessage(err);
     snackbar.error(t("settings.unable-to-get-supported-platforms", { detail }));
   } finally {
     loading.value = false;
@@ -334,6 +323,12 @@ onMounted(async () => {
           <RIcon icon="mdi-magnify" size="14" />
         </template>
       </RTextField>
+      <!-- The table hides its header on phones. -->
+      <DocsLink
+        v-if="xs"
+        docs="folder-mappings"
+        :topic="t('settings.folder-mappings')"
+      />
     </div>
 
     <RTable
@@ -348,6 +343,12 @@ onMounted(async () => {
       row-height="44px"
       @update:sort="onSort"
     >
+      <template v-if="!xs" #header.actions>
+        <DocsLink
+          docs="folder-mappings"
+          :topic="t('settings.folder-mappings')"
+        />
+      </template>
       <!-- Next to the "Type" label, where alias / variant raise the question;
            same info button as the Scan view. -->
       <template #header.type>

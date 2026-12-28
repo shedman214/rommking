@@ -18,7 +18,13 @@ import {
 } from "@/utils/spatialNav";
 
 // Input types whose arrow keys don't belong to the field.
-const BUTTON_LIKE_INPUTS = new Set(["button", "checkbox", "reset", "submit"]);
+const BUTTON_LIKE_INPUTS = new Set([
+  "button",
+  "checkbox",
+  "color",
+  "reset",
+  "submit",
+]);
 
 // Single-line inputs whose arrows only move a caret.
 const TEXT_INPUTS = new Set([
@@ -129,6 +135,9 @@ function isNavigable(el: HTMLElement): boolean {
   if (el.closest("[inert], [aria-hidden='true']")) return false;
   const rect = el.getBoundingClientRect();
   if (rect.width === 0 || rect.height === 0) return false;
+  // Controls cut off by a collapsed block still have a box further down the page.
+  const clip = el.closest("[data-nav-clip]");
+  if (clip && rect.top >= clip.getBoundingClientRect().bottom) return false;
   return getComputedStyle(el).visibility !== "hidden";
 }
 
@@ -152,6 +161,25 @@ function isInView(el: HTMLElement): boolean {
   return !hit || el.contains(hit) || hit.contains(el);
 }
 
+// Where a move starts from. A rich-text editor's element is as tall as its
+// text, so only the part its scroller shows counts.
+function originBox(el: HTMLElement): DOMRect {
+  const box = el.getBoundingClientRect();
+  if (!el.isContentEditable) return box;
+  let scroller = el.parentElement;
+  while (
+    scroller &&
+    !/^(auto|scroll)$/.test(getComputedStyle(scroller).overflowY)
+  ) {
+    scroller = scroller.parentElement;
+  }
+  if (!scroller) return box;
+  const view = scroller.getBoundingClientRect();
+  const top = Math.max(box.top, view.top);
+  const bottom = Math.min(box.bottom, view.bottom);
+  return new DOMRect(box.left, top, box.width, Math.max(0, bottom - top));
+}
+
 /** Moves focus from `from` to the nearest control in `dir` under `scope`. */
 export function moveFocus(
   from: HTMLElement,
@@ -163,11 +191,7 @@ export function moveFocus(
   )
     .filter((el) => el !== from && !el.contains(from) && isNavigable(el))
     .map((el) => ({ item: el, box: el.getBoundingClientRect() }));
-  const target = pickSpatialTarget(
-    from.getBoundingClientRect(),
-    candidates,
-    dir,
-  );
+  const target = pickSpatialTarget(originBox(from), candidates, dir);
   if (!target) return false;
   focusFromInput(target, { preventScroll: true });
   if (!isFixed(target) && !isInView(target)) {
@@ -208,20 +232,35 @@ export function useSpatialNav() {
       } else if (ownsArrowKeys(active)) {
         return;
       }
-      // An open overlay, a dialog over a game included, keeps focus inside
-      // its own panel; otherwise a running game reads the arrows itself.
-      let scope: ParentNode = document;
+      const scope = navScope(active);
+      if (scope && moveFocus(active, dir, scope)) e.preventDefault();
+    }
+
+    // An open overlay, a dialog over a game included, keeps focus inside
+    // its own panel; otherwise a running game reads the arrows itself.
+    function navScope(active: HTMLElement): ParentNode | null {
       if (hasOpenEscapable()) {
         const panel = topEscapablePanel();
-        if (!panel?.contains(active)) return;
-        scope = panel;
-      } else if (playingStore.playing) {
-        return;
+        return panel?.contains(active) ? panel : null;
       }
-      if (moveFocus(active, dir, scope)) e.preventDefault();
+      return playingStore.playing ? null : document;
+    }
+
+    // Rich-text editors claim every arrow, even at the text's edge, so D-pad
+    // up and down have to be taken first or the pad could never leave one.
+    function onPadKeyInEditor(e: KeyboardEvent) {
+      const dir = ARROW_DIRECTIONS[e.key];
+      if ((dir !== "up" && dir !== "down") || !isPadEvent(e)) return;
+      const active = document.activeElement;
+      if (!(active instanceof HTMLElement) || !active.isContentEditable) return;
+      const scope = navScope(active);
+      if (!scope || !moveFocus(active, dir, scope)) return;
+      e.preventDefault();
+      e.stopPropagation();
     }
 
     useEventListener(window, "keydown", onKey);
+    useEventListener(window, "keydown", onPadKeyInEditor, { capture: true });
 
     onBeforeUnmount(() => {
       installed = false;

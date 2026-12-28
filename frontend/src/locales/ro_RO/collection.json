@@ -5,6 +5,7 @@
   "create-failed": "Crearea colecției a eșuat",
   "create-smart-collection": "Creează colecție inteligentă",
   "created-add-games": "Colecție creată. Adaugă jocuri din meniul ••• al oricărui joc.",
+  "created-success": "Colecția {name} a fost creată!",
   "current-filters": "Filtrele actuale",
   "delete-collection": "Șterge colecția",
   "delete-collection-body": "Elimină „{name}” ({count} ROM-uri în colecție). Fișierele ROM nu sunt șterse.",

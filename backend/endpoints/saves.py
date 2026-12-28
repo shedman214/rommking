@@ -1,3 +1,4 @@
+import asyncio
 import io
 import os
 import zipfile
@@ -51,6 +52,7 @@ from handler.auth.constants import Scope
 from handler.auth.dependencies import (
     get_rom_visibility_filter,
     owned_rom_asset_or_404,
+    owned_rom_assets_or_404,
     readable_rom_asset_or_404,
     visible_rom_or_404,
 )
@@ -64,6 +66,7 @@ from handler.database import (
     db_sync_session_handler,
 )
 from handler.filesystem import fs_asset_handler
+from handler.filesystem.app_data_handler import APP_DATA_HASH_PATTERN
 from handler.filesystem.assets_handler import check_upload_archive, leaves_save_folder
 from handler.scan_handler import scan_save
 from islands.snapshots.content.restore import (
@@ -106,7 +109,13 @@ from utils.uploads import (
     check_emulator_folder_name,
     sanitize_asset_filename,
 )
-from utils.validation import RomIdScope, narrow_rom_id_scope
+from utils.validation import (
+    BulkIds,
+    QueryValues,
+    RomIdScope,
+    ValueList,
+    narrow_rom_id_scope,
+)
 
 
 def _build_save_schema(
@@ -285,6 +294,17 @@ ContentHashQuery = Annotated[
         )
     ),
 ]
+AppDataHashQuery = Annotated[
+    str | None,
+    Query(
+        pattern=APP_DATA_HASH_PATTERN,
+        description=(
+            "The `content_hash` of the app data value the save was made with, such"
+            " as the console identity at `identity/3ds`. If left out, the save"
+            " keeps its current value."
+        ),
+    ),
+]
 SessionIdQuery = Annotated[
     int | None,
     Query(
@@ -387,6 +407,7 @@ async def add_save(
     device_id: DeviceIdWriteQuery = None,
     # Over-long hashes are stored as unknown by upsert_sync.
     content_hash: ContentHashQuery = None,
+    appdata_hash: AppDataHashQuery = None,
     session_id: SessionIdQuery = None,
     overwrite: Annotated[
         bool,
@@ -422,7 +443,7 @@ async def add_save(
     """Upload a save file for a ROM."""
     check_asset_upload_size(saveFile, "Save file")
     check_asset_upload_size(screenshotFile, "Screenshot file")
-    check_upload_archive(saveFile, "Save file")
+    await check_upload_archive(saveFile, "Save file")
 
     # Keep at least the save just uploaded, and cap what a client can retain
     autocleanup_limit = max(1, min(autocleanup_limit, MAX_AUTOCLEANUP_LIMIT))
@@ -555,6 +576,13 @@ async def add_save(
                     or promoted
                 )
             existing_by_hash = promoted
+            if (
+                appdata_hash is not None
+                and existing_by_hash.appdata_hash != appdata_hash
+            ):
+                existing_by_hash = db_save_handler.update_save(
+                    existing_by_hash.id, {"appdata_hash": appdata_hash}, touch=False
+                )
             # A retry still counts as an upload to the slot, so the cap applies.
             if keep is not None:
                 await prune_save_slot(
@@ -588,6 +616,7 @@ async def add_save(
             "emulator_version": emulator_version,
             "core": core,
             "core_version": core_version,
+            "appdata_hash": appdata_hash,
         }
         update_data |= {k: v for k, v in reported.items() if v is not None}
         if slot is not None:
@@ -617,6 +646,7 @@ async def add_save(
         scanned_save.core = core
         scanned_save.core_version = core_version
         scanned_save.slot = slot
+        scanned_save.appdata_hash = appdata_hash
         scanned_save.origin_device_id = device.id if device else None
         db_save = db_save_handler.add_save(save=scanned_save)
 
@@ -863,7 +893,7 @@ def conversion_params(
         ),
     ] = None,
     option: Annotated[
-        list[str] | None,
+        QueryValues[str],
         Query(
             description="An emulator option that changes the save's shape, as key:value. Repeatable."
         ),
@@ -876,8 +906,13 @@ def conversion_params(
         ),
     ] = None,
     companion: Annotated[
-        list[int] | None,
-        Query(description="A save whose game this game reads saves of. Repeatable."),
+        QueryValues[int],
+        Query(
+            description=(
+                "The ID of a save from a game whose saves this game reads. The"
+                " conversion uses only that save's game, not its file. Repeatable."
+            )
+        ),
     ] = None,
 ) -> ConversionParams:
     options: dict[str, str] = {}
@@ -889,7 +924,7 @@ def conversion_params(
                 detail=f"Option {item!r} isn't in the form key:value",
             )
         options[key] = value
-    # Sigil builds save paths from these, and doesn't confine its reads to the save root.
+    # Sigil builds save paths from these, so each must stay one path segment.
     for named in (profile, *options.values()):
         if named is not None and not _is_path_segment(named):
             raise HTTPException(
@@ -899,25 +934,18 @@ def conversion_params(
     return ConversionParams(core, options, profile, companion or [])
 
 
-# Each companion is read whole, so one request can't pull in an unbounded number.
 MAX_COMPANIONS: Final = 8
 
 
-def _companions(
-    request: Request, companion_ids: Sequence[int]
-) -> list[tuple[Save, Path]]:
-    """Each companion save with its stored file, under the same read rules as a download."""
+def _companions(request: Request, companion_ids: Sequence[int]) -> list[Save]:
+    """Each companion save, checked under the same read rules as a download."""
     unique_ids = list(dict.fromkeys(companion_ids))
     if len(unique_ids) > MAX_COMPANIONS:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"At most {MAX_COMPANIONS} companion saves",
         )
-    companions: list[tuple[Save, Path]] = []
-    for companion_id in unique_ids:
-        save = _readable_save_or_404(request, companion_id)
-        companions.append((save, _stored_save_path(save)))
-    return companions
+    return [_readable_save_or_404(request, companion_id) for companion_id in unique_ids]
 
 
 # Every other refusal is content sigil can't restore, a 422.
@@ -927,6 +955,7 @@ _REFUSAL_STATUS: Final[dict[RefusalCode, int]] = {
     RefusalCode.NO_TARGET: status.HTTP_400_BAD_REQUEST,
     RefusalCode.AMBIGUOUS: status.HTTP_400_BAD_REQUEST,
     RefusalCode.INVALID_ARG: status.HTTP_400_BAD_REQUEST,
+    RefusalCode.NEEDS_KEY: status.HTTP_400_BAD_REQUEST,
     RefusalCode.IO: status.HTTP_500_INTERNAL_SERVER_ERROR,
     RefusalCode.OTHER: status.HTTP_500_INTERNAL_SERVER_ERROR,
 }
@@ -1011,7 +1040,7 @@ async def _restore_for_core(
 
 
 def _restored_response(restored: RestoredFiles, save: Save) -> Response:
-    """One file raw, named by `X-Save-Path`; several as a zip of save-root paths."""
+    """Send one file raw, named by `X-Save-Path`, and anything more as a zip of save-root paths."""
     if len(restored) == 1:
         ((path, data),) = restored.items()
         return Response(
@@ -1055,7 +1084,7 @@ _DOWNLOAD_RESPONSES: Final[dict[int | str, dict[str, Any]]] = {
     status.HTTP_403_FORBIDDEN: {"description": DEVICE_READ_FORBIDDEN},
     status.HTTP_404_NOT_FOUND: {
         "description": (
-            "No save the caller can read has this ID or an ID in `companion`, a save's"
+            "No save the caller can read has this ID or an ID in `companion`, the save's"
             " file is missing, or the caller has no device with this `device_id`."
         )
     },
@@ -1089,7 +1118,7 @@ async def download_save(
     session_id: SessionIdQuery = None,
     optimistic: OptimisticQuery = True,
 ) -> Response:
-    """Download a save, or with `core` the files that emulator reads for a per-game target, one raw with its path in `X-Save-Path` or several zipped."""
+    """Download a save. With `core`, download the files that emulator reads for a per-game target: a single file comes raw with its path in `X-Save-Path`, and more than one file or any empty folder comes as a zip."""
     device = resolve_device(request, device_id, Scope.DEVICES_READ)
     save = _readable_save_or_404(request, id)
     file_path = _stored_save_path(save)
@@ -1259,6 +1288,7 @@ async def update_save(
     id: SaveIdPath,
     device_id: DeviceIdWriteQuery = None,
     content_hash: ContentHashQuery = None,
+    appdata_hash: AppDataHashQuery = None,
     saveFile: UploadFile | None = SAVE_FILE_UPDATE,
     screenshotFile: UploadFile | None = SAVE_SCREENSHOT_UPDATE,
 ) -> SaveSchema:
@@ -1266,7 +1296,7 @@ async def update_save(
 
     check_asset_upload_size(saveFile, "Save file")
     check_asset_upload_size(screenshotFile, "Screenshot file")
-    check_upload_archive(saveFile, "Save file")
+    await check_upload_archive(saveFile, "Save file")
 
     device = resolve_device(request, device_id, Scope.DEVICES_WRITE)
 
@@ -1301,6 +1331,12 @@ async def update_save(
                 "content_hash": scanned_save.content_hash,
             },
             replaced_hash=replaced_hash,
+        )
+
+    if appdata_hash is not None:
+        # The hash is an annotation, so updated_at stays and device sync sees no new bytes.
+        db_save = db_save_handler.update_save(
+            db_save.id, {"appdata_hash": appdata_hash}, touch=False
         )
 
     if screenshotFile and sanitized_screenshot_filename:
@@ -1404,7 +1440,7 @@ def update_save_labels(
     request: Request,
     id: SaveIdPath,
     labels: Annotated[
-        list[str],
+        ValueList[str],
         Body(
             embed=True,
             description="The new list of labels. It replaces the existing labels.",
@@ -1482,7 +1518,7 @@ async def rename_save(
 async def delete_saves(
     request: Request,
     saves: Annotated[
-        list[int],
+        BulkIds,
         Body(
             description="List of save ids to delete from database.",
             embed=True,
@@ -1496,16 +1532,12 @@ async def delete_saves(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error)
 
     affected_rom_ids: set[int] = set()
+    found = await asyncio.to_thread(
+        db_save_handler.get_saves_by_ids, request.user.id, saves
+    )
     # Resolved up front, so a bad id fails the batch before anything is removed.
-    owned = [
-        owned_rom_asset_or_404(
-            request,
-            db_save_handler.get_save_by_id(save_id),
-            f"Save with ID {save_id} not found",
-        )
-        for save_id in saves
-    ]
-    assert_backups(owned)
+    owned = owned_rom_assets_or_404(request, saves, found, "Save")
+    await asyncio.to_thread(assert_backups, owned)
     for save in owned:
         affected_rom_ids.add(save.attached_rom_id)
         log.info(
@@ -1513,7 +1545,9 @@ async def delete_saves(
         )
         await remove_save(save)
 
-    refresh_affected_smart_collections(list(affected_rom_ids), membership_only=True)
+    await asyncio.to_thread(
+        refresh_affected_smart_collections, list(affected_rom_ids), membership_only=True
+    )
 
     return saves
 

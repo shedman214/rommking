@@ -16,6 +16,7 @@ import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import ScanningIndicator from "@/components/AppShell/ScanningIndicator.vue";
 import UserMenu from "@/components/AppShell/UserMenu.vue";
+import RommLogo from "@/components/shared/RommLogo.vue";
 import { useBreakpoint } from "@/composables/useBreakpoint";
 import { useInstalledApp } from "@/composables/useInstalledApp";
 import { useNavDestinations } from "@/composables/useNavDestinations";
@@ -23,7 +24,7 @@ import { useNavGlass } from "@/composables/useNavGlass";
 import { useNavTitle } from "@/composables/useNavTitle";
 import ConvertingIndicator from "@/islands/conversion/components/ConvertingIndicator.vue";
 import NowPlayingPill from "@/islands/music/components/NowPlayingPill.vue";
-import { RSegmentedControl, RImage } from "@/lib";
+import { RSegmentedControl } from "@/lib";
 
 defineOptions({ inheritAttrs: false });
 
@@ -109,17 +110,10 @@ function reload() {
           </button>
         </div>
         <router-link to="/" class="r-nav__logo" :aria-label="t('common.home')">
-          <RImage
-            src="/assets/isotipo.svg"
-            alt="RomM isotipo"
-            aria-hidden="true"
-            class="r-nav__logo-mark"
-            :width="32"
-          />
-          <RImage
-            src="/assets/logotipo.svg"
-            alt="RomM logotipo"
-            aria-hidden="true"
+          <RommLogo alt="" :width="32" />
+          <RommLogo
+            variant="wordmark"
+            alt=""
             class="r-nav__logo-word"
             :width="70"
           />
@@ -131,8 +125,9 @@ function reload() {
         class="r-nav__title"
         :class="{ 'r-nav__title--visible': collapsedTitle }"
         aria-hidden="true"
-        >{{ collapsedTitle }}</span
       >
+        <span class="r-nav__title-text">{{ collapsedTitle }}</span>
+      </span>
 
       <div class="r-nav__center">
         <RSegmentedControl
@@ -219,6 +214,7 @@ function reload() {
   align-items: center;
   padding: 0 var(--r-row-pad);
   gap: 0;
+  container: r-nav / inline-size;
 }
 
 .r-nav__left {
@@ -295,16 +291,10 @@ html[data-bp~="xs"] .r-nav__left {
   outline: none;
 }
 
-.r-nav__logo-mark {
-  width: 32px;
-  height: 32px;
-  display: block;
-}
-
 .r-nav__logo-word {
   height: 22px;
-  width: auto;
-  display: block;
+  object-fit: contain;
+  object-position: top;
 }
 
 .r-nav__center {
@@ -339,6 +329,13 @@ html[data-bp~="sm-and-down"] .r-nav {
 html[data-bp~="sm-and-down"] .r-nav__center {
   display: none;
 }
+/* Explicit columns, so a hidden logo doesn't shift its neighbours. */
+html[data-bp~="sm-and-down"] .r-nav__title {
+  grid-column: 2;
+}
+html[data-bp~="sm-and-down"] .r-nav__right {
+  grid-column: 3;
+}
 
 /* The wordmark stays on the tablet range but drops on the tightest
    phones so the isotipo + user cluster have room. */
@@ -352,8 +349,7 @@ html[data-bp~="xs"] .r-nav__right {
 .r-nav__title {
   min-width: 0;
   padding: 0 var(--r-space-3);
-  overflow: hidden;
-  text-overflow: ellipsis;
+  container-type: inline-size;
   white-space: nowrap;
   text-align: center;
   color: var(--r-color-fg-heading);
@@ -364,6 +360,48 @@ html[data-bp~="xs"] .r-nav__right {
 }
 .r-nav__title--visible {
   opacity: 1;
+}
+.r-nav__title-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Too narrow to read: show nothing rather than a clipped letter. */
+@container (width < 48px) {
+  .r-nav__title-text {
+    visibility: hidden;
+  }
+}
+
+/* The mini player beside status pills: drop decoration before controls.
+   Widths are the nav's content box. */
+@container r-nav (width < 800px) {
+  .r-nav__right:has(.r-np-pill):has(.r-nav-status) :deep(.r-user) {
+    padding: 3px !important;
+  }
+  .r-nav__right:has(.r-np-pill):has(.r-nav-status) :deep(.r-user__name),
+  .r-nav__right:has(.r-np-pill):has(.r-nav-status) :deep(.r-user__chevron) {
+    display: none;
+  }
+  .r-nav:has(.r-np-pill):has(.r-nav-status) .r-nav__logo-word {
+    display: none;
+  }
+}
+@container r-nav (width < 440px) {
+  .r-nav__right:has(.r-np-pill):has(.r-nav-status ~ .r-nav-status)
+    :deep(.r-nav-status-pill__counter) {
+    display: none;
+  }
+}
+@container r-nav (width < 380px) {
+  .r-nav__right:has(.r-np-pill) :deep(.r-nav-status-pill__counter) {
+    display: none;
+  }
+}
+@container r-nav (width < 320px) {
+  .r-nav:has(.r-np-pill):has(.r-nav-status ~ .r-nav-status) .r-nav__logo {
+    display: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .r-nav__title {

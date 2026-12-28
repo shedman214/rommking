@@ -56,7 +56,7 @@ useGridNav(rootEl, {
 <template>
   <div ref="rootEl" class="game-actions">
     <GameActionButton
-      v-if="actions.canPlayLocally.value || actions.canPlayStream.value"
+      v-if="actions.canPlayInBrowser.value || actions.canPlayStream.value"
       :rom="rom"
       action="play"
       :size="btnSize"
@@ -84,7 +84,18 @@ useGridNav(rootEl, {
       variant="emphasized"
       with-label
     />
-    <div v-if="actions.canPlay.value" class="game-actions__break" />
+    <GameActionButton
+      v-if="actions.canPlayInApp.value"
+      :rom="rom"
+      action="app"
+      :size="btnSize"
+      variant="surface"
+      with-label
+    />
+    <div
+      v-if="actions.canPlay.value || actions.canPlayInApp.value"
+      class="game-actions__break"
+    />
     <GameActionButton
       v-if="actions.canDownload.value"
       :rom="rom"

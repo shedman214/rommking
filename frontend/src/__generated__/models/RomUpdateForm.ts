@@ -68,6 +68,10 @@ export type RomUpdateForm = {
      */
     arcadedb_id?: (string | null);
     /**
+     * Interactive Fiction Database (IFDB) ID.
+     */
+    ifdb_id?: (string | null);
+    /**
      * Libretro thumbnail ID.
      */
     libretro_id?: (string | null);
@@ -124,6 +128,10 @@ export type RomUpdateForm = {
      */
     raw_arcadedb_metadata?: (string | null);
     /**
+     * Raw IFDB metadata, as a JSON string.
+     */
+    raw_ifdb_metadata?: (string | null);
+    /**
      * Raw manual metadata, as a JSON string.
      */
     raw_manual_metadata?: (string | null);
@@ -139,5 +147,13 @@ export type RomUpdateForm = {
     fs_name?: (string | null);
     url_cover?: (string | null);
     url_manual?: (string | null);
+    /**
+     * Fields to lock on this rom, as a JSON array. An edit also locks each field whose value it changes, unless `unlock_fields` names it.
+     */
+    lock_fields?: (string | null);
+    /**
+     * Fields to unlock on this rom, as a JSON array. Other locks stay as they are.
+     */
+    unlock_fields?: (string | null);
 };
 

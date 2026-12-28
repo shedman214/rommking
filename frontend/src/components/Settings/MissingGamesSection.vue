@@ -19,7 +19,14 @@
 // own scroll, so the Settings document scroll stays separate.
 import { useDebounceFn } from "@vueuse/core";
 import { storeToRefs } from "pinia";
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  useTemplateRef,
+  watch,
+} from "vue";
 import { useI18n } from "vue-i18n";
 import GameListHeader from "@/components/Gallery/GameListHeader.vue";
 import GameListRow from "@/components/Gallery/GameListRow.vue";
@@ -40,8 +47,9 @@ import { useListExpansion } from "@/composables/useListExpansion";
 import { useLoadingPhase } from "@/composables/useLoadingPhase";
 import { useSnackbar } from "@/composables/useSnackbar";
 import { useTaskCompletion } from "@/composables/useTaskCompletion";
-import { useWebpSupport } from "@/composables/useWebpSupport";
 import {
+  type Bounds,
+  EMPTY_BOUNDS,
   RButton,
   REmptyState,
   RIcon,
@@ -73,7 +81,6 @@ const platformsStore = storePlatforms();
 const snackbar = useSnackbar();
 const confirm = useConfirm();
 const { awaitTask } = useTaskCompletion();
-const { supportsWebp } = useWebpSupport();
 
 const { allPlatforms } = storeToRefs(platformsStore);
 const { total, initialFetching, metadataLoaded, orderBy, orderDir } =
@@ -152,10 +159,9 @@ const virtualItems = computed<VItem[]>(() => {
 // from the same place.
 const listExpansion = useListExpansion();
 
-function vItemHeight(item: unknown): number {
-  const v = item as VItem;
-  return isListRow(v)
-    ? listExpansion.rowHeight(v.position)
+function vItemHeight(item: VItem): number {
+  return isListRow(item)
+    ? listExpansion.rowHeight(item.position)
     : LIST_ROW_HEIGHT_PX;
 }
 
@@ -183,11 +189,6 @@ function isListRow(item: VItem): item is VListRow {
   return item.kind === "list-row";
 }
 
-function rowPosition(item: unknown): number {
-  const v = item as VItem;
-  return isListRow(v) ? v.position : -1;
-}
-
 // The rows form an ARIA grid. On desktop the column header is its first row;
 // the compact header is a toolbar, so there the grid starts at the rows.
 const { smAndDown } = useBreakpoint();
@@ -203,7 +204,7 @@ const gridAttrs = computed(() => {
     "aria-colcount": smAndDown.value ? undefined : getListColumns(true).length,
   };
 });
-const scrollerRef = ref<InstanceType<typeof RVirtualScroller> | null>(null);
+const scrollerRef = useTemplateRef("scrollerRef");
 useGridNav(listEl, {
   rowSelector: ".game-list-row",
   getCells: (row) => [row],
@@ -227,15 +228,9 @@ function onListSort({ key, dir }: { key: ListSortKey; dir: "asc" | "desc" }) {
 // row's `getRomAt(position)` stays null and the list shows skeletons
 // forever. Mirrors GalleryShell's debounced sync + re-sync-on-items-change.
 const FETCH_DEBOUNCE_MS = 80;
-const viewportRange = ref<{ first: number; last: number }>({
-  first: 0,
-  last: -1,
-});
+const viewportRange = ref<Bounds>({ ...EMPTY_BOUNDS });
 
-function collectVisiblePositions(range: {
-  first: number;
-  last: number;
-}): Set<number> {
+function collectVisiblePositions(range: Bounds): Set<number> {
   const out = new Set<number>();
   if (range.last < range.first) return out;
   const items = virtualItems.value;
@@ -246,13 +241,13 @@ function collectVisiblePositions(range: {
   return out;
 }
 
-function syncFetches(range: { first: number; last: number }) {
+function syncFetches(range: Bounds) {
   galleryRoms.syncVisibleWindows(collectVisiblePositions(range));
 }
 
 const scheduleFetchSync = useDebounceFn(syncFetches, FETCH_DEBOUNCE_MS);
 
-function onViewportRange(range: { first: number; last: number }) {
+function onViewportRange(range: Bounds) {
   viewportRange.value = range;
   void scheduleFetchSync(range);
 }
@@ -280,7 +275,7 @@ async function cleanupAll() {
     body: t("settings.cleanup-all-confirm", { platform: platformLabel }),
     confirmText: t("settings.missing-games-delete-all"),
     tone: "danger",
-    requireTyped: "DELETE",
+    requireTyped: t("rom.delete-keyword"),
   });
   if (!ok) return;
   cleaningUp.value = true;
@@ -426,23 +421,22 @@ onBeforeUnmount(() => {
       <RVirtualScroller
         ref="scrollerRef"
         :items="virtualItems"
-        :get-item-height="vItemHeight"
+        :get-item-thickness-px="vItemHeight"
         :offset-shift="offsetShift"
-        :overscan="25"
+        :overscan-tracks="25"
         :body-attrs="smAndDown ? gridAttrs : undefined"
         class="r-missing__scroller"
-        @update:viewport-range="onViewportRange"
+        @update:viewport-bounds="onViewportRange"
       >
         <template #default="{ item, index }">
           <GameListRow
-            v-if="isListRow(item as VItem)"
+            v-if="isListRow(item)"
             :aria-rowindex="index + (smAndDown ? 1 : 2)"
-            :position="rowPosition(item)"
-            :webp="supportsWebp"
+            :position="item.position"
             expandable
-            :expanded="listExpansion.isExpanded(rowPosition(item))"
-            :detail-height="listExpansion.panelHeight(rowPosition(item))"
-            @toggle-expand="listExpansion.toggle(rowPosition(item))"
+            :expanded="listExpansion.isExpanded(item.position)"
+            :detail-height="listExpansion.panelHeight(item.position)"
+            @toggle-expand="listExpansion.toggle(item.position)"
           />
           <GameListSkeletonRow v-else />
         </template>

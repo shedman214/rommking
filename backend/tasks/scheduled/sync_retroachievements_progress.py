@@ -6,6 +6,7 @@ from fastapi import HTTPException
 
 from adapters.services.retroachievements import RARequestRejectedError
 from adapters.services.retroachievements_types import RAUserCompletionProgressKind
+from handler.auth.constants import Scope
 from handler.auth.ra_avatar import sync_ra_avatar
 from handler.database import db_collection_handler, db_rom_handler, db_user_handler
 from handler.metadata import meta_ra_handler
@@ -253,7 +254,9 @@ async def _sync_and_report(user_id: int, refresh_all: bool) -> None:
     except Exception:
         log.exception(f"Failed to sync RetroAchievements progress for user {user_id}")
         ok = False
-    await socket_handler.emit_to_user(user_id, RA_SYNCED_EVENT, {"ok": ok})
+    await socket_handler.emit_to_user(
+        user_id, RA_SYNCED_EVENT, {"ok": ok}, scope=Scope.ME_READ
+    )
 
 
 def sync_user_progress_job(user_id: int, refresh_all: bool = False) -> None:

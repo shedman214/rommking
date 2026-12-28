@@ -64,14 +64,14 @@ const avatarSrc = computed(() =>
 );
 
 const isAdmin = useCan("app.admin");
-// `library.scan` is an editor-up capability, so it stands in for
+// `platform.edit` is an editor-up capability, so it stands in for
 // "editor or admin" without an inline role check (see the `frontend-patterns` skill).
-const canSeeChangelog = useCan("library.scan");
+const canSeeChangelog = useCan("platform.edit");
 
 const canSeeProfile = computed(
   () => !!user.value?.id && scopes.value.includes("me.write"),
 );
-const canScan = computed(() => scopes.value.includes("platforms.write"));
+const canScan = useCan("library.scan");
 const canUpload = computed(() => scopes.value.includes("roms.write"));
 const canSeeLibraryMgmt = computed(() =>
   scopes.value.includes("platforms.write"),
@@ -143,7 +143,11 @@ async function onLogout() {
         variant="text"
         class="r-user"
         data-user-menu-trigger
-        :aria-label="`Account menu for ${user?.username ?? 'Guest'}`"
+        :aria-label="
+          t('common.account-menu', {
+            name: user?.username ?? t('common.guest'),
+          })
+        "
       >
         <RBadge
           :model-value="unreadCount > 0"
@@ -154,7 +158,7 @@ async function onLogout() {
           <RAvatar :image="avatarSrc" size="30" />
         </RBadge>
         <span class="r-user__name">
-          {{ user?.username ?? "Guest" }}
+          {{ user?.username ?? t("common.guest") }}
         </span>
         <RIcon
           icon="mdi-chevron-down"
@@ -170,7 +174,7 @@ async function onLogout() {
       <RAvatar :image="avatarSrc" size="30" />
       <div class="r-user-menu__header-text">
         <div class="r-user-menu__header-title">
-          {{ user?.username ?? "Guest" }}
+          {{ user?.username ?? t("common.guest") }}
         </div>
         <div v-if="user?.role" class="r-user-menu__header-sub">
           {{ user.role }}

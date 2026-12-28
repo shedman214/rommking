@@ -12,6 +12,7 @@ import type {
   PermEntity,
   PermissionGroupSchema,
 } from "@/__generated__";
+import DocsLink from "@/components/shared/DocsLink.vue";
 import { useEmitterEvent } from "@/composables/useEmitterEvent";
 import { useSnackbar } from "@/composables/useSnackbar";
 import { RButton, RIcon, RSwitch, RTextField } from "@/lib";
@@ -20,6 +21,7 @@ import permissionsApi from "@/services/api/permissions";
 import platformApi from "@/services/api/platform";
 import storePermissionGroups from "@/stores/permissionGroups";
 import type { Platform } from "@/stores/platforms";
+import { errorMessage } from "@/utils/errorMessage";
 import { GROUP_COLOR_PALETTE } from "@/utils/groupColor";
 import AgeLimitFields from "./AgeLimitFields.vue";
 import HiddenGamesPicker from "./HiddenGamesPicker.vue";
@@ -201,14 +203,9 @@ async function save() {
     // A dialog reopened mid-save stays open, locked until this save settles.
     if (token === openToken) show.value = false;
   } catch (err) {
-    const e = err as {
-      response?: { data?: { detail?: string }; statusText?: string };
-      message?: string;
-    };
     snackbar.error(
       t("settings.group-save-failed", {
-        detail:
-          e?.response?.data?.detail || e?.response?.statusText || e?.message,
+        detail: errorMessage(err),
       }),
       { icon: "mdi-close-circle" },
     );
@@ -325,6 +322,10 @@ async function save() {
         <div class="r-group-dialog__matrix">
           <span class="r-group-dialog__matrix-label">
             {{ t("settings.parental-controls") }}
+            <DocsLink
+              docs="parental-controls"
+              :topic="t('settings.parental-controls')"
+            />
           </span>
           <AgeLimitFields
             v-model:age-limit="age.ageLimit"

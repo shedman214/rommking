@@ -60,6 +60,10 @@ function emptySnapshot(): GalleryFilterSnapshot {
     statusesLogic: "any",
     selectedLengthMinHours: null,
     selectedLengthMaxHours: null,
+    selectedReleaseYearMin: null,
+    selectedReleaseYearMax: null,
+    selectedRatingMin: null,
+    selectedRatingMax: null,
   };
 }
 
@@ -379,5 +383,49 @@ describe("buildSmartFilterCriteria — game length", () => {
     );
 
     expect(summary.map((row) => row.values?.[0])).toEqual(["0h"]);
+  });
+});
+
+describe("buildSmartFilterCriteria: release year", () => {
+  it("stores both bounds", () => {
+    const out = buildSmartFilterCriteria({
+      ...emptySnapshot(),
+      selectedReleaseYearMin: 1990,
+      selectedReleaseYearMax: 1999,
+    });
+
+    expect(out).toEqual({ release_year_min: 1990, release_year_max: 1999 });
+  });
+
+  it("leaves an open end out of the criteria", () => {
+    const out = buildSmartFilterCriteria({
+      ...emptySnapshot(),
+      selectedReleaseYearMax: 1989,
+    });
+
+    expect(out).toEqual({ release_year_max: 1989 });
+  });
+
+  it("summarizes the bounds as plain years", () => {
+    const summary = summarizeSmartFilterCriteria(
+      { release_year_min: 1990, release_year_max: 1999 },
+      tStub,
+    );
+
+    expect(summary.map((row) => row.values)).toEqual([["1990"], ["1999"]]);
+  });
+});
+
+describe("buildSmartFilterCriteria: rating", () => {
+  it("stores the set bounds, zero included, and summarizes them", () => {
+    const out = buildSmartFilterCriteria({
+      ...emptySnapshot(),
+      selectedRatingMin: 0,
+      selectedRatingMax: 79.5,
+    });
+
+    expect(out).toEqual({ average_rating_min: 0, average_rating_max: 79.5 });
+    const summary = summarizeSmartFilterCriteria(out, tStub);
+    expect(summary.map((row) => row.values)).toEqual([["0"], ["79.5"]]);
   });
 });

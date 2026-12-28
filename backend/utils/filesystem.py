@@ -1,8 +1,9 @@
 import errno
 import os
+import posixpath
 import re
 import shutil
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 from typing import Final, Literal
 
@@ -36,6 +37,16 @@ COMPRESSED_FILE_EXTENSIONS: frozenset[str] = frozenset(
 
 # str.endswith takes a tuple, never a set, so it is built once here.
 COMPRESSED_FILE_SUFFIXES: tuple[str, ...] = tuple(COMPRESSED_FILE_EXTENSIONS)
+
+
+def archive_suffix(file_name: str) -> str | None:
+    """The archive extension a file name ends in, such as `.tar.gz`, or None."""
+    lower = file_name.lower()
+    return next(
+        (suffix for suffix, _ in ARCHIVE_FORMAT_BY_SUFFIX if lower.endswith(suffix)),
+        None,
+    )
+
 
 # tempfile.mkstemp creates files 0600, too narrow for the nginx user to read.
 SERVED_FILE_MODE = 0o644
@@ -105,6 +116,12 @@ def rel_platform_folder(fs_path: str, platform_fs_path: str) -> str:
     return "" if rel in (fs_path, platform_fs_path) else rel
 
 
+def platform_folder_key(fs_slug: str) -> str:
+    """What two platform rows have in common when they name the same library folder."""
+    # The scan matches folder names without case too.
+    return posixpath.normpath(fs_slug.strip()).lower()
+
+
 def join_rel_path(*parts: str) -> str:
     """Join the non-empty parts of a path written into an export file."""
     return "/".join(part for part in parts if part)
@@ -138,6 +155,14 @@ def link_or_copy_file(source: Path, dest: Path) -> None:
         except OSError:
             pass
         raise
+
+
+def path_within(path: Path, root: Path) -> str | None:
+    """`path` relative to `root` in POSIX form, or None when it lies outside `root`."""
+    try:
+        return path.resolve().relative_to(root.resolve()).as_posix()
+    except ValueError:
+        return None
 
 
 def place_export_asset(source: Path, dest: Path) -> bool:
@@ -177,12 +202,49 @@ CONTROL_CHARS = re.compile(r"[\x00-\x1f\x7f]")
 FILE_NAME_MAX_BYTES = 255
 
 
+def check_plain_text(value: str) -> None:
+    """Raise ValueError if `value` holds a control character or can't be stored as UTF-8."""
+    if CONTROL_CHARS.search(value):
+        raise ValueError("Control characters are not allowed")
+    try:
+        value.encode()
+    except UnicodeEncodeError as exc:
+        raise ValueError("Not valid Unicode text") from exc
+
+
 def check_filename_length(filename: str) -> None:
     """Raise ValueError if `filename` is too long for the filesystem to create."""
     if len(filename.encode()) > FILE_NAME_MAX_BYTES:
         raise ValueError(
             f"Filename exceeds the filesystem limit of {FILE_NAME_MAX_BYTES} bytes"
         )
+
+
+def check_folder_name(name: str) -> None:
+    """Raise ValueError unless `name` is one plain folder name, not a path."""
+    if not name.strip() or name in (".", "..") or "/" in name:
+        raise ValueError("Not a folder name")
+    check_plain_text(name)
+    check_filename_length(name)
+
+
+def spelled_on_disk(parent: Path, name: str, entries: Iterable[str]) -> str | None:
+    """The one of `parent`'s `entries` that `name` opens, or None when it opens none.
+
+    A filesystem can ignore case, trailing dots or Unicode composition, so one
+    folder can answer to several names.
+    """
+    try:
+        wanted = os.lstat(parent / name)
+    except OSError:
+        return None
+    for entry in entries:
+        try:
+            if os.path.samestat(wanted, os.lstat(parent / entry)):
+                return entry
+        except OSError:
+            continue
+    return None
 
 
 def fit_filename(name: str, tail: str) -> str:

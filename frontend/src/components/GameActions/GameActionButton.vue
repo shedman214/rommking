@@ -8,6 +8,7 @@
 //   play        → launch the in-browser player; an `<a href>` to it with
 //                 `link`, so it opens in a new tab like any link
 //   stream      → launch the streaming player; same `link` treatment
+//   app         → open in the RomM app installed on this machine
 //   download    → direct download link click
 //   copy-link   → copy the API download URL to clipboard; falls back to
 //                 a dialog that shows the link when clipboard is denied
@@ -68,6 +69,7 @@ export type GameAction =
   | "play"
   | "stream"
   | "join"
+  | "app"
   | "download"
   | "copy-link"
   | "qr"
@@ -200,6 +202,15 @@ const preset = computed<Preset>(() => {
       active: false,
     };
   }
+  if (props.action === "app") {
+    return {
+      icon: "mdi-laptop",
+      label: t("rom.open-in-app"),
+      activeIcon: null,
+      onClick: () => void actions.playInApp(),
+      active: false,
+    };
+  }
   if (props.action === "download") {
     return {
       icon: "mdi-download-outline",
@@ -230,7 +241,7 @@ const preset = computed<Preset>(() => {
   if (props.action === "flashpoint") {
     return {
       icon: "mdi-rocket-launch-outline",
-      image: "/assets/scrappers/flashpoint.png",
+      image: "/assets/scrapers/flashpoint.png",
       label: t("rom.open-in-flashpoint"),
       activeIcon: null,
       onClick: () => void actions.openInFlashpoint(),
@@ -240,7 +251,7 @@ const preset = computed<Preset>(() => {
   if (props.action === "steam") {
     return {
       icon: "mdi-steam",
-      image: "/assets/scrappers/steam.png",
+      image: "/assets/scrapers/steam.png",
       label: t("rom.open-in-steam"),
       activeIcon: null,
       onClick: () => void actions.openInSteam(),

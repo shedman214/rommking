@@ -9,6 +9,7 @@ import type { Emitter } from "mitt";
 import { computed, inject, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { OverrideSchemaIO, PermAction, PermEntity } from "@/__generated__";
+import DocsLink from "@/components/shared/DocsLink.vue";
 import { useEmitterEvent } from "@/composables/useEmitterEvent";
 import { useSnackbar } from "@/composables/useSnackbar";
 import { RButton, RIcon, RSelect, RSpinner, RSwitch, RTextField } from "@/lib";
@@ -23,6 +24,7 @@ import storeUsers from "@/stores/users";
 import type { Events } from "@/types/emitter";
 import type { UserItem } from "@/types/user";
 import { needsCurrentPassword } from "@/utils/currentPassword";
+import { errorMessage } from "@/utils/errorMessage";
 import { userAvatarUrl } from "@/utils/userAvatar";
 import AgeExceptionsPicker from "./AgeExceptionsPicker.vue";
 import AgeLimitFields from "./AgeLimitFields.vue";
@@ -328,14 +330,9 @@ async function save() {
     // A dialog reopened mid-save stays open, locked until this save settles.
     if (token === openToken) show.value = false;
   } catch (err) {
-    const e = err as {
-      response?: { data?: { detail?: string }; statusText?: string };
-      message?: string;
-    };
     snackbar.error(
       t("settings.unable-to-edit-user", {
-        detail:
-          e?.response?.data?.detail || e?.response?.statusText || e?.message,
+        detail: errorMessage(err),
       }),
       { icon: "mdi-close-circle" },
     );
@@ -543,6 +540,10 @@ function close() {
             <div class="r-user-dialog__field">
               <span class="r-user-dialog__field-label">
                 {{ t("settings.permission-overrides") }}
+                <DocsLink
+                  docs="permission-overrides"
+                  :topic="t('settings.permission-overrides')"
+                />
               </span>
               <span class="r-user-dialog__hint">
                 {{ t("settings.permission-overrides-hint") }}

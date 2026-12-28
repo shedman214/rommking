@@ -7,7 +7,6 @@
 // Provider chip logic and cover-fallback selection live here.
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { useWebpSupport } from "@/composables/useWebpSupport";
 import { RImage, RTag, RTooltip } from "@/lib";
 import { ROUTES } from "@/plugins/router";
 import type { SimpleRom } from "@/stores/roms";
@@ -21,7 +20,6 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
-const { toWebp } = useWebpSupport();
 
 // Title shown for the row: the identified ROM name once metadata resolves,
 // otherwise the raw filename while it's still being identified.
@@ -62,7 +60,7 @@ function onCoverLoad() {
 }
 
 function coverFor(rom: SimpleRom): string {
-  if (rom.path_cover_small) return toWebp(rom.path_cover_small);
+  if (rom.path_cover_small) return rom.path_cover_small;
   // Fallback procedural cover: distinct artwork for identified vs.
   // unmatched ROMs so a glance at the row tells you whether scanning
   // matched anything.
@@ -120,7 +118,7 @@ function coverFor(rom: SimpleRom): string {
         <RTooltip
           v-for="(provider, i) in activeProviders(props.rom)"
           :key="provider.key"
-          :text="provider.title"
+          :text="t(provider.titleKey, { provider: provider.name })"
           location="top"
         >
           <template #activator="{ props: tip }">
@@ -133,8 +131,8 @@ function coverFor(rom: SimpleRom): string {
               }"
             >
               <img
-                :src="`/assets/scrappers/${provider.logo}`"
-                :alt="provider.title"
+                :src="`/assets/scrapers/${provider.logo}`"
+                :alt="t(provider.titleKey, { provider: provider.name })"
                 width="16"
                 height="16"
               />

@@ -21,8 +21,10 @@ import { storeToRefs } from "pinia";
 import { computed, inject, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import AchievementSoundSection from "@/components/Settings/AchievementSoundSection.vue";
+import AppDataSection from "@/components/Settings/AppDataSection.vue";
 import ChangePasswordDialog from "@/components/Settings/ChangePasswordDialog.vue";
 import RetroAchievementsSection from "@/components/Settings/RetroAchievementsSection.vue";
+import SaveDataSection from "@/components/Settings/SaveDataSection.vue";
 import SettingsSection from "@/components/Settings/SettingsSection.vue";
 import SteamLibrarySection from "@/components/Settings/SteamLibrarySection.vue";
 import PasswordField from "@/components/shared/PasswordField.vue";
@@ -37,6 +39,7 @@ import type { Events } from "@/types/emitter";
 import type { UserItem } from "@/types/user";
 import { formatTimestamp, getRoleIcon } from "@/utils";
 import { needsCurrentPassword } from "@/utils/currentPassword";
+import { errorMessage } from "@/utils/errorMessage";
 import { userAvatarUrl } from "@/utils/userAvatar";
 
 const { t, locale } = useI18n();
@@ -142,14 +145,9 @@ async function applyChanges() {
     if (userToEdit.value) snapshot(userToEdit.value);
     userToEdit.value.avatar = undefined;
   } catch (err) {
-    const e = err as {
-      response?: { data?: { detail?: string }; statusText?: string };
-      message?: string;
-    };
     snackbar.error(
       t("settings.unable-to-edit-user", {
-        detail:
-          e?.response?.data?.detail || e?.response?.statusText || e?.message,
+        detail: errorMessage(err),
       }),
       { icon: "mdi-close-circle" },
     );
@@ -362,6 +360,8 @@ onMounted(reset);
       <SteamLibrarySection
         v-if="heartbeat.value.METADATA_SOURCES.STEAM_LIBRARY_ENABLED"
       />
+      <SaveDataSection />
+      <AppDataSection />
     </template>
 
     <!-- Skeleton: shown until userToEdit is hydrated from auth.user. -->

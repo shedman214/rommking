@@ -38,9 +38,6 @@ const RMenuStub = {
   name: "RMenu",
   template: '<div><slot name="activator" :props="{}" /><slot /></div>',
 };
-vi.mock("@/composables/useWebpSupport", () => ({
-  useWebpSupport: () => ({ supportsWebp: { value: true } }),
-}));
 
 function mountSection() {
   return mount(MissingGamesSection, {
@@ -108,6 +105,19 @@ describe("MissingGamesSection", () => {
     expect(params.withRomIdIndex).toBe(false);
   });
 
+  it("asks for the localized keyword before cleaning up", async () => {
+    const wrapper = mountSection();
+    await flushPromises();
+
+    wrapper.findComponent({ name: "RMenuItem" }).vm.$emit("click");
+    await flushPromises();
+
+    expect(confirm.mock.calls[0]![0]).toMatchObject({
+      requireTyped: "rom.delete-keyword",
+    });
+    expect(runTask).not.toHaveBeenCalled();
+  });
+
   it("tells why the server refused the cleanup", async () => {
     confirm.mockResolvedValue(true);
     runTask.mockRejectedValue(serverError("No task worker is listening"));
@@ -156,8 +166,8 @@ describe("MissingGamesSection", () => {
       await flushPromises();
       sync.mockClear();
       const scroller = wrapper.findComponent({ name: "RVirtualScroller" });
-      scroller.vm.$emit("update:viewport-range", range);
-      scroller.vm.$emit("update:viewport-range", range);
+      scroller.vm.$emit("update:viewport-bounds", range);
+      scroller.vm.$emit("update:viewport-bounds", range);
       return { wrapper, sync };
     }
 

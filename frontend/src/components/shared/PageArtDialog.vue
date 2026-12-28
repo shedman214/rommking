@@ -5,7 +5,6 @@
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useSnackbar } from "@/composables/useSnackbar";
-import { useWebpSupport } from "@/composables/useWebpSupport";
 import { RButton, RDialog, RIcon } from "@/lib";
 import pageArtApi, { type PageArtTarget } from "@/services/api/pageArt";
 import storeAuth from "@/stores/auth";
@@ -43,7 +42,6 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 const snackbar = useSnackbar();
-const { toWebp } = useWebpSupport();
 const busy = ref(false);
 const backdropInput = ref<HTMLInputElement | null>(null);
 const logoInput = ref<HTMLInputElement | null>(null);
@@ -105,7 +103,7 @@ function removeBezel() {
 }
 
 // ---- add by link (rommking) ----
-const logoUrl = ref("");
+const logoLink = ref("");
 const backdropUrl = ref("");
 function looksLikeUrl(v: string) {
   return /^https?:\/\/\S+$/i.test(v.trim());
@@ -129,7 +127,7 @@ async function addUrl(kind: "logo" | "backdrop", url: string) {
   return ok;
 }
 async function submitUrl(kind: "logo" | "backdrop") {
-  const field = kind === "logo" ? logoUrl : backdropUrl;
+  const field = kind === "logo" ? logoLink : backdropUrl;
   if (await addUrl(kind, field.value)) field.value = "";
 }
 
@@ -333,14 +331,14 @@ function removeLogo() {
           </div>
         </div>
         <div class="r-pa__logo">
-          <img v-if="logoUrl" :src="toWebp(logoUrl)" alt="" />
+          <img v-if="props.logoUrl" :src="props.logoUrl" alt="" />
           <span v-else class="r-pa__muted">{{
             t("rom.page-art-no-logo")
           }}</span>
         </div>
         <form class="r-pa__url" @submit.prevent="submitUrl('logo')">
           <input
-            v-model="logoUrl"
+            v-model="logoLink"
             type="url"
             inputmode="url"
             :placeholder="t('rom.page-art-url-ph')"
@@ -352,7 +350,7 @@ function removeLogo() {
             size="small"
             variant="outlined"
             prepend-icon="mdi-link-variant"
-            :disabled="busy || !logoUrl.trim()"
+            :disabled="busy || !logoLink.trim()"
           >
             {{ t("rom.page-art-url-add") }}
           </RButton>
@@ -402,7 +400,7 @@ function removeLogo() {
 
         <div v-if="backdrops.length" class="r-pa__grid">
           <figure v-for="b in backdrops" :key="b.url" class="r-pa__tile">
-            <img :src="toWebp(b.url)" alt="" loading="lazy" />
+            <img :src="b.url" alt="" loading="lazy" />
             <figcaption>
               <span v-if="b.fileName">{{ t("rom.page-art-uploaded") }}</span>
               <span v-else>SteamGridDB</span>

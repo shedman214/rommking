@@ -1,5 +1,5 @@
 import { flushPromises, mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { defineComponent } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 import storeGalleryFilter from "@/stores/galleryFilter";
@@ -85,5 +85,68 @@ describe("useGalleryFilterUrl platforms logic", () => {
     await flushPromises();
 
     expect(storeGalleryFilter().platformsLogic).toBe("none");
+  });
+});
+
+describe("useGalleryFilterUrl release year", () => {
+  it("reads the range from the URL", async () => {
+    await mountAt("/search?yearMin=1990&yearMax=1999");
+
+    const filter = storeGalleryFilter();
+    expect(filter.selectedReleaseYearMin).toBe(1990);
+    expect(filter.selectedReleaseYearMax).toBe(1999);
+  });
+
+  it("ignores a bound that is not a year", async () => {
+    await mountAt("/search?yearMin=0&yearMax=abc");
+
+    const filter = storeGalleryFilter();
+    expect(filter.selectedReleaseYearMin).toBeNull();
+    expect(filter.selectedReleaseYearMax).toBeNull();
+  });
+
+  it("writes the range to the URL", async () => {
+    const router = await mountAt("/search");
+
+    storeGalleryFilter().setSelectedFilterReleaseYears(1990, 1999);
+
+    await vi.waitFor(() =>
+      expect(router.currentRoute.value.query).toMatchObject({
+        yearMin: "1990",
+        yearMax: "1999",
+      }),
+    );
+  });
+});
+
+describe("useGalleryFilterUrl rating", () => {
+  it("reads the range from the URL", async () => {
+    await mountAt("/search?ratingMin=79.5&ratingMax=100");
+
+    expect(storeGalleryFilter()).toMatchObject({
+      selectedRatingMin: 79.5,
+      selectedRatingMax: 100,
+    });
+  });
+
+  it("ignores bounds the API would reject", async () => {
+    await mountAt("/search?ratingMin=-1&ratingMax=101");
+
+    expect(storeGalleryFilter()).toMatchObject({
+      selectedRatingMin: null,
+      selectedRatingMax: null,
+    });
+  });
+
+  it("writes the range to the URL", async () => {
+    const router = await mountAt("/search");
+
+    storeGalleryFilter().setSelectedFilterRating(80, null);
+
+    await vi.waitFor(() =>
+      expect(router.currentRoute.value.query).toEqual({
+        ratingMin: "80",
+      }),
+    );
   });
 });

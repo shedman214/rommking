@@ -46,7 +46,6 @@ import SimilarGamesGrid from "@/components/GameDetails/SimilarGamesGrid.vue";
 import { PROVIDERS, providerId } from "@/components/GameDetails/providers";
 import { usePinnedMedia } from "@/composables/usePinnedMedia";
 import { useUISettings } from "@/composables/useUISettings";
-import { useWebpSupport } from "@/composables/useWebpSupport";
 import { RButton, RIcon, RSegmentedControl } from "@/lib";
 import { ROUTES } from "@/plugins/router";
 import alsoOnApi, {
@@ -194,7 +193,6 @@ const hasHltb = computed(() => {
 // the AppLayout fetch resolves).
 const { t } = useI18n();
 const collectionsStore = storeCollections();
-const { supportsWebp, toWebp } = useWebpSupport();
 
 const pinnedMedia = computed(() => resolvePinnedMedia(props.rom));
 const { canPin, isPinned, isCustomized, togglePin, resetPins } = usePinnedMedia(
@@ -223,7 +221,7 @@ const userCollectionTiles = computed<CollectionTileEntry[]>(() =>
       key: c.is_smart ? `smart-${c.id}` : `regular-${c.id}`,
       name: full?.name ?? c.name,
       rom_count: full?.rom_count ?? 0,
-      covers: full ? collectionCoverList(full, toWebp) : [],
+      covers: full ? collectionCoverList(full) : [],
       link: c.is_smart ? `/collection/smart/${c.id}` : `/collection/${c.id}`,
       kind: c.is_smart ? "smart" : "regular",
       isPublic: full?.is_public ?? false,
@@ -278,6 +276,7 @@ const COVER_HOSTS: Record<string, string> = {
   "howlongtobeat.com": "HowLongToBeat",
   "thumbnails.libretro.com": "Libretro",
   "adb.arcadeitalia.net": "Arcade Database",
+  "ifdb.org": "IFDB",
 };
 
 const coverSource = computed(() => {
@@ -351,7 +350,9 @@ const coverSource = computed(() => {
         v-if="userCollectionTiles.length"
         class="overview-tab__row overview-tab__row--tiles"
       >
-        <div class="overview-tab__label">{{ t("rom.collections") }}</div>
+        <div class="overview-tab__label">
+          {{ t("rom.collections", userCollectionTiles.length) }}
+        </div>
         <div class="overview-tab__field overview-tab__field--scroll-x">
           <CollectionTile
             v-for="c in userCollectionTiles"
@@ -502,7 +503,6 @@ const coverSource = computed(() => {
           <SimilarGamesGrid
             v-if="visibleSimilarRoms.length"
             :items="visibleSimilarRoms"
-            :webp="supportsWebp"
           />
           <p v-else class="overview-tab__empty">{{ t("common.no-results") }}</p>
         </template>

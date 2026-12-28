@@ -36,7 +36,6 @@ import { useLoadingPhase } from "@/composables/useLoadingPhase";
 import { useRouteQueryParam } from "@/composables/useRouteQueryParam";
 import { useTileSearchUrl } from "@/composables/useTileSearchUrl";
 import { useUISettings } from "@/composables/useUISettings";
-import { useWebpSupport } from "@/composables/useWebpSupport";
 import { REmptyState, RLetterHeading, RSkeletonBlock, RIcon } from "@/lib";
 import { ROUTES } from "@/plugins/router";
 import storeAuth from "@/stores/auth";
@@ -71,7 +70,6 @@ type CollectionTileEntry = {
 
 const { t } = useI18n();
 const collectionsStore = storeCollections();
-const { toWebp } = useWebpSupport();
 const { showVirtualCollections, virtualCollectionType } = useUISettings();
 const {
   allCollections,
@@ -230,10 +228,6 @@ onMounted(() => {
   }
 });
 
-function coversFor(c: AnyCollection): string[] {
-  return collectionCoverList(c, toWebp);
-}
-
 const tiles = computed<CollectionTileEntry[]>(() => {
   const out: CollectionTileEntry[] = [];
   for (const c of allCollections.value) {
@@ -241,7 +235,7 @@ const tiles = computed<CollectionTileEntry[]>(() => {
       id: c.id,
       name: c.name,
       rom_count: c.rom_count,
-      covers: coversFor(c),
+      covers: collectionCoverList(c),
       link: `/collection/${c.id}`,
       kind: "regular",
       isPublic: c.is_public ?? false,
@@ -252,7 +246,7 @@ const tiles = computed<CollectionTileEntry[]>(() => {
       id: c.id,
       name: c.name,
       rom_count: c.rom_count,
-      covers: coversFor(c),
+      covers: collectionCoverList(c),
       link: `/collection/smart/${c.id}`,
       kind: "smart",
       isPublic: c.is_public ?? false,
@@ -264,7 +258,7 @@ const tiles = computed<CollectionTileEntry[]>(() => {
         id: c.id,
         name: c.name,
         rom_count: c.rom_count,
-        covers: coversFor(c),
+        covers: collectionCoverList(c),
         link: `/collection/virtual/${c.id}`,
         kind: "virtual",
       });
@@ -550,7 +544,9 @@ const showList = computed(
            view. Stays out of the way when nothing curated matches. -->
         <section v-if="showCuratedSection" class="r-cidx__panel">
           <h3 class="r-cidx__panel-title">
-            <RIcon icon="mdi-bookmark" class="r-cidx__panel-icon" />Collections
+            <RIcon icon="mdi-bookmark" class="r-cidx__panel-icon" />{{
+              t("common.collections")
+            }}
           </h3>
           <template v-if="showLetterGroups">
             <template v-for="g in curatedLetterGroups" :key="`cur-${g.letter}`">
@@ -596,7 +592,9 @@ const showList = computed(
            virtual type ("all") is still being fetched. -->
         <section v-if="showVirtualLoading" class="r-cidx__virtual">
           <h3 class="r-cidx__section-title">
-            <RIcon icon="mdi-bookmark-box" class="r-cidx__panel-icon" />Virtual
+            <RIcon icon="mdi-bookmark-box" class="r-cidx__panel-icon" />{{
+              t("collection.kind-virtual")
+            }}
           </h3>
           <div class="r-cidx__grid">
             <RSkeletonBlock
@@ -614,7 +612,9 @@ const showList = computed(
            above. -->
         <section v-else-if="showVirtualSection" class="r-cidx__virtual">
           <h3 v-if="showCuratedSection" class="r-cidx__section-title">
-            <RIcon icon="mdi-bookmark-box" class="r-cidx__panel-icon" />Virtual
+            <RIcon icon="mdi-bookmark-box" class="r-cidx__panel-icon" />{{
+              t("collection.kind-virtual")
+            }}
           </h3>
           <template v-if="showLetterGroups">
             <template v-for="g in virtualLetterGroups" :key="`vir-${g.letter}`">

@@ -1,3 +1,4 @@
+import time
 from collections import Counter
 from pathlib import Path
 from types import SimpleNamespace
@@ -13,6 +14,7 @@ from handler.metadata.gamelist_handler import (
     ESDE_MEDIA_MAP,
     GamelistHandler,
     GamelistMetadataMedia,
+    MediaUrlKey,
     build_media_file_index,
     extract_media_from_gamelist_rom,
     extract_metadata_from_gamelist_rom,
@@ -914,3 +916,67 @@ def test_gamelist_path_helpers_decode_content_urls(
 ) -> None:
     assert gamelist_path_to_rel_path(raw_path) == rel_path
     assert gamelist_path_to_filename(raw_path) == filename
+
+
+@pytest.mark.parametrize(
+    ("tag", "key", "media", "accepted"),
+    [
+        ("manual", "manual_url", "./docs/zelda.PDF", True),
+        ("manual", "manual_url", "./Other/other.gba", False),
+        ("screenshot", "screenshot_url", "./shots/zelda.png", True),
+        ("screenshot", "screenshot_url", "./Other/other.gba", False),
+        ("video", "video_url", "./clips/zelda.mkv", True),
+        ("video", "video_url", "./Other/other.iso", False),
+    ],
+)
+def test_extract_media_only_takes_files_of_the_tags_kind(
+    platform: Platform, tag: str, key: MediaUrlKey, media: str, accepted: bool
+):
+    game = ET.fromstring(f"<game><{tag}>{media}</{tag}></game>")
+
+    extracted = extract_media_from_gamelist_rom(
+        game, platform, {media_key: {} for media_key in ESDE_MEDIA_MAP}
+    )
+
+    assert bool(extracted[key]) is accepted
+
+
+def test_build_media_file_index_only_lists_media_of_the_folders_kind(
+    tmp_path: Path, platform: Platform
+):
+    _write_media(tmp_path, platform, "manuals", "Game.gba")
+    _write_media(tmp_path, platform, "covers", "Game.zip")
+
+    with patch.object(fs_platform_handler, "base_path", tmp_path):
+        index = build_media_file_index(platform)
+
+    assert index["manual_url"] == {}
+    assert index["box2d_url"] == {}
+
+
+@pytest.mark.parametrize(
+    "repeated",
+    ["<alternativeEmulator>", "<alternativeEmulator", "<alternativeEmulator/ "],
+    ids=["unclosed", "cut", "slash"],
+)
+def test_unclosed_emulator_tags_take_linear_time(tmp_path: Path, repeated: str):
+    gamelist = tmp_path / "gamelist.xml"
+    gamelist.write_text(repeated * 60_000, encoding="utf-8")
+
+    start = time.monotonic()
+    with pytest.raises(ET.ParseError):
+        list(GamelistHandler()._iter_game_elements(gamelist))
+    assert time.monotonic() - start < 3
+
+
+def test_every_emulator_element_is_stripped_wherever_it_sits(tmp_path: Path):
+    gamelist = tmp_path / "gamelist.xml"
+    gamelist.write_text(
+        "<alternativeEmulator/>\n<alternativeEmulator><label>A & B</label>"
+        "</alternativeEmulator>\n<gameList><game><path>./a.bin</path></game></gameList>"
+        '\n<alternativeEmulator name="x" />',
+        encoding="utf-8",
+    )
+
+    games = list(GamelistHandler()._iter_game_elements(gamelist))
+    assert [game.findtext("path") for game in games] == ["./a.bin"]

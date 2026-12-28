@@ -22,6 +22,7 @@ import {
   type PanelTrack,
 } from "@/islands/music/utils/soundtrackTracks";
 import {
+  type Bounds,
   RButton,
   REmptyState,
   RIcon,
@@ -86,8 +87,8 @@ const rowVars = computed(() => ({
 function getItemHeight(): number {
   return rowHeight.value + ROW_GAP;
 }
-function getItemKey(item: unknown): number {
-  return (item as PanelTrack).id;
+function getItemKey(item: PanelTrack): number {
+  return item.id;
 }
 
 const player = useSoundtrackPlayer();
@@ -202,7 +203,7 @@ const headerCaption = computed(() =>
   nowPlayingCaption(headerTrack.value?.meta),
 );
 
-function onViewportRange(range: { first: number; last: number }) {
+function onViewportRange(range: Bounds) {
   emit("reached", range.last);
 }
 
@@ -468,23 +469,17 @@ function downloadTrack(track: PanelTrack) {
           class="r-stp__list"
           :style="rowVars"
           :items="displayedTracks"
-          :get-item-height="getItemHeight"
+          :get-item-thickness-px="getItemHeight"
           :get-item-key="getItemKey"
-          @update:viewport-range="onViewportRange"
+          @update:viewport-bounds="onViewportRange"
         >
           <template #default="{ item, index }">
             <TrackRow
-              :track="item as PanelTrack"
+              :track="item"
               :index="index"
-              :active="activeTrackId === (item as PanelTrack).id"
-              :playing="
-                activeTrackId === (item as PanelTrack).id &&
-                isPlaying &&
-                !isBuffering
-              "
-              :buffering="
-                activeTrackId === (item as PanelTrack).id && isBuffering
-              "
+              :active="activeTrackId === item.id"
+              :playing="activeTrackId === item.id && isPlaying && !isBuffering"
+              :buffering="activeTrackId === item.id && isBuffering"
               :deletable="deletable"
               :favoritable="canEditPlaylists"
               @select="selectTrack"

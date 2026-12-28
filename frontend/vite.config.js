@@ -165,6 +165,7 @@ export default defineConfig(({ mode }) => {
           "**/assets/pico8/**",
           "**/assets/gme/**",
           "**/assets/easyrpg/**",
+          "**/assets/parchment/**",
         ],
       },
       proxy,

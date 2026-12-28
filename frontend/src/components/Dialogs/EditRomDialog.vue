@@ -19,7 +19,9 @@ import { useObjectUrl } from "@vueuse/core";
 import type { Emitter } from "mitt";
 import { computed, inject, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import type { LockableField } from "@/__generated__";
 import AdditionalDetails from "@/components/EditRom/AdditionalDetails.vue";
+import FieldLockButton from "@/components/EditRom/FieldLockButton.vue";
 import MetadataIdSection from "@/components/EditRom/MetadataIdSection.vue";
 import RawMetadataPanel from "@/components/EditRom/RawMetadataPanel.vue";
 import GameCard from "@/components/GameCard/GameCard.vue";
@@ -75,6 +77,11 @@ const imagePreviewUrl = computed(
   () => coverOverride.value || artworkUrl.value || "",
 );
 const removeCover = ref(false);
+// Null until the detailed rom arrives, so a save before then lets the
+// server lock what the edit changes instead of sending a guess.
+const locks = ref<LockableField[] | null>(null);
+// The save sends only these fields, so locks changed elsewhere meanwhile stay.
+const touchedLocks = ref(new Set<LockableField>());
 const coverFileInput = ref<HTMLInputElement | null>(null);
 // In-flight flag for the PUT: drives the footer button's spinner so
 // the user sees the action is running. v1 leaned on a global
@@ -97,10 +104,15 @@ const openHandler = async (romToEdit: SimpleRom) => {
   rom.value = romToEdit as EditableRom;
   removeCover.value = false;
   coverOverride.value = "";
+  locks.value = null;
+  touchedLocks.value = new Set();
   activeTab.value = "details";
   try {
     const { data } = await romApi.getRom({ romId: romToEdit.id });
-    if (show.value) rom.value = data as EditableRom;
+    if (show.value) {
+      rom.value = data as EditableRom;
+      locks.value = data.locked_fields;
+    }
   } catch (error) {
     console.error("Failed to fetch detailed rom", error);
   }
@@ -149,63 +161,70 @@ const PROVIDERS: readonly ProviderConfig[] = [
     idField: "igdb_id",
     metadataField: "igdb_metadata",
     label: "IGDB",
-    iconSrc: "/assets/scrappers/igdb.png",
+    iconSrc: "/assets/scrapers/igdb.png",
   },
   {
     tabId: "moby",
     idField: "moby_id",
     metadataField: "moby_metadata",
     label: "MobyGames",
-    iconSrc: "/assets/scrappers/moby.png",
+    iconSrc: "/assets/scrapers/moby.png",
   },
   {
     tabId: "ss",
     idField: "ss_id",
     metadataField: "ss_metadata",
     label: "ScreenScraper",
-    iconSrc: "/assets/scrappers/ss.png",
+    iconSrc: "/assets/scrapers/ss.png",
   },
   {
     tabId: "launchbox",
     idField: "launchbox_id",
     metadataField: "launchbox_metadata",
     label: "LaunchBox",
-    iconSrc: "/assets/scrappers/launchbox.png",
+    iconSrc: "/assets/scrapers/launchbox.png",
   },
   {
     tabId: "hasheous",
     idField: "hasheous_id",
     metadataField: "hasheous_metadata",
     label: "Hasheous",
-    iconSrc: "/assets/scrappers/hasheous.png",
+    iconSrc: "/assets/scrapers/hasheous.png",
   },
   {
     tabId: "flashpoint",
     idField: "flashpoint_id",
     metadataField: "flashpoint_metadata",
     label: "Flashpoint",
-    iconSrc: "/assets/scrappers/flashpoint.png",
+    iconSrc: "/assets/scrapers/flashpoint.png",
   },
   {
     tabId: "hltb",
     idField: "hltb_id",
     metadataField: "hltb_metadata",
     label: "HLTB",
-    iconSrc: "/assets/scrappers/hltb.png",
+    iconSrc: "/assets/scrapers/hltb.png",
   },
   {
     tabId: "steam",
     idField: "steam_id",
     metadataField: "steam_metadata",
     label: "Steam",
-    iconSrc: "/assets/scrappers/steam.png",
+    iconSrc: "/assets/scrapers/steam.png",
   },
   {
     tabId: "gog",
     idField: "gog_id",
     metadataField: "gog_metadata",
     label: "GOG",
-    iconSrc: "/assets/scrappers/gog.png",
+    iconSrc: "/assets/scrapers/gog.png",
+  },
+  {
+    tabId: "ifdb",
+    idField: "ifdb_id",
+    metadataField: "ifdb_metadata",
+    label: "IFDB",
+    iconSrc: "/assets/scrapers/ifdb.png",
   },
 ];
 
@@ -245,6 +264,34 @@ watch(tabItems, (items) => {
   }
 });
 
+function setLocks(next: LockableField[]) {
+  const before = locks.value ?? [];
+  for (const field of [...before, ...next]) {
+    if (before.includes(field) !== next.includes(field)) {
+      touchedLocks.value.add(field);
+    }
+  }
+  locks.value = next;
+}
+
+const isLocked = (field: LockableField) => !!locks.value?.includes(field);
+
+function toggleLock(field: LockableField) {
+  if (!locks.value) return;
+  setLocks(
+    isLocked(field)
+      ? locks.value.filter((f) => f !== field)
+      : [...locks.value, field],
+  );
+}
+
+// Editing a field locks it, and the user can still turn the toggle off.
+function lock(field: LockableField) {
+  if (locks.value && !locks.value.includes(field)) {
+    setLocks([...locks.value, field]);
+  }
+}
+
 function previewImage(event: Event) {
   if (!rom.value) return;
   const input = event.target as HTMLInputElement;
@@ -253,6 +300,7 @@ function previewImage(event: Event) {
   rom.value.artwork = input.files[0];
   coverOverride.value = "";
   removeCover.value = false;
+  lock("url_cover");
 }
 
 function setUrlCover(coverUrl: string) {
@@ -260,15 +308,17 @@ function setUrlCover(coverUrl: string) {
   rom.value.url_cover = coverUrl;
   coverOverride.value = coverUrl;
   removeCover.value = false;
+  lock("url_cover");
 }
 
 function removeArtwork() {
   coverOverride.value = missingCoverImage.value;
   removeCover.value = true;
+  if (locks.value) setLocks(locks.value.filter((f) => f !== "url_cover"));
 }
 
 async function handleRomUpdate(
-  options: { rom: UpdateRom; removeCover?: boolean; unmatch?: boolean },
+  options: Parameters<typeof romApi.updateRom>[0],
   successMessage: string,
 ) {
   if (saving.value) return;
@@ -310,7 +360,12 @@ async function updateRom() {
     return;
   }
   await handleRomUpdate(
-    { rom: rom.value, removeCover: removeCover.value },
+    {
+      rom: rom.value,
+      removeCover: removeCover.value,
+      lock: [...touchedLocks.value].filter((f) => locks.value?.includes(f)),
+      unlock: [...touchedLocks.value].filter((f) => !locks.value?.includes(f)),
+    },
     t("rom.update-success"),
   );
 }
@@ -364,7 +419,8 @@ function handleRomUpdateFromMetadata(updatedRom: UpdateRom) {
               :disabled="
                 !heartbeat.value.METADATA_SOURCES?.STEAMGRIDDB_API_ENABLED &&
                 !heartbeat.value.METADATA_SOURCES?.STEAM_API_ENABLED &&
-                !heartbeat.value.METADATA_SOURCES?.GOG_API_ENABLED
+                !heartbeat.value.METADATA_SOURCES?.GOG_API_ENABLED &&
+                !heartbeat.value.METADATA_SOURCES?.IFDB_API_ENABLED
               "
               @click="
                 emitter?.emit('showSearchCoverDialog', {
@@ -405,6 +461,12 @@ function handleRomUpdateFromMetadata(updatedRom: UpdateRom) {
               :aria-label="t('rom.page-art-edit')"
               @click="pageArtOpen = true"
             />
+            <FieldLockButton
+              variant="outlined"
+              :locked="isLocked('url_cover')"
+              :disabled="locks === null"
+              @toggle="toggleLock('url_cover')"
+            />
           </div>
           <PageArtDialog
             v-model="pageArtOpen"
@@ -430,7 +492,15 @@ function handleRomUpdateFromMetadata(updatedRom: UpdateRom) {
             prefix-label="stacked"
             hide-details
             :rules="[(v: string) => !!v || t('common.required')]"
+            @update:model-value="lock('name')"
           >
+            <template #append-inner>
+              <FieldLockButton
+                :locked="isLocked('name')"
+                :disabled="locks === null"
+                @toggle="toggleLock('name')"
+              />
+            </template>
             <template #prefix-label>
               <RIcon icon="mdi-format-title" size="14" />
               {{ t("common.name") }}
@@ -473,7 +543,15 @@ function handleRomUpdateFromMetadata(updatedRom: UpdateRom) {
             hide-details
             multiline
             :rows="3"
+            @update:model-value="lock('summary')"
           >
+            <template #append-inner>
+              <FieldLockButton
+                :locked="isLocked('summary')"
+                :disabled="locks === null"
+                @toggle="toggleLock('summary')"
+              />
+            </template>
             <template #prefix-label>
               <RIcon icon="mdi-text" size="14" />
               {{ t("rom.summary") }}
@@ -581,6 +659,18 @@ function handleRomUpdateFromMetadata(updatedRom: UpdateRom) {
   flex-direction: column;
   gap: 12px;
   min-width: 0;
+}
+
+/* Seat each padlock in its input's corner: the 32px button leaves 4px above
+   and below in a 40px field, so the end edge (and a textarea's top) matches. */
+.r-edit__fields :deep(.r-text-field__adornment--append:has(.r-field-lock)) {
+  padding-inline-end: 3px;
+}
+.r-edit__fields
+  :deep(
+    .r-text-field--multiline .r-text-field__adornment--append:has(.r-field-lock)
+  ) {
+  margin-top: -5px;
 }
 
 .r-edit__file {

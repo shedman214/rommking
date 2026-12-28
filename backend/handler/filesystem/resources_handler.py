@@ -1,5 +1,6 @@
 import asyncio
 import os
+import shutil
 import zlib
 from collections.abc import Callable, Container, Iterable, Sequence
 from io import BytesIO
@@ -22,6 +23,7 @@ from logger.logger import log
 from models.collection import Collection
 from models.rom import Rom, steam_achievement_icon_path
 from tasks.scheduled.convert_images_to_webp import ImageConverter
+from utils.audio_tags import extract_embedded_cover
 from utils.concurrency import gather_all
 from utils.context import ctx_httpx_client
 from utils.images import (
@@ -30,15 +32,20 @@ from utils.images import (
     WEBP_QUALITY,
     frame_durations,
     is_animated,
+    is_convertible_image_path,
     is_oversized_cover,
+    remove_webp_sibling,
     webp_loop,
 )
-from utils.media_types import ALLOWED_COMIC_ARCHIVE_EXTENSIONS
+from utils.media_types import ALLOWED_COMIC_ARCHIVE_EXTENSIONS, IMAGE_EXT_BY_MIME_TYPE
 from utils.rate_limiter import ConcurrencyLimiter
+from utils.urls import LOCAL_SCHEMES
 
 from .base_handler import CoverSize, FSHandler
 
-LOCAL_FILE_SCHEMES = ("file://", "launchbox-file://")
+# A URL a provider or an older version stored may not be one a client can send to.
+_FETCH_ERRORS: Final = (httpx2.TransportError, httpx2.InvalidURL)
+LOCAL_FILE_SCHEMES = tuple(f"{scheme}://" for scheme in LOCAL_SCHEMES)
 
 ALLOWED_MANUAL_EXTENSIONS = (
     frozenset({".pdf", ".md", ".txt"}) | ALLOWED_COMIC_ARCHIVE_EXTENSIONS
@@ -48,6 +55,10 @@ ALLOWED_MANUAL_EXTENSIONS = (
 # time across every scan rather than all at once.
 ACHIEVEMENT_IMAGE_MAX_CONCURRENCY: Final[int] = 8
 _achievement_image_limiter = ConcurrencyLimiter(ACHIEVEMENT_IMAGE_MAX_CONCURRENCY)
+
+# Each upload holds a decoded cover in memory, so only this many run at a time.
+ARTWORK_MAX_CONCURRENCY: Final[int] = 2
+_artwork_slots = ConcurrencyLimiter(ARTWORK_MAX_CONCURRENCY)
 
 
 def _resolve_local_file_uri(uri: str) -> Path | None:
@@ -189,7 +200,7 @@ def _is_oversized_image(image_path: Path) -> bool:
 def small_cover_size(width: int, height: int) -> tuple[int, int]:
     """The small cover's size for a big cover of `width` x `height`."""
     ratio = 0.2 if height >= 1000 else 0.4
-    return int(width * ratio), int(height * ratio)
+    return max(int(width * ratio), 1), max(int(height * ratio), 1)
 
 
 class RecordedMedia(NamedTuple):
@@ -212,6 +223,18 @@ class _PathClaim(NamedTuple):
     provider: int
     url: str | None
     media_type: MetadataMediaType
+
+
+def _is_cover_current(cover_path: Path, data: bytes) -> bool:
+    """Whether `cover_path` holds `data` and its WebP sibling was built from it."""
+    try:
+        return (
+            cover_path.with_suffix(".webp").stat().st_mtime_ns
+            >= cover_path.stat().st_mtime_ns
+            and cover_path.read_bytes() == data
+        )
+    except OSError:
+        return False
 
 
 class FSResourcesHandler(FSHandler):
@@ -272,10 +295,99 @@ class FSResourcesHandler(FSHandler):
         with Image.open(path_cover_l) as img:
             self.resize_cover_to_small(img, save_path=str(path_cover_s))
 
-        if ENABLE_SCHEDULED_CONVERT_IMAGES_TO_WEBP:
-            if convert_large:
-                self.image_converter.convert_to_webp(path_cover_l, force=True)
-            self.image_converter.convert_to_webp(path_cover_s, force=True)
+        targets = (path_cover_l, path_cover_s) if convert_large else (path_cover_s,)
+        for path in targets:
+            if ENABLE_SCHEDULED_CONVERT_IMAGES_TO_WEBP:
+                self.image_converter.convert_to_webp(path, force=True)
+            else:
+                remove_webp_sibling(path)
+
+    async def _refresh_webp_sibling(self, relative_path: str) -> None:
+        """Rewrite the `.webp` sibling of a just-stored image, or drop it when disabled."""
+        if not is_convertible_image_path(relative_path):
+            return
+        if not ENABLE_SCHEDULED_CONVERT_IMAGES_TO_WEBP:
+            await self._discard_webp_sibling(relative_path)
+            return
+        full_path = self.validate_path(relative_path)
+        lock = await self._get_file_lock(str(full_path))
+        async with lock:
+            if full_path.is_file():
+                await asyncio.to_thread(
+                    self.image_converter.convert_to_webp, full_path, force=True
+                )
+
+    async def _discard_webp_sibling(self, relative_path: str) -> None:
+        """Remove the `.webp` sibling of a deleted or overwritten image."""
+        if not is_convertible_image_path(relative_path):
+            return
+        webp_path = str(Path(relative_path).with_suffix(".webp"))
+        full_path = self.validate_path(webp_path)
+        lock = await self._get_file_lock(str(full_path))
+        async with lock:
+            try:
+                full_path.unlink(missing_ok=True)
+            except OSError as exc:
+                log.error(f"Unable to remove WebP sibling {webp_path}: {str(exc)}")
+
+    async def _remove_media_file(self, relative_path: str) -> None:
+        """Remove a stored file that may already be gone, and its `.webp` sibling."""
+        try:
+            await self.remove_file(relative_path)
+        except FileNotFoundError:
+            pass
+        await self._discard_webp_sibling(relative_path)
+
+    async def store_soundtrack_cover(
+        self, audio_path: Path, rom: Rom, file_id: int
+    ) -> str | None:
+        """Store the cover embedded in a soundtrack file.
+
+        Returns:
+            Its path relative to the resources folder, or None if the file has
+            no cover or it couldn't be stored.
+        """
+        try:
+            cover = await asyncio.to_thread(extract_embedded_cover, str(audio_path))
+        except Exception as exc:
+            log.error(f"Unable to read the cover embedded in {audio_path}: {exc}")
+            return None
+        if cover is None:
+            return None
+
+        data, mime_type = cover
+        directory = f"{rom.fs_resources_path}/soundtracks"
+        filename = f"{file_id}.{IMAGE_EXT_BY_MIME_TYPE[mime_type]}"
+        cover_path = f"{directory}/{filename}"
+
+        # Every rescan stores every track again, and encoding is the slow part.
+        if ENABLE_SCHEDULED_CONVERT_IMAGES_TO_WEBP and await asyncio.to_thread(
+            _is_cover_current, self.validate_path(cover_path), data
+        ):
+            return cover_path
+
+        try:
+            await self.write_file(data, directory, filename)
+        except OSError as exc:
+            log.warning(f"Unable to write soundtrack cover {cover_path}: {exc}")
+            return None
+
+        await self._refresh_webp_sibling(cover_path)
+        return cover_path
+
+    async def remove_soundtrack_cover(self, cover_path: str) -> bool:
+        """Remove a stored soundtrack cover.
+
+        Returns:
+            Whether the file is gone, so a caller about to drop the only
+            reference to it can keep that reference and retry later instead.
+        """
+        try:
+            await self._remove_media_file(cover_path)
+        except OSError as exc:
+            log.warning(f"Unable to remove soundtrack cover {cover_path}: {exc}")
+            return False
+        return True
 
     async def _discard_if_chroma_key(self, relative_path: str) -> bool:
         """Remove a just-downloaded image if it's a chroma-key placeholder.
@@ -297,6 +409,7 @@ class FSResourcesHandler(FSHandler):
 
             log.debug(f"Discarding chroma-key placeholder image {relative_path}")
             full_path.unlink()
+            remove_webp_sibling(full_path)
         return True
 
     async def _discard_file(self, relative_path: str) -> None:
@@ -310,6 +423,7 @@ class FSResourcesHandler(FSHandler):
                 await self.remove_file(relative_path)
         except OSError as exc:
             log.error(f"Unable to remove file {relative_path}: {str(exc)}")
+        await self._discard_webp_sibling(relative_path)
 
     async def _write_response(
         self,
@@ -405,7 +519,7 @@ class FSResourcesHandler(FSHandler):
                                 decode_gzip=True,
                             )
                             downloaded = True
-            except httpx2.TransportError as exc:
+            except _FETCH_ERRORS as exc:
                 log.error(f"Unable to fetch cover at {url_cover}: {str(exc)}")
                 return None
             except OSError as exc:
@@ -554,6 +668,26 @@ class FSResourcesHandler(FSHandler):
 
         return path_cover_l, path_cover_s
 
+    def _write_artwork(
+        self, artwork: BytesIO, path_cover_l: Path, path_cover_s: Path
+    ) -> None:
+        """Write an uploaded cover and its copies; blocking, so run in a thread.
+
+        Raises:
+            Image.DecompressionBombError: the image holds more pixels than a cover may.
+        """
+        with Image.open(artwork) as img:
+            if is_oversized_cover(img):
+                raise Image.DecompressionBombError(f"{img.size} is too large")
+            if is_animated(img):
+                # Kept as uploaded: re-encoding composited frames loses quality
+                artwork.seek(0)
+                with path_cover_l.open("wb") as cover_file:
+                    shutil.copyfileobj(artwork, cover_file)
+            else:
+                img.save(path_cover_l)
+        self._write_derived_covers(path_cover_l, path_cover_s)
+
     async def store_artwork(
         self, entity: Rom | Collection, artwork: BytesIO, file_ext: str
     ) -> tuple[str | None, str | None]:
@@ -561,21 +695,10 @@ class FSResourcesHandler(FSHandler):
         path_cover_l, path_cover_s = await self._build_artwork_path(entity, file_ext)
 
         try:
-            with Image.open(artwork) as img:
-                if is_oversized_cover(img):
-                    raise Image.DecompressionBombError(f"{img.size} is too large")
-                if is_animated(img):
-                    # Kept as uploaded: re-encoding composited frames loses quality
-                    await self.write_file(
-                        artwork,
-                        path=f"{entity.fs_resources_path}/cover",
-                        filename=path_cover_l.name,
-                    )
-                else:
-                    img.save(path_cover_l)
-            await asyncio.to_thread(
-                self._write_derived_covers, path_cover_l, path_cover_s
-            )
+            async with _artwork_slots:
+                await asyncio.to_thread(
+                    self._write_artwork, artwork, path_cover_l, path_cover_s
+                )
         except Image.DecompressionBombError as exc:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -586,7 +709,7 @@ class FSResourcesHandler(FSHandler):
                 f"Unable to identify image for {entity.fs_resources_path}: {str(exc)}"
             )
             return None, None
-        except OSError as exc:
+        except IMAGE_DECODE_ERRORS as exc:
             log.error(
                 f"Unable to write artwork for {entity.fs_resources_path}: {str(exc)}"
             )
@@ -611,6 +734,8 @@ class FSResourcesHandler(FSHandler):
         screenshot_path = f"{rom.fs_resources_path}/screenshots"
         await self.make_directory(screenshot_path)
 
+        dest_path = f"{screenshot_path}/{idx}.jpg"
+
         # Handle local-file URIs from metadata handlers (gamelist, LaunchBox)
         if url_screenhot.startswith(LOCAL_FILE_SCHEMES):
             try:
@@ -618,17 +743,20 @@ class FSResourcesHandler(FSHandler):
                 if resolved is None or not await AnyioPath(resolved).exists():
                     log.warning(f"Screenshot file not found: {url_screenhot}")
                     return False
-                await self.copy_file(
-                    resolved, f"{screenshot_path}/{idx}.jpg", allow_link=True
-                )
+                # Dropped before the write, so a scan killed before the new
+                # sibling lands never leaves the old image being served.
+                await self._discard_webp_sibling(dest_path)
+                await self.copy_file(resolved, dest_path, allow_link=True)
+                await self._refresh_webp_sibling(dest_path)
                 return True
             except Exception as exc:
                 log.error(f"Unable to copy screenshot file {url_screenhot}: {str(exc)}")
-                await self._discard_file(f"{screenshot_path}/{idx}.jpg")
+                await self._discard_file(dest_path)
                 return False
         else:
             # Handle HTTP URLs
             httpx_client = ctx_httpx_client.get()
+            downloaded = False
             try:
                 async with (
                     media_download_slot(url_screenhot) as slot,
@@ -641,16 +769,21 @@ class FSResourcesHandler(FSHandler):
                         if not _check_content_type(response, ("image/",), "screenshot"):
                             return False
 
+                        await self._discard_webp_sibling(dest_path)
                         await self._write_response(
                             response, screenshot_path, f"{idx}.jpg", decode_gzip=True
                         )
-                        return True
-            except httpx2.TransportError as exc:
+                        downloaded = True
+            except _FETCH_ERRORS as exc:
                 log.error(f"Unable to fetch screenshot at {url_screenhot}: {str(exc)}")
                 return False
             except OSError as exc:
                 log.error(f"Unable to write screenshot for {url_screenhot}: {str(exc)}")
                 return False
+
+            if downloaded:
+                await self._refresh_webp_sibling(dest_path)
+                return True
 
         return False
 
@@ -773,7 +906,7 @@ class FSResourcesHandler(FSHandler):
                         await self._write_response(
                             response, manual_path, f"{rom.id}.pdf", decode_gzip=True
                         )
-            except httpx2.TransportError as exc:
+            except _FETCH_ERRORS as exc:
                 log.error(f"Unable to fetch manual at {url_manual}: {str(exc)}")
                 return None
             except OSError as exc:
@@ -823,6 +956,7 @@ class FSResourcesHandler(FSHandler):
             log.debug(f"Achievement image {path} already exists, skipping download")
             return
 
+        downloaded = False
         try:
             async with (
                 _achievement_image_limiter,
@@ -835,10 +969,14 @@ class FSResourcesHandler(FSHandler):
                         return
 
                     await self._write_response(response, directory, filename)
-        except httpx2.TransportError as exc:
+                    downloaded = True
+        except _FETCH_ERRORS as exc:
             log.error(f"Unable to fetch achievement image at {url}: {str(exc)}")
         except OSError as exc:
             log.error(f"Unable to write achievement image for {url}: {str(exc)}")
+
+        if downloaded:
+            await self._refresh_webp_sibling(path)
 
     async def store_ra_badges(self, achievements: Iterable[dict[str, Any]]) -> None:
         """Fetch the normal and locked badge of every achievement."""
@@ -943,7 +1081,7 @@ class FSResourcesHandler(FSHandler):
                             await self._write_response(
                                 response, directory, filename, decode_gzip=True
                             )
-                except httpx2.TransportError as exc:
+                except _FETCH_ERRORS as exc:
                     log.error(f"Unable to fetch media file at {url_media}: {str(exc)}")
                     return False
                 except OSError as exc:
@@ -961,14 +1099,15 @@ class FSResourcesHandler(FSHandler):
         # file behind without raising.
         return await self.file_exists(dest_path)
 
-    async def _trim_logo(self, relative_path: str) -> None:
-        """Crop a stored logo to its visible pixels."""
+    async def _trim_logo(self, relative_path: str) -> bool:
+        """Crop a stored logo to its visible pixels and return whether it changed."""
         full_path = self.validate_path(relative_path)
         lock = await self._get_file_lock(str(full_path))
         async with lock:
             trimmed = await asyncio.to_thread(_trim_transparent_border, full_path)
             if trimmed is None:
-                return
+                return False
+            await self._discard_webp_sibling(relative_path)
             # Saved to a temp file and swapped in, so a failed save keeps the
             # logo intact and a hardlinked source image is never cropped.
             try:
@@ -978,6 +1117,8 @@ class FSResourcesHandler(FSHandler):
                 log.error(
                     f"Unable to trim transparent border of {relative_path}: {str(exc)}"
                 )
+                return False
+            return True
 
     @staticmethod
     def recorded_media(
@@ -1037,7 +1178,7 @@ class FSResourcesHandler(FSHandler):
                 else:
                     # A later disc shares its type's folder with other
                     # providers' files, so only the disc's own file goes.
-                    await self.remove_file(media.path)
+                    await self._remove_media_file(media.path)
             except FileNotFoundError:
                 pass
 
@@ -1083,10 +1224,7 @@ class FSResourcesHandler(FSHandler):
             )
         ]
         for path in stale:
-            try:
-                await self.remove_file(path)
-            except FileNotFoundError:
-                pass
+            await self._remove_media_file(path)
 
     async def store_metadata_media(
         self,
@@ -1107,6 +1245,7 @@ class FSResourcesHandler(FSHandler):
         async def store(
             media_type: MetadataMediaType, media_path: str, media_url: str | None
         ) -> bool:
+            existed = await self.file_exists(media_path)
             if media_url:
                 stored = await self.store_media_file(
                     url_transform(media_url) if url_transform else media_url,
@@ -1115,10 +1254,15 @@ class FSResourcesHandler(FSHandler):
             else:
                 # Nothing to fetch from, so the path only holds if an earlier
                 # scan already stored the file.
-                stored = await self.file_exists(media_path)
+                stored = existed
             # Also runs for logos already on disk, trimming them on rescan.
-            if stored and media_type == MetadataMediaType.LOGO:
-                await self._trim_logo(media_path)
+            trimmed = (
+                stored
+                and media_type == MetadataMediaType.LOGO
+                and await self._trim_logo(media_path)
+            )
+            if stored and (not existed or trimmed):
+                await self._refresh_webp_sibling(media_path)
             return stored
 
         targets = self.recorded_media(metadata, media_types)

@@ -931,6 +931,37 @@ describe("galleryRoms length filter", () => {
   });
 });
 
+describe("galleryRoms release year and rating filters", () => {
+  beforeEach(() => {
+    getRoms.mockReset();
+    getRoms.mockImplementation(() => Promise.resolve(windowResponse()));
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
+      cb(0);
+      return 0;
+    });
+  });
+
+  it("sends the release year bounds to the API", () => {
+    storeGalleryFilter().setSelectedFilterReleaseYears(1990, null);
+
+    storeGalleryRoms().syncVisibleWindows([0]);
+
+    expect(getRoms.mock.calls[0]![0].releaseYearMin).toBe(1990);
+    expect(getRoms.mock.calls[0]![0].releaseYearMax).toBeNull();
+  });
+
+  it("sends the rating bounds to the API", () => {
+    storeGalleryFilter().setSelectedFilterRating(80, 95);
+
+    storeGalleryRoms().syncVisibleWindows([0]);
+
+    expect(getRoms.mock.calls[0]![0]).toMatchObject({
+      averageRatingMin: 80,
+      averageRatingMax: 95,
+    });
+  });
+});
+
 describe("galleryRoms platform exclusion", () => {
   beforeEach(() => {
     getRoms.mockReset();

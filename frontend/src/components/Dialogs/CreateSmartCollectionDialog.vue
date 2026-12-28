@@ -21,6 +21,7 @@ import { storeToRefs } from "pinia";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
+import DocsLink from "@/components/shared/DocsLink.vue";
 import VisibilitySwitch from "@/components/shared/VisibilitySwitch.vue";
 import { useBreakpoint } from "@/composables/useBreakpoint";
 import { useEmitterEvent } from "@/composables/useEmitterEvent";
@@ -113,6 +114,10 @@ const openHandler = () => {
       metadataProvidersLogic: galleryFilter.metadataProvidersLogic,
       selectedLengthMinHours: galleryFilter.selectedLengthMinHours,
       selectedLengthMaxHours: galleryFilter.selectedLengthMaxHours,
+      selectedReleaseYearMin: galleryFilter.selectedReleaseYearMin,
+      selectedReleaseYearMax: galleryFilter.selectedReleaseYearMax,
+      selectedRatingMin: galleryFilter.selectedRatingMin,
+      selectedRatingMax: galleryFilter.selectedRatingMax,
       selectedTags: galleryFilter.selectedTags,
       tagsLogic: galleryFilter.tagsLogic,
       selectedReleaseTypes: galleryFilter.selectedReleaseTypes,
@@ -236,6 +241,13 @@ async function submit() {
   >
     <template #header>
       <span>{{ t("collection.create-smart-collection") }}</span>
+    </template>
+    <template #header-actions>
+      <DocsLink
+        dialog
+        docs="smart-collection-filters"
+        :topic="t('collection.create-smart-collection')"
+      />
     </template>
 
     <template #content>

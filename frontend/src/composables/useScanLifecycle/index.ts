@@ -32,6 +32,7 @@ import type { Emitter } from "mitt";
 import { inject, watch } from "vue";
 import type { ScanTaskStatusResponse } from "@/__generated__";
 import { useSocketEvent } from "@/composables/useSocketEvent";
+import i18n from "@/locales";
 import platformApi from "@/services/api/platform";
 import taskApi from "@/services/api/task";
 import storeAuth from "@/stores/auth";
@@ -209,7 +210,7 @@ export function installScanLifecycle() {
     void collectionsStore.refreshVirtualCollections();
     if (!startedHere) return;
     emitter?.emit("snackbarShow", {
-      msg: "Scan completed successfully.",
+      msg: i18n.global.t("notifications.scan-completed"),
       color: "success",
       icon: "mdi-check-bold",
       timeout: 4000,
@@ -225,7 +226,7 @@ export function installScanLifecycle() {
     scanningStore.setScanning(false);
     if (!startedHere) return;
     emitter?.emit("snackbarShow", {
-      msg: `Scan failed: ${msg}`,
+      msg: i18n.global.t("scan.scan-failed-error", { error: msg }),
       color: "error",
       icon: "mdi-close-circle",
       timeout: 6000,
@@ -236,9 +237,8 @@ export function installScanLifecycle() {
   // tab that loads mid-scan (refresh, second tab, another device) shows the
   // /scan empty state and an armed "Start scan" button until an event lands.
   //
-  // `/tasks/status` needs `tasks.run`, the same scope the `scan` socket
-  // handler gates on, so anyone who could have started this scan can read it
-  // back. Users without it stay purely event-driven.
+  // `/tasks/status` requires `tasks.run`. Users without it, such as editors, only
+  // learn about a running scan from its next socket event.
   let sawScanEnd = false;
   function markScanEnded() {
     sawScanEnd = true;

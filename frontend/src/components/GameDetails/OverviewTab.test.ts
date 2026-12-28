@@ -2,7 +2,7 @@ import { shallowMount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick, ref } from "vue";
 import type { RelatedGame, SimilarRomSchema } from "@/__generated__";
-import { detailedRomFixture } from "@/utils/rom.fixtures";
+import { detailedRomFixture, romFixture } from "@/utils/rom.fixtures";
 import type { MediaShelfItem } from "./MediaShelf.vue";
 import OverviewTab from "./OverviewTab.vue";
 
@@ -21,13 +21,11 @@ vi.mock("@/composables/useUISettings", () => ({
 }));
 
 vi.mock("@/stores/collections", () => ({
-  default: () => ({ allCollections: [], smartCollections: [] }),
-}));
-
-vi.mock("@/composables/useWebpSupport", () => ({
-  useWebpSupport: () => ({
-    supportsWebp: ref(false),
-    toWebp: (url: string) => url,
+  default: () => ({
+    allCollections: [],
+    smartCollections: [],
+    getCollection: () => undefined,
+    getSmartCollection: () => undefined,
   }),
 }));
 
@@ -59,7 +57,7 @@ function game(id: number, name: string): RelatedGame {
 
 function similar(id: number): SimilarRomSchema {
   return {
-    rom: { id, name: `Game ${id}` } as SimilarRomSchema["rom"],
+    rom: romFixture({ id, name: `Game ${id}` }),
     score: 0.5,
     reasons: [{ facet: "franchise", value: "Metroid" }],
   };
@@ -128,6 +126,16 @@ describe("OverviewTab fact rows", () => {
 
   it("hides the version row when there is none", () => {
     expect(mount().text()).not.toContain("rom.version");
+  });
+
+  it.each([1, 2])("passes a count of %i to the collections label", (count) => {
+    const userCollections = Array.from({ length: count }, (_, i) => ({
+      id: i + 1,
+      name: `Collection ${i + 1}`,
+    }));
+    expect(mount({ userCollections }).text()).toContain(
+      `rom.collections:${count}`,
+    );
   });
 });
 

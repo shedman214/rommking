@@ -5,7 +5,8 @@
 //   * CTA (default): renders an empty-state call-to-action, icon, title,
 //     hint, and click/keyboard to browse. The whole surface is the drop
 //     target and brightens while dragging over it.
-//     `compact` lays it out as a single row for tight panels.
+//     `compact` lays it out as a single row for tight panels; without a
+//     hint, the icon and title sit centered on one line, like a tile.
 //   * Overlay (`overlay` prop): renders the default slot (the consumer's
 //     filled content: a file list, a grid, a card) and floats a "release to
 //     upload" overlay over it while dragging. Use the exposed `open()` to wire
@@ -69,6 +70,8 @@ defineSlots<{
   default?: () => unknown;
   /** Extra controls rendered inside the CTA, below the hint. */
   actions?: () => unknown;
+  /** A small control at the CTA's top right, outside its click target. */
+  corner?: () => unknown;
 }>();
 
 const rootRef = ref<HTMLElement | null>(null);
@@ -109,6 +112,7 @@ defineExpose({ open, isOver: isOverDropZone });
       'r-dropzone--active': isOverDropZone && !disabled,
       'r-dropzone--disabled': disabled,
       'r-dropzone--compact': compact,
+      'r-dropzone--title-only': compact && !hint,
       'r-dropzone--fill': fill,
     }"
   >
@@ -164,6 +168,9 @@ defineExpose({ open, isOver: isOverDropZone });
       <span v-if="hint" class="r-dropzone__cta-hint">{{ hint }}</span>
       <slot name="actions" />
     </div>
+    <div v-if="!overlay && $slots.corner" class="r-dropzone__corner">
+      <slot name="corner" />
+    </div>
   </div>
 </template>
 
@@ -174,6 +181,12 @@ defineExpose({ open, isOver: isOverDropZone });
   flex-direction: column;
   position: relative;
   border-radius: var(--r-radius-md);
+}
+.r-dropzone__corner {
+  position: absolute;
+  top: var(--r-space-3);
+  right: var(--r-space-3);
+  display: flex;
 }
 .r-dropzone--fill {
   flex: 1 1 auto;
@@ -251,6 +264,13 @@ defineExpose({ open, isOver: isOverDropZone });
 }
 .r-dropzone--compact .r-dropzone__cta-title {
   font-size: 13px;
+}
+.r-dropzone--title-only .r-dropzone__cta {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
 }
 .r-dropzone__cta-icon--pulse {
   animation: r-dropzone-pulse 1.4s ease-in-out infinite;

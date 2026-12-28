@@ -3,14 +3,13 @@
 //
 // Sections:
 //   1. Language          (RSelect, prefix-label)
-//   2. Theme             (3-button compact picker)
+//   2. Theme             (3-button compact picker + accent color)
 //   3. Home              (toggle grid)
 //   4. Gallery           (toggle grid + boxart RSelect prefix-label +
 //                         advanced per-page boxart overrides)
 //   5. Jukebox           (resume-after-reload toggle)
-//   6. Gameplay          (launch-confirmation toggle)
-//   7. Desktop shell     (only inside it; opens its own settings)
-//   8. Virtual collections (RSelect prefix-label)
+//   6. Gameplay          (launch-confirmation + installed-app toggles)
+//   7. Virtual collections (RSelect prefix-label)
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import CrtWarmup from "@/components/AppShell/CrtWarmup.vue";
@@ -19,39 +18,27 @@ import ControllerLayoutSection from "@/components/Settings/ControllerLayoutSecti
 import SettingsSection from "@/components/Settings/SettingsSection.vue";
 import SettingsSubsection from "@/components/Settings/SettingsSubsection.vue";
 import SettingsToggleRow from "@/components/Settings/SettingsToggleRow.vue";
+import ThemeAccentPicker from "@/components/Settings/ThemeAccentPicker.vue";
+import DocsLink from "@/components/shared/DocsLink.vue";
 import LanguageSelector from "@/components/shared/LanguageSelector.vue";
 import { useBreakpoint } from "@/composables/useBreakpoint";
+import { useAppLaunch } from "@/composables/useAppLaunch";
 import { isBoxartStyle } from "@/composables/useCoverArt";
 import { useCrtMode } from "@/composables/useCrtMode";
 import { useDebugMode } from "@/composables/useDebugMode";
 import { useReducedMotion } from "@/composables/useReducedMotion";
-import { useSnackbar } from "@/composables/useSnackbar";
 import { useUISettings } from "@/composables/useUISettings";
 import { RButton, RIcon, RSelect, RSegmentedControl } from "@/lib";
-import { canOpenNativeSettings, openNativeSettings } from "@/services/native";
 import storeCollections from "@/stores/collections";
-import { useNativeStore } from "@/stores/native";
 
 const { t } = useI18n();
 const { enabled: debugEnabled } = useDebugMode();
+const { enabled: appLaunchEnabled } = useAppLaunch();
 const collectionsStore = storeCollections();
-const nativeStore = useNativeStore();
-const snackbar = useSnackbar();
-
-// The shell's settings are a file on the user's own machine, so this only asks
-// it to open them: RomM never reads or writes what is in there.
-const showShellSettings = nativeStore.available && canOpenNativeSettings();
-
-// A missing or unwritable configuration fails inside the shell, where the user
-// cannot see it, so the button would otherwise look like it does nothing.
-async function onOpenShellSettings() {
-  if (!(await openNativeSettings())) {
-    snackbar.error(t("settings.open-shell-settings-failed"));
-  }
-}
 
 const {
   theme: selectedTheme,
+  themeAccent,
   // Home
   showRecentRoms,
   showContinuePlaying,
@@ -287,7 +274,11 @@ function onVirtualCollectionTypeChange(value: unknown) {
 
 <template>
   <div class="r-section-stack">
-    <SettingsSection :title="t('settings.language')" icon="mdi-translate">
+    <SettingsSection
+      :title="t('settings.language')"
+      docs="languages"
+      icon="mdi-translate"
+    >
       <div class="r-ui__field">
         <LanguageSelector prefix-label />
       </div>
@@ -310,6 +301,7 @@ function onVirtualCollectionTypeChange(value: unknown) {
           <span>{{ opt.label }}</span>
         </button>
       </div>
+      <ThemeAccentPicker v-model="themeAccent" />
       <div
         class="r-ui__toggle-grid r-ui__toggle-grid--single r-ui__toggle-grid--bordered"
       >
@@ -393,6 +385,7 @@ function onVirtualCollectionTypeChange(value: unknown) {
 
       <SettingsSubsection
         :title="t('settings.home-widgets')"
+        docs="home-widgets"
         icon="mdi-view-dashboard-outline"
       >
         <div class="r-ui__toggle-grid">
@@ -622,18 +615,21 @@ function onVirtualCollectionTypeChange(value: unknown) {
         </p>
       </div>
       <div class="r-ui__field r-ui__field--bordered">
-        <RSelect
-          :model-value="boxartGallery"
-          :items="boxartStyleItems"
-          prefix-label="stacked"
-          hide-details
-          @update:model-value="onBoxartStyleChange"
-        >
-          <template #prefix-label>
-            <RIcon icon="mdi-image-frame" size="14" />
-            {{ t("settings.boxart-style") }}
-          </template>
-        </RSelect>
+        <div class="r-ui__field-row">
+          <RSelect
+            :model-value="boxartGallery"
+            :items="boxartStyleItems"
+            prefix-label="stacked"
+            hide-details
+            @update:model-value="onBoxartStyleChange"
+          >
+            <template #prefix-label>
+              <RIcon icon="mdi-image-frame" size="14" />
+              {{ t("settings.boxart-style") }}
+            </template>
+          </RSelect>
+          <DocsLink docs="boxart-style" :topic="t('settings.boxart-style')" />
+        </div>
         <RButton
           variant="text"
           size="small"
@@ -679,6 +675,7 @@ function onVirtualCollectionTypeChange(value: unknown) {
     <!-- Jukebox -->
     <SettingsSection
       :title="t('common.jukebox')"
+      docs="jukebox"
       icon="mdi-music-box-multiple-outline"
     >
       <div class="r-ui__toggle-grid r-ui__toggle-grid--single">
@@ -701,36 +698,18 @@ function onVirtualCollectionTypeChange(value: unknown) {
           :title="t('settings.confirm-protected-launch')"
           :description="t('settings.confirm-protected-launch-desc')"
         />
-      </div>
-    </SettingsSection>
-
-    <SettingsSection
-      v-if="showShellSettings"
-      :title="t('settings.desktop-shell')"
-      icon="mdi-desktop-classic"
-    >
-      <div class="r-ui__field">
-        <p class="r-ui__desc">
-          {{
-            t("settings.desktop-shell-desc", {
-              version: nativeStore.shellVersion ?? "",
-            })
-          }}
-        </p>
-        <RButton
-          variant="outlined"
-          size="small"
-          prepend-icon="mdi-cog-outline"
-          @click="onOpenShellSettings"
-        >
-          {{ t("settings.open-shell-settings") }}
-        </RButton>
+        <SettingsToggleRow
+          v-model="appLaunchEnabled"
+          :title="t('settings.app-launch')"
+          :description="t('settings.app-launch-desc')"
+        />
       </div>
     </SettingsSection>
 
     <!-- Virtual collections -->
     <SettingsSection
       :title="t('common.virtual-collections')"
+      docs="virtual-collection-groups"
       icon="mdi-bookmark-box-multiple"
     >
       <div class="r-ui__field">
@@ -788,6 +767,18 @@ function onVirtualCollectionTypeChange(value: unknown) {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+.r-ui__field-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.r-ui__field-row > .r-select {
+  flex: 1;
+  min-width: 0;
+}
+.r-ui__field-row > .docs-link {
+  margin-block: 8px;
 }
 .r-ui__field--bordered {
   border-top: 1px solid var(--r-color-border);

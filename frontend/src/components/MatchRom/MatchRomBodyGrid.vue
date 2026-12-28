@@ -57,6 +57,11 @@ const canConfirm = computed(
     (activeSources.value.length === 0 || !!selectedSource.value),
 );
 
+// A search result has no artwork slots; the card reads `media_urls` for alt art.
+function cardRom(r: SearchRom): SimpleRom {
+  return { ...r, media_urls: {} } as unknown as SimpleRom;
+}
+
 function open(r: SearchRom) {
   activeKey.value = matchKey(r);
   const sources = getMatchSources(r);
@@ -135,7 +140,7 @@ watch(
         :style="{ '--i': i }"
       >
         <GameCard
-          :rom="r as unknown as SimpleRom"
+          :rom="cardRom(r)"
           :cover-src="firstAvailableCover(r)"
           static
           class="match-grid__card"
@@ -525,8 +530,8 @@ watch(
   right: 6px;
   width: 24px;
   height: 24px;
-  background: var(--r-color-brand-primary);
-  color: var(--r-color-overlay-fg);
+  background: var(--r-color-brand-primary-solid);
+  color: var(--r-color-brand-on-primary);
   border-radius: 50%;
   display: grid;
   place-items: center;

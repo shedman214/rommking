@@ -22,7 +22,6 @@ import io
 import os
 import re
 import zipfile
-import zlib
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -51,6 +50,7 @@ from islands.snapshots.db import db_snapshot_handler
 from islands.streaming.config import ResolvedContainer
 from islands.streaming.containers import broker, commands, webstation
 from islands.streaming.session_store import set_session_disc
+from islands.streaming.sync import exit_pairing
 from logger.logger import log
 from models.assets import EMULATOR_MAX_LENGTH, State
 from models.rom import Rom
@@ -58,6 +58,7 @@ from models.user import User
 from utils.filesystem import check_filename_length, sanitize_filename
 from utils.memory_cards import content_hash_of_bytes
 from utils.uploads import is_emulator_folder_name
+from utils.zip_bounds import ZIP_MEMBER_ERRORS, uses_deflate64
 
 # Slot number encoded in each emulator's state filename, e.g. PCSX2 writes
 # "SERIAL (CRC).03.p2s" for slot 3 and Dolphin writes "GAMEID.s03". Resuming
@@ -286,9 +287,11 @@ def extract_state_screenshot(emulator: str, state_content: bytes) -> bytes | Non
         return None
     try:
         with zipfile.ZipFile(io.BytesIO(state_content)) as zf:
+            if uses_deflate64(zf.getinfo(_SCREENSHOT_ZIP_ENTRY)):
+                return None
             with zf.open(_SCREENSHOT_ZIP_ENTRY) as entry:
                 data = entry.read(SCREENSHOT_MAX_BYTES + 1)
-    except (KeyError, zipfile.BadZipFile, zlib.error, EOFError, OSError) as exc:
+    except (KeyError, zipfile.BadZipFile, *ZIP_MEMBER_ERRORS) as exc:
         # Never fatal: the state still syncs, it just has no thumbnail.
         log.warning("could not extract state screenshot, %s", exc)
         return None
@@ -539,6 +542,8 @@ async def _backfill_hash(state: State, content: bytes) -> None:
             await asyncio.to_thread(
                 db_state_handler.backfill_content_hash, state.id, content_hash
             )
+            # A repeated capture returns this row, and pairing matches its hash.
+            state.content_hash = content_hash
     except Exception as exc:
         log.warning("could not record the hash of state %s: %s", state.id, exc)
 
@@ -640,7 +645,7 @@ async def store_state_asset(
     captured_at: datetime | None = None,
     library_name: str | None = None,
     label: str | None = None,
-) -> None:
+) -> State:
     """Store a pulled state file as a new entry in the ROM's state history.
 
     rommking: with ``label`` (``slot1``..``slot5``/``autosave``) the state is
@@ -655,13 +660,16 @@ async def store_state_asset(
             capture; defaults to now.
         library_name: RetroArch's folder name for `core`, which the state is
             filed under.
+
+    Returns:
+        The stored state, or the last capture when this one repeated it.
     """
     history = user_states_for_emulator(user.id, rom.id, emulator)
     if label is None and await _is_duplicate_of_latest(
         history[0] if history else None, content
     ):
         log.info("state identical to the last capture, skipping, rom=%s", rom.name)
-        return
+        return history[0]
 
     stamped = (
         labeled_state_filename(emulator, filename, label)
@@ -700,6 +708,7 @@ async def store_state_asset(
             log.exception("failed to store state screenshot for %s", stamped)
 
     await prune_state_history(user, rom, emulator, history=history)
+    return stored
 
 
 async def pull_state_to_library(
@@ -709,11 +718,16 @@ async def pull_state_to_library(
     slot: int,
     disc_file_id: int | None = None,
     label: str | None = None,
+    exit_session: str | None = None,
 ) -> bool:
     """Background task: pull a freshly saved state from the broker and store it.
 
     Best-effort by design, a sync failure must never surface to the player,
     the state still exists inside the container.
+
+    Args:
+        exit_session: the broker session an exit wrote this state for, to pair
+            it with the saves archive the same exit files.
     """
     user = db_user_handler.get_user(user_id)
     rom = db_rom_handler.get_rom(rom_id)
@@ -746,7 +760,7 @@ async def pull_state_to_library(
                 extract_state_screenshot, emulator, content
             )
         try:
-            await store_state_asset(
+            stored = await store_state_asset(
                 user,
                 rom,
                 emulator,
@@ -761,6 +775,10 @@ async def pull_state_to_library(
         except Exception:
             log.exception("failed to store pulled state %s", filename)
             return False
+        # A repeated capture keeps the archive an earlier exit paired it with, and an
+        # archive-resume emulator restores the newest archive whatever state is picked.
+        if stored.save_id is None and not container.resumes_from_archive:
+            await exit_pairing.state_filed(exit_session, stored)
         log.info(
             "state synced to library, rom=%s slot=%d file=%s",
             rom.name,

@@ -22,7 +22,9 @@ from config import (
     DISABLE_CSRF_PROTECTION,
     IS_PYTEST_RUN,
     MAX_ASSET_UPLOAD_SIZE_BYTES,
+    MAX_SOCKET_MESSAGE_BYTES,
     OIDC_ENABLED,
+    ROM_PATCHER_MAX_FILE_SIZE_BYTES,
     ROMM_AUTH_SECRET_KEY,
     ROMM_CORS_ALLOWED_ORIGINS,
     ROMM_SESSION_SECURE_COOKIE,
@@ -32,6 +34,7 @@ from endpoints.achievement_sound import router as achievement_sound_router
 from endpoints.activity import router as activity_router
 from endpoints.age_exceptions import router as age_exceptions_router
 from endpoints.also_on import router as also_on_router
+from endpoints.app_data import router as app_data_router
 from endpoints.audit_events import router as audit_events_router
 from endpoints.auth import router as auth_router
 from endpoints.bezels import router as bezels_router
@@ -42,6 +45,7 @@ from endpoints.configs import router as configs_router
 from endpoints.device import router as device_router
 from endpoints.device.auth import router as device_auth_router
 from endpoints.duplicates import router as duplicates_router
+from endpoints.error_handlers import add_error_handlers
 from endpoints.export import router as export_router
 from endpoints.feeds import router as feeds_router
 from endpoints.firmware import router as firmware_router
@@ -78,10 +82,15 @@ from handler.auth.constants import SESSION_COOKIE_NAME
 from handler.auth.hybrid_auth import HybridAuthBackend
 from handler.auth.middleware.csrf_middleware import CSRFMiddleware
 from handler.auth.middleware.redis_session_middleware import RedisSessionMiddleware
+from handler.filesystem.app_data_handler import APP_DATA_MAX_VALUE_BYTES
 from handler.middleware.credentials_refresh_middleware import (
     CredentialsRefreshMiddleware,
 )
-from handler.middleware.upload_size_middleware import UploadSizeLimitMiddleware
+from handler.middleware.upload_size_middleware import (
+    MAX_SYNC_MANIFEST_BYTES,
+    BodySizeLimitMiddleware,
+    UploadSizeLimitMiddleware,
+)
 from handler.socket_handler import netplay_socket_handler, socket_handler
 from islands.music.endpoints.playlists import router as music_playlists_router
 from islands.music.endpoints.tracks import router as music_router
@@ -144,9 +153,14 @@ before any route, so the routes don't list them:
   with a Bearer or Basic `Authorization` header and has no signed-in session is
   exempt, and so are the token routes such as `/api/token`.
 - **400** or **413**: an upload to `/api/saves`, `/api/states`, `/api/screenshots`,
-  `/api/snapshots`, `/api/sync/retroarch` or `/api/memory-cards` has a
+  `/api/snapshots`, `/api/sync/retroarch`, `/api/memory-cards` or
+  `/api/users/me/appdata` has a
   `Content-Length` header that is not a number (400), or a body larger than the
   server allows (413).
+- **401** or **413**: a body over 64 KiB without valid credentials (401), or one over
+  1 MiB (8 MiB on `/api/sync/negotiate`) on a route that takes no files (413).
+- **400** or **413**: a form with more than 100 text fields or a field over 1 MiB
+  (400), or with more than 2 MiB of text in all (413). Files don't count.
 """
 
 app = FastAPI(
@@ -164,6 +178,8 @@ app.add_middleware(
     allow_credentials=cors_allow_credentials(ROMM_CORS_ALLOWED_ORIGINS),
     allow_methods=["*"],
     allow_headers=["*"],
+    # App data clients read the ETag to send it back in If-Match.
+    expose_headers=["ETag"],
 )
 
 # rommking: metadata keys saved in Settings apply on this process's next request
@@ -179,6 +195,9 @@ app.add_middleware(
         re.compile(r"^/api/screenshots"),
         re.compile(r"^/api/snapshots"),
         re.compile(r"^/api/sync/retroarch"),
+        re.compile(r"^/api/roms/\d+/?$"),
+        re.compile(r"^/api/collections"),
+        re.compile(r"^/api/users/\d+/?$"),
     ],
 )
 
@@ -190,6 +209,27 @@ app.add_middleware(
     max_size=min(MEMORY_CARD_MAX_BYTES, MAX_ASSET_UPLOAD_SIZE_BYTES),
     paths=[re.compile(r"^/api/memory-cards")],
 )
+
+app.add_middleware(
+    UploadSizeLimitMiddleware,
+    max_size=APP_DATA_MAX_VALUE_BYTES,
+    paths=[re.compile(r"^/api/users/me/appdata/")],
+)
+
+app.add_middleware(
+    UploadSizeLimitMiddleware,
+    max_size=ROM_PATCHER_MAX_FILE_SIZE_BYTES,
+    paths=[re.compile(r"^/api/roms/\d+/patch/?$")],
+)
+
+app.add_middleware(
+    UploadSizeLimitMiddleware,
+    max_size=MAX_SYNC_MANIFEST_BYTES,
+    paths=[re.compile(r"^/api/sync/negotiate/?$")],
+)
+
+# Last, so it runs before the limits above and turns away a signed-out caller.
+app.add_middleware(BodySizeLimitMiddleware)
 
 if not IS_PYTEST_RUN and not DISABLE_CSRF_PROTECTION:
     # CSRF protection (except endpoints listed in exempt_urls)
@@ -227,12 +267,15 @@ app.add_middleware(
 # Sets context vars in request-response cycle
 app.middleware("http")(set_context_middleware)
 
+add_error_handlers(app)
+
 app.include_router(heartbeat_router, prefix="/api")
 app.include_router(auth_router, prefix="/api")
 app.include_router(activity_router, prefix="/api")
 app.include_router(audit_events_router, prefix="/api")
 app.include_router(user_router, prefix="/api")
 app.include_router(achievement_sound_router, prefix="/api")
+app.include_router(app_data_router, prefix="/api")
 app.include_router(client_tokens_router, prefix="/api")
 app.include_router(notifications_router, prefix="/api")
 app.include_router(notification_channels_router, prefix="/api")
@@ -298,4 +341,11 @@ if __name__ == "__main__":
     asyncio.run(main())
 
     # Run application
-    uvicorn.run("main:app", host=DEV_HOST, port=DEV_PORT, reload=True, access_log=False)
+    uvicorn.run(
+        "main:app",
+        host=DEV_HOST,
+        port=DEV_PORT,
+        reload=True,
+        access_log=False,
+        ws_max_size=MAX_SOCKET_MESSAGE_BYTES,
+    )

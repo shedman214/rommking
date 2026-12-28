@@ -16,7 +16,7 @@ defineOptions({ inheritAttrs: false });
 
 interface Props {
   name: string;
-  /** Logo path under /assets/scrappers/. */
+  /** Logo path under /assets/scrapers/. */
   logo: string;
   layout?: "tile" | "row";
   /** Element rendering the name. Consumers whose surface is navigated
@@ -200,6 +200,7 @@ defineSlots<{
 
 .r-provider-card__actions {
   display: flex;
+  align-items: center;
   gap: var(--r-space-2);
   padding: 12px 14px;
   border-top: 1px solid var(--r-color-border);

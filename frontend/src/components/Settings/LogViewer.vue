@@ -1,12 +1,14 @@
 <script setup lang="ts">
 // LogViewer: the backend log, backfilled from `GET /logs` then streamed over
 // Socket.IO (`logs:entry`) into a capped in-memory buffer, newest line on top.
-import { computed, nextTick, onBeforeMount, ref } from "vue";
+import { computed, nextTick, onBeforeMount, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
+import DocsLink from "@/components/shared/DocsLink.vue";
 import { useClipboard } from "@/composables/useClipboard";
 import { useSnackbar } from "@/composables/useSnackbar";
 import { useSocketEvent } from "@/composables/useSocketEvent";
 import {
+  type Bounds,
   RButton,
   RSelect,
   RTextField,
@@ -139,13 +141,13 @@ const contentWidth = computed(() => {
   return `calc(${timeChars + chars + 2}ch + 134px)`;
 });
 
-const scrollerRef = ref<InstanceType<typeof RVirtualScroller> | null>(null);
+const scrollerRef = useTemplateRef("scrollerRef");
 
 function getItemHeight() {
   return ROW_HEIGHT;
 }
-function getItemKey(item: unknown) {
-  return (item as LogRow).seq;
+function getItemKey(item: LogRow) {
+  return item.seq;
 }
 
 function pushEntries(rows: LogRow[]) {
@@ -190,7 +192,7 @@ onBeforeMount(async () => {
   }
 });
 
-function onViewportRange(range: { first: number; last: number }) {
+function onViewportRange(range: Bounds) {
   // Following while the newest line is in view; scrolling down off it stops.
   autoTail.value = range.first === 0;
 }
@@ -222,8 +224,10 @@ function formatTime(ts: number) {
   return new Date(ts).toLocaleTimeString();
 }
 
+// Indented past the first line, so only an entry starts at the margin.
 function asLine(e: LogRow) {
-  return `[${new Date(e.ts).toISOString()}] ${e.level} [${e.module}] ${e.raw}`;
+  const text = e.raw.replace(/\r?\n/g, "\n    ");
+  return `[${new Date(e.ts).toISOString()}] ${e.level} [${e.module}] ${text}`;
 }
 
 async function copyLogs() {
@@ -257,10 +261,10 @@ function downloadLogs() {
       ref="scrollerRef"
       class="r-logs__scroller"
       :items="shown"
-      :get-item-height="getItemHeight"
+      :get-item-thickness-px="getItemHeight"
       :get-item-key="getItemKey"
       :min-content-width="contentWidth"
-      @update:viewport-range="onViewportRange"
+      @update:viewport-bounds="onViewportRange"
     >
       <template #prepend>
         <div class="r-logs__toolbar">
@@ -298,6 +302,7 @@ function downloadLogs() {
           />
           <div class="r-logs__spacer" />
           <div class="r-logs__actions">
+            <DocsLink docs="logs" :topic="t('common.logs')" />
             <RButton
               :icon="paused ? 'mdi-play' : 'mdi-pause'"
               variant="text"
@@ -349,26 +354,22 @@ function downloadLogs() {
             'r-logs__row--first': index === 0,
             'r-logs__row--last': index === shown.length - 1,
           }"
-          @click="copyRow(item as LogRow)"
+          @click="copyRow(item)"
         >
           <RTooltip
             activator="parent"
             location="top start"
             max-width="min(80vw, 900px)"
             hint-icon="mdi-content-copy"
-            :text="(item as LogRow).raw"
+            :text="item.raw"
             :hint="t('logs.click-to-copy')"
           />
-          <span class="r-logs__time">{{
-            formatTime((item as LogRow).ts)
+          <span class="r-logs__time">{{ formatTime(item.ts) }}</span>
+          <span class="r-logs__level" :class="levelClass(item.level)">{{
+            item.level
           }}</span>
-          <span
-            class="r-logs__level"
-            :class="levelClass((item as LogRow).level)"
-            >{{ (item as LogRow).level }}</span
-          >
-          <span class="r-logs__module">[{{ (item as LogRow).module }}]</span>
-          <span class="r-logs__message">{{ (item as LogRow).message }}</span>
+          <span class="r-logs__module">[{{ item.module }}]</span>
+          <span class="r-logs__message">{{ item.message }}</span>
         </div>
       </template>
     </RVirtualScroller>

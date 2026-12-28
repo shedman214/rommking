@@ -3,6 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { ChannelSchema } from './ChannelSchema';
+import type { LockableField } from './LockableField';
 import type { ManualMetadata } from './ManualMetadata';
 import type { ReleaseType } from './ReleaseType';
 import type { RomArcadeDBMetadata } from './RomArcadeDBMetadata';
@@ -15,6 +16,7 @@ import type { RomGamelistMetadata } from './RomGamelistMetadata';
 import type { RomGogMetadata } from './RomGogMetadata';
 import type { RomHasheousMetadata } from './RomHasheousMetadata';
 import type { RomHLTBMetadata } from './RomHLTBMetadata';
+import type { RomIfdbMetadata } from './RomIfdbMetadata';
 import type { RomIGDBMetadata } from './RomIGDBMetadata';
 import type { RomLaunchboxMetadata } from './RomLaunchboxMetadata';
 import type { RomMetadataSchema } from './RomMetadataSchema';
@@ -70,6 +72,10 @@ export type DetailedRomSchema = {
      * The Arcade Database ID, a MAME romset's short name.
      */
     arcadedb_id: (string | null);
+    /**
+     * The Interactive Fiction Database (IFDB) ID, which IFDB calls a TUID.
+     */
+    ifdb_id: (string | null);
     /**
      * A random ID generated for the ES-DE `gamelist.xml` entry when it was read.
      */
@@ -185,6 +191,10 @@ export type DetailedRomSchema = {
      */
     arcadedb_metadata: (RomArcadeDBMetadata | null);
     /**
+     * The raw IFDB metadata. An empty object when there is no match, and null when `with_provider_metadata` is false.
+     */
+    ifdb_metadata: (RomIfdbMetadata | null);
+    /**
      * The raw ES-DE `gamelist.xml` metadata. An empty object when there is no entry, and null when `with_provider_metadata` is false.
      */
     gamelist_metadata: (RomGamelistMetadata | null);
@@ -215,6 +225,10 @@ export type DetailedRomSchema = {
      * The path to a video, taken from the ScreenScraper, ES-DE or LaunchBox metadata, in that order of preference.
      */
     path_video: (string | null);
+    /**
+     * The URL of the file each artwork slot shows, keyed by slot such as `bezel` or `box3d`: the platform's media folder file when there is one, or otherwise the first metadata provider's. A slot with no file is left out.
+     */
+    media_urls: Record<string, string>;
     /**
      * True while a scan is looking up metadata for the rom.
      */
@@ -290,6 +304,10 @@ export type DetailedRomSchema = {
      * True when the ROM is a `.jsdos` bundle, or a folder with one at its top level.
      */
     has_jsdos_bundle: boolean;
+    /**
+     * True when the ROM is an interactive fiction story file by its extension, or a folder with one at its top level.
+     */
+    has_if_story: boolean;
     /**
      * The path of the file or folder relative to the library root: `fs_path` joined with `fs_name`.
      */
@@ -392,5 +410,9 @@ export type DetailedRomSchema = {
      * The art and videos the details view shows, in display order: the cover, each provider slot's winning file, then library files.
      */
     resolved_artwork: Array<RomArtworkSchema>;
+    /**
+     * The fields the user locked, which scans and rematches leave unchanged.
+     */
+    locked_fields: Array<LockableField>;
 };
 

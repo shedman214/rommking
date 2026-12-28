@@ -12,7 +12,7 @@
 // platform: "ruffle" for Flash, "jsdos" for Windows 3.x/9x, "dosbox" when
 // the EJS catalogue picks the dosbox_pure core (DOS is wrapped by EJS but
 // distinctive enough to surface by name in the UI), "emulatorjs" for
-// everything else playable, and `null` when nothing on the server can run it
+// everything else playable, and `null` when no in-browser engine can run it
 // or the user lacks the in-browser play grant.
 //
 // `mode` folds the in-browser answer together with streaming: a platform
@@ -26,19 +26,26 @@ import { useStreamingStore } from "@/islands/streaming/store";
 import i18n from "@/locales";
 import storeConfig, { type Config } from "@/stores/config";
 import storeHeartbeat, { type Heartbeat } from "@/stores/heartbeat";
-import { useNativeStore } from "@/stores/native";
 import {
   getSupportedEJSCores,
   isEasyRpgEmulationSupported,
   isEJSEmulationSupported,
   isJsDosEmulationSupported,
+  isParchmentEmulationSupported,
   isPico8EmulationSupported,
   isRuffleEmulationSupported,
   resolvePlatformSlug,
 } from "@/utils";
 
 export type PlatformEmulator =
-  "emulatorjs" | "ruffle" | "jsdos" | "pico8" | "easyrpg" | "dosbox" | null;
+  | "emulatorjs"
+  | "ruffle"
+  | "jsdos"
+  | "pico8"
+  | "easyrpg"
+  | "parchment"
+  | "dosbox"
+  | null;
 
 export type PlatformPlayMode = "browser" | "stream" | "both" | null;
 
@@ -62,6 +69,8 @@ function resolveEmulator(
   if (isJsDosEmulationSupported(slug, heartbeat, config)) return "jsdos";
   if (isPico8EmulationSupported(slug, heartbeat, config)) return "pico8";
   if (isEasyRpgEmulationSupported(slug, heartbeat, config)) return "easyrpg";
+  if (isParchmentEmulationSupported(slug, heartbeat, config))
+    return "parchment";
   if (!isEJSEmulationSupported(slug, heartbeat, config)) return null;
   const cores = getSupportedEJSCores(
     resolvePlatformSlug(slug, config),
@@ -116,12 +125,10 @@ export function usePlatformPlayableChecker(): {
     (slug: string | null | undefined) => PlatformEmulator
   >;
   isStreamable: ComputedRef<(slug: string | null | undefined) => boolean>;
-  isNativeSupported: ComputedRef<(slug: string | null | undefined) => boolean>;
 } {
   const heartbeatStore = storeHeartbeat();
   const configStore = storeConfig();
   const streamingStore = useStreamingStore();
-  const nativeStore = useNativeStore();
   const { value: heartbeat } = storeToRefs(heartbeatStore);
 
   // Expose computed functions so callers that consume them inside another
@@ -149,16 +156,7 @@ export function usePlatformPlayableChecker(): {
       cfg.enabled && streamingStore.containerForPlatform(slug) !== null;
   });
 
-  // Whether the desktop shell can launch this platform locally. Deliberately
-  // not folded into `mode`: the badge answers a question about the server, and
-  // this one is about the machine the page is open on.
-  const isNativeSupported = computed(() => {
-    const probed = nativeStore.support;
-    return (slug: string | null | undefined): boolean =>
-      Boolean(probed) && nativeStore.isSupportedPlatform(slug);
-  });
-
-  return { isPlayable, getEmulator, isStreamable, isNativeSupported };
+  return { isPlayable, getEmulator, isStreamable };
 }
 
 /** Human-readable tooltip for the play badge / column. Shared by every
@@ -184,6 +182,8 @@ export function playTooltip(
           return t("platform.playable-browser-pico8");
         case "easyrpg":
           return t("platform.playable-browser-easyrpg");
+        case "parchment":
+          return t("platform.playable-browser-parchment");
         case "dosbox":
           return t("platform.playable-browser-dosbox");
         default:

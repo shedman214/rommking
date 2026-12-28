@@ -5,6 +5,7 @@
   "create-failed": "Nepodařilo se vytvořit kolekci",
   "create-smart-collection": "Vytvořit chytrou kolekci",
   "created-add-games": "Kolekce vytvořena. Hry přidáte z nabídky ••• u každé hry.",
+  "created-success": "Kolekce {name} byla úspěšně vytvořena!",
   "current-filters": "Aktuální filtry",
   "delete-collection": "Smazat kolekci",
   "delete-collection-body": "Odstraní „{name}“ ({count} ROM v kolekci). Samotné soubory ROM se nesmažou.",

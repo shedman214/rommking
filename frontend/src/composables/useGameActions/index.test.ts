@@ -23,8 +23,9 @@ const canPlayEJS = { value: true };
 const canPlayJsDos = { value: false };
 const canPlayPico8 = { value: false };
 const canPlayEasyRpg = { value: false };
+const canPlayParchment = { value: false };
 const canPlayRuffle = { value: false };
-const canPlayNative = { value: false };
+const canPlayInApp = { value: false };
 const streamContainer = { value: null as object | null };
 const joinableSession = {
   value: null as { host_username: string | null; container?: string } | null,
@@ -123,8 +124,9 @@ vi.mock("@/composables/useCanPlay", () => ({
     canPlayJsDos,
     canPlayPico8,
     canPlayEasyRpg,
+    canPlayParchment,
     canPlayRuffle,
-    canPlayNative,
+    canPlayInApp,
     canReachStream: {
       // `watch` only accepts a ref, so the mock says it is one.
       __v_isRef: true,
@@ -197,8 +199,9 @@ beforeEach(() => {
   canPlayJsDos.value = false;
   canPlayPico8.value = false;
   canPlayEasyRpg.value = false;
+  canPlayParchment.value = false;
   canPlayRuffle.value = false;
-  canPlayNative.value = false;
+  canPlayInApp.value = false;
   streamContainer.value = null;
   joinableSession.value = null;
   grantedActions.value = null;
@@ -300,6 +303,38 @@ describe("useGameActions: Open in Steam", () => {
     await actions.openInSteam();
     expect(confirmFn).toHaveBeenCalledTimes(1);
     expect(opened).toEqual(["steam://run/220"]);
+  });
+});
+
+describe("useGameActions: Play in an installed app", () => {
+  let opened: string[];
+
+  beforeEach(() => {
+    canPlayInApp.value = true;
+    opened = [];
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      opened.push(this.href);
+    });
+  });
+
+  it("hands the rom to the app", async () => {
+    await useGameActions(() => romFixture({ id: 123 })).playInApp();
+    expect(opened).toEqual(["romm://play/123"]);
+  });
+
+  it("does nothing when the app route is unavailable", async () => {
+    canPlayInApp.value = false;
+    await useGameActions(() => romFixture()).playInApp();
+    expect(opened).toEqual([]);
+  });
+
+  it("asks before launching a shelved game and aborts on cancel", async () => {
+    confirmFn.mockResolvedValue(false);
+    await useGameActions(() => romWithStatus("retired")).playInApp();
+    expect(confirmFn).toHaveBeenCalledTimes(1);
+    expect(opened).toEqual([]);
   });
 });
 
@@ -556,6 +591,16 @@ describe("useGameActions.play — launch confirmation", () => {
     expect(push).toHaveBeenCalledWith("/rom/1/easyrpg");
   });
 
+  it("goes to Parchment for interactive fiction", async () => {
+    canPlayEJS.value = false;
+    canPlayParchment.value = true;
+    const actions = useGameActions(() => romWithStatus());
+
+    await actions.play();
+
+    expect(push).toHaveBeenCalledWith("/rom/1/parchment");
+  });
+
   it("prefers js-dos over EmulatorJS for its platforms", async () => {
     canPlayJsDos.value = true;
     const actions = useGameActions(() => romWithStatus());
@@ -565,35 +610,13 @@ describe("useGameActions.play — launch confirmation", () => {
     expect(push).toHaveBeenCalledWith("/rom/1/jsdos");
   });
 
-  it("opens the play page for a platform only the desktop shell can run", async () => {
-    canPlayEJS.value = false;
-    canPlayNative.value = true;
-    const actions = useGameActions(() => romWithStatus());
-
-    await actions.play();
-
-    expect(push).toHaveBeenCalledWith("/rom/1/ejs");
-  });
-
-  // The shell's emulator is offered from the same page a core plays on, so
-  // where both can run the game there is still one route to open.
-  it("opens the same page when a core can run it too", async () => {
-    canPlayNative.value = true;
-    const actions = useGameActions(() => romWithStatus());
-
-    await actions.play();
-
-    expect(push).toHaveBeenCalledWith("/rom/1/ejs");
-  });
-
-  it("offers the Play button wherever either route can run the game", () => {
-    canPlayEJS.value = false;
-    expect(useGameActions(() => romWithStatus()).canPlayLocally.value).toBe(
-      false,
-    );
-    canPlayNative.value = true;
-    expect(useGameActions(() => romWithStatus()).canPlayLocally.value).toBe(
+  it("offers the Play button only where a browser core can run the game", () => {
+    expect(useGameActions(() => romWithStatus()).canPlayInBrowser.value).toBe(
       true,
+    );
+    canPlayEJS.value = false;
+    expect(useGameActions(() => romWithStatus()).canPlayInBrowser.value).toBe(
+      false,
     );
   });
 
@@ -694,6 +717,10 @@ describe("useGameActions.playPath", () => {
     expect(actions.playPath("local")).toBe("/rom/1/easyrpg");
 
     canPlayEasyRpg.value = false;
+    canPlayParchment.value = true;
+    expect(actions.playPath("local")).toBe("/rom/1/parchment");
+
+    canPlayParchment.value = false;
     expect(actions.playPath("local")).toBe("/rom/1/ruffle");
   });
 

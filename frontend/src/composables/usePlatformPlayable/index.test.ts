@@ -13,6 +13,7 @@ const dosboxSlugs = new Set<string>();
 const jsDosSlugs = new Set<string>();
 const pico8Slugs = new Set<string>();
 const easyRpgSlugs = new Set<string>();
+const parchmentSlugs = new Set<string>();
 const streamContainers = new Map<string, { label: string; emulator: string }>();
 const streamingEnabled = { value: true };
 const canPlayInBrowser = { value: true };
@@ -22,6 +23,7 @@ vi.mock("@/utils", () => ({
   isJsDosEmulationSupported: (slug: string) => jsDosSlugs.has(slug),
   isPico8EmulationSupported: (slug: string) => pico8Slugs.has(slug),
   isEasyRpgEmulationSupported: (slug: string) => easyRpgSlugs.has(slug),
+  isParchmentEmulationSupported: (slug: string) => parchmentSlugs.has(slug),
   isRuffleEmulationSupported: (slug: string) => ruffleSlugs.has(slug),
   getSupportedEJSCores: (slug: string) =>
     dosboxSlugs.has(slug) ? ["dosbox_pure"] : ["snes9x"],
@@ -34,17 +36,6 @@ vi.mock("@/stores/heartbeat", () => ({
 }));
 vi.mock("@/stores/config", () => ({
   default: () => ({ config: { PLATFORMS_VERSIONS: {} } }),
-}));
-// Native support is a property of the machine the page is open on, so it is a
-// knob here like the others. `support` is read only to make the returned
-// function rebuild when the probe lands.
-const nativeSlugs = new Set<string>();
-vi.mock("@/stores/native", () => ({
-  useNativeStore: () => ({
-    support: {},
-    isSupportedPlatform: (slug: string | null | undefined) =>
-      Boolean(slug) && nativeSlugs.has(slug as string),
-  }),
 }));
 // A Pinia setup store unwraps its refs on the instance, so `config` here is
 // the plain object the composable reads, not a ref.
@@ -83,19 +74,26 @@ vi.mock("@/locales", () => ({
 }));
 
 beforeEach(() => {
-  nativeSlugs.clear();
   ejsSlugs.clear();
   ruffleSlugs.clear();
   dosboxSlugs.clear();
   jsDosSlugs.clear();
   pico8Slugs.clear();
   easyRpgSlugs.clear();
+  parchmentSlugs.clear();
   streamContainers.clear();
   streamingEnabled.value = true;
   canPlayInBrowser.value = true;
 });
 
 describe("usePlatformPlayable", () => {
+  it("names Parchment for the platforms it runs", () => {
+    parchmentSlugs.add("glulx");
+    const { emulator, mode } = usePlatformPlayable(() => "glulx");
+    expect(emulator.value).toBe("parchment");
+    expect(mode.value).toBe("browser");
+  });
+
   it("resolves browser-only as browser", () => {
     ejsSlugs.add("snes");
     const { mode, playable } = usePlatformPlayable(() => "snes");
@@ -166,20 +164,6 @@ describe("usePlatformPlayable", () => {
 });
 
 describe("usePlatformPlayableChecker", () => {
-  it("reports a platform the desktop shell can launch", () => {
-    // PS2 has no in-browser core and no container, and is still playable
-    // inside the shell, which is what the platform index has to sort on.
-    nativeSlugs.add("ps2");
-    const { isPlayable, isStreamable, isNativeSupported } =
-      usePlatformPlayableChecker();
-
-    expect(isPlayable.value("ps2")).toBe(false);
-    expect(isStreamable.value("ps2")).toBe(false);
-    expect(isNativeSupported.value("ps2")).toBe(true);
-    expect(isNativeSupported.value("snes")).toBe(false);
-    expect(isNativeSupported.value(null)).toBe(false);
-  });
-
   it("agrees with the reactive form for the same slug", () => {
     ejsSlugs.add("snes");
     streamContainers.set("ps2", { label: "PCSX2", emulator: "pcsx2" });

@@ -14,6 +14,7 @@ from handler.metadata import (
     meta_gog_handler,
     meta_hasheous_handler,
     meta_hltb_handler,
+    meta_ifdb_handler,
     meta_igdb_handler,
     meta_launchbox_handler,
     meta_libretro_handler,
@@ -30,6 +31,7 @@ from handler.metadata.arcadedb_handler import ARCADEDB_PLATFORMS
 from handler.metadata.flashpoint_handler import FLASHPOINT_PLATFORM_LIST
 from handler.metadata.hasheous_handler import HASHEOUS_PLATFORM_LIST
 from handler.metadata.hltb_handler import HLTB_PLATFORM_LIST
+from handler.metadata.ifdb_handler import IFDB_PLATFORMS
 from handler.metadata.launchbox_handler.platforms import LAUNCHBOX_PLATFORM_LIST
 from handler.metadata.libretro_handler import LIBRETRO_PLATFORM_LIST
 from handler.metadata.moby_handler import MOBYGAMES_PLATFORM_LIST
@@ -38,6 +40,7 @@ from handler.metadata.ss_handler import SCREENSAVER_PLATFORM_LIST
 from models.platform import Platform
 from models.rom import Rom
 from utils.platform_slugs import PC_PLATFORMS
+from utils.urls import LOCAL_SCHEMES, WEB_SCHEMES, keep_url_schemes
 
 LOGGER_MODULE_NAME = {"module_name": "scan"}
 
@@ -70,6 +73,7 @@ class MetadataSource(enum.StrEnum):
     STEAM = "steam"  # Steam storefront
     GOG = "gog"  # GOG storefront
     ARCADEDB = "arcadedb"  # Arcade Database (MAME romsets)
+    IFDB = "ifdb"  # Interactive Fiction Database
     GAMELIST = "gamelist"  # ES-DE gamelist.xml
     LIBRETRO = "libretro"  # Libretro thumbnails
     PLAYMATCH = "playmatch"  # Playmatch
@@ -84,6 +88,22 @@ class MetadataSource(enum.StrEnum):
 SCENE_METADATA_SOURCES = frozenset(
     {MetadataSource.DEMOZOO, MetadataSource.POUET, MetadataSource.CSDB}
 )
+
+
+# The sources that point at media an admin placed on the server.
+_LOCAL_MEDIA_SOURCES: Final = frozenset(
+    {MetadataSource.GAMELIST, MetadataSource.LAUNCHBOX}
+)
+
+
+def usable_answer(source: MetadataSource, answer: Any) -> Any:
+    """A source's answer with only the URLs that source may give.
+
+    A `file://` address is copied out of the library, so an online source can't name one.
+    """
+    if source in _LOCAL_MEDIA_SOURCES:
+        return keep_url_schemes(answer, WEB_SCHEMES | LOCAL_SCHEMES)
+    return keep_url_schemes(answer, WEB_SCHEMES)
 
 
 # Sources that report the dump a hash matched rather than the title. Their tags
@@ -237,6 +257,11 @@ RESCAN_RULES: Final[Mapping[MetadataSource, RescanRule]] = {
         "arcadedb_metadata",
         platform_supported=lambda p: p.slug in ARCADEDB_PLATFORMS,
     ),
+    MetadataSource.IFDB: RescanRule(
+        "ifdb_id",
+        "ifdb_metadata",
+        platform_supported=lambda p: p.slug in IFDB_PLATFORMS,
+    ),
     MetadataSource.GAMELIST: RescanRule("gamelist_id", "gamelist_metadata"),
     MetadataSource.LIBRETRO: RescanRule(
         "libretro_id",
@@ -355,6 +380,7 @@ def get_enabled_metadata_sources() -> list[str]:
         MetadataSource.STEAM: meta_steam_handler,
         MetadataSource.GOG: meta_gog_handler,
         MetadataSource.ARCADEDB: meta_arcadedb_handler,
+        MetadataSource.IFDB: meta_ifdb_handler,
         MetadataSource.TGDB: meta_tgdb_handler,
         MetadataSource.LIBRETRO: meta_libretro_handler,
     }

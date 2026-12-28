@@ -84,7 +84,7 @@ Run from `frontend/`:
 3. `npm run test`: zero failures (unit tests in happy-dom, and every story's `play()` and axe check in headless Chromium; needs `npx playwright install chromium` once).
 4. `npm run build`: zero failures (CI sanity check).
 
-**If you touched the backend API:** start the backend, run `npm run generate`, then re-`typecheck`.
+**If you touched the backend API:** run `npm run generate:branch`, then re-`typecheck`.
 
 **If you touched tokens** (`src/tokens/index.ts`): `npm run build:tokens` (also auto-runs on `predev`/`prebuild`) and confirm `tokens.css` regenerated.
 
@@ -100,6 +100,7 @@ With `uiVersion = "v2"`:
 - **Responsive sweep:** 320px → 4K across the `useBreakpoint` tiers; overlays full-bleed on `xs`.
 - **Accessibility:** contrast, keyboard reachability with no traps, aria-labels on icon-only controls.
 - **Performance:** lists/grids of 1000+ items stay smooth; every `v-for` has a stable `:key`.
+- **Docs:** a user-facing feature has a docs PR, and its UI links there. See "Docs links" in `frontend-components`.
 - **Screenshots:** capture the change while you're in there, at least one and enough to
   convey what's different. Shoot the component or view in its real surroundings, not a
   full-page dump, and save to a temp dir outside the repo.
@@ -120,7 +121,7 @@ Run from `backend/`:
 2. `trunk fmt && trunk check`: ruff/black/isort/bandit clean (CI enforces Trunk).
 3. `uv run mypy --config-file ../.trunk/configs/mypy.ini .`: zero errors across the backend (CI enforces it).
 4. **If you added a migration:** `uv run alembic upgrade head` then `uv run alembic downgrade -1` to prove both directions; it must work on MariaDB **and** PostgreSQL (CI runs both).
-5. **If a response schema or route signature changed:** regenerate frontend types (`npm run generate`) and typecheck the frontend.
+5. **If a response schema or route signature changed:** regenerate frontend types (`npm run generate:branch`) and typecheck the frontend.
 
 ### CI gates this mirrors
 

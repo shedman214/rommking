@@ -13,14 +13,17 @@ import SetupStepAdmin from "@/components/Auth/SetupStepAdmin.vue";
 import type { AdminUserDraft } from "@/components/Auth/SetupStepAdmin.vue";
 import SetupStepMetadata from "@/components/Auth/SetupStepMetadata.vue";
 import SetupStepPlatforms from "@/components/Auth/SetupStepPlatforms.vue";
+import DocsLink from "@/components/shared/DocsLink.vue";
+import RommLogo from "@/components/shared/RommLogo.vue";
 import { useSnackbar } from "@/composables/useSnackbar";
-import { RButton, RIcon, RImage, RSpinner, RSteps } from "@/lib";
+import { RButton, RIcon, RSpinner, RSteps } from "@/lib";
 import { refetchCSRFToken } from "@/services/api";
 import identityApi from "@/services/api/identity";
 import setupApi from "@/services/api/setup";
 import userApi from "@/services/api/user";
 import storeAuth from "@/stores/auth";
 import storeHeartbeat from "@/stores/heartbeat";
+import { errorMessage } from "@/utils/errorMessage";
 
 const { t } = useI18n();
 const router = useRouter();
@@ -164,13 +167,9 @@ async function finishWizard() {
         void router.push({ name: "home" });
         return;
       } catch (avatarErr) {
-        const e = avatarErr as {
-          response?: { data?: { detail?: string } };
-          message?: string;
-        };
         snackbar.warning(
           t("login.avatar-save-warning", {
-            error: e.response?.data?.detail ?? e.message ?? "",
+            error: errorMessage(avatarErr),
           }),
           { icon: "mdi-alert-circle" },
         );
@@ -181,17 +180,8 @@ async function finishWizard() {
     await heartbeat.fetchHeartbeat();
     void router.push({ name: "login" });
   } catch (err) {
-    const error = err as {
-      response?: { data?: { detail?: string }; statusText?: string };
-      message?: string;
-    };
     snackbar.error(
-      `${t("setup.creating-platforms-failed")}: ${
-        error.response?.data?.detail ??
-        error.response?.statusText ??
-        error.message ??
-        ""
-      }`,
+      `${t("setup.creating-platforms-failed")}: ${errorMessage(err)}`,
       { icon: "mdi-close-circle" },
     );
   } finally {
@@ -205,18 +195,20 @@ onMounted(loadLibraryInfo);
 <template>
   <div class="r-setup">
     <header class="r-setup__header">
-      <RImage
-        src="/assets/isotipo.svg"
-        :width="56"
-        class="r-setup__logo"
-        alt="RomM"
-      />
+      <RommLogo :width="56" class="r-setup__logo" />
       <RSteps :current="step" :total="TOTAL_STEPS" :direction="stepDirection" />
       <div class="r-setup__title">
         <span class="r-setup__step-of">
           {{ t("setup.step-of", { current: step, total: TOTAL_STEPS }) }}
         </span>
-        <h2>{{ stepTitle }}</h2>
+        <div class="r-setup__heading">
+          <h2>{{ stepTitle }}</h2>
+          <DocsLink
+            v-if="step === 3"
+            docs="metadata-providers"
+            :topic="t('scan.metadata-sources')"
+          />
+        </div>
       </div>
     </header>
 
@@ -340,6 +332,13 @@ onMounted(loadLibraryInfo);
   grid-column: 1 / -1;
   text-align: center;
   margin-top: var(--r-space-3);
+}
+
+.r-setup__heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
 }
 
 .r-setup__title h2 {

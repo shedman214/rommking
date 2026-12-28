@@ -5,6 +5,7 @@
   "create-failed": "Falha ao criar coleção",
   "create-smart-collection": "Criar coleção inteligente",
   "created-add-games": "Coleção criada. Adicione jogos pelo menu ••• de qualquer jogo.",
+  "created-success": "Coleção {name} criada com sucesso!",
   "current-filters": "Filtros atuais",
   "delete-collection": "Excluir coleção",
   "delete-collection-body": "Remove \"{name}\" ({count} ROMs na coleção). Os próprios arquivos de ROM não são excluídos.",

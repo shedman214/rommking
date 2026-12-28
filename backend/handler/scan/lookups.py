@@ -21,6 +21,7 @@ from handler.metadata import (
     meta_gog_handler,
     meta_hasheous_handler,
     meta_hltb_handler,
+    meta_ifdb_handler,
     meta_igdb_handler,
     meta_launchbox_handler,
     meta_libretro_handler,
@@ -40,6 +41,7 @@ from handler.metadata.gamelist_handler import GamelistRom
 from handler.metadata.gog_handler import GogRom
 from handler.metadata.hasheous_handler import HasheousRom
 from handler.metadata.hltb_handler import HLTBRom
+from handler.metadata.ifdb_handler import IfdbRom
 from handler.metadata.igdb_handler import IGDBRom
 from handler.metadata.launchbox_handler.media import populate_rom_specific_paths
 from handler.metadata.launchbox_handler.types import LaunchboxRom
@@ -66,6 +68,7 @@ from handler.scan.sources import (
     ScanType,
     should_consult,
     stored_match_id,
+    usable_answer,
 )
 from logger.formatter import BLUE
 from logger.formatter import highlight as hl
@@ -226,7 +229,7 @@ class RomLookups:
     def resolve_fetch(self, source: MetadataSource, result: Any, fallback: Any) -> Any:
         """Unwrap a gathered lookup, falling back to an empty match when it failed."""
         if not isinstance(result, BaseException):
-            return result
+            return usable_answer(source, result)
         if not isinstance(result, Exception):
             raise result
 
@@ -461,6 +464,18 @@ class RomLookups:
             )
 
         return ArcadeDBRom(arcadedb_id=None)
+
+    async def fetch_ifdb_rom(self) -> IfdbRom:
+        if self.attempts(MetadataSource.IFDB):
+            ifdb_id = self.stored_id(MetadataSource.IFDB)
+            if ifdb_id:
+                return await meta_ifdb_handler.get_rom_by_id(ifdb_id)
+            # get_rom searches each title alias itself, after trying the story files' IFIDs.
+            return await meta_ifdb_handler.get_rom(
+                self.rom_attrs["fs_name"], self.platform.slug, self.match_files
+            )
+
+        return IfdbRom(ifdb_id=None)
 
     async def fetch_moby_rom(self, playmatch_rom: PlaymatchRomMatch) -> MobyGamesRom:
         if self.platform.moby_id and self.attempts(MetadataSource.MOBY):

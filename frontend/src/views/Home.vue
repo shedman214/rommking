@@ -24,7 +24,6 @@ import { useGridNav } from "@/composables/useGridNav";
 import { useLoadingPhase } from "@/composables/useLoadingPhase";
 import { useUISettings } from "@/composables/useUISettings";
 import { useVisiblePoll } from "@/composables/useVisiblePoll";
-import { useWebpSupport } from "@/composables/useWebpSupport";
 import LiveSessionCard from "@/islands/streaming/components/LiveSessionCard.vue";
 import { useStreamingStore } from "@/islands/streaming/store";
 import { RChip, RDivider, RIcon, RSkeletonBlock } from "@/lib";
@@ -46,7 +45,6 @@ const { t } = useI18n();
 const romsStore = storeRoms();
 const platformsStore = storePlatforms();
 const collectionsStore = storeCollections();
-const { supportsWebp, toWebp } = useWebpSupport();
 const {
   showHomeWidgets,
   showRecentRoms,
@@ -394,14 +392,6 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
   }
   return out;
 });
-
-// Pick a small set of cover URLs to seed the collection tile mosaic.
-function collectionCovers(c: {
-  path_cover_small?: string | null;
-  path_covers_small?: string[];
-}): string[] {
-  return collectionCoverList(c, toWebp);
-}
 </script>
 
 <template>
@@ -517,7 +507,6 @@ function collectionCovers(c: {
             class="r-card-fade"
             :style="{ '--card-fade-i': i }"
             :session="session"
-            :webp="supportsWebp"
           />
         </CardRow>
 
@@ -548,7 +537,6 @@ function collectionCovers(c: {
                 class="r-card-fade"
                 :style="{ '--card-fade-i': i }"
                 :rom="rom"
-                :webp="supportsWebp"
                 :cover-src="rom.screenshot_path"
                 cover-pip
                 offer-resume
@@ -584,7 +572,6 @@ function collectionCovers(c: {
               class="r-card-fade"
               :style="{ '--card-fade-i': i }"
               :rom="rom"
-              :webp="supportsWebp"
               :cover-src="rom.screenshot_path"
               cover-pip
               offer-resume
@@ -629,7 +616,6 @@ function collectionCovers(c: {
                 class="r-card-fade"
                 :style="{ '--card-fade-i': i }"
                 :rom="item.rom"
-                :webp="supportsWebp"
               />
               <RecommendationReason
                 :reasons="item.reasons"
@@ -661,7 +647,6 @@ function collectionCovers(c: {
               class="r-card-fade"
               :style="{ '--card-fade-i': i }"
               :rom="rom"
-              :webp="supportsWebp"
             />
           </template>
         </CardRow>
@@ -679,7 +664,6 @@ function collectionCovers(c: {
           v-for="rom in favoriteRoms"
           :key="`fav-${rom.id}`"
           :rom="rom"
-          :webp="supportsWebp"
         />
       </CardRow> -->
 
@@ -738,7 +722,7 @@ function collectionCovers(c: {
             :to="`/collection/${c.id}`"
             :name="c.name"
             :rom-count="c.rom_count"
-            :covers="collectionCovers(c)"
+            :covers="collectionCoverList(c)"
             :is-public="c.is_public ?? false"
             variant="row"
           />
@@ -766,7 +750,6 @@ function collectionCovers(c: {
               v-for="rom in smartPreviewRoms[collection.id]"
               :key="rom.id"
               :rom="rom"
-              :webp="supportsWebp"
             />
           </CardRow>
         </template>
@@ -793,7 +776,7 @@ function collectionCovers(c: {
             :to="`/collection/smart/${c.id}`"
             :name="c.name"
             :rom-count="c.rom_count"
-            :covers="collectionCovers(c)"
+            :covers="collectionCoverList(c)"
             kind="smart"
             :is-public="c.is_public ?? false"
             variant="row"
@@ -822,7 +805,7 @@ function collectionCovers(c: {
             :to="`/collection/virtual/${c.id}`"
             :name="c.name"
             :rom-count="c.rom_count"
-            :covers="collectionCovers(c)"
+            :covers="collectionCoverList(c)"
             kind="virtual"
             variant="row"
           />

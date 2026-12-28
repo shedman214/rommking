@@ -28,10 +28,11 @@ from islands.streaming.session_store import (
 )
 from islands.streaming.sessions import launch, lifecycle
 from islands.streaming.sync import memory_cards, saves, states
+from islands.streaming.sync.lanes import lane_record, supports_lanes
 from logger.logger import log
 from models.assets import MemoryCard, State
 from models.rom import Rom
-from models.user import User
+from models.user import KIOSK_USER_ID, User
 
 # Held by a swap, and briefly by a join or a teardown, so none of them runs
 # while a swap changes the game. The TTL covers a save, the pulls and two
@@ -76,12 +77,23 @@ class RoomGuests(NamedTuple):
     """What the players the host let into the room may see."""
 
     visibilities: tuple[RomVisibilityFilter, ...]
-    # A guest RomM cannot check (unknown, disabled, or the broker did not
+    # A guest RomM cannot check (one without an account, or the broker did not
     # answer) blocks every game, since what they may see is unknown.
     unchecked: bool
 
     def can_see(self, rom: VisibilityColumns) -> bool:
         return not self.unchecked and all(v.allows(rom) for v in self.visibilities)
+
+
+def seated_users(status: Mapping[str, Any]) -> dict[Any, str]:
+    """The name of each viewer in the broker's status by RomM user id, None for
+    those who came by an invite link."""
+    viewers = status.get("viewers")
+    return {
+        viewer.get("user_id"): str(viewer.get("username") or "")
+        for viewer in (viewers if isinstance(viewers, list) else [])
+        if isinstance(viewer, dict)
+    }
 
 
 def room_guests(status: Mapping[str, Any] | None, host_id: int) -> RoomGuests:
@@ -91,19 +103,20 @@ def room_guests(status: Mapping[str, Any] | None, host_id: int) -> RoomGuests:
     """
     if status is None:
         return RoomGuests((), unchecked=True)
-    viewers = status.get("viewers")
-    guest_ids = {
-        viewer.get("user_id")
-        for viewer in (viewers if isinstance(viewers, list) else [])
-        if isinstance(viewer, dict)
-    } - {host_id}
-    known_ids = {guest_id for guest_id in guest_ids if isinstance(guest_id, int)}
+    guest_ids = seated_users(status).keys() - {host_id}
+    known_ids = {
+        guest_id
+        for guest_id in guest_ids
+        if isinstance(guest_id, int) and guest_id != KIOSK_USER_ID
+    }
     visibilities = (
         db_permission_handler.get_user_visibilities(known_ids) if known_ids else {}
     )
     return RoomGuests(
         tuple(visibilities.values()),
-        unchecked=len(visibilities) != len(guest_ids),
+        # A disabled or deleted account has no visibility, and no seat either:
+        # `revocation` takes it away, though the broker may go on listing them.
+        unchecked=known_ids != guest_ids,
     )
 
 
@@ -276,6 +289,8 @@ async def _swap_out_and_collect(
         "restored_save_id": None,
         "restored_save_hash": None,
         "restored_without_state": False,
+        # Nor may it file on the old game's save channel.
+        "lane": None,
     }
     if card_safe:
         # The card is filed and the slot blanked, so an exit from here must
@@ -365,7 +380,8 @@ class _SwappedIn(NamedTuple):
     # Whether the picked state was put back; None when none was picked.
     resumed: bool | None
     card: MemoryCard | None
-    # The restored archive, so the next game's exit delta merges over its own.
+    # The restored archive, so the next game's exit delta merges over its own,
+    # and the save channel its exit files on.
     restored_fields: StreamingSession
     state_core: states.StateCore | None
 
@@ -392,12 +408,27 @@ async def _swap_in(
                 user.id, target.emulator, rom.platform_id
             )
     await saves.wait_for_save_pull(user.id, rom.id)
+    if (
+        resume_state is not None
+        and not pick.resume_foreign
+        and target.resumes_from_archive
+        and supports_lanes(target)
+    ):
+        plan = await launch.plan_resume(
+            user.id,
+            rom,
+            target,
+            resume_state,
+            plan.resume_slot,
+            resume_foreign=False,
+        )
     hydrated = await launch.hydrate_saves(
         user.id,
         target,
         rom,
         card,
-        import_state=resume_state if plan.via_import else None,
+        resume_state=resume_state,
+        resume_via_import=plan.via_import,
     )
     resume_import: launch.ResumeImport = "none"
     if plan.via_import:
@@ -443,6 +474,7 @@ async def _swap_in(
                 hydrated.restored_save_id,
                 hydrated.restored_save_hash,
                 hydrated.restored_without_state,
+                hydrated.lane,
             ),
             hydrated.native_fallback,
             swap_in,
@@ -466,6 +498,7 @@ async def _swap_in(
         "restored_save_id": restored.save_id,
         "restored_save_hash": restored.save_hash,
         "restored_without_state": restored.without_state,
+        "lane": lane_record(restored.lane),
     }
     return _SwappedIn(report, resumed, card, restored_fields, state_core)
 
@@ -501,6 +534,7 @@ class SwapPick(NamedTuple):
     slot: int
     resume_state: State | None
     plan: launch.ResumePlan
+    resume_foreign: bool = False
 
 
 async def _assert_still_host(session_key: str, session: StreamingSession) -> None:

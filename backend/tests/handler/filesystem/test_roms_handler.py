@@ -1,3 +1,4 @@
+import asyncio
 import binascii
 import gzip
 import hashlib
@@ -25,6 +26,7 @@ from config.config_manager import (
     Config,
     ConvertoConfig,
 )
+from exceptions.fs_exceptions import RomAlreadyExistsException
 from handler.filesystem.base_handler import (
     LANGUAGES_BY_SHORTCODE,
     REGIONS_BY_SHORTCODE,
@@ -38,7 +40,10 @@ from handler.filesystem.roms_handler import (
     category_for_path_parts,
     category_matches,
     mtime_matches,
+    rename_lock_key,
 )
+from handler.redis_handler import redis_lock
+from models.base import FILE_NAME_MAX_LENGTH
 from models.platform import Platform
 from models.rom import Rom, RomFile, RomFileCategory, SaveTargetLayout
 from utils.archives import (
@@ -152,6 +157,13 @@ class TestFSRomsHandler:
             m.setattr("handler.filesystem.roms_handler.cm.get_config", lambda: cnfg)
 
             assert handler.get_roms_fs_structure("n64") == expected
+
+    def test_parse_tags_reads_no_further_than_a_name_can_go(
+        self, handler: FSRomsHandler
+    ):
+        name = "x" * (FILE_NAME_MAX_LENGTH - len("(USA)")) + "(USA)"
+
+        assert handler.parse_tags(f"{name}(Europe)").regions == ["USA"]
 
     def test_parse_tags_regions_and_languages(self, handler: FSRomsHandler):
         """Test parse_tags method with regions and languages"""
@@ -658,7 +670,9 @@ class TestFSRomsHandler:
             result = handler.exclude_multi_roms(roms)
             assert result == ["Game1", "Game2"]
 
-    def test_build_rom_file_single_file(self, rom_single: Rom, handler: FSRomsHandler):
+    async def test_build_rom_file_single_file(
+        self, rom_single: Rom, handler: FSRomsHandler
+    ):
         """Test _build_rom_file with actual single ROM file"""
         rom_path = Path(rom_single.fs_path)
         file_name = rom_single.fs_name
@@ -671,7 +685,9 @@ class TestFSRomsHandler:
             }
         )
 
-        rom_file = handler._build_rom_file(rom_single, rom_path, file_name, file_hash)
+        rom_file = await handler._build_rom_file(
+            rom_single, rom_path, file_name, file_hash
+        )
 
         assert isinstance(rom_file, RomFile)
         assert rom_file.file_name == file_name
@@ -683,7 +699,9 @@ class TestFSRomsHandler:
         assert rom_file.last_modified is not None
         assert rom_file.category is None  # No category matching for this path
 
-    def test_build_rom_file_with_category(self, rom_multi: Rom, handler: FSRomsHandler):
+    async def test_build_rom_file_with_category(
+        self, rom_multi: Rom, handler: FSRomsHandler
+    ):
         """Test _build_rom_file with category detection"""
         # Test with DLC category
         rom_path = Path(rom_multi.full_path, "dlc")
@@ -703,7 +721,7 @@ class TestFSRomsHandler:
         test_file.write_text("Test DLC content")
 
         try:
-            rom_file = handler._build_rom_file(
+            rom_file = await handler._build_rom_file(
                 rom_multi, rom_path, file_name, file_hash
             )
 
@@ -716,7 +734,7 @@ class TestFSRomsHandler:
                 test_file.unlink()
 
     @pytest.mark.parametrize("folder", ["", "translations"])
-    def test_build_rom_file_files_a_patch_format_as_a_patch(
+    async def test_build_rom_file_files_a_patch_format_as_a_patch(
         self, rom_multi: Rom, handler: FSRomsHandler, folder: str
     ):
         rom_path = Path(rom_multi.full_path, folder)
@@ -729,7 +747,7 @@ class TestFSRomsHandler:
         )
 
         try:
-            rom_file = handler._build_rom_file(
+            rom_file = await handler._build_rom_file(
                 rom_multi, rom_path, file_name, file_hash
             )
             assert rom_file.category == RomFileCategory.PATCH
@@ -744,7 +762,7 @@ class TestFSRomsHandler:
         ],
     )
     @pytest.mark.parametrize("file_name", ["guide.cbz", "guide.cbr"])
-    def test_build_rom_file_files_a_comic_archive_by_its_folder(
+    async def test_build_rom_file_files_a_comic_archive_by_its_folder(
         self,
         rom_multi: Rom,
         handler: FSRomsHandler,
@@ -761,7 +779,7 @@ class TestFSRomsHandler:
         )
 
         try:
-            rom_file = handler._build_rom_file(
+            rom_file = await handler._build_rom_file(
                 rom_multi, rom_path, file_name, file_hash
             )
             assert rom_file.category == category
@@ -1338,10 +1356,94 @@ class TestFSRomsHandler:
         new_name = "test_game.n64"  # This file exists
         fs_path = "n64/roms"
 
-        from exceptions.fs_exceptions import RomAlreadyExistsException
-
         with pytest.raises(RomAlreadyExistsException):
             await handler.rename_fs_rom(old_name, new_name, fs_path)
+
+    @pytest.mark.parametrize("source", ["Mine", "solo.gba"])
+    async def test_rename_fs_rom_target_folder_exists(
+        self,
+        handler: FSRomsHandler,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        source: str,
+    ):
+        """An existing folder is a conflict, and neither rom moves."""
+        monkeypatch.setattr(handler, "base_path", tmp_path)
+        roms = tmp_path / "gba"
+        (roms / "Mine").mkdir(parents=True)
+        (roms / "Taken").mkdir()
+        (roms / "Mine" / "a.gba").write_text("a")
+        (roms / "Taken" / "b.gba").write_text("b")
+        (roms / "solo.gba").write_text("solo")
+        before = sorted(roms.rglob("*"))
+
+        with pytest.raises(RomAlreadyExistsException):
+            await handler.rename_fs_rom(source, "Taken", "gba")
+
+        assert sorted(roms.rglob("*")) == before
+
+    @pytest.mark.parametrize("is_folder", [True, False], ids=["folder", "file"])
+    async def test_rename_fs_rom_changes_only_the_case(
+        self,
+        handler: FSRomsHandler,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        is_folder: bool,
+    ):
+        monkeypatch.setattr(handler, "base_path", tmp_path)
+        roms = tmp_path / "gba"
+        roms.mkdir()
+        if is_folder:
+            (roms / "zelda").mkdir()
+        else:
+            (roms / "zelda").write_text("rom")
+        # Both spellings resolve to one entry, as on a case-insensitive filesystem.
+        monkeypatch.setattr(handler, "is_same_file", lambda *_: True)
+        monkeypatch.setattr(Path, "exists", lambda *_, **__: True)
+
+        await handler.rename_fs_rom("zelda", "Zelda", "gba")
+
+        assert os.listdir(roms) == ["Zelda"]
+
+    async def test_rename_fs_rom_keeps_a_link_target_differing_in_case(
+        self,
+        handler: FSRomsHandler,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ):
+        monkeypatch.setattr(handler, "base_path", tmp_path)
+        roms = tmp_path / "gba"
+        roms.mkdir()
+        (roms / "Zelda.gba").write_text("rom")
+        if (roms / "zelda.gba").exists():
+            pytest.skip("needs a case-sensitive filesystem")
+        (roms / "zelda.gba").symlink_to("Zelda.gba")
+
+        with pytest.raises(RomAlreadyExistsException):
+            await handler.rename_fs_rom("zelda.gba", "Zelda.gba", "gba")
+
+        assert (roms / "Zelda.gba").read_text() == "rom"
+
+    async def test_rename_fs_rom_waits_for_another_worker(
+        self,
+        handler: FSRomsHandler,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ):
+        """A folder another worker moves in while this one waits is a conflict."""
+        monkeypatch.setattr(handler, "base_path", tmp_path)
+        roms = tmp_path / "gba"
+        (roms / "Mine").mkdir(parents=True)
+
+        async with redis_lock(rename_lock_key("gba/Taken"), timeout_seconds=5):
+            rename = asyncio.create_task(handler.rename_fs_rom("Mine", "Taken", "gba"))
+            await asyncio.sleep(0.05)
+            assert not rename.done()
+            (roms / "Taken").mkdir()
+
+        with pytest.raises(RomAlreadyExistsException):
+            await rename
+        assert sorted(os.listdir(roms)) == ["Mine", "Taken"]
 
     async def test_rename_fs_rom_successful_rename(self, handler: FSRomsHandler):
         """Test successful ROM file rename"""

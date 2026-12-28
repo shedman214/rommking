@@ -17,6 +17,7 @@ import CollectionMosaic from "@/components/Collections/CollectionMosaic.vue";
 import InfoPanel from "@/components/Gallery/InfoPanel.vue";
 import HeroBackdrop from "@/components/shared/HeroBackdrop.vue";
 import PageArtDialog from "@/components/shared/PageArtDialog.vue";
+import DocsLink from "@/components/shared/DocsLink.vue";
 import Stat from "@/components/shared/Stat.vue";
 import { RButton, RTabNav } from "@/lib";
 import type { RTabNavItem } from "@/lib";
@@ -27,12 +28,19 @@ import type {
   SmartCollection,
   VirtualCollection,
 } from "@/stores/collections";
+import type { DocsTopic } from "@/utils/docsLinks";
 
 defineOptions({ inheritAttrs: false });
 
 const { t } = useI18n();
 
 type AnyCollection = Collection | VirtualCollection | SmartCollection;
+
+const KIND_DOCS = {
+  regular: "collections",
+  smart: "smart-collections",
+  virtual: "virtual-collections",
+} as const satisfies Record<string, DocsTopic>;
 
 const props = defineProps<{
   collection: AnyCollection;
@@ -110,7 +118,10 @@ function onArtChanged() {
         </template>
 
         <template #eyebrow>
-          <span class="r-eyebrow">{{ kindLabel }}</span>
+          <span class="r-coll__kind">
+            <span class="r-eyebrow">{{ kindLabel }}</span>
+            <DocsLink :docs="KIND_DOCS[kind]" :topic="kindLabel" />
+          </span>
         </template>
 
         <template v-if="description" #description>
@@ -214,6 +225,12 @@ html[data-bp~="xs"] .r-coll__logo {
 html[data-bp~="xs"] .r-coll__panel-cover {
   width: var(--r-coll-cover-w-xs);
   height: var(--r-coll-cover-h-xs);
+}
+
+.r-coll__kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .r-coll__tabs {

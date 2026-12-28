@@ -27,6 +27,7 @@ from islands.streaming.notices import record_termination
 from islands.streaming.session_store import (
     DRAIN_MARKER_TTL,
     DiscSwap,
+    LaneRecord,
     StreamingSession,
     StreamingSessionContended,
     claim_drain_marker,
@@ -43,7 +44,7 @@ from islands.streaming.session_store import (
     session_game_id,
     session_is_stale,
 )
-from islands.streaming.sync import memory_cards, saves, states
+from islands.streaming.sync import lanes, memory_cards, saves, states
 from logger.logger import log
 
 
@@ -145,6 +146,7 @@ async def pull_exit_saves(
     base_save_id: int | None = None,
     base_save_hash: str | None = None,
     base_without_state: bool = False,
+    lane: LaneRecord | None = None,
 ) -> None:
     """The RQ job behind `collect_exit_saves`, which lets the next claim through
     however the pull ended."""
@@ -164,6 +166,7 @@ async def pull_exit_saves(
             base_save_id=base_save_id,
             base_save_hash=base_save_hash,
             base_without_state=base_without_state,
+            lane=lanes.lane_ref_of(lane),
         )
     finally:
         await saves.clear_save_pull_pending(saves.SavePullMark(user_id, rom_id, token))
@@ -207,6 +210,15 @@ async def collect_exit_saves(
     """
     if mark is None:
         return
+    lane = session.get("lane")
+    # The session stopped before the launch recorded where its exit files, so on
+    # a container whose exits move lanes, this exit moves none.
+    if (
+        lane is None
+        and session.get("launched_at") is None
+        and lanes.supports_lanes(container)
+    ):
+        lane = lanes.lane_record(lanes.UNFILED)
     try:
         # On the streaming worker, so a web restart cannot cut a pull short.
         streaming_queue.enqueue(
@@ -226,6 +238,7 @@ async def collect_exit_saves(
                 "base_save_id": session.get("restored_save_id"),
                 "base_save_hash": session.get("restored_save_hash"),
                 "base_without_state": session.get("restored_without_state", False),
+                "lane": lane,
             },
             job_timeout=saves.SAVE_PULL_TTL_SECONDS,
             result_ttl=0,
@@ -266,6 +279,7 @@ async def collect_exit_state(
         container,
         state_slot,
         disc_file_id=session_disc_id(session),
+        exit_session=session_game_id(session),
     )
 
 
@@ -376,9 +390,11 @@ async def record_play_session(session: StreamingSession) -> None:
 
     try:
         user = db_user_handler.get_user(user_id)
+        if user is None:
+            return
         ingest_play_sessions(
             user_id=user_id,
-            username=user.username if user else str(user_id),
+            username=user.username,
             entries=[
                 {
                     "rom_id": rom_id,
@@ -447,8 +463,8 @@ async def teardown_released_session(
     platform: str,
     *,
     token: str | None,
-    acting_user_id: int,
-    acting_username: str,
+    acting_user_id: int | None,
+    acting_username: str | None,
     reason: str | None,
     save: bool = True,
 ) -> None:
@@ -461,6 +477,7 @@ async def teardown_released_session(
     Args:
         token: the drain marker `drain_for_teardown` took, None when it could
             not mark the claim.
+        acting_user_id: who ended the session, None when RomM did.
     """
     keepalive = _hold_reservation(session_key, token, session)
     pull_mark: saves.SavePullMark | None = None

@@ -38,6 +38,8 @@
 //   ?tags=…&tagsLogic=…
 //   ?releaseTypes=…&releaseTypesLogic=…
 //   ?lengthMin=…&lengthMax=…   (HowLongToBeat main story, in hours)
+//   ?yearMin=…&yearMax=…   (release year)
+//   ?ratingMin=…&ratingMax=…   (average rating, 0 to 100)
 //
 // Direction notes:
 //   * URL → store fires on every `route.query` change (browser back /
@@ -53,10 +55,12 @@ import { storeToRefs } from "pinia";
 import { onMounted, onScopeDispose, watch } from "vue";
 import { type LocationQueryValue, useRoute, useRouter } from "vue-router";
 import storeGalleryFilter, {
+  MAX_RATING,
   type FilterLogicOperator,
   type PlatformFilterLogic,
 } from "@/stores/galleryFilter";
 import storePlatforms from "@/stores/platforms";
+import { parseYear } from "@/utils/releaseYears";
 import { syncQueryParam } from "@/utils/routeQuery";
 
 // Pure helpers: no Vue context. Easier to reason about and test if we
@@ -104,6 +108,15 @@ function qHours(v: QueryValue): number | null {
   return Number.isFinite(n) && n >= 0 ? n : null;
 }
 
+function qYear(v: QueryValue): number | null {
+  return parseYear(qStr(v) ?? "");
+}
+
+function qRating(v: QueryValue): number | null {
+  const n = Number(qStr(v) ?? Number.NaN);
+  return n >= 0 && n <= MAX_RATING ? n : null;
+}
+
 function eqStrArr(a: string[], b: string[]): boolean {
   if (a.length !== b.length) return false;
   for (let i = 0; i < a.length; i += 1) if (a[i] !== b[i]) return false;
@@ -148,6 +161,10 @@ export function useGalleryFilterUrl() {
     selectedStatuses,
     selectedLengthMinHours,
     selectedLengthMaxHours,
+    selectedReleaseYearMin,
+    selectedReleaseYearMax,
+    selectedRatingMin,
+    selectedRatingMax,
     genresLogic,
     franchisesLogic,
     collectionsLogic,
@@ -222,6 +239,10 @@ export function useGalleryFilterUrl() {
       statusesLogic: qLogic(q.statusesLogic, q.statuses),
       lengthMin: qHours(q.lengthMin),
       lengthMax: qHours(q.lengthMax),
+      yearMin: qYear(q.yearMin),
+      yearMax: qYear(q.yearMax),
+      ratingMin: qRating(q.ratingMin),
+      ratingMax: qRating(q.ratingMax),
     };
 
     if (url.search !== searchTerm.value) searchTerm.value = url.search;
@@ -359,6 +380,20 @@ export function useGalleryFilterUrl() {
     ) {
       filter.setSelectedFilterLengthHours(url.lengthMin, url.lengthMax);
     }
+
+    if (
+      url.yearMin !== selectedReleaseYearMin.value ||
+      url.yearMax !== selectedReleaseYearMax.value
+    ) {
+      filter.setSelectedFilterReleaseYears(url.yearMin, url.yearMax);
+    }
+
+    if (
+      url.ratingMin !== selectedRatingMin.value ||
+      url.ratingMax !== selectedRatingMax.value
+    ) {
+      filter.setSelectedFilterRating(url.ratingMin, url.ratingMax);
+    }
   }
 
   // Apply once before the view's setup reads any of the refs.
@@ -493,18 +528,16 @@ export function useGalleryFilterUrl() {
       "statusesLogic",
       selectedStatuses.value.length > 0 ? statusesLogic.value : null,
     );
-    setOrDelete(
-      "lengthMin",
-      selectedLengthMinHours.value === null
-        ? null
-        : String(selectedLengthMinHours.value),
-    );
-    setOrDelete(
-      "lengthMax",
-      selectedLengthMaxHours.value === null
-        ? null
-        : String(selectedLengthMaxHours.value),
-    );
+    for (const [key, bound] of [
+      ["lengthMin", selectedLengthMinHours],
+      ["lengthMax", selectedLengthMaxHours],
+      ["yearMin", selectedReleaseYearMin],
+      ["yearMax", selectedReleaseYearMax],
+      ["ratingMin", selectedRatingMin],
+      ["ratingMax", selectedRatingMax],
+    ] as const) {
+      setOrDelete(key, bound.value === null ? null : String(bound.value));
+    }
 
     // Only changed keys are written, so a write held back by a same-page
     // navigation can't restore values that navigation replaced.
@@ -567,6 +600,10 @@ export function useGalleryFilterUrl() {
       statusesLogic,
       selectedLengthMinHours,
       selectedLengthMaxHours,
+      selectedReleaseYearMin,
+      selectedReleaseYearMax,
+      selectedRatingMin,
+      selectedRatingMax,
     ],
     () => pushDebounced(),
     { deep: true },

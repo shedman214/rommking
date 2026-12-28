@@ -7,6 +7,7 @@ import type {
   RelatedGame,
   SteamAchievement,
 } from "@/__generated__";
+import type { InfoGridSection } from "@/components/GameDetails/InfoGrid.vue";
 import { channelFixture } from "@/islands/snapshots/fixtures";
 import storeAuth from "@/stores/auth";
 import type { DetailedRom } from "@/stores/roms";
@@ -74,8 +75,9 @@ vi.mock("@/composables/useUISettings", () => ({
       },
     ),
 }));
+const { setBgArt } = vi.hoisted(() => ({ setBgArt: vi.fn() }));
 vi.mock("@/composables/useBackgroundArt", () => ({
-  useBackgroundArt: () => vi.fn(),
+  useBackgroundArt: () => setBgArt,
 }));
 vi.mock("@/composables/useBreakpoint", () => ({
   useBreakpoint: () => ({ smAndDown: ref(false) }),
@@ -156,6 +158,45 @@ async function mountDetails(rom: DetailedRom, tab?: string) {
 
 const tabIds = (wrapper: Awaited<ReturnType<typeof mountDetails>>) =>
   wrapper.findAll('[data-test="tab"]').map((tab) => tab.text());
+
+describe("GameDetails background art", () => {
+  it("uses the provider cover when the ROM has no local one", async () => {
+    setBgArt.mockClear();
+
+    // The backend sends an empty string, not null, for a missing local cover.
+    await mountDetails(
+      detailedRomFixture({
+        path_cover_large: "",
+        path_cover_small: "",
+        url_cover: "https://example.com/cover.png",
+      }),
+    );
+
+    expect(setBgArt).toHaveBeenCalledWith("https://example.com/cover.png");
+  });
+});
+
+describe("GameDetails overview headings", () => {
+  it("passes each section's item count to its heading", async () => {
+    const rom = detailedRomFixture();
+    const wrapper = await mountDetails({
+      ...rom,
+      metadatum: {
+        ...rom.metadatum,
+        genres: ["Platform"],
+        franchises: ["Metroid", "Smash Bros"],
+      },
+    });
+
+    const overview = wrapper.findComponent(
+      '[data-test="panel-overview"]',
+    ) as VueWrapper;
+    const sections = overview.vm.$attrs.sections as InfoGridSection[];
+    const labels = sections.map((section) => section.label);
+    expect(labels).toContain("rom.genres:1");
+    expect(labels).toContain("rom.franchises:2");
+  });
+});
 
 describe("GameDetails save data badge", () => {
   it("counts backups and own channels, not the rows channels hold", async () => {

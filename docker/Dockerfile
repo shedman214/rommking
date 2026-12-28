@@ -20,7 +20,7 @@ ARG ALPINE_VERSION=3.24
 ARG ALPINE_DIGEST=sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
 # Pins the base image tag, so it cannot read ../.python-version; keep the two in sync.
 ARG PYTHON_VERSION=3.14
-ARG PYTHON_ALPINE_DIGEST=sha256:b2b27d69687bdc7f560d17c3dd9b588d944aea91d665389bd8ca80d2dd11d6fa
+ARG PYTHON_ALPINE_DIGEST=sha256:648478d95d4e8bc6962522ad90027fbef3ffce2cfe17f964138dfab8f2c5b6c7
 # Build stages get pip from CPython's bundled ensurepip, which lags pip's security releases.
 ARG PIP_VERSION=26.2.2
 ARG NODE_VERSION=26.13
@@ -139,7 +139,7 @@ RUN apk add --no-cache \
     musl-dev
 
 # Keep this pin in sync with the dev image's SIGIL_VERSION in ../Dockerfile.
-ARG SIGIL_VERSION=a82df252bc48053edcf015da2362e626f34d56e3
+ARG SIGIL_VERSION=6b9d91e06ad8e9f4604a73692e4a4287ca091bbc
 
 # checkov:skip=CKV_DOCKER_4:the ADD below is a Git URL pinned to a commit
 ADD "https://github.com/rommapp/argosy-sigil.git#${SIGIL_VERSION}" /argosy-sigil
@@ -214,7 +214,7 @@ RUN apk add --no-cache xz && \
     tar -C /s6-overlay -Jxpf /tmp/s6-arch.tar.xz
 
 
-# FETCH EMULATORJS, RUFFLE, JS-DOS, FAKE-08 AND EASYRPG
+# FETCH EMULATORJS, RUFFLE, JS-DOS, FAKE-08, EASYRPG AND PARCHMENT
 # Keep the pins below in sync with the dev image's copies in ../Dockerfile.
 # checkov:skip=CKV_DOCKER_4:every ADD below is a remote URL pinned by --checksum
 FROM alpine:${ALPINE_VERSION}@${ALPINE_DIGEST} AS emulator-stage
@@ -287,6 +287,20 @@ ADD --checksum=sha256:${EASYRPG_RTP_SHA256} \
 RUN mkdir /easyrpg/rtp && \
     tar -xzf /downloads/easyrpg-rtp.tar.gz -C /easyrpg/rtp --strip-components=1 && \
     find /easyrpg/rtp \( -name '.git*' -o -name Makefile \) -exec rm -f {} +
+
+# The web build Parchment publishes for release 2026.8.23, on its gh-pages branch.
+ARG PARCHMENT_COMMIT=248f97bfa4b9facf1784a6dfc869cb241d3fe580
+ARG PARCHMENT_SHA256=8532a8ebaa01349c9eff2556190d90445d1099977117d3f04556b7d50c48c1d9
+
+ADD --checksum=sha256:${PARCHMENT_SHA256} \
+    "https://github.com/curiousdannii/parchment/archive/${PARCHMENT_COMMIT}.tar.gz" \
+    /downloads/parchment.tar.gz
+# LICENSE and README.md stay, since they name the interpreters' licenses and sources.
+RUN mkdir /parchment /tmp/parchment && \
+    tar -xzf /downloads/parchment.tar.gz -C /tmp/parchment --strip-components=1 && \
+    mv /tmp/parchment/dist/web /tmp/parchment/dist/fonts /tmp/parchment/LICENSE /tmp/parchment/README.md /parchment/ && \
+    rm -rf /tmp/parchment /parchment/web/scare.* && \
+    find /parchment -name '*.map' -exec rm -f {} +
 
 
 # BUILD NGINX MODULE WITH MOD_ZIP
@@ -442,4 +456,5 @@ COPY --from=emulator-stage /ruffle /var/www/html/assets/ruffle
 COPY --from=emulator-stage /jsdos/dist /var/www/html/assets/jsdos
 COPY --from=emulator-stage /fake08 /var/www/html/assets/pico8
 COPY --from=emulator-stage /easyrpg /var/www/html/assets/easyrpg
+COPY --from=emulator-stage /parchment /var/www/html/assets/parchment
 

@@ -27,7 +27,7 @@
 //
 // The jump strip is index-based: `letterToIndex` maps each
 // available letter to the index of its first item in `virtualItems`,
-// fed straight into `RVirtualScroller.scrollToIndex(idx, { stickyOffset })`.
+// fed straight into `RVirtualScroller.scrollToIndex(idx, { stickyOffsetPx })`.
 // `availableLetters` derives from the server's `charIndex` so every
 // letter that exists in the gallery is clickable, even if its window
 // hasn't been fetched yet.
@@ -308,14 +308,12 @@ export function useGalleryVirtualItems(opts: Options) {
     };
   };
 
-  // `unknown` matches RVirtualScroller's generic prop. Row / skeleton-row
-  // share the uniform height; every other kind is fixed.
-  function getItemHeight(item: unknown): number {
-    const entry = item as GalleryItem;
-    const { kind } = entry;
+  // Row / skeleton-row share the uniform height; every other kind is fixed.
+  function getItemHeight(item: GalleryItem): number {
+    const { kind } = item;
     if (kind === "row" || kind === "skeleton-row") return rowHeightPx.value;
     if (kind !== "list-row") return FIXED_HEIGHT_BY_KIND[kind] ?? 0;
-    return listRowHeight(opts.listSettledDetail?.(entry.position) ?? 0);
+    return listRowHeight(opts.listSettledDetail?.(item.position) ?? 0);
   }
 
   // ── Structural sharing across re-packs ────────────────────────────────

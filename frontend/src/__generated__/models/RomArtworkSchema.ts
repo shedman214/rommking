@@ -28,5 +28,9 @@ export type RomArtworkSchema = {
      * A readable title, for entries that have one (a theme song's).
      */
     label?: (string | null);
+    /**
+     * Whether the file comes from the platform's media folders rather than a metadata provider.
+     */
+    is_override?: boolean;
 };
 

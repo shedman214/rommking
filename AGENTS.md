@@ -8,8 +8,8 @@ The frontend talks to the backend over `/api/*` (REST) and `/ws` (Socket.IO). Ty
 
 ## Deep-dive references
 
-- **`docs/BACKEND_ARCHITECTURE.md`** - layers, request flow, auth and visibility model, scanning, sockets, tasks. Routes, columns and env vars live in the code it points to.
-- **`docs/FRONTEND_ARCHITECTURE.md`** - routing, stores, services, theming, build tooling.
+- **`.claude/skills/backend-development/`** - backend layers and conventions in `SKILL.md`, and one file per area in `references/` (runtime, database, auth, library, sockets, sync, snapshots, notifications).
+- **`frontend/AGENTS.md`** - frontend directories, startup and the route guard. The `frontend-*` skills hold the rules for components, theming, input, i18n and data flow.
 - **`DEVELOPER_SETUP.md`** - Docker and manual local setup (mock library, `.env`, services).
 - **`CONTRIBUTING.md`** - contribution flow, the vouch system, translations.
 - **`AI_POLICY.md`** - **AI-assistance disclosure** and the rules for AI-written contributions.
@@ -18,7 +18,7 @@ The frontend talks to the backend over `/api/*` (REST) and `/ws` (Socket.IO). Ty
 
 ## Stack-specific guidance
 
-`frontend/AGENTS.md` (frontend layout and commands) and `backend/AGENTS.md` (backend commands) load when you work in those directories. The UI lives in `frontend/src/`.
+`frontend/AGENTS.md` (frontend layout, startup, routing and commands) and `backend/AGENTS.md` (backend commands) load when you work in those directories. The UI lives in `frontend/src/`.
 
 ---
 
@@ -32,7 +32,7 @@ The generic skills (security audit, the PR gauntlet, review-bot triage, prose, d
 for p in review writing design planning; do claude plugin install "$p@rommapp-skills" --scope project; done
 ```
 
-They are namespaced: `/review:pr-ready` and `/review:address-bot-reviews` are run by the user, and `review:security-audit`, `writing:humanizer` and the rest load on their own. `review-polish` and `plain-prose` here are overlays on `review:code-polish` and `writing:plain-prose`: they hold RomM's commands and cases, and win where the two disagree. When an org skill runs agents in parallel, give each its own `ROMM_TEST_DB_TAG`.
+They are namespaced: `/review:pr-ready` and `/review:address-bot-reviews` are run by the user, and `review:security-audit`, `writing:humanizer` and the rest load on their own. `review-polish` here is an overlay on `review:code-polish`: it holds RomM's commands and cases, and wins where the two disagree. When an org skill runs agents in parallel, give each its own `ROMM_TEST_DB_TAG`.
 
 ---
 
@@ -41,7 +41,7 @@ They are namespaced: `/review:pr-ready` and `/review:address-bot-reviews` are ru
 **Disclose AI assistance in the PR.** RomM requires it (see `AI_POLICY.md`): state that AI was used and to what extent. This is mandatory and non-negotiable for agent-written contributions.
 **Branch off `master`; open PRs against `master`.** Fork → feature branch → PR. Don't push to `master`.
 **Linting is via [Trunk](https://trunk.io)** (`trunk fmt && trunk check`), which wraps ruff, black, isort, ESLint, Prettier, and more, and runs in CI on every PR. **Never commit with `--no-verify`.**
-**The backend owns the API contract.** Changed a response schema or route? Regenerate frontend types (`npm run generate`) and re-typecheck.
+**The backend owns the API contract.** Changed a response schema or route? Regenerate frontend types (`npm run generate:branch`) and re-typecheck.
 **Tests travel with code.** New logic gets a test; new endpoints get endpoint tests; new v2 primitives get a Storybook story (+ `play()` if interactive).
 **Verify before handoff.** Don't say "done" on UI work without testing it in the browser in both themes and all input modalities. See `review-polish`.
 **English first.** Outside of language files, all code, comments, identifiers, `.md` files, and commit/PR messages are in English.
@@ -53,10 +53,12 @@ They are namespaced: `/review:pr-ready` and `/review:address-bot-reviews` are ru
 **ROM and platform visibility is access control.** A ROM or platform hidden from a user, directly or by age limit, must be unreachable for them, not only absent from lists. Any route, task or socket event that reaches a ROM-, platform- or firmware-linked resource checks visibility: `visible_rom_or_404`/`visible_platform_or_404`/`visible_firmware_or_404` on a single fetch (one 404 for missing and hidden), a `visibility` filter in SQL (before any limit) on a list, and the ROM's audience on a broadcast. Handler queries take `visibility` as a required argument, and a system caller passes `UNRESTRICTED` explicitly. A hidden resource answers like a missing one. Files under `/assets/romm/resources/` are served by nginx without auth and are out of scope.
 **Pin what you fetch and run.** `npx`, `pnpm dlx`, `yarn dlx`, `bunx`, `uvx` and `pipx run` take an exact version (`pkg@1.2.3`, `pkg==1.2.3`), and a download is never piped into a shell. `.claude/hooks/guard_remote_exec.py` blocks agent commands that break this.
 **Never commit secrets.** Never commit secrets (API keys, passwords, tokens, etc.) to the repo. Use environment variables or secret management tools instead.
+**Commit Coherence journal files that record something.** Commit a new `.coherence/journal/*.jsonl` file with the code it describes when it holds a real decision, defect or escalation. Leave it out of the commit when it only holds skipped practice steps.
 **Don't explain a change.** Avoid comments that explain why a change was made to the code, or that record what the code used to do. Focus instead on the current behaviour of the code and how it works. Reasons for a change go in the commit message and the PR body.
 **Python tools live in `backend/tools/`.** Standalone dev/test utilities and scripts (not part of the app runtime) go in `backend/tools/`, not scattered across `backend/`.
 **Link PRs to issues.** In the PR description, use `Fixes #XXXX` for issue/bug fixes and `Closes #XXXX` for feature implementations.
 **Use the PR template.** Base every PR description on `.github/PULL_REQUEST_TEMPLATE.md`.
+**Document user-facing features.** A new page, setting or behaviour that users will have questions about ships with a PR to [rommapp/docs](https://github.com/rommapp/docs), and its UI links to that page with a (?) icon. Merge the docs PR first, since CI checks each link against the docs repo's `main`. See "Docs links" in the `frontend-components` skill.
 **Show UI changes in the PR.** A PR that touches anything visible ships with at least one screenshot under the template's `Screenshots` heading, captured from the running app during the `review-polish` browser pass. Enough shots to convey what changed, not a catalogue of every state. Save the files outside the repo and never commit them, and upload them with `gh pr create --attach` (or `gh pr edit --attach` on an existing PR) rather than handing the paths to the user. `--attach` needs gh 2.99.0 or later (check `gh --version`). Claude Code cloud sessions block the GraphQL API that `gh pr create` and `gh pr edit` use, so there `--attach` fails whatever the version: send the files to the user to attach instead.
 **Diagram architectural changes in the PR.** When a change moves a boundary (a new service, task, or provider in a path, a model relationship, a different call path across layers, an auth or socket flow), the PR description carries a `mermaid` block showing it. GitHub renders them. Draw what changed, not the whole system. See `review-polish`.
 

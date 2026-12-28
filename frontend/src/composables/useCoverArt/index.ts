@@ -19,11 +19,10 @@
 //   * miximage_path → 1/1   mix image     (contain; hover video overlay)
 //   * miximage_v2_path → 1/1   mix image v2  (contain; hover video overlay)
 //
-// Alt-art paths come from `ss_metadata` (preferred), `gamelist_metadata` or,
-// for the 3D box, `launchbox_metadata`, and are relative to
-// `FRONTEND_RESOURCES_PATH`. The local cover chain (`path_cover_large` →
-// `path_cover_small`) gets a webp rewrite when the server serves webp;
-// alt-art / explicit override URLs are treated as final.
+// Alt art is the URL the backend resolved for the style's slot in
+// `media_urls`: a media folder file, or otherwise the first provider's. When
+// there is no alt art, the cover comes from `path_cover_large`, or else
+// `path_cover_small`.
 //
 //   const art = useCoverArt(() => props.rom);
 //   <img :src="art.coverUrl.value" :style="{ objectFit: art.objectFit.value }" />
@@ -33,14 +32,10 @@ import {
   type ComputedRef,
   type MaybeRefOrGetter,
 } from "vue";
+import type { MetadataMediaType } from "@/__generated__";
 import { useUISettings } from "@/composables/useUISettings";
-import { toWebpUrl, useWebpSupport } from "@/composables/useWebpSupport";
 import type { SimpleRom } from "@/stores/roms";
-import {
-  FRONTEND_RESOURCES_PATH,
-  isCDBasedSystem,
-  isArcadeSystem,
-} from "@/utils";
+import { isCDBasedSystem, isArcadeSystem } from "@/utils";
 
 export type BoxartStyle =
   | "cover_path"
@@ -53,24 +48,28 @@ export type BoxartStyle =
  *  player surfaces can carry their own boxart-style override. */
 export type BoxartContext = "gallery" | "details" | "player";
 
-/** Styles that resolve to an alternative artwork on the rom's metadata
- *  (everything except the default box art). These literals are exactly
- *  the path keys on `RomSSMetadata`; all but `miximage_v2_path` also
- *  exist on `RomGamelistMetadata`. */
+/** Styles that resolve to an alternative artwork (everything except the
+ *  default box art). The literals are stored preferences, so they keep the
+ *  provider metadata key names they started with. */
 export type AltBoxartStyle = Exclude<BoxartStyle, "cover_path">;
+
+/** The `media_urls` slot each alt-art style shows. */
+const ALT_ART_SLOTS: Record<AltBoxartStyle, MetadataMediaType> = {
+  box3d_path: "box3d",
+  physical_path: "physical",
+  miximage_path: "miximage",
+  miximage_v2_path: "miximage_v2",
+};
 
 /** The cover-relevant slice of a rom: both `SimpleRom` (gallery) and
  *  `DetailedRom` (detail page) satisfy it, so cover resolution works the
  *  same on every surface without coupling to one schema. */
 export type CoverArtRom = Pick<
   SimpleRom,
-  | "ss_metadata"
-  | "gamelist_metadata"
-  | "launchbox_metadata"
+  | "media_urls"
   | "path_cover_large"
   | "path_cover_small"
   | "url_cover"
-  | "path_video"
   | "platform_slug"
 >;
 
@@ -133,21 +132,11 @@ export function useBoxartStyle(
   );
 }
 
-/** Relative metadata path for an alt-art style, preferring ScreenScraper,
- *  then gamelist, then LaunchBox. Returns null for `cover_path` (no alt art)
- *  or when no provider has the asset. */
-export function altArtPath(
-  rom: CoverArtRom,
-  style: BoxartStyle,
-): string | null {
+/** The URL of the alt artwork a style shows, or null for `cover_path` (no
+ *  alt art) or when the rom has none. */
+export function altArtUrl(rom: CoverArtRom, style: BoxartStyle): string | null {
   if (style === "cover_path") return null;
-  const key = style satisfies AltBoxartStyle;
-  return (
-    rom.ss_metadata?.[key] ??
-    rom.gamelist_metadata?.[key] ??
-    (key === "box3d_path" ? rom.launchbox_metadata?.box3d_path : null) ??
-    null
-  );
+  return rom.media_urls[ALT_ART_SLOTS[style]] ?? null;
 }
 
 // `?ts=` holds a space and srcset splits on whitespace and commas; escaping keeps the same URL as `src`.
@@ -158,13 +147,9 @@ const escapeSrcsetUrl = (url: string) =>
 function coverSrcset(
   small: string | null | undefined,
   large: string | null | undefined,
-  supportsWebp: boolean,
 ): string | null {
-  if (!small || !large) return null;
-  const s = toWebpUrl(small, supportsWebp);
-  const l = toWebpUrl(large, supportsWebp);
-  if (s === l) return null;
-  return `${escapeSrcsetUrl(s)} 1x, ${escapeSrcsetUrl(l)} 2x`;
+  if (!small || !large || small === large) return null;
+  return `${escapeSrcsetUrl(small)} 1x, ${escapeSrcsetUrl(large)} 2x`;
 }
 
 export interface CoverArtDescriptor {
@@ -195,11 +180,8 @@ export interface CoverArtDescriptor {
 }
 
 interface ComputeOptions {
-  resourcesPath: string;
-  supportsWebp: boolean;
   /** Explicit cover URL that bypasses the resolution chain (preview
-   *  blobs, external provider URLs). Treated as final: no webp rewrite,
-   *  no alt-art swap. */
+   *  blobs, external provider URLs). It is never swapped for alt art. */
   coverSrc?: string | null | undefined;
 }
 
@@ -208,7 +190,7 @@ interface ComputeOptions {
 export function computeCoverArt(
   rom: CoverArtRom,
   style: BoxartStyle,
-  opts: ComputeOptions,
+  opts: ComputeOptions = {},
 ): CoverArtDescriptor {
   const ratio = coverRatio(style);
   // Treat an empty string as "no override": a preview field that hasn't
@@ -216,23 +198,18 @@ export function computeCoverArt(
   // still resolve the rom's own cover, not blank out to the placeholder.
   const override =
     opts.coverSrc && opts.coverSrc.length > 0 ? opts.coverSrc : null;
-  const altPath = altArtPath(rom, style);
-  const isAltArt = !override && altPath != null;
+  const altUrl = altArtUrl(rom, style);
+  const isAltArt = !override && altUrl != null;
 
   let coverUrl: string | null;
   let srcset: string | null = null;
   if (override != null) {
     coverUrl = override;
-  } else if (altPath != null) {
-    coverUrl = `${opts.resourcesPath}/${altPath}`;
+  } else if (altUrl != null) {
+    coverUrl = altUrl;
   } else {
-    const local = rom.path_cover_large ?? rom.path_cover_small ?? null;
-    coverUrl = local ? toWebpUrl(local, opts.supportsWebp) : local;
-    srcset = coverSrcset(
-      rom.path_cover_small,
-      rom.path_cover_large,
-      opts.supportsWebp,
-    );
+    coverUrl = rom.path_cover_large ?? rom.path_cover_small ?? null;
+    srcset = coverSrcset(rom.path_cover_small, rom.path_cover_large);
   }
 
   const fallbackUrl = override != null ? null : (rom.url_cover ?? null);
@@ -243,9 +220,8 @@ export function computeCoverArt(
   const arcadeBased = physicalAlt && isArcadeSystem(rom.platform_slug);
 
   const videoUrl =
-    (style === "miximage_path" || style === "miximage_v2_path") &&
-    rom.path_video
-      ? `${opts.resourcesPath}/${rom.path_video}`
+    style === "miximage_path" || style === "miximage_v2_path"
+      ? (rom.media_urls.video ?? null)
       : null;
 
   return {
@@ -275,10 +251,6 @@ export interface UseCoverArtOptions {
    *  so preview blobs / external provider URLs render as plain box art
    *  (2/3, object-fit cover) regardless of the gallery's active style. */
   coverSrc?: MaybeRefOrGetter<string | null | undefined>;
-  /** Override webp support detection. `undefined` (default) falls back to
-   *  `useWebpSupport`. Lets a parent that already resolved the flag pass
-   *  it down instead of every card re-reading the heartbeat store. */
-  webp?: MaybeRefOrGetter<boolean | undefined>;
 }
 
 export interface UseCoverArt {
@@ -304,7 +276,6 @@ export function useCoverArt(
 ): UseCoverArt {
   const { disableAnimations } = useUISettings();
   const contextStyle = useBoxartStyle(options.context);
-  const { supportsWebp } = useWebpSupport();
 
   const coverSrc = computed<string | undefined>(() => {
     const v = options.coverSrc ? toValue(options.coverSrc) : undefined;
@@ -320,11 +291,6 @@ export function useCoverArt(
     // not an alt-art style: present it as box art.
     if (coverSrc.value != null) return "cover_path";
     return contextStyle.value;
-  });
-
-  const effectiveWebp = computed<boolean>(() => {
-    const override = options.webp ? toValue(options.webp) : undefined;
-    return override === undefined ? supportsWebp.value : override;
   });
 
   const descriptor = computed<CoverArtDescriptor>(() => {
@@ -349,8 +315,6 @@ export function useCoverArt(
       };
     }
     return computeCoverArt(r, s, {
-      resourcesPath: FRONTEND_RESOURCES_PATH,
-      supportsWebp: effectiveWebp.value,
       coverSrc: coverSrc.value,
     });
   });

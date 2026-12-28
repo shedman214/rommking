@@ -5,12 +5,17 @@ import httpx2
 import pytest
 from fastapi import status
 from main import app
+from tests.auth_helpers import hide, user_headers
 
 import endpoints.heartbeat as heartbeat_endpoint
 from endpoints.heartbeat import METADATA_HEARTBEAT_RATE_LIMIT
 from exceptions.fs_exceptions import PlatformAlreadyExistsException
+from handler.database import db_user_handler
 from handler.metadata.launchbox_handler.handler import LaunchboxHandler
 from handler.redis_handler import sync_cache
+from models.permission import PermEntity
+from models.platform import Platform
+from models.user import Role, User
 from utils import get_git_branch, get_version
 
 
@@ -21,44 +26,46 @@ def _fresh_fs_platforms_cache(monkeypatch):
     sync_cache.delete(heartbeat_endpoint._FS_PLATFORMS_KEY)
 
 
-def test_heartbeat_reuses_the_platform_folder_listing(client):
+def test_heartbeat_reuses_the_platform_folder_listing(client, admin_user):
     with patch(
         "endpoints.heartbeat.fs_platform_handler.get_platforms",
         new_callable=AsyncMock,
         return_value=["n64"],
     ) as mock_get_platforms:
-        client.get("/api/heartbeat")
-        response = client.get("/api/heartbeat")
+        client.get("/api/heartbeat", headers=user_headers(admin_user))
+        response = client.get("/api/heartbeat", headers=user_headers(admin_user))
 
     assert response.json()["FILESYSTEM"]["FS_PLATFORMS"] == ["n64"]
     assert mock_get_platforms.await_count == 1
 
 
-def test_heartbeat_answers_from_the_old_listing_while_it_refreshes(client, monkeypatch):
+def test_heartbeat_answers_from_the_old_listing_while_it_refreshes(
+    client, admin_user, monkeypatch
+):
     monkeypatch.setattr(heartbeat_endpoint, "_fs_platforms_cache", (0.0, ["gba"]))
     with patch(
         "endpoints.heartbeat.fs_platform_handler.get_platforms",
         new_callable=AsyncMock,
         return_value=["gba", "n64"],
     ):
-        response = client.get("/api/heartbeat")
+        response = client.get("/api/heartbeat", headers=user_headers(admin_user))
 
     assert response.json()["FILESYSTEM"]["FS_PLATFORMS"] == ["gba"]
 
 
-def test_heartbeat_starts_from_the_listing_another_process_saved(client):
+def test_heartbeat_starts_from_the_listing_another_process_saved(client, admin_user):
     sync_cache.set(heartbeat_endpoint._FS_PLATFORMS_KEY, '["psx"]')
     with patch(
         "endpoints.heartbeat.fs_platform_handler.get_platforms",
         new_callable=AsyncMock,
         return_value=["psx", "snes"],
     ):
-        response = client.get("/api/heartbeat")
+        response = client.get("/api/heartbeat", headers=user_headers(admin_user))
 
     assert response.json()["FILESYSTEM"]["FS_PLATFORMS"] == ["psx"]
 
 
-def test_heartbeat_answers_when_redis_times_out(client):
+def test_heartbeat_answers_when_redis_times_out(client, admin_user):
     from redis.exceptions import TimeoutError as RedisTimeout
 
     with (
@@ -67,10 +74,16 @@ def test_heartbeat_answers_when_redis_times_out(client):
             new_callable=AsyncMock,
             return_value=["gb"],
         ),
-        patch("endpoints.heartbeat.async_cache.get", side_effect=RedisTimeout),
-        patch("endpoints.heartbeat.async_cache.set", side_effect=RedisTimeout),
+        # Only the heartbeat's own cache calls time out; signing in still works.
+        patch(
+            "endpoints.heartbeat.async_cache",
+            MagicMock(
+                get=AsyncMock(side_effect=RedisTimeout),
+                set=AsyncMock(side_effect=RedisTimeout),
+            ),
+        ),
     ):
-        response = client.get("/api/heartbeat")
+        response = client.get("/api/heartbeat", headers=user_headers(admin_user))
 
     assert response.status_code == status.HTTP_200_OK
     assert response.json()["FILESYSTEM"]["FS_PLATFORMS"] == ["gb"]
@@ -124,6 +137,7 @@ def test_heartbeat(client):
     assert isinstance(emulation["DISABLE_JSDOS"], bool)
     assert isinstance(emulation["DISABLE_PICO8"], bool)
     assert isinstance(emulation["DISABLE_EASYRPG"], bool)
+    assert isinstance(emulation["DISABLE_PARCHMENT"], bool)
     assert emulation["EJS_CORES"]["psx"] == ["pcsx_rearmed", "mednafen_psx_hw"]
     assert "azahar" in emulation["EJS_NIGHTLY_CORES"]["3ds"]
 
@@ -139,6 +153,7 @@ def test_heartbeat(client):
 
     assert isinstance(heartbeat["CONVERTO"]["ENABLED"], bool)
     assert ".bps" in heartbeat["ROM_PATCHER"]["SUPPORTED_EXTENSIONS"]
+    assert ".7z" in heartbeat["ROM_PATCHER"]["ARCHIVE_EXTENSIONS"]
 
     assert heartbeat["SAVE_SYNC"] == {
         "SNAPSHOT_RETENTION": 10,
@@ -146,12 +161,12 @@ def test_heartbeat(client):
     }
 
 
-def test_heartbeat_maps_folders_to_builtin_slugs(client):
+def test_heartbeat_maps_folders_to_builtin_slugs(client, admin_user: User):
     with patch(
         "endpoints.heartbeat.fs_platform_handler.get_platforms",
         AsyncMock(return_value=["gamecube", "N64", "mystery"]),
     ):
-        response = client.get("/api/heartbeat")
+        response = client.get("/api/heartbeat", headers=user_headers(admin_user))
 
     assert response.json()["FILESYSTEM"]["FS_PLATFORM_SLUGS"] == {
         "gamecube": "ngc",
@@ -634,7 +649,7 @@ def test_create_setup_platforms_handles_permission_errors(
         with patch(
             "endpoints.heartbeat.fs_platform_handler.add_platform"
         ) as mock_add_platform:
-            mock_add_platform.side_effect = PermissionError("Permission denied")
+            mock_add_platform.side_effect = PermissionError("no access to /srv/library")
 
             response = client.post(
                 "/api/setup/platforms",
@@ -643,4 +658,78 @@ def test_create_setup_platforms_handles_permission_errors(
             )
 
             assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
-            assert "Failed to create some platform folders" in response.json()["detail"]
+            detail = response.json()["detail"]
+            assert detail == "Failed to create some platform folders: n64"
+
+
+def test_create_setup_platforms_refuses_a_path(client, admin_user, access_token):
+    with patch(
+        "endpoints.heartbeat.fs_platform_handler.add_platform"
+    ) as mock_add_platform:
+        response = client.post(
+            "/api/setup/platforms",
+            json=["n64", "n64/roms/Game"],
+            headers={"Authorization": f"Bearer {access_token}"},
+        )
+
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    mock_add_platform.assert_not_called()
+
+
+@pytest.fixture
+def folders(mocker, platform: Platform, other_platform: Platform) -> list[str]:
+    """Folders of two scanned platforms and of one RomM has not scanned."""
+    names = [platform.fs_slug, other_platform.fs_slug, "unscanned"]
+    mocker.patch(
+        "endpoints.heartbeat.fs_platform_handler.get_platforms",
+        AsyncMock(return_value=names),
+    )
+    return names
+
+
+def test_the_heartbeat_names_only_the_platform_folders_the_caller_may_know(
+    client,
+    folders: list[str],
+    other_platform: Platform,
+    admin_user: User,
+    editor_user: User,
+    viewer_user: User,
+):
+    for user in (editor_user, viewer_user):
+        hide(PermEntity.PLATFORMS, other_platform.id, user_id=user.id)
+
+    def seen(user: User | None):
+        headers = user_headers(user) if user else {}
+        filesystem = client.get("/api/heartbeat", headers=headers).json()["FILESYSTEM"]
+        assert set(filesystem["FS_PLATFORM_SLUGS"]) <= set(filesystem["FS_PLATFORMS"])
+        return filesystem["FS_PLATFORMS"]
+
+    assert seen(None) == []
+    assert seen(viewer_user) == [folders[0]]
+    assert seen(editor_user) == [folders[0], "unscanned"]
+    assert seen(admin_user) == folders
+
+
+def test_the_setup_listing_keeps_hidden_folders_out_once_setup_is_done(
+    client,
+    mocker,
+    folders: list[str],
+    other_platform: Platform,
+    viewer_user: User,
+):
+    mocker.patch(
+        "endpoints.heartbeat.fs_platform_handler.library_structure_exists",
+        return_value=True,
+    )
+    hide(PermEntity.PLATFORMS, other_platform.id, user_id=viewer_user.id)
+
+    def listed() -> list[str]:
+        response = client.get("/api/setup/library", headers=user_headers(viewer_user))
+        return [p["fs_slug"] for p in response.json()["existing_platforms"]]
+
+    assert listed() == folders
+
+    db_user_handler.add_user(
+        User(username="boss", hashed_password="x", role=Role.ADMIN)
+    )
+    assert listed() == [folders[0]]

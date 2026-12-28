@@ -54,6 +54,7 @@ from handler.redis_handler import (
     ALL_QUEUES,
     QUEUES_BY_NAME,
     STREAMING_QUEUE_NAME,
+    SYNC_QUEUE_NAME,
     get_worker_current_job,
     redis_client,
     scan_queue,
@@ -119,11 +120,14 @@ BUILD_RECOMMENDATIONS_SPEC: Final = TaskSpec(
 CONVERT_IMAGES_TO_WEBP_SPEC: Final = TaskSpec(
     implementation="tasks.scheduled.convert_images_to_webp.convert_images_to_webp_task",
     title="Convert images to WebP",
-    description="Convert existing image files (PNG, JPG, BMP, TIFF, GIF) to WebP format for better performance",
+    description="Convert existing image files (PNG, JPG, BMP, TIFF, GIF, JXL) to WebP format for better performance",
     task_type=TaskType.CONVERSION,
     enabled=ENABLE_SCHEDULED_CONVERT_IMAGES_TO_WEBP,
     manual_run=True,
+    single_instance=True,
     cron_string=SCHEDULED_CONVERT_IMAGES_TO_WEBP_CRON,
+    # A run stops itself after a few minutes, but the image it is on can overrun.
+    timeout=max(TASK_TIMEOUT, 15 * 60),
 )
 
 CLEANUP_ZIP_CACHE_SPEC: Final = TaskSpec(
@@ -250,11 +254,12 @@ SYNC_STEAM_LIBRARIES_SPEC: Final = TaskSpec(
 SYNC_PUSH_PULL_SPEC: Final = TaskSpec(
     implementation="tasks.sync_push_pull_task.sync_push_pull_task",
     title="Push-Pull Sync",
-    description="Sync saves with devices via SSH/SFTP",
+    description="Sync saves with devices over SSH, and with consoles over FTP",
     task_type=TaskType.SYNC,
     enabled=ENABLE_SYNC_PUSH_PULL,
     cron_string=SYNC_PUSH_PULL_CRON,
     timeout=SYNC_PUSH_PULL_TIMEOUT,
+    queue_name=SYNC_QUEUE_NAME,
 )
 
 CLEANUP_MISSING_ROMS_SPEC: Final = TaskSpec(

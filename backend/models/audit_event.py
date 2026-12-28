@@ -27,6 +27,7 @@ class AuditAction(enum.StrEnum):
     ROM_EDIT = "rom.edit"
     ROM_MATCH = "rom.match"
     ROM_UNMATCH = "rom.unmatch"
+    ROM_LOCK = "rom.lock"
     ROM_DELETE = "rom.delete"
     ROM_FILE_DELETE = "rom.file_delete"
     PLATFORM_CREATE = "platform.create"
@@ -67,6 +68,7 @@ class AuditAction(enum.StrEnum):
     VISIBILITY_HIDE = "visibility.hide"
     VISIBILITY_UNHIDE = "visibility.unhide"
     CLIENT_TOKEN_CREATE = "client_token.create"  # nosec B105
+    CLIENT_TOKEN_EDIT = "client_token.edit"  # nosec B105
     CLIENT_TOKEN_REGENERATE = "client_token.regenerate"  # nosec B105
     CLIENT_TOKEN_REVOKE = "client_token.revoke"  # nosec B105
     DEVICE_APPROVE = "device.approve"

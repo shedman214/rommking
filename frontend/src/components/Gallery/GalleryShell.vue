@@ -32,6 +32,7 @@ import {
   nextTick,
   onBeforeUnmount,
   ref,
+  useTemplateRef,
   watch,
   watchEffect,
 } from "vue";
@@ -91,8 +92,13 @@ import {
 } from "@/composables/useResultsTransition";
 import { useUISettings } from "@/composables/useUISettings";
 import { useVirtualScrollDebug } from "@/composables/useVirtualScrollDebug";
-import { useWebpSupport } from "@/composables/useWebpSupport";
-import { REmptyState, RLetterHeading, RVirtualScroller } from "@/lib";
+import {
+  type Bounds,
+  EMPTY_BOUNDS,
+  REmptyState,
+  RLetterHeading,
+  RVirtualScroller,
+} from "@/lib";
 import storeGalleryFilter from "@/stores/galleryFilter";
 import storeGalleryRoms, {
   DEFAULT_ORDER_BY,
@@ -219,6 +225,10 @@ const {
   statusesLogic,
   selectedLengthMinHours,
   selectedLengthMaxHours,
+  selectedReleaseYearMin,
+  selectedReleaseYearMax,
+  selectedRatingMin,
+  selectedRatingMax,
 } = storeToRefs(galleryFilterStore);
 
 // Drawer open state, bound to FilterDrawer via v-model.
@@ -280,6 +290,15 @@ const filterActiveCount = computed(() => {
   ) {
     n += 1;
   }
+  if (
+    selectedReleaseYearMin.value !== null ||
+    selectedReleaseYearMax.value !== null
+  ) {
+    n += 1;
+  }
+  if (selectedRatingMin.value !== null || selectedRatingMax.value !== null) {
+    n += 1;
+  }
   return n;
 });
 
@@ -332,14 +351,16 @@ watch(
     statusesLogic,
     selectedLengthMinHours,
     selectedLengthMaxHours,
+    selectedReleaseYearMin,
+    selectedReleaseYearMax,
+    selectedRatingMin,
+    selectedRatingMax,
   ],
   () => {
     void galleryRoms.refreshResults(commitRefresh);
   },
   { deep: true },
 );
-
-const { supportsWebp } = useWebpSupport();
 
 const {
   total,
@@ -374,7 +395,7 @@ const { xs, smAndDown } = useBreakpoint();
 const sectionEl = ref<HTMLElement | null>(null);
 const { width: sectionWidth } = useElementSize(sectionEl);
 const navHeight = useCssLength("var(--r-nav-h)");
-const scrollerRef = ref<InstanceType<typeof RVirtualScroller> | null>(null);
+const scrollerRef = useTemplateRef("scrollerRef");
 const scrollerEl = computed(() => scrollerRef.value?.containerEl ?? null);
 // A jump to "M" means nothing unless the gallery is in letter order.
 const lettersSupported = computed(() => {
@@ -548,7 +569,7 @@ const listOffsetShift = computed(() =>
 );
 
 // ── Toolbar ─────────────────────────────────────────────────────────
-const scrollTopNow = computed(() => scrollerRef.value?.scrollTop ?? 0);
+const scrollTopNow = computed(() => scrollerRef.value?.scrollStartPx ?? 0);
 const { toolbarHeight, pinDistance, pinned, bindToolbar, bindSentinel } =
   usePinnedToolbar();
 // The floating dock leaves no toolbar to pin, so a sentinel above the column
@@ -591,20 +612,18 @@ if (!supportsScrollTimeline) {
 }
 
 // ── Viewport range / jump strip / dwell prefetch ────────────────────
-const viewportRange = ref<{ first: number; last: number }>({
-  first: 0,
-  last: -1,
-});
-const visibleRange = ref<{ first: number; last: number }>({
-  first: 0,
-  last: -1,
-});
-function onViewportRangeChange(range: { first: number; last: number }) {
+const viewportRange = ref<Bounds>({ ...EMPTY_BOUNDS });
+const visibleRange = ref<Bounds>({ ...EMPTY_BOUNDS });
+function onViewportRangeChange(range: Bounds) {
   viewportRange.value = range;
   void scheduleFetchSync(range);
 }
-function onVisibleRangeChange(range: { first: number; last: number }) {
+function onVisibleRangeChange(range: Bounds) {
   visibleRange.value = range;
+}
+const renderedRange = ref<Bounds>({ ...EMPTY_BOUNDS });
+function onRenderedRangeChange(range: Bounds) {
+  renderedRange.value = range;
 }
 
 // A budget in cards, not rows: every mounted card is restyled each frame, so a
@@ -640,10 +659,8 @@ watchEffect(() => {
   const items = virtualItems.value;
   const total = items.length;
   const vr = viewportRange.value;
-  const empty = total === 0 || vr.last < vr.first;
   const overscan = virtualOverscan.value;
-  const first = empty ? 0 : Math.max(0, vr.first - overscan);
-  const last = empty ? -1 : Math.min(total - 1, vr.last + overscan);
+  const { first, last } = renderedRange.value;
   // Count the cards actually mounted in the rendered window; grid rows fan
   // out into many cards, so this is the real DOM weight (not just row count).
   let renderedCards = 0;
@@ -657,12 +674,12 @@ watchEffect(() => {
   virtualDebug.publish({
     label: layout.value === "list" ? "gallery·list" : "gallery·grid",
     total,
-    renderedRows: empty ? 0 : last - first + 1,
+    renderedRows: last - first + 1,
     renderedCards,
     viewportFirst: vr.first,
     viewportLast: vr.last,
     overscan,
-    scrollTop: scrollerRef.value?.scrollTop ?? 0,
+    scrollTop: scrollerRef.value?.scrollStartPx ?? 0,
   });
 });
 
@@ -704,10 +721,7 @@ watch(
 // list is debounced too (list rows no longer self-fetch on mount).
 const FETCH_DEBOUNCE_MS = 80;
 
-function collectVisiblePositions(range: {
-  first: number;
-  last: number;
-}): Set<number> {
+function collectVisiblePositions(range: Bounds): Set<number> {
   const out = new Set<number>();
   if (range.last < range.first) return out;
   const items = virtualItems.value;
@@ -725,7 +739,7 @@ function collectVisiblePositions(range: {
   return out;
 }
 
-function syncFetches(range: { first: number; last: number }) {
+function syncFetches(range: Bounds) {
   galleryRoms.syncVisibleWindows(collectVisiblePositions(range));
 }
 
@@ -784,7 +798,7 @@ function stickyOffset(): number {
 function scrollToItem(idx: number, smooth: boolean) {
   scrollerRef.value?.scrollToIndex(idx, {
     smooth,
-    stickyOffset: stickyOffset(),
+    stickyOffsetPx: stickyOffset(),
   });
 }
 
@@ -821,7 +835,7 @@ function scrollToLetter(letter: string) {
   jumpDeadline = Date.now() + LETTER_JUMP_MAX_MS;
   anchorLetter(letter, true);
   // The viewport-driven fetch sync handles the destination; once the
-  // smooth scroll settles, `update:viewportRange` fires and the windows at
+  // smooth scroll settles, `update:viewportBounds` fires and the windows at
   // the landing zone start loading via `syncFetches` (both layouts). No
   // manual prefetch needed.
 }
@@ -858,7 +872,7 @@ useEventListener(document, "scrollend", reanchorToJump);
 watch(
   [
     virtualItems,
-    () => scrollerRef.value?.innerOffsetTop ?? 0,
+    () => scrollerRef.value?.listStartPx ?? 0,
     () => galleryRoms.loadedWindows.size,
   ],
   reanchorToJump,
@@ -907,7 +921,7 @@ async function applyRestoredScroll() {
 
 function saveCurrentScroll(routeFullPath: string) {
   const scroller = scrollerRef.value;
-  if (scroller) scrollRestoration.save(routeFullPath, scroller.scrollTop);
+  if (scroller) scrollRestoration.save(routeFullPath, scroller.scrollStartPx);
 }
 
 onBeforeRouteUpdate((to, from) => {
@@ -981,17 +995,6 @@ function rowPositions(row: {
   return out;
 }
 
-type RowItem = Extract<GalleryItem, { kind: "row" }>;
-type LetterHeaderItem = Extract<GalleryItem, { kind: "letter-header" }>;
-type EmptyItem = Extract<GalleryItem, { kind: "empty" }>;
-type ListRowItem = Extract<GalleryItem, { kind: "list-row" }>;
-type SkeletonRowItem = Extract<GalleryItem, { kind: "skeleton-row" }>;
-const asRow = (i: GalleryItem) => i as RowItem;
-const asLetterHeader = (i: GalleryItem) => i as LetterHeaderItem;
-const asEmpty = (i: GalleryItem) => i as EmptyItem;
-const asListRow = (i: GalleryItem) => i as ListRowItem;
-const asSkeletonRow = (i: GalleryItem) => i as SkeletonRowItem;
-const itemKind = (i: GalleryItem) => i.kind;
 const listRowRomId = (i: GalleryItem) =>
   i.kind === "list-row" ? getRomAt(i.position)?.id : undefined;
 
@@ -1051,8 +1054,8 @@ function isRomSelected(position: number): boolean {
 // (the default) reassigns every slot's content when a re-pack inserts/removes
 // a row above the viewport, remounting every visible card (image re-decode +
 // reveal). With identity keys, a moved row keeps its DOM and its inner cards
-// (keyed by `:key="p"`) patch in place. `unknown` matches the prop signature.
-const galleryItemKey = (item: unknown): string => (item as GalleryItem).key;
+// (keyed by `:key="p"`) patch in place.
+const galleryItemKey = (item: GalleryItem): string => item.key;
 
 // View-facing surface. Methods only; internal state stays internal.
 defineExpose({
@@ -1088,12 +1091,12 @@ defineExpose({
       ref="scrollerRef"
       page-scroll
       :items="virtualItems"
-      :get-item-height="getItemHeight"
+      :get-item-thickness-px="getItemHeight"
       :get-item-key="galleryItemKey"
       :offset-shift="listOffsetShift"
-      :overscan="virtualOverscan"
-      :top-inset="scrollerTopInset"
-      :bottom-inset="scrollerBottomInset"
+      :overscan-tracks="virtualOverscan"
+      :start-inset-px="scrollerTopInset"
+      :end-inset-px="scrollerBottomInset"
       :min-content-width="
         layout === 'list' && !smAndDown ? listMinWidth : undefined
       "
@@ -1103,8 +1106,9 @@ defineExpose({
       @wheel.passive="endLetterJump"
       @pointerdown.passive="endLetterJump"
       @keydown="endLetterJump"
-      @update:viewport-range="onViewportRangeChange"
-      @update:visible-range="onVisibleRangeChange"
+      @update:viewport-bounds="onViewportRangeChange"
+      @update:visible-bounds="onVisibleRangeChange"
+      @update:rendered-bounds="onRenderedRangeChange"
     >
       <!-- HEADER (Section 1) + TOOLBAR (Section 2). The header scrolls
            away under the top bar, and the toolbar pins right below it as a
@@ -1221,22 +1225,19 @@ defineExpose({
       <template #default="{ item, index }">
         <div
           class="r-shell__item"
-          v-bind="itemAttrs(item as GalleryItem, index)"
-          :[RESULT_ID_ATTR]="listRowRomId(item as GalleryItem)"
+          v-bind="itemAttrs(item, index)"
+          :[RESULT_ID_ATTR]="listRowRomId(item)"
         >
           <RLetterHeading
-            v-if="itemKind(item as GalleryItem) === 'letter-header'"
+            v-if="item.kind === 'letter-header'"
             role="rowheader"
             :class="{ 'r-shell__section-heading': sectionsSupported }"
-            :label="sectionLabel(asLetterHeader(item as GalleryItem).letter)"
+            :label="sectionLabel(item.letter)"
           />
 
-          <div
-            v-else-if="itemKind(item as GalleryItem) === 'row'"
-            class="r-shell__row"
-          >
+          <div v-else-if="item.kind === 'row'" class="r-shell__row">
             <div
-              v-for="(p, slotIdx) in rowPositions(asRow(item as GalleryItem))"
+              v-for="(p, slotIdx) in rowPositions(item)"
               :key="`${p}-${getRomAt(p)?.id ?? 'sk'}`"
               role="gridcell"
               class="r-shell__cell"
@@ -1248,7 +1249,6 @@ defineExpose({
                 class="r-card-fade"
                 :style="{ '--card-fade-i': slotIdx }"
                 :rom="getRomAt(p)!"
-                :webp="supportsWebp"
                 :show-platform-icon="showPlatformBadge"
                 selectable
                 :position="p"
@@ -1259,48 +1259,32 @@ defineExpose({
           </div>
 
           <GameListRow
-            v-else-if="itemKind(item as GalleryItem) === 'list-row'"
+            v-else-if="item.kind === 'list-row'"
             :aria-rowindex="rowIndex(index)"
-            :position="asListRow(item as GalleryItem).position"
-            :webp="supportsWebp"
+            :position="item.position"
             :show-platform-column="showPlatformColumn"
             expandable
-            :expanded="
-              listExpansion.isExpanded(asListRow(item as GalleryItem).position)
-            "
-            :detail-height="
-              listExpansion.panelHeight(asListRow(item as GalleryItem).position)
-            "
+            :expanded="listExpansion.isExpanded(item.position)"
+            :detail-height="listExpansion.panelHeight(item.position)"
             @ratio="onCardRatio"
-            @toggle-expand="
-              listExpansion.toggle(asListRow(item as GalleryItem).position)
-            "
+            @toggle-expand="listExpansion.toggle(item.position)"
           />
 
           <GameListSkeletonRow
-            v-else-if="itemKind(item as GalleryItem) === 'skeleton-list-row'"
+            v-else-if="item.kind === 'skeleton-list-row'"
             :show-platform-column="showPlatformColumn"
           />
 
           <div
-            v-else-if="itemKind(item as GalleryItem) === 'empty'"
+            v-else-if="item.kind === 'empty'"
             role="gridcell"
             class="r-shell__empty"
           >
-            <REmptyState
-              :icon="emptyIcon"
-              :title="asEmpty(item as GalleryItem).message"
-            />
+            <REmptyState :icon="emptyIcon" :title="item.message" />
           </div>
 
-          <div
-            v-else-if="itemKind(item as GalleryItem) === 'skeleton-row'"
-            class="r-shell__row"
-          >
-            <GameCardSkeleton
-              v-for="n in asSkeletonRow(item as GalleryItem).cards"
-              :key="`sk-${n}`"
-            />
+          <div v-else-if="item.kind === 'skeleton-row'" class="r-shell__row">
+            <GameCardSkeleton v-for="n in item.cards" :key="`sk-${n}`" />
           </div>
         </div>
       </template>
