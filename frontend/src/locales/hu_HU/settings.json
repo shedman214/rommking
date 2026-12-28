@@ -459,6 +459,8 @@
   "ra-unlink-failed": "Nem sikerült leválasztani a RetroAchievements-fiókodat",
   "ra-unlink-title": "Leválasztod a RetroAchievements-et?",
   "ra-unlinked": "RetroAchievements-fiók leválasztva",
+  "ra-wtp-ok": "A RetroAchievements Want to Play listád ({count} játék, {in_library} ebben a könyvtárban) átkerül ide. Amit ott hozzáadsz vagy törölsz, itt is követi.",
+  "ra-wtp-private": "A RetroAchievements elrejti a Want to Play listádat ez elől a szerver elől. Kövesd a szerver RetroAchievements fiókját, és kérd meg a tulajdonost, hogy kövessen vissza.",
   "rating-header": "Értékelés",
   "reduced-motion": "Reduced motion",
   "reduced-motion-desc": "Disable GPU-heavy visuals and animations (background blur, cover effects, spinning discs, motion) for smoother performance on low-powered devices",

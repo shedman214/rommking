@@ -567,7 +567,7 @@
   "status-now-playing": "Зараз граю",
   "status-owned-physical": "Є фізична копія",
   "status-retired": "Покинуто",
-  "status-wishlist": "Список бажань",
+  "status-wishlist": "Хочу зіграти",
   "stream": "Трансляція",
   "stream-on": "Транслювати через {container}",
   "summary": "Зведення",
@@ -634,8 +634,8 @@
   "walkthrough-remove-failed": "Не вдалося вилучити проходження: {error}",
   "walkthrough-removed": "Проходження вилучено",
   "walkthrough-url-label": "URL посібника GameFAQs",
-  "wishlist-no": "До списку бажань",
-  "wishlist-yes": "У моєму списку бажань",
+  "wishlist-no": "Хочу зіграти",
+  "wishlist-yes": "У «Хочу зіграти»",
   "your-progress": "Ваш прогрес",
   "youtube-video-id": "ІД відео на YouTube"
 }

@@ -51,6 +51,8 @@ useSocketEvent<{ ok: boolean }>("ra:synced", ({ ok }) => {
 const linkedUsername = computed(() => auth.user?.ra_username ?? "");
 const hasUsername = computed(() => linkedUsername.value.length > 0);
 const isLinked = computed(() => auth.user?.ra_login_stored === true);
+// rommking: how the RetroAchievements Want to Play import went.
+const wantToPlay = computed(() => auth.user?.ra_want_to_play ?? null);
 const busy = computed(
   () => submitting.value || unlinking.value || syncing.value,
 );
@@ -187,6 +189,21 @@ async function sync() {
     <p v-if="isLinked" class="r-ra__note">
       {{ t("settings.ra-token-note") }}
     </p>
+    <p
+      v-if="hasUsername && wantToPlay"
+      class="r-ra__note r-ra__wtp"
+      data-testid="ra-want-to-play"
+    >
+      <RIcon icon="mdi-bookmark-multiple-outline" size="14" />
+      {{
+        wantToPlay.status === "ok"
+          ? t("settings.ra-wtp-ok", {
+              count: wantToPlay.count ?? 0,
+              in_library: wantToPlay.in_library ?? 0,
+            })
+          : t("settings.ra-wtp-private")
+      }}
+    </p>
     <div v-if="isLinked" class="r-ra__field r-ra__mode">
       <RSelect
         v-model="achievementMode"
@@ -207,8 +224,8 @@ async function sync() {
           save state plays that session in Softcore.
         </template>
         <template v-else>
-          <b>Softcore:</b> everything works as normal: save states, loading
-          them and resuming from them. Unlocks count as Softcore on your
+          <b>Softcore:</b> everything works as normal: save states, loading them
+          and resuming from them. Unlocks count as Softcore on your
           RetroAchievements profile, and leaderboards are off.
         </template>
         Applies to games you stream; it takes effect the next time you press
@@ -262,6 +279,12 @@ async function sync() {
   padding: 14px 16px;
   font-size: 12px;
   color: var(--r-color-fg-muted);
+}
+
+.r-ra__wtp {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
 }
 
 .r-ra__mode-desc {

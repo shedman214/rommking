@@ -281,6 +281,32 @@ class RetroAchievementsService:
             rate_limit_attempts=RA_SYNC_RATE_LIMIT_ATTEMPTS,
         )
 
+    async def get_user_want_to_play(
+        self, username: str, *, page_size: int = 500, max_pages: int = 10
+    ) -> list[dict[str, Any]]:
+        """rommking: every game on a user's "Want to Play Games" list.
+
+        RA only answers for the API key's own account, or for users who follow
+        that account back (RARequestRejectedError otherwise).
+        Reference: https://api-docs.retroachievements.org/v1/get-user-want-to-play-list.html
+        """
+        games: list[dict[str, Any]] = []
+        for page in range(max_pages):
+            url = self.url.joinpath("API_GetUserWantToPlayList.php").with_query(
+                u=username, c=str(page_size), o=str(page * page_size)
+            )
+            data = await self._request(
+                str(url),
+                dict[str, Any],
+                rate_limit_attempts=RA_SYNC_RATE_LIMIT_ATTEMPTS,
+            )
+            results = (data or {}).get("Results") or []
+            games.extend(r for r in results if isinstance(r, dict))
+            total = (data or {}).get("Total")
+            if not results or not isinstance(total, int) or len(games) >= total:
+                break
+        return games
+
     async def get_user_game_progress(
         self,
         username: str,

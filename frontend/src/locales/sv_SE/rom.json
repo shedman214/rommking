@@ -567,7 +567,7 @@
   "status-now-playing": "Spelas nu",
   "status-owned-physical": "Ägs fysiskt",
   "status-retired": "Avslutad",
-  "status-wishlist": "Önskelista",
+  "status-wishlist": "Vill spela",
   "stream": "Strömma",
   "stream-on": "Strömma på {container}",
   "summary": "Sammanfattning",
@@ -634,8 +634,8 @@
   "walkthrough-remove-failed": "Kunde inte ta bort genomgången: {error}",
   "walkthrough-removed": "Genomgången har tagits bort",
   "walkthrough-url-label": "URL till GameFAQs-guide",
-  "wishlist-no": "Lägg till i önskelistan",
-  "wishlist-yes": "På min önskelista",
+  "wishlist-no": "Vill spela",
+  "wishlist-yes": "På Vill spela",
   "your-progress": "Ditt förlopp",
   "youtube-video-id": "YouTube-video-ID"
 }

@@ -459,6 +459,8 @@
   "ra-unlink-failed": "Det gick inte att avlänka ditt RetroAchievements-konto",
   "ra-unlink-title": "Avlänka RetroAchievements?",
   "ra-unlinked": "RetroAchievements-kontot avlänkat",
+  "ra-wtp-ok": "Din Want to Play-lista på RetroAchievements ({count} spel, {in_library} i det här biblioteket) kopieras till Vill spela. Det du lägger till eller tar bort där följer med hit.",
+  "ra-wtp-private": "RetroAchievements håller din Want to Play-lista privat för den här servern. Följ serverns RetroAchievements-konto och be ägaren följa dig tillbaka.",
   "rating-header": "Betyg",
   "reduced-motion": "Minska rörelser",
   "reduced-motion-desc": "Inaktivera grafik och animeringar som belastar GPU:n, till exempel bakgrundsoskärpa, omslagseffekter, snurrande skivor och rörelser, för bättre prestanda på enheter med låg kapacitet",

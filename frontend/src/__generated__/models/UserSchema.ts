@@ -3,6 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { RAProgression } from './RAProgression';
+import type { RAWantToPlay } from './RAWantToPlay';
 import type { Role } from './Role';
 import type { SteamProgression } from './SteamProgression';
 export type UserSchema = {
@@ -26,6 +27,7 @@ export type UserSchema = {
     steam_id?: (string | null);
     steam_persona_name?: (string | null);
     steam_progression?: (SteamProgression | null);
+    ra_want_to_play?: (RAWantToPlay | null);
     /**
      * True when the user has linked a RetroAchievements account. The stored login is never sent.
      */

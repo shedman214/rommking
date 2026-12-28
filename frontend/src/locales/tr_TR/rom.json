@@ -567,7 +567,7 @@
   "status-now-playing": "Şu An Oynanıyor",
   "status-owned-physical": "Fiziksel olarak sahip",
   "status-retired": "Bırakıldı",
-  "status-wishlist": "İstek listesi",
+  "status-wishlist": "Oynamak istiyorum",
   "stream": "Yayınla",
   "stream-on": "{container} üzerinde yayınla",
   "summary": "Özet",
@@ -634,8 +634,8 @@
   "walkthrough-remove-failed": "Failed to remove walkthrough: {error}",
   "walkthrough-removed": "Walkthrough removed",
   "walkthrough-url-label": "GameFAQs guide URL",
-  "wishlist-no": "İstek listesine ekle",
-  "wishlist-yes": "İstek listemde",
+  "wishlist-no": "Oynamak istiyorum",
+  "wishlist-yes": "Oynamak istiyorum listesinde",
   "your-progress": "Your progress",
   "youtube-video-id": "YouTube video ID"
 }

@@ -470,6 +470,6 @@ async def ra_top_ten(request: Request) -> list[RATopUser]:
         except HTTPException:
             if cached is not None:
                 return cached
-            raise
+            raise  # route-errors: raises 503
         _ra_top_cache.at, _ra_top_cache.rows = time.time(), rows
         return rows

@@ -567,7 +567,7 @@
   "status-now-playing": "در حال بازی",
   "status-owned-physical": "نسخهٔ فیزیکی",
   "status-retired": "کنار گذاشته‌شده",
-  "status-wishlist": "فهرست آرزوها",
+  "status-wishlist": "می‌خواهم بازی کنم",
   "stream": "پخش جریانی",
   "stream-on": "پخش جریانی در {container}",
   "summary": "خلاصه",
@@ -634,8 +634,8 @@
   "walkthrough-remove-failed": "حذف راهنمای مراحل ناموفق بود: {error}",
   "walkthrough-removed": "راهنمای مراحل حذف شد",
   "walkthrough-url-label": "نشانی راهنمای GameFAQs",
-  "wishlist-no": "افزودن به آرزوها",
-  "wishlist-yes": "در فهرست آرزوهای من",
+  "wishlist-no": "می‌خواهم بازی کنم",
+  "wishlist-yes": "در «می‌خواهم بازی کنم»",
   "your-progress": "پیشرفت شما",
   "youtube-video-id": "شناسه ویدیوی YouTube"
 }

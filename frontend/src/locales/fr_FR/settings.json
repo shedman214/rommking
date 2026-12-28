@@ -459,6 +459,8 @@
   "ra-unlink-failed": "Impossible de dissocier votre compte RetroAchievements",
   "ra-unlink-title": "Dissocier RetroAchievements ?",
   "ra-unlinked": "Compte RetroAchievements dissocié",
+  "ra-wtp-ok": "Votre liste Want to Play de RetroAchievements ({count} jeux, {in_library} dans cette bibliothèque) est copiée dans Envie d'y jouer. Ce que vous y ajoutez ou retirez suit ici.",
+  "ra-wtp-private": "RetroAchievements garde votre liste Want to Play privée pour ce serveur. Pour l'importer, suivez le compte RetroAchievements de ce serveur et demandez à son propriétaire de vous suivre.",
   "rating-header": "Note",
   "reduced-motion": "Mouvement réduit",
   "reduced-motion-desc": "Désactive les effets graphiques et animations coûteux (flou de l'arrière-plan et des jaquettes, disques qui tournent, mouvements) pour de meilleures performances sur les appareils peu puissants",

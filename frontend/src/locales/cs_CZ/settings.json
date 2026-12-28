@@ -459,6 +459,8 @@
   "ra-unlink-failed": "Účet RetroAchievements se nepodařilo odpojit",
   "ra-unlink-title": "Odpojit RetroAchievements?",
   "ra-unlinked": "Účet RetroAchievements odpojen",
+  "ra-wtp-ok": "Váš seznam Want to Play z RetroAchievements ({count} her, {in_library} v této knihovně) se kopíruje do Chci hrát. Hry, které tam přidáte nebo odeberete, se projeví i zde.",
+  "ra-wtp-private": "RetroAchievements před tímto serverem váš seznam Want to Play skrývá. Abyste ho sem dostali, sledujte RetroAchievements účet tohoto serveru a požádejte jeho majitele, ať sleduje vás.",
   "rating-header": "Hodnocení",
   "reduced-motion": "Reduced motion",
   "reduced-motion-desc": "Disable GPU-heavy visuals and animations (background blur, cover effects, spinning discs, motion) for smoother performance on low-powered devices",

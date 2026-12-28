@@ -459,6 +459,8 @@
   "ra-unlink-failed": "RetroAchievements hesabınızın bağlantısı kaldırılamadı",
   "ra-unlink-title": "RetroAchievements bağlantısı kaldırılsın mı?",
   "ra-unlinked": "RetroAchievements hesabının bağlantısı kaldırıldı",
+  "ra-wtp-ok": "RetroAchievements Want to Play listeniz ({count} oyun, bu kütüphanede {in_library}) Oynamak istiyorum'a kopyalanır. Orada eklediğiniz veya çıkardığınız oyunlar burada da değişir.",
+  "ra-wtp-private": "RetroAchievements Want to Play listenizi bu sunucudan gizliyor. Getirmek için sunucunun RetroAchievements hesabını takip edin ve sahibinden sizi geri takip etmesini isteyin.",
   "rating-header": "Puan",
   "reduced-motion": "Reduced motion",
   "reduced-motion-desc": "Disable GPU-heavy visuals and animations (background blur, cover effects, spinning discs, motion) for smoother performance on low-powered devices",

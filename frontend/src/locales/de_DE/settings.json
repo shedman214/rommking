@@ -459,6 +459,8 @@
   "ra-unlink-failed": "Dein RetroAchievements-Konto konnte nicht getrennt werden",
   "ra-unlink-title": "RetroAchievements trennen?",
   "ra-unlinked": "RetroAchievements-Konto getrennt",
+  "ra-wtp-ok": "Deine RetroAchievements-Liste „Want to Play“ ({count} Spiele, {in_library} in dieser Bibliothek) wird in „Will ich spielen“ übernommen. Was du dort hinzufügst oder entfernst, folgt hier.",
+  "ra-wtp-private": "RetroAchievements hält deine „Want to Play“-Liste vor diesem Server privat. Folge dem RetroAchievements-Konto dieses Servers und bitte den Besitzer, dir zurückzufolgen.",
   "rating-header": "Bewertung",
   "reduced-motion": "Reduzierte Bewegung",
   "reduced-motion-desc": "Deaktiviert GPU-intensive Effekte und Animationen (Hintergrund- und Cover-Unschärfe, drehende Discs, Bewegung) für flüssigere Leistung auf leistungsschwachen Geräten",

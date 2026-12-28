@@ -1,4 +1,4 @@
-from typing import Any, NotRequired, TypedDict, get_type_hints
+from typing import Any, Literal, NotRequired, TypedDict, get_type_hints
 
 from pydantic import ConfigDict
 from starlette.requests import Request
@@ -23,6 +23,15 @@ SteamProgression = TypedDict(  # type: ignore[misc]
 )
 
 
+# rommking: the RetroAchievements Want to Play import. "private": RA does not
+# show this player's list to the server (they don't follow the server's
+# RetroAchievements account back).
+class RAWantToPlay(TypedDict):
+    status: Literal["ok", "private"]
+    count: int | None
+    in_library: int | None
+
+
 class UserSchema(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -44,6 +53,7 @@ class UserSchema(BaseModel):
     steam_id: str | None = None
     steam_persona_name: str | None = None
     steam_progression: SteamProgression | None = None
+    ra_want_to_play: RAWantToPlay | None = None
     ra_login_stored: bool = False
     """True when the user has linked a RetroAchievements account. The stored login is never sent."""
     ui_settings: dict[str, Any] | None = None

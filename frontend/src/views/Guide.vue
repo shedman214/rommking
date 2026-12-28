@@ -199,6 +199,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Want to play.</b> The Wishlist is now <b>Want to play</b>, and it
+          brings in your RetroAchievements Want to Play list. See
+          <a href="#want-to-play">Want to play</a>.
+        </li>
+        <li>
           <b>Achievement sounds.</b> A sound plays the moment you unlock an
           achievement while streaming, and the game turns down so you hear it.
           Pick one of four sounds, add your own, get a random one each time, or
@@ -567,6 +572,37 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <li>
           No profile picture? Link RetroAchievements and RomKing uses your RA
           picture.
+        </li>
+      </ul>
+      <h3 id="want-to-play">Want to play</h3>
+      <p>
+        Keep a list of games you want to get to. On a game's page press
+        <b>Want to play</b> (press it again to take it off). To see your list,
+        open <b>Filters</b> in any game list and pick <b>Want to play</b> under
+        Status. Owning a physical copy doesn't take a game off the list.
+      </p>
+      <ul class="r-guide__list">
+        <li>
+          Linked to RetroAchievements? Games on your RetroAchievements
+          <b>Want to Play</b> list show up on your RomKing list by themselves
+          (it checks about every 30 minutes while RomKing syncs your
+          achievements). Taking a game off on RetroAchievements takes it off
+          here too.
+        </li>
+        <li>
+          It only goes one way: RetroAchievements doesn't let other apps change
+          its list, so games you add or remove in RomKing stay in RomKing.
+        </li>
+        <li>
+          Only games in this library can show up. Your Profile's
+          RetroAchievements section says how many are on your RetroAchievements
+          list and how many of those are here.
+        </li>
+        <li>
+          RetroAchievements only shares the list with this server if you and the
+          server's RetroAchievements account follow each other. If your Profile
+          says the list is private, follow that account on RetroAchievements and
+          ask the server owner to follow you back.
         </li>
       </ul>
       <h3 id="achievement-sounds">Achievement sounds</h3>

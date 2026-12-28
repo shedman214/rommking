@@ -567,7 +567,7 @@
   "status-now-playing": "Играна в момента",
   "status-owned-physical": "Физическо копие",
   "status-retired": "Изоставена",
-  "status-wishlist": "Списък с желания",
+  "status-wishlist": "Искам да играя",
   "stream": "Стрийминг",
   "stream-on": "Стрийминг на {container}",
   "summary": "Резюме",
@@ -634,8 +634,8 @@
   "walkthrough-remove-failed": "Failed to remove walkthrough: {error}",
   "walkthrough-removed": "Walkthrough removed",
   "walkthrough-url-label": "GameFAQs guide URL",
-  "wishlist-no": "Добави в желани",
-  "wishlist-yes": "В списъка ми с желания",
+  "wishlist-no": "Искам да играя",
+  "wishlist-yes": "В „Искам да играя“",
   "your-progress": "Your progress",
   "youtube-video-id": "YouTube видео ID"
 }

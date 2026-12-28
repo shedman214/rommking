@@ -248,6 +248,36 @@ describe("RetroAchievementsSection linked state", () => {
     expect(wrapper.find(".r-ra__mode-desc").text()).toContain("Softcore:");
   });
 
+  it("says how the Want to Play import went", () => {
+    storeAuth().user = userFixture({
+      id: 1,
+      ra_username: "me",
+      ra_login_stored: true,
+      ra_want_to_play: { status: "ok", count: 4, in_library: 2 },
+    });
+    const ok = mount(RetroAchievementsSection);
+    expect(ok.find("[data-testid=ra-want-to-play]").text()).toContain(
+      "settings.ra-wtp-ok",
+    );
+
+    storeAuth().user = userFixture({
+      id: 1,
+      ra_username: "me",
+      ra_login_stored: true,
+      ra_want_to_play: { status: "private", count: null, in_library: null },
+    });
+    const hidden = mount(RetroAchievementsSection);
+    expect(hidden.find("[data-testid=ra-want-to-play]").text()).toContain(
+      "settings.ra-wtp-private",
+    );
+  });
+
+  it("says nothing about Want to Play before the first sync", () => {
+    const wrapper = mount(RetroAchievementsSection);
+
+    expect(wrapper.find("[data-testid=ra-want-to-play]").exists()).toBe(false);
+  });
+
   it("shows the token note", () => {
     const wrapper = mount(RetroAchievementsSection);
 

@@ -459,6 +459,8 @@
   "ra-unlink-failed": "無法取消連結你的 RetroAchievements 帳號",
   "ra-unlink-title": "取消連結 RetroAchievements?",
   "ra-unlinked": "已取消連結 RetroAchievements 帳號",
+  "ra-wtp-ok": "你在 RetroAchievements 的 Want to Play 清單（{count} 款遊戲，本庫有 {in_library} 款）會複製到「想玩」。你在那裡新增或移除的遊戲也會同步到這裡。",
+  "ra-wtp-private": "RetroAchievements 對本伺服器隱藏了你的 Want to Play 清單。要匯入，請追蹤本伺服器的 RetroAchievements 帳號，並請其擁有者回追你。",
   "rating-header": "評分",
   "reduced-motion": "Reduced motion",
   "reduced-motion-desc": "Disable GPU-heavy visuals and animations (background blur, cover effects, spinning discs, motion) for smoother performance on low-powered devices",

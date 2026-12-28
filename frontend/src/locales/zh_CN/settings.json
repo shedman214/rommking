@@ -459,6 +459,8 @@
   "ra-unlink-failed": "无法取消关联你的 RetroAchievements 账号",
   "ra-unlink-title": "取消关联 RetroAchievements?",
   "ra-unlinked": "已取消关联 RetroAchievements 账号",
+  "ra-wtp-ok": "你在 RetroAchievements 的 Want to Play 列表（{count} 个游戏，本库有 {in_library} 个）会复制到“想玩”。你在那里添加或移除的游戏也会同步到这里。",
+  "ra-wtp-private": "RetroAchievements 对本服务器隐藏了你的 Want to Play 列表。要导入，请关注本服务器的 RetroAchievements 账号，并请其所有者回关你。",
   "rating-header": "评分",
   "reduced-motion": "减弱动态效果",
   "reduced-motion-desc": "关闭耗费 GPU 的视觉效果和动画（背景模糊、封面特效、旋转光盘、动态效果），让低配置设备运行更流畅",

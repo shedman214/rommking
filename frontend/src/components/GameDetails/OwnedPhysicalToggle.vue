@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // rommking: "I own this on cartridge/disc", per user, with the region of the
 // copy. Feeds the library's Status filter ("Owned physically"), so a player
-// can see what they own for real next to what they emulate. A game not owned
-// yet can go on the wishlist ("Wishlist" filter); owning it clears that.
+// can see what they own for real next to what they emulate. Any game can go
+// on "Want to play" (the "wishlist" flag and Status filter), which also takes
+// in the player's RetroAchievements Want to Play list.
 // Optimistic like MainSiblingToggle: flip locally, save, revert on failure.
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
@@ -67,7 +68,6 @@ function toggleOwned() {
     void save({
       owned_physical: true,
       owned_region: region.value || props.rom.regions?.[0] || "",
-      wishlist: false,
     });
   }
 }
@@ -106,11 +106,12 @@ function pickRegion(r: string) {
       </RButton>
     </template>
     <RButton
-      v-else
       size="small"
       :variant="wished ? 'flat' : 'outlined'"
       :color="wished ? 'primary' : undefined"
-      :prepend-icon="wished ? 'mdi-heart' : 'mdi-heart-outline'"
+      :prepend-icon="
+        wished ? 'mdi-bookmark-check' : 'mdi-bookmark-plus-outline'
+      "
       :aria-pressed="wished"
       @click="toggleWishlist"
     >

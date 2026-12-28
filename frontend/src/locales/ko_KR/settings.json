@@ -459,6 +459,8 @@
   "ra-unlink-failed": "RetroAchievements 계정 연결을 해제하지 못했습니다",
   "ra-unlink-title": "RetroAchievements 연결을 해제할까요?",
   "ra-unlinked": "RetroAchievements 계정 연결을 해제했습니다",
+  "ra-wtp-ok": "RetroAchievements의 Want to Play 목록({count}개, 이 라이브러리에 {in_library}개)이 '플레이하고 싶음'으로 복사됩니다. 그곳에서 추가하거나 뺀 게임은 여기에도 반영됩니다.",
+  "ra-wtp-private": "RetroAchievements가 이 서버에 Want to Play 목록을 공개하지 않습니다. 가져오려면 이 서버의 RetroAchievements 계정을 팔로우하고 소유자에게 맞팔로우를 요청하세요.",
   "rating-header": "평가",
   "reduced-motion": "Reduced motion",
   "reduced-motion-desc": "Disable GPU-heavy visuals and animations (background blur, cover effects, spinning discs, motion) for smoother performance on low-powered devices",

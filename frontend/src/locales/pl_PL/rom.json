@@ -567,7 +567,7 @@
   "status-now-playing": "Aktualnie grane",
   "status-owned-physical": "Posiadane fizycznie",
   "status-retired": "Porzucone",
-  "status-wishlist": "Lista życzeń",
+  "status-wishlist": "Chcę zagrać",
   "stream": "Strumieniuj",
   "stream-on": "Strumieniuj na {container}",
   "summary": "Podsumowanie",
@@ -634,8 +634,8 @@
   "walkthrough-remove-failed": "Failed to remove walkthrough: {error}",
   "walkthrough-removed": "Walkthrough removed",
   "walkthrough-url-label": "GameFAQs guide URL",
-  "wishlist-no": "Dodaj do życzeń",
-  "wishlist-yes": "Na mojej liście życzeń",
+  "wishlist-no": "Chcę zagrać",
+  "wishlist-yes": "Na liście Chcę zagrać",
   "your-progress": "Your progress",
   "youtube-video-id": "ID filmu YouTube"
 }

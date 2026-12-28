@@ -459,6 +459,8 @@
   "ra-unlink-failed": "قطع اتصال حساب RetroAchievements ممکن نشد",
   "ra-unlink-title": "اتصال RetroAchievements قطع شود؟",
   "ra-unlinked": "اتصال حساب RetroAchievements قطع شد",
+  "ra-wtp-ok": "فهرست Want to Play شما در RetroAchievements ({count} بازی، {in_library} در این کتابخانه) در «می‌خواهم بازی کنم» کپی می‌شود. بازی‌هایی که آنجا اضافه یا حذف کنید اینجا هم اعمال می‌شود.",
+  "ra-wtp-private": "RetroAchievements فهرست Want to Play شما را از این سرور پنهان می‌کند. برای آوردن آن، حساب RetroAchievements این سرور را دنبال کنید و از صاحبش بخواهید شما را دنبال کند.",
   "rating-header": "امتیاز",
   "reduced-motion": "کاهش حرکت",
   "reduced-motion-desc": "غیرفعال کردن جلوه‌ها و پویانمایی‌های سنگین برای GPU (محو کردن پس‌زمینه، جلوه‌های کاور، چرخش دیسک‌ها و حرکت) برای عملکرد روان‌تر در دستگاه‌های ضعیف‌تر",

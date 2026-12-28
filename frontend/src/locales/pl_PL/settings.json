@@ -459,6 +459,8 @@
   "ra-unlink-failed": "Nie udało się odłączyć konta RetroAchievements",
   "ra-unlink-title": "Odłączyć RetroAchievements?",
   "ra-unlinked": "Konto RetroAchievements odłączone",
+  "ra-wtp-ok": "Twoja lista Want to Play z RetroAchievements ({count} gier, {in_library} w tej bibliotece) jest kopiowana do Chcę zagrać. Gry dodane lub usunięte tam pojawią się też tutaj.",
+  "ra-wtp-private": "RetroAchievements ukrywa twoją listę Want to Play przed tym serwerem. Aby ją pobrać, obserwuj konto RetroAchievements tego serwera i poproś właściciela o obserwowanie cię.",
   "rating-header": "Ocena",
   "reduced-motion": "Reduced motion",
   "reduced-motion-desc": "Disable GPU-heavy visuals and animations (background blur, cover effects, spinning discs, motion) for smoother performance on low-powered devices",

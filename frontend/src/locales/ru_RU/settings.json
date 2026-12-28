@@ -459,6 +459,8 @@
   "ra-unlink-failed": "Не удалось отвязать аккаунт RetroAchievements",
   "ra-unlink-title": "Отвязать RetroAchievements?",
   "ra-unlinked": "Аккаунт RetroAchievements отвязан",
+  "ra-wtp-ok": "Ваш список Want to Play в RetroAchievements ({count} игр, {in_library} в этой библиотеке) копируется в «Хочу сыграть». То, что вы добавите или уберёте там, появится и здесь.",
+  "ra-wtp-private": "RetroAchievements скрывает ваш список Want to Play от этого сервера. Чтобы его загрузить, подпишитесь на аккаунт RetroAchievements этого сервера и попросите владельца подписаться в ответ.",
   "rating-header": "Рейтинг",
   "reduced-motion": "Reduced motion",
   "reduced-motion-desc": "Disable GPU-heavy visuals and animations (background blur, cover effects, spinning discs, motion) for smoother performance on low-powered devices",

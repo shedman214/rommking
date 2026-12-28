@@ -459,6 +459,8 @@
   "ra-unlink-failed": "RetroAchievementsアカウントの連携を解除できませんでした",
   "ra-unlink-title": "RetroAchievementsの連携を解除しますか?",
   "ra-unlinked": "RetroAchievementsアカウントの連携を解除しました",
+  "ra-wtp-ok": "RetroAchievements の Want to Play リスト（{count} 本、うちこのライブラリに {in_library} 本）は「遊びたい」にコピーされます。そちらで追加・削除したゲームはここにも反映されます。",
+  "ra-wtp-private": "RetroAchievements はこのサーバーに Want to Play リストを公開していません。取り込むには、このサーバーの RetroAchievements アカウントをフォローし、所有者にフォローを返してもらってください。",
   "rating-header": "評価",
   "reduced-motion": "Reduced motion",
   "reduced-motion-desc": "Disable GPU-heavy visuals and animations (background blur, cover effects, spinning discs, motion) for smoother performance on low-powered devices",

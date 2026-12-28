@@ -77,9 +77,10 @@ def test_the_wishlist_status_filter_lists_only_wished_games(
     assert [item["id"] for item in page["items"]] == [wished.id]
 
 
-def test_marking_a_wished_game_owned_takes_it_off_the_wishlist(
+def test_owning_a_game_keeps_it_on_want_to_play(
     client: TestClient, access_token: str, admin_user: User, platform: Platform
 ):
+    # Want to play is about playing, not buying: owning a copy leaves it on.
     rom = make_rom(platform, "Bought It")
     headers = {"Authorization": f"Bearer {access_token}"}
     client.put(f"/api/roms/{rom.id}/props", headers=headers, json={"wishlist": True})
@@ -91,4 +92,4 @@ def test_marking_a_wished_game_owned_takes_it_off_the_wishlist(
     assert response.status_code == status.HTTP_200_OK
     body = response.json()
     assert body["owned_physical"] is True
-    assert body["wishlist"] is False
+    assert body["wishlist"] is True

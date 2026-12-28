@@ -567,7 +567,7 @@
   "status-now-playing": "Most játszom",
   "status-owned-physical": "Fizikailag birtokolt",
   "status-retired": "Félretett",
-  "status-wishlist": "Kívánságlista",
+  "status-wishlist": "Ki akarom próbálni",
   "stream": "Streamelés",
   "stream-on": "Streamelés a(z) {container} gépen",
   "summary": "Összefoglalás",
@@ -634,8 +634,8 @@
   "walkthrough-remove-failed": "Failed to remove walkthrough: {error}",
   "walkthrough-removed": "Walkthrough removed",
   "walkthrough-url-label": "GameFAQs guide URL",
-  "wishlist-no": "Kívánságlistára",
-  "wishlist-yes": "A kívánságlistámon",
+  "wishlist-no": "Ki akarom próbálni",
+  "wishlist-yes": "A „Ki akarom próbálni” listán",
   "your-progress": "Your progress",
   "youtube-video-id": "YouTube videó azonosító"
 }

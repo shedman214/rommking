@@ -3295,6 +3295,55 @@ class DBRomsHandler(DBBaseHandler):
         return updated
 
     @begin_session
+    def set_rom_user_wishlist(
+        self,
+        user_id: int,
+        rom_ids: Sequence[int],
+        wanted: bool,
+        *,
+        session: Session = INJECTED_SESSION,
+    ) -> int:
+        """rommking: put many ROMs on (or take them off) one user's Want to play list.
+
+        Rows are created when putting games on the list; taking them off only
+        touches rows that exist.
+
+        Returns:
+            How many rows changed.
+        """
+        postgresql = is_postgresql(session.get_bind())
+        updated = 0
+        for chunk in batched(rom_ids, _ROM_USER_WRITE_BATCH_SIZE, strict=False):
+            if wanted:
+                rows = [{"rom_id": rom_id, "user_id": user_id} for rom_id in chunk]
+                insert_missing: Insert
+                if postgresql:
+                    insert_missing = (
+                        sa_pg.insert(RomUser)
+                        .values(rows)
+                        .on_conflict_do_nothing(index_elements=["rom_id", "user_id"])
+                    )
+                else:
+                    insert_missing = (
+                        sa_mysql.insert(RomUser).values(rows).prefix_with("IGNORE")
+                    )
+                session.execute(insert_missing)
+            result = session.execute(
+                update(RomUser)
+                .where(
+                    RomUser.user_id == user_id,
+                    RomUser.rom_id.in_(chunk),
+                    RomUser.wishlist.is_(not wanted),
+                )
+                .values(wishlist=wanted)
+                .execution_options(synchronize_session=False)
+            )
+            updated += affected_rows(result)
+        if updated:
+            _queue_user_cache_bumps(session, user_id, sort_keys=True, feed=True)
+        return updated
+
+    @begin_session
     def update_rom_user(
         self,
         id: int,

@@ -459,6 +459,8 @@
   "ra-unlink-failed": "Nu s-a putut disocia contul RetroAchievements",
   "ra-unlink-title": "Disociezi RetroAchievements?",
   "ra-unlinked": "Contul RetroAchievements a fost disociat",
+  "ra-wtp-ok": "Lista ta Want to Play de pe RetroAchievements ({count} jocuri, {in_library} în această bibliotecă) e copiată în Vreau să joc. Ce adaugi sau scoți acolo se vede și aici.",
+  "ra-wtp-private": "RetroAchievements îți ține lista Want to Play privată față de acest server. Ca s-o aduci, urmărește contul RetroAchievements al serverului și roagă-l pe proprietar să te urmărească.",
   "rating-header": "Evaluare",
   "reduced-motion": "Reduced motion",
   "reduced-motion-desc": "Disable GPU-heavy visuals and animations (background blur, cover effects, spinning discs, motion) for smoother performance on low-powered devices",

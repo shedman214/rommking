@@ -2829,10 +2829,6 @@ async def update_rom_user(
         )
 
     cleaned_data = data.model_dump(exclude_unset=True)
-    # rommking: a game you own physically is off your wishlist.
-    if cleaned_data.get("owned_physical") and "wishlist" not in cleaned_data:
-        cleaned_data["wishlist"] = False
-
     if update_last_played:
         cleaned_data.update({"last_played": datetime.now(timezone.utc)})
     elif remove_last_played:

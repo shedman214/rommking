@@ -459,6 +459,8 @@
   "ra-unlink-failed": "Não foi possível desvincular sua conta do RetroAchievements",
   "ra-unlink-title": "Desvincular o RetroAchievements?",
   "ra-unlinked": "Conta do RetroAchievements desvinculada",
+  "ra-wtp-ok": "Sua lista Want to Play do RetroAchievements ({count} jogos, {in_library} nesta biblioteca) é copiada para Quero jogar. O que você adicionar ou remover lá aparece aqui.",
+  "ra-wtp-private": "O RetroAchievements mantém sua lista Want to Play privada para este servidor. Para trazê-la, siga a conta do RetroAchievements deste servidor e peça ao dono que siga você.",
   "rating-header": "Avaliação",
   "reduced-motion": "Movimento reduzido",
   "reduced-motion-desc": "Desativa efeitos gráficos e animações pesados (desfoque de fundo e da capa, discos girando, movimento) para melhor desempenho em dispositivos de baixa potência",

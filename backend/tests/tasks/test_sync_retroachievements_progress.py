@@ -31,10 +31,13 @@ def task() -> SyncRetroAchievementsProgressTask:
 
 
 @pytest.fixture(autouse=True)
-def _no_ra_profile(mocker):
+def _no_ra_profile(mocker, request):
     """rommking: no profile summary or picture is fetched from RetroAchievements."""
     mocker.patch.object(RAHandler, "get_user_profile", return_value=None)
     mocker.patch(f"{JOB_PATH}.sync_ra_avatar")
+    # rommking: the Want to Play import has its own tests (TestWantToPlay).
+    if getattr(request.cls, "__name__", "") != "TestWantToPlay":
+        mocker.patch(f"{JOB_PATH}._sync_want_to_play", return_value=None)
 
 
 def _progression(*games: tuple[int, str | None]) -> dict[str, Any]:
@@ -163,7 +166,7 @@ class TestSyncRetroAchievementsProgressTask:
         mock_set_progression.assert_called_once_with(
             viewer_user.id,
             viewer_user.ra_username,
-            {**user_progression, "profile": None},
+            {**user_progression, "profile": None, "want_to_play": None},
         )
 
     async def test_run_is_resilient_to_errors(
@@ -193,7 +196,7 @@ class TestSyncRetroAchievementsProgressTask:
         mock_set_progression.assert_called_once_with(
             editor_user.id,
             editor_user.ra_username,
-            {**user_progression, "profile": None},
+            {**user_progression, "profile": None, "want_to_play": None},
         )
 
     @pytest.mark.parametrize(
@@ -343,7 +346,11 @@ class TestSyncUserProgressJob:
         assert await_args is not None
         assert await_args.args == ("player",)
         synced = db_user_handler.get_user(viewer_user.id)
-        assert synced and synced.ra_progression == {**progression, "profile": None}
+        assert synced and synced.ra_progression == {
+            **progression,
+            "profile": None,
+            "want_to_play": None,
+        }
 
     async def test_drops_progress_fetched_for_a_profile_unlinked_meanwhile(
         self, viewer_user, mocker
@@ -470,3 +477,112 @@ class TestRAProfile:
         await sync_user_progress(viewer_user)
 
         assert store.call_args.args[2]["profile"] == (old if same_account else None)
+
+
+class TestWantToPlay:
+    """rommking: the RA Want to Play list feeds RomKing's Want to play (one way)."""
+
+    @staticmethod
+    def _games(*ids: int) -> list[dict[str, Any]]:
+        return [{"ID": i, "Title": f"Game {i}"} for i in ids]
+
+    async def _sync(self, mocker, user, previous, games=None, error=None):
+        from adapters.services.retroachievements import RetroAchievementsService
+        from tasks.scheduled.sync_retroachievements_progress import (
+            _sync_want_to_play,
+        )
+
+        fetch = mocker.patch.object(
+            RetroAchievementsService,
+            "get_user_want_to_play",
+            return_value=games or [],
+            side_effect=error,
+        )
+        user.ra_username = "retro_viewer"
+        user.ra_progression = {"want_to_play": previous} if previous else None
+        lookups = {
+            1: [SimpleNamespace(id=101)],
+            2: [SimpleNamespace(id=102), SimpleNamespace(id=202)],
+            3: [SimpleNamespace(id=103)],
+        }
+        mocker.patch.object(
+            DBRomsHandler,
+            "get_roms_by_ra_ids",
+            side_effect=lambda ids: [r for i in ids for r in lookups.get(i, [])],
+        )
+        wish = mocker.patch.object(DBRomsHandler, "set_rom_user_wishlist")
+        result = await _sync_want_to_play(user, "retro_viewer")
+        return result, wish, fetch
+
+    async def test_first_sync_adds_every_game_in_the_library(self, viewer_user, mocker):
+        result, wish, _ = await self._sync(
+            mocker, viewer_user, None, self._games(1, 2, 99)
+        )
+
+        wish.assert_called_once_with(viewer_user.id, [101, 102, 202], True)
+        assert result["status"] == "ok"
+        assert result["ra_ids"] == [1, 2, 99]
+        assert result["count"] == 3 and result["in_library"] == 3
+
+    async def test_only_what_changed_on_ra_is_applied(self, viewer_user, mocker):
+        previous = {"user": "retro_viewer", "status": "ok", "ra_ids": [1, 2]}
+
+        result, wish, _ = await self._sync(
+            mocker, viewer_user, previous, self._games(2, 3)
+        )
+
+        # 3 is new on RA; 1 was taken off RA. 2 is left alone either way,
+        # so a game removed in RomKing only is not put back.
+        assert wish.call_args_list == [
+            mocker.call(viewer_user.id, [103], True),
+            mocker.call(viewer_user.id, [101], False),
+        ]
+        assert result["ra_ids"] == [2, 3]
+
+    async def test_a_private_list_changes_nothing(self, viewer_user, mocker):
+        from adapters.services.retroachievements import RARequestRejectedError
+
+        previous = {"user": "retro_viewer", "status": "ok", "ra_ids": [1]}
+        result, wish, _ = await self._sync(
+            mocker,
+            viewer_user,
+            previous,
+            error=RARequestRejectedError(status_code=503, detail="no"),
+        )
+
+        wish.assert_not_called()
+        assert result["status"] == "private"
+        assert result["ra_ids"] == [1]
+
+    async def test_a_fresh_list_is_not_fetched_again(self, viewer_user, mocker):
+        import time
+
+        previous = {
+            "user": "retro_viewer",
+            "status": "ok",
+            "ra_ids": [1],
+            "fetched_at": time.time() - 60,
+        }
+        result, wish, fetch = await self._sync(mocker, viewer_user, previous)
+
+        fetch.assert_not_called()
+        wish.assert_not_called()
+        assert result == previous
+
+    async def test_ra_being_down_keeps_the_stored_list(self, viewer_user, mocker):
+        from fastapi import HTTPException
+
+        previous = {"user": "retro_viewer", "status": "ok", "ra_ids": [1]}
+        result, wish, _ = await self._sync(
+            mocker, viewer_user, previous, error=HTTPException(503, "down")
+        )
+
+        wish.assert_not_called()
+        assert result == previous
+
+    async def test_another_ra_accounts_list_starts_over(self, viewer_user, mocker):
+        previous = {"user": "someone_else", "status": "ok", "ra_ids": [1, 2]}
+
+        _, wish, _ = await self._sync(mocker, viewer_user, previous, self._games(1))
+
+        wish.assert_called_once_with(viewer_user.id, [101], True)

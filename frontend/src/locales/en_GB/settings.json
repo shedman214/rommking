@@ -459,6 +459,8 @@
   "ra-unlink-failed": "Couldn't unlink your RetroAchievements account",
   "ra-unlink-title": "Unlink RetroAchievements?",
   "ra-unlinked": "RetroAchievements account unlinked",
+  "ra-wtp-ok": "Your RetroAchievements Want to Play list ({count} games, {in_library} in this library) is copied into Want to play. Games you add or remove on RetroAchievements follow here.",
+  "ra-wtp-private": "RetroAchievements keeps your Want to Play list private from this server. To bring it in, follow this server's RetroAchievements account and ask its owner to follow you back.",
   "rating-header": "Rating",
   "reduced-motion": "Reduced motion",
   "reduced-motion-desc": "Disable GPU-heavy visuals and animations (background blur, cover effects, spinning discs, motion) for smoother performance on low-powered devices",

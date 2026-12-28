@@ -459,6 +459,8 @@
   "ra-unlink-failed": "Не вдалося відв'язати обліковий запис RetroAchievements",
   "ra-unlink-title": "Відв'язати RetroAchievements?",
   "ra-unlinked": "Обліковий запис RetroAchievements відв'язано",
+  "ra-wtp-ok": "Ваш список Want to Play у RetroAchievements ({count} ігор, {in_library} у цій бібліотеці) копіюється в «Хочу зіграти». Те, що ви додасте чи приберете там, з'явиться й тут.",
+  "ra-wtp-private": "RetroAchievements приховує ваш список Want to Play від цього сервера. Щоб його отримати, підпишіться на акаунт RetroAchievements цього сервера й попросіть власника підписатися у відповідь.",
   "rating-header": "Оцінка",
   "reduced-motion": "Менше анімації",
   "reduced-motion-desc": "Вимкнути вимогливі ефекти й анімацію, як-от розмиття тла, ефекти обкладинок і обертання дисків, для плавнішої роботи на слабших пристроях",

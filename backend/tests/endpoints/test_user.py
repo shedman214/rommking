@@ -778,3 +778,28 @@ def test_uploading_an_avatar_removes_the_synced_oidc_one(
     assert response.json()["avatar_path"] == f"{avatar_dir}/avatar.png"
     assert not synced.exists()
     assert (tmp_path / avatar_dir / "avatar.png").exists()
+
+
+def test_me_reports_the_want_to_play_import_without_game_ids(
+    client, viewer_access_token: str, viewer_user: User
+):
+    db_user_handler.update_user(
+        viewer_user.id,
+        {
+            "ra_username": "viewer_ra",
+            "ra_progression": {
+                "want_to_play": {
+                    "user": "viewer_ra",
+                    "status": "ok",
+                    "ra_ids": [1, 2],
+                    "count": 2,
+                    "in_library": 1,
+                    "fetched_at": 1.0,
+                }
+            },
+        },
+    )
+
+    body = client.get("/api/users/me", headers=bearer(viewer_access_token)).json()
+
+    assert body["ra_want_to_play"] == {"status": "ok", "count": 2, "in_library": 1}

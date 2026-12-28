@@ -567,7 +567,7 @@
   "status-now-playing": "In gioco",
   "status-owned-physical": "Posseduto fisicamente",
   "status-retired": "Abbandonato",
-  "status-wishlist": "Lista dei desideri",
+  "status-wishlist": "Da giocare",
   "stream": "Trasmetti",
   "stream-on": "Trasmetti su {container}",
   "summary": "Riassunto",
@@ -634,8 +634,8 @@
   "walkthrough-remove-failed": "Non è stato possibile rimuovere walkthrough: {error}",
   "walkthrough-removed": "Walkthrough rimosso",
   "walkthrough-url-label": "URL guida GameFAQs",
-  "wishlist-no": "Aggiungi ai desideri",
-  "wishlist-yes": "Nella mia lista dei desideri",
+  "wishlist-no": "Da giocare",
+  "wishlist-yes": "In Da giocare",
   "your-progress": "Tuo progresso",
   "youtube-video-id": "ID video YouTube"
 }

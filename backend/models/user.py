@@ -206,6 +206,21 @@ class User(BaseModel, SimpleUser):
         return self.ra_login_sealed is not None
 
     @property
+    def ra_want_to_play(self) -> dict[str, Any] | None:
+        """rommking: how the RA "Want to Play" import went (no game ids)."""
+        stored = (self.ra_progression or {}).get("want_to_play")
+        if not isinstance(stored, dict) or stored.get("status") not in (
+            "ok",
+            "private",
+        ):
+            return None
+        return {
+            "status": stored["status"],
+            "count": stored.get("count"),
+            "in_library": stored.get("in_library"),
+        }
+
+    @property
     def fs_safe_folder_name(self) -> str:
         # Uses the ID to avoid issues with username changes
         return f"User:{self.id}".encode().hex()

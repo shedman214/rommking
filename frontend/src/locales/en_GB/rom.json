@@ -567,7 +567,7 @@
   "status-now-playing": "Now Playing",
   "status-owned-physical": "Owned physically",
   "status-retired": "Retired",
-  "status-wishlist": "Wishlist",
+  "status-wishlist": "Want to play",
   "stream": "Stream",
   "stream-on": "Stream on {container}",
   "summary": "Summary",
@@ -634,8 +634,8 @@
   "walkthrough-remove-failed": "Failed to remove walkthrough: {error}",
   "walkthrough-removed": "Walkthrough removed",
   "walkthrough-url-label": "GameFAQs guide URL",
-  "wishlist-no": "Add to wishlist",
-  "wishlist-yes": "On my wishlist",
+  "wishlist-no": "Want to play",
+  "wishlist-yes": "On Want to play",
   "your-progress": "Your progress",
   "youtube-video-id": "YouTube video ID"
 }

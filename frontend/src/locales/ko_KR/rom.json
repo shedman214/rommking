@@ -567,7 +567,7 @@
   "status-now-playing": "현재 플레이 중",
   "status-owned-physical": "실물 소유",
   "status-retired": "중단",
-  "status-wishlist": "위시리스트",
+  "status-wishlist": "플레이하고 싶음",
   "stream": "스트리밍",
   "stream-on": "{container}에서 스트리밍",
   "summary": "요약",
@@ -634,8 +634,8 @@
   "walkthrough-remove-failed": "Failed to remove walkthrough: {error}",
   "walkthrough-removed": "Walkthrough removed",
   "walkthrough-url-label": "GameFAQs guide URL",
-  "wishlist-no": "위시리스트에 추가",
-  "wishlist-yes": "내 위시리스트에 있음",
+  "wishlist-no": "플레이하고 싶음",
+  "wishlist-yes": "플레이하고 싶음 목록에 있음",
   "your-progress": "Your progress",
   "youtube-video-id": "YouTube 동영상 ID"
 }
