@@ -19,9 +19,15 @@ for (const role of ROLES) {
         ).toBeVisible();
 
         // No role row, and no select (RSelect's listbox trigger) on the page.
+        // The RomKing achievement sound volume (.r-as__field) and RA mode
+        // (.r-ra__field) pickers are selects that belong there; they don't count.
         const main = page.getByRole("main");
         await expect(main.getByText("Role", { exact: true })).toHaveCount(0);
-        await expect(main.locator('[aria-haspopup="listbox"]')).toHaveCount(0);
+        await expect(
+          main.locator(
+            '[aria-haspopup="listbox"]:not(.r-as__field *):not(.r-ra__field *)',
+          ),
+        ).toHaveCount(0);
       });
     },
   );
