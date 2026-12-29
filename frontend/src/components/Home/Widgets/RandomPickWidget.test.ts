@@ -123,7 +123,6 @@ describe("RandomPickWidget", () => {
   });
 });
 
-
 describe("Game of the Week", () => {
   it("requests a weekly pick and has no reroll action", async () => {
     getRandomRom.mockResolvedValue({ data: rom() });
