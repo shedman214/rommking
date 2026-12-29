@@ -2,7 +2,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { computed } from "vue";
 import type { CompatibilitySchema } from "@/__generated__";
-import type { DetailedRom } from "@/stores/roms";
+import { detailedRomFixture } from "@/utils/rom.fixtures";
 import CompatibilityChips from "./CompatibilityChips.vue";
 
 const { get, stream } = vi.hoisted(() => ({
@@ -26,9 +26,8 @@ vi.mock("@/composables/useCanPlay", () => {
   };
 });
 
-const rom = { id: 7 } as DetailedRom;
-const answer = (data: CompatibilitySchema) =>
-  get.mockResolvedValue({ data });
+const rom = detailedRomFixture({ id: 7 });
+const answer = (data: CompatibilitySchema) => get.mockResolvedValue({ data });
 
 describe("CompatibilityChips", () => {
   beforeEach(() => {

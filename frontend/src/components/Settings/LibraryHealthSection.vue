@@ -5,11 +5,11 @@
 // fetch its logo + background from SteamGridDB (one game, or all of them).
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import type { FailingGameSchema } from "@/__generated__";
 import SettingsSection from "@/components/Settings/SettingsSection.vue";
 import { useSnackbar } from "@/composables/useSnackbar";
 import { RButton, RIcon, RSpinner } from "@/lib";
 import { ROUTES } from "@/plugins/router";
-import type { FailingGameSchema } from "@/__generated__";
 import api from "@/services/api";
 import healthApi, {
   type HealthBucket,
@@ -308,7 +308,9 @@ async function fixAllArt() {
                   : 'mdi-check-circle-outline'
               "
               size="20"
-              :class="failures.length ? 'r-health__ic--bad' : 'r-health__ic--ok'"
+              :class="
+                failures.length ? 'r-health__ic--bad' : 'r-health__ic--ok'
+              "
             />
             <span class="r-health__title">
               {{ t("settings.health-launch-failures") }}

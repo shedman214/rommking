@@ -44,7 +44,7 @@ interface Chip {
   icon: string;
   color: string;
   text: string;
-  title?: string;
+  title?: string | undefined;
 }
 
 const chips = computed<Chip[]>(() => {

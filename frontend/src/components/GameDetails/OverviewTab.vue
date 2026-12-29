@@ -31,13 +31,13 @@ import CollectionTile, {
 } from "@/components/Collections/CollectionTile.vue";
 import AgeRatingBadges from "@/components/GameDetails/AgeRatingBadges.vue";
 import BezelPicker from "@/components/GameDetails/BezelPicker.vue";
+import CompatibilityChips from "@/components/GameDetails/CompatibilityChips.vue";
 import GameControllerLayout from "@/components/GameDetails/GameControllerLayout.vue";
 import HLTBStrip from "@/components/GameDetails/HLTBStrip.vue";
 import HowToPlay from "@/components/GameDetails/HowToPlay.vue";
 import type { InfoGridSection } from "@/components/GameDetails/InfoGrid.vue";
 import InfoGrid from "@/components/GameDetails/InfoGrid.vue";
 import MediaShelf from "@/components/GameDetails/MediaShelf.vue";
-import CompatibilityChips from "@/components/GameDetails/CompatibilityChips.vue";
 import OwnedPhysicalToggle from "@/components/GameDetails/OwnedPhysicalToggle.vue";
 import PlayHistory from "@/components/GameDetails/PlayHistory.vue";
 import PlayerCountBadge from "@/components/GameDetails/PlayerCountBadge.vue";
@@ -82,7 +82,8 @@ const props = defineProps<{
   similarRoms: SimilarRomSchema[];
 }>();
 
-const compatChips = useTemplateRef<InstanceType<typeof CompatibilityChips>>("compatChips");
+const compatChips =
+  useTemplateRef<InstanceType<typeof CompatibilityChips>>("compatChips");
 
 // rommking: "Also on" — this game's copies on other platforms, as a
 // grid section next to Genres/Developers. Hidden when there are none.
@@ -369,7 +370,7 @@ const coverSource = computed(() => {
         </div>
       </div>
 
-      <div v-show="compatChips?.chips.length" class="overview-tab__row">
+      <div v-show="compatChips?.chips?.length" class="overview-tab__row">
         <div class="overview-tab__label">{{ t("rom.compatibility") }}</div>
         <div class="overview-tab__field">
           <CompatibilityChips ref="compatChips" :rom="rom" />

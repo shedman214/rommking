@@ -15,6 +15,7 @@ class LaunchEvent(BaseModel):
     __table_args__ = (
         Index("ix_rommking_launch_events_rom_time", "rom_id", "created_at"),
         Index("ix_rommking_launch_events_ok_time", "ok", "created_at"),
+        Index("ix_rommking_launch_events_user_id", "user_id"),
         {"extend_existing": True},
     )
 

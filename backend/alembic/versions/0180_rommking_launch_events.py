@@ -61,6 +61,12 @@ def upgrade() -> None:
         ["ok", "created_at"],
         if_not_exists=True,
     )
+    op.create_index(
+        "ix_rommking_launch_events_user_id",
+        "rommking_launch_events",
+        ["user_id"],
+        if_not_exists=True,
+    )
 
 
 def downgrade() -> None:

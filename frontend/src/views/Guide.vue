@@ -208,8 +208,7 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           <b>Compatibility</b> on every game page: chips that say whether a game
           has <b>achievements</b>, <b>streams</b>, <b>plays in the browser</b>,
           <b>needs a BIOS</b>, or <b>failed to launch</b> last time (hold or
-          hover the chip for the reason). See
-          <a href="#find">Finding games</a>.
+          hover the chip for the reason). See <a href="#find">Finding games</a>.
         </li>
         <li>
           <b>Game of the Week</b> on Home: your own pick from the library that
