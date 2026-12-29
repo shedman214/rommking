@@ -63,18 +63,22 @@ def test_ra_diagnostics_are_visible_and_file_backed(
         platform, "Both", ra_id=456, ra_hash="c" * 32, ra_metadata={"hash_match": True}
     )
     unconfirmed = make_rom(
-        platform, "Unconfirmed", ra_id=457, ra_hash="e" * 32,
-        ra_metadata={"hash_match": False}
+        platform,
+        "Unconfirmed",
+        ra_id=457,
+        ra_hash="e" * 32,
+        ra_metadata={"hash_match": False},
     )
     unknown = make_rom(platform, "Unknown", ra_id=458, ra_hash="f" * 32)
     hidden_match = make_rom(
-        platform, "Hidden match", ra_id=459, ra_hash="1" * 32,
-        ra_metadata={"hash_match": True}
+        platform,
+        "Hidden match",
+        ra_id=459,
+        ra_hash="1" * 32,
+        ra_metadata={"hash_match": True},
     )
     hide(PermEntity.ROMS, hidden_match.id, user_id=editor_user.id)
-    missing = make_rom(
-        platform, "Missing file", ra_hash="d" * 32, missing_from_fs=True
-    )
+    missing = make_rom(platform, "Missing file", ra_hash="d" * 32, missing_from_fs=True)
     physical = make_rom(platform, "Physical", is_physical=True, ra_id=789)
     no_metadata = make_rom(platform, "Neither")
     hide(PermEntity.ROMS, hidden.id, user_id=editor_user.id)

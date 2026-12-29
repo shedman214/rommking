@@ -172,7 +172,9 @@ async function fixAllArt() {
             <strong>{{ data.total }}</strong> {{ t("settings.health-games") }}
           </span>
           <span>
-            {{ t("settings.health-ra-confirmed", { n: data.ra_hash_confirmed }) }}
+            {{
+              t("settings.health-ra-confirmed", { n: data.ra_hash_confirmed })
+            }}
           </span>
           <RouterLink
             v-if="data.missing_from_disk"
@@ -180,7 +182,9 @@ async function fixAllArt() {
             class="r-health__warn"
           >
             <RIcon icon="mdi-file-alert-outline" size="16" />
-            {{ t("settings.health-missing-disk", { n: data.missing_from_disk }) }}
+            {{
+              t("settings.health-missing-disk", { n: data.missing_from_disk })
+            }}
           </RouterLink>
         </div>
 
@@ -195,13 +199,16 @@ async function fixAllArt() {
             <RIcon
               :icon="bucket(c.id).count ? c.icon : 'mdi-check-circle-outline'"
               size="20"
-              :class="bucket(c.id).count ? 'r-health__ic--bad' : 'r-health__ic--ok'"
+              :class="
+                bucket(c.id).count ? 'r-health__ic--bad' : 'r-health__ic--ok'
+              "
             />
             <span class="r-health__title">{{ c.title }}</span>
             <span
               class="r-health__count"
               :class="{ 'r-health__count--ok': !bucket(c.id).count }"
-            >{{ bucket(c.id).count }}</span>
+              >{{ bucket(c.id).count }}</span
+            >
             <RIcon
               v-if="bucket(c.id).count"
               :icon="open === c.id ? 'mdi-chevron-up' : 'mdi-chevron-down'"
@@ -335,10 +342,18 @@ async function fixAllArt() {
   border-radius: 99px;
   text-align: center;
   font-weight: 700;
-  background: color-mix(in srgb, var(--r-color-warning, #f0b429) 22%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--r-color-warning, #f0b429) 22%,
+    transparent
+  );
 }
 .r-health__count--ok {
-  background: color-mix(in srgb, var(--r-color-success, #3bb273) 22%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--r-color-success, #3bb273) 22%,
+    transparent
+  );
 }
 .r-health__body {
   padding: 4px 4px 16px 36px;
