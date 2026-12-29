@@ -205,6 +205,14 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Game of the Week</b> on Home: your own pick from the library that
+          changes every Monday. <b>Community challenges</b>: a weekly and a
+          monthly achievement goal everyone who shares progress works on
+          together. <b>Your Ascension</b> in the full leaderboard: XP, levels,
+          badges and weekly and monthly goals you set yourself. See
+          <a href="#achievements">RetroAchievements</a>.
+        </li>
+        <li>
           <b>Total time gaming</b> on every game page, right under Last played,
           and your total for all games in <b>Library stats</b> on Home. New
           <b>24-hour clock</b> setting in Settings › User interface for anyone
@@ -476,6 +484,27 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           casual-only player shows as not ranked yet), plus RetroAchievements'
           top 10. Don't want to be listed? Turn off
           <b>Share my achievement progress</b> in Settings › User interface.
+        </li>
+        <li>
+          <b>Your Ascension.</b> Open the full leaderboard and your own row shows
+          your RomKing level: 10 XP for every achievement, and a new level every
+          100 XP. It also has a <b>weekly</b> and a <b>monthly challenge</b>
+          (how many achievements you want to unlock; change the numbers right
+          there), plus badges for your first achievement and first mastery. Only
+          you see your own panel. Weeks reset on Monday and months on the 1st
+          (UTC).
+        </li>
+        <li>
+          <b>Community challenges.</b> A card on Home with a shared goal for the
+          week (50 achievements) and the month (200), counting everyone who
+          shares their progress. Tap it to see who helped most. Each achievement
+          counts once per player.
+        </li>
+        <li>
+          <b>Game of the Week.</b> A card on Home with a game picked just for
+          you from what you can play. It stays the same all week and changes on
+          Monday. Turn it on or off, or move it, in Settings › User interface ›
+          Widgets.
         </li>
         <li>
           No profile picture? Link RetroAchievements and RomKing uses your RA
