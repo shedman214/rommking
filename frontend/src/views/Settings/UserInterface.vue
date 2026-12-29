@@ -58,6 +58,7 @@ const {
   widgetAnniversaries,
   widgetRecentAchievements,
   widgetLeaderboard,
+  widgetCommunityChallenges,
   widgetPlayingNow,
   widgetMonth,
   widgetScan,
@@ -430,6 +431,12 @@ function onVirtualCollectionTypeChange(value: unknown) {
             v-model="widgetLeaderboard"
             :title="t('settings.widget-leaderboard')"
             :description="t('settings.widget-leaderboard-desc')"
+            :disabled="!showHomeWidgets"
+          />
+          <SettingsToggleRow
+            v-model="widgetCommunityChallenges"
+            :title="t('home.community-challenges')"
+            :description="t('home.community-desc')"
             :disabled="!showHomeWidgets"
           />
           <SettingsToggleRow
