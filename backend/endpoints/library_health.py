@@ -17,7 +17,13 @@ from config import FRONTEND_RESOURCES_PATH
 from decorators.auth import protected_route
 from decorators.database import INJECTED_SESSION, begin_session
 from handler.auth.constants import Scope
-from handler.auth.dependencies import visible_rom_or_404
+from handler.auth.dependencies import (
+    assert_admin,
+    get_permissions,
+    get_rom_visibility_filter,
+    visible_rom_or_404,
+)
+from handler.auth.rom_visibility import RomVisibilityFilter
 from handler.database import db_rom_handler
 from handler.media.sgdb_page_art import fetch_page_art, find_sgdb_id, has_page_art
 from logger.logger import log
@@ -52,11 +58,13 @@ def _bucket(rows: Sequence[Any]) -> dict[str, Any]:
 
 
 @begin_session
-def _health(session: Session = INJECTED_SESSION) -> dict[str, Any]:
+def _health(
+    visibility: RomVisibilityFilter, session: Session = INJECTED_SESSION
+) -> dict[str, Any]:
     base = (
         select(Rom, Platform)
         .join(Platform, Platform.id == Rom.platform_id)
-        .where(Rom.missing_from_fs.is_(False))
+        .where(Rom.missing_from_fs.is_(False), *visibility.clauses())
         .order_by(Rom.name)
     )
     unmatched = session.execute(
@@ -86,8 +94,38 @@ def _health(session: Session = INJECTED_SESSION) -> dict[str, Any]:
     no_art = [
         (r, p) for r, p in everything if not all(has_page_art(r.platform_id, r.id))
     ]
+    # These are stored ROM-level metadata diagnostics, not live hash verification.
+    ra_hash_unlinked = [
+        (r, p)
+        for r, p in everything
+        if r.has_file_on_disk and r.ra_hash and not r.ra_id
+    ]
+    ra_link_no_hash = [
+        (r, p)
+        for r, p in everything
+        if r.has_file_on_disk and r.ra_id and not r.ra_hash
+    ]
+    # A stored false or absent flag can also mean the previous check was unavailable.
+    ra_hash_unconfirmed = [
+        (r, p)
+        for r, p in everything
+        if r.has_file_on_disk
+        and r.ra_id
+        and r.ra_hash
+        and (r.ra_metadata or {}).get("hash_match") is not True
+    ]
+    ra_hash_confirmed = sum(
+        1
+        for r, _ in everything
+        if r.has_file_on_disk
+        and r.ra_id
+        and r.ra_hash
+        and (r.ra_metadata or {}).get("hash_match") is True
+    )
     missing_files = session.scalar(
-        select(func.count()).select_from(Rom).where(Rom.missing_from_fs.is_(True))
+        select(func.count())
+        .select_from(Rom)
+        .where(Rom.missing_from_fs.is_(True), *visibility.clauses())
     )
     return {
         "total": len(everything),
@@ -95,6 +133,10 @@ def _health(session: Session = INJECTED_SESSION) -> dict[str, Any]:
         "no_cover": _bucket(no_cover),
         "no_summary": _bucket(no_summary),
         "no_page_art": _bucket(no_art),
+        "ra_hash_unlinked": _bucket(ra_hash_unlinked),
+        "ra_link_no_hash": _bucket(ra_link_no_hash),
+        "ra_hash_unconfirmed": _bucket(ra_hash_unconfirmed),
+        "ra_hash_confirmed": ra_hash_confirmed,
         "missing_from_disk": missing_files or 0,
         "bulk": dict(_bulk_state),
     }
@@ -103,7 +145,10 @@ def _health(session: Session = INJECTED_SESSION) -> dict[str, Any]:
 @protected_route(router.get, "/library-health", [Scope.ROMS_WRITE])
 def library_health(request: Request) -> dict[str, Any]:
     """What's missing in the library: unmatched games, covers, descriptions, page art, files."""
-    return _health()
+    health = _health(get_rom_visibility_filter(request))
+    if not get_permissions(request).is_admin:
+        health["bulk"] = {"running": False, "done": 0, "total": 0, "saved": 0}
+    return health
 
 
 async def _fix_art(rom: Rom) -> dict[str, bool]:
@@ -146,6 +191,7 @@ async def _bulk(ids: list[int]) -> None:
 @protected_route(router.post, "/library-health/fetch-page-art", [Scope.ROMS_WRITE])
 async def fetch_all_page_art(request: Request) -> dict[str, Any]:
     """Fetch missing logos/backgrounds for every game that lacks them (in the background)."""
+    assert_admin(request)
     global _bulk_task
     if _bulk_state["running"]:
         return dict(_bulk_state)

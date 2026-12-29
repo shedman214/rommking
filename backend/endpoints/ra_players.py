@@ -59,7 +59,7 @@ def rom_ra_players(request: Request, id: RomIdPath) -> list[RAPlayer]:
     players: list[RAPlayer] = []
     for user in db_user_handler.get_users():
         is_me = user.id == request.user.id
-        if not is_me and not _shares(user):
+        if not user.enabled or (not is_me and not _shares(user)):
             continue
         results = (user.ra_progression or {}).get("results") or []
         game = next((g for g in results if g.get("rom_ra_id") == rom.ra_id), None)
@@ -110,14 +110,18 @@ class PlayTimeSchema(BaseModel):
     total_ms: int
 
 
-@protected_route(router.get, "/play-time", [Scope.ROMS_USER_READ], responses=errors(404))
+@protected_route(
+    router.get, "/play-time", [Scope.ROMS_USER_READ], responses=errors(404)
+)
 def play_time(request: Request, rom_id: int | None = None) -> PlayTimeSchema:
     """The caller's own total play time on all devices: for one game when
     `rom_id` is given, otherwise for every game."""
     if rom_id is not None:
         visible_rom_or_404(request, db_rom_handler.get_rom(rom_id), rom_id)
     return PlayTimeSchema(
-        total_ms=db_play_session_handler.get_user_play_time(request.user.id, rom_id)
+        total_ms=db_play_session_handler.get_user_play_time(
+            request.user.id, get_rom_visibility_filter(request), rom_id
+        )
     )
 
 
@@ -200,7 +204,7 @@ async def rom_ra_live_progress(request: Request, id: RomIdPath) -> RALiveProgres
 
 
 # ---------------- leaderboard (rommking) ----------------
-from datetime import datetime, timedelta, timezone  # noqa: E402
+from datetime import date, datetime, timedelta, timezone  # noqa: E402
 
 BEATEN_KINDS = frozenset({"beaten-softcore", "beaten-hardcore"})
 MASTERED_KINDS = frozenset({"completed", "mastered"})
@@ -321,6 +325,7 @@ def leaderboard_row(
     "YYYY-MM-DD" (defaults to this week).
     """
     week = week or week_start(datetime.now(timezone.utc))
+    week_end = (date.fromisoformat(week) + timedelta(days=7)).isoformat()
     results = (user.ra_progression or {}).get("results") or []
     week_count = month_count = total = hardcore = games = beaten = mastered = 0
     last: str | None = None
@@ -342,19 +347,20 @@ def leaderboard_row(
         elif kind in BEATEN_KINDS:
             beaten += 1
         for achievement in earned:
-            date = achievement.get("date_hardcore") or achievement.get("date") or ""
-            if isinstance(date, str) and date:
-                if date.startswith(month):
+            earned_date = achievement.get("date_hardcore")
+            earned_date = earned_date or achievement.get("date")
+            if isinstance(earned_date, str) and earned_date:
+                if earned_date.startswith(month):
                     month_count += 1
-                if date[:10] >= week:
+                if week <= earned_date[:10] < week_end:
                     week_count += 1
-                if last is None or date > last:
-                    last = date
+                if last is None or earned_date > last:
+                    last = earned_date
                 unlocks.append(
                     RALeaderboardUnlock(
                         title=str(achievement.get("title") or ""),
                         badge_url=achievement.get("badge_url"),
-                        date=date,
+                        date=earned_date,
                         hardcore=bool(achievement.get("date_hardcore")),
                         game_ra_id=game.get("rom_ra_id"),
                     )
@@ -396,7 +402,9 @@ def ra_leaderboard(request: Request) -> list[RALeaderboardRow]:
     rows: list[RALeaderboardRow] = []
     for user in db_user_handler.get_users():
         is_me = user.id == request.user.id
-        if not user.ra_username or not (is_me or _shares(user)):
+        if not user.enabled or not user.ra_username:
+            continue
+        if not (is_me or _shares(user)):
             continue
         rows.append(leaderboard_row(user, is_me=is_me, month=month, week=week))
     _link_library_games(request, rows)

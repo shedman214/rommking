@@ -11,10 +11,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, cast
 
-from sqlalchemy import text
+from sqlalchemy import or_, select, text
 from sqlalchemy.orm import Session
 
 from decorators.database import INJECTED_SESSION, begin_session
+from handler.auth.rom_visibility import RomVisibilityFilter
+from models.rom import Rom
 
 
 @dataclass(frozen=True)
@@ -50,58 +52,77 @@ def _match_kind(a: Any, b: Any) -> str | None:
 
 
 class DBDuplicatesHandler:
-    _HASH_COLS = "sha1_hash, md5_hash, crc_hash, fs_size_bytes"
-
     @begin_session
     def exact_duplicates(
-        self, rom_id: int, session: Session = INJECTED_SESSION
+        self,
+        rom_id: int,
+        visibility: RomVisibilityFilter,
+        session: Session = INJECTED_SESSION,
     ) -> list[DuplicateMatch]:
         row = session.execute(
-            text(f"SELECT platform_id, {self._HASH_COLS} FROM roms WHERE id = :id"),
-            {"id": rom_id},
+            select(
+                Rom.platform_id,
+                Rom.sha1_hash,
+                Rom.md5_hash,
+                Rom.crc_hash,
+                Rom.fs_size_bytes,
+            ).where(Rom.id == rom_id, *visibility.clauses())
         ).first()
         if row is None:
             return []
-        platform_id, *hashes = row
+        platform_id, sha1, md5, crc, size = row
+        hashes = (sha1, md5, crc, size)
         if not any(hashes[:3]):
             return []
+        matching_hashes = []
+        if sha1:
+            matching_hashes.append(Rom.sha1_hash == sha1)
+        if md5:
+            matching_hashes.append(Rom.md5_hash == md5)
+        if crc:
+            matching_hashes.append(Rom.crc_hash == crc)
         candidates = session.execute(
-            text(
-                f"SELECT id, fs_name, {self._HASH_COLS} FROM roms "
-                "WHERE platform_id = :p AND id <> :id AND missing_from_fs = :missing "
-                "AND ((sha1_hash = :sha1 AND :sha1 <> '') OR (md5_hash = :md5 AND :md5 <> '') "
-                "OR (crc_hash = :crc AND :crc <> ''))"
-            ),
-            {
-                "p": platform_id,
-                "id": rom_id,
-                "sha1": hashes[0] or "",
-                "md5": hashes[1] or "",
-                "crc": hashes[2] or "",
-                "missing": False,
-            },
+            select(
+                Rom.id,
+                Rom.fs_name,
+                Rom.sha1_hash,
+                Rom.md5_hash,
+                Rom.crc_hash,
+                Rom.fs_size_bytes,
+            ).where(
+                Rom.platform_id == platform_id,
+                Rom.id != rom_id,
+                Rom.missing_from_fs.is_(False),
+                or_(*matching_hashes),
+                *visibility.clauses(),
+            )
         ).all()
         found = []
         for cid, fs_name, *other in candidates:
-            kind = _match_kind(tuple(hashes), tuple(other))
+            kind = _match_kind(hashes, tuple(other))
             if kind:
                 found.append(DuplicateMatch(cid, fs_name, kind))
         return found
 
     @begin_session
-    def duplicate_groups(self, session: Session = INJECTED_SESSION) -> list[list[int]]:
-        """Every set of exact copies in the library (same platform and SHA-1)."""
+    def duplicate_groups(
+        self, visibility: RomVisibilityFilter, session: Session = INJECTED_SESSION
+    ) -> list[list[int]]:
+        """Every set of visible exact copies (same platform and SHA-1)."""
         rows = session.execute(
-            text(
-                "SELECT platform_id, sha1_hash, id FROM roms "
-                "WHERE sha1_hash IS NOT NULL AND sha1_hash <> '' AND missing_from_fs = :missing "
-                "ORDER BY platform_id, sha1_hash, id"
-            ),
-            {"missing": False},
+            select(Rom.platform_id, Rom.sha1_hash, Rom.id)
+            .where(
+                Rom.sha1_hash.is_not(None),
+                Rom.sha1_hash != "",
+                Rom.missing_from_fs.is_(False),
+                *visibility.clauses(),
+            )
+            .order_by(Rom.platform_id, Rom.sha1_hash, Rom.id)
         ).all()
         groups: dict[tuple[int, str], list[int]] = {}
         for platform_id, sha1, rid in rows:
-            groups.setdefault((platform_id, sha1), []).append(rid)
+            if sha1:
+                groups.setdefault((platform_id, sha1), []).append(rid)
         return [ids for ids in groups.values() if len(ids) > 1]
 
     @begin_session

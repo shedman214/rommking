@@ -13,10 +13,12 @@ import healthApi, {
   type HealthBucket,
   type LibraryHealth,
 } from "@/services/api/libraryHealth";
+import storePermissions from "@/stores/permissions";
 import { toError } from "@/utils/toError";
 
 const { t } = useI18n();
 const snackbar = useSnackbar();
+const permissions = storePermissions();
 const data = ref<LibraryHealth | null>(null);
 const loading = ref(false);
 const open = ref<string | null>(null);
@@ -46,23 +48,79 @@ function startPoll() {
     if (!fresh.bulk.running && poll) {
       clearInterval(poll);
       poll = null;
-      snackbar.success(t("settings.health-art-all-done", { n: fresh.bulk.saved }));
+      snackbar.success(
+        t("settings.health-art-all-done", { n: fresh.bulk.saved }),
+      );
     }
   }, 3000);
 }
 
 interface Check {
-  id: keyof Pick<LibraryHealth, "unmatched" | "no_cover" | "no_summary" | "no_page_art">;
+  id: keyof Pick<
+    LibraryHealth,
+    | "unmatched"
+    | "no_cover"
+    | "no_summary"
+    | "no_page_art"
+    | "ra_hash_unlinked"
+    | "ra_link_no_hash"
+    | "ra_hash_unconfirmed"
+  >;
   icon: string;
   title: string;
   hint: string;
   fix: "open" | "art";
 }
 const checks = computed<Check[]>(() => [
-  { id: "no_page_art", icon: "mdi-image-filter-hdr", title: t("settings.health-no-art"), hint: t("settings.health-no-art-hint"), fix: "art" },
-  { id: "unmatched", icon: "mdi-help-circle-outline", title: t("settings.health-unmatched"), hint: t("settings.health-unmatched-hint"), fix: "open" },
-  { id: "no_cover", icon: "mdi-image-off-outline", title: t("settings.health-no-cover"), hint: t("settings.health-open-hint"), fix: "open" },
-  { id: "no_summary", icon: "mdi-text-box-remove-outline", title: t("settings.health-no-summary"), hint: t("settings.health-open-hint"), fix: "open" },
+  {
+    id: "no_page_art",
+    icon: "mdi-image-filter-hdr",
+    title: t("settings.health-no-art"),
+    hint: t("settings.health-no-art-hint"),
+    fix: "art",
+  },
+  {
+    id: "unmatched",
+    icon: "mdi-help-circle-outline",
+    title: t("settings.health-unmatched"),
+    hint: t("settings.health-unmatched-hint"),
+    fix: "open",
+  },
+  {
+    id: "no_cover",
+    icon: "mdi-image-off-outline",
+    title: t("settings.health-no-cover"),
+    hint: t("settings.health-open-hint"),
+    fix: "open",
+  },
+  {
+    id: "no_summary",
+    icon: "mdi-text-box-remove-outline",
+    title: t("settings.health-no-summary"),
+    hint: t("settings.health-open-hint"),
+    fix: "open",
+  },
+  {
+    id: "ra_hash_unlinked",
+    icon: "mdi-link-off",
+    title: t("settings.health-ra-hash-unlinked"),
+    hint: t("settings.health-ra-diagnostic-hint"),
+    fix: "open",
+  },
+  {
+    id: "ra_link_no_hash",
+    icon: "mdi-file-question-outline",
+    title: t("settings.health-ra-link-no-hash"),
+    hint: t("settings.health-ra-diagnostic-hint"),
+    fix: "open",
+  },
+  {
+    id: "ra_hash_unconfirmed",
+    icon: "mdi-help-circle-outline",
+    title: t("settings.health-ra-hash-unconfirmed"),
+    hint: t("settings.health-ra-diagnostic-hint"),
+    fix: "open",
+  },
 ]);
 
 function bucket(id: Check["id"]): HealthBucket {
@@ -78,7 +136,9 @@ async function fixArt(romId: number) {
       await load();
     } else {
       snackbar.warning(
-        r.matched ? t("settings.health-art-none") : t("settings.health-art-nomatch"),
+        r.matched
+          ? t("settings.health-art-none")
+          : t("settings.health-art-nomatch"),
       );
     }
   } catch (e) {
@@ -108,14 +168,23 @@ async function fixAllArt() {
       <div v-if="loading && !data" class="r-health__loading"><RSpinner /></div>
       <template v-else-if="data">
         <div class="r-health__summary">
-          <span><strong>{{ data.total }}</strong> {{ t("settings.health-games") }}</span>
+          <span>
+            <strong>{{ data.total }}</strong> {{ t("settings.health-games") }}
+          </span>
+          <span>
+            {{
+              t("settings.health-ra-confirmed", { n: data.ra_hash_confirmed })
+            }}
+          </span>
           <RouterLink
             v-if="data.missing_from_disk"
             :to="{ name: ROUTES.LIBRARY_MANAGEMENT, query: { tab: 'missing' } }"
             class="r-health__warn"
           >
             <RIcon icon="mdi-file-alert-outline" size="16" />
-            {{ t("settings.health-missing-disk", { n: data.missing_from_disk }) }}
+            {{
+              t("settings.health-missing-disk", { n: data.missing_from_disk })
+            }}
           </RouterLink>
         </div>
 
@@ -127,14 +196,31 @@ async function fixAllArt() {
             :disabled="bucket(c.id).count === 0"
             @click="open = open === c.id ? null : c.id"
           >
-            <RIcon :icon="bucket(c.id).count ? c.icon : 'mdi-check-circle-outline'" size="20" :class="bucket(c.id).count ? 'r-health__ic--bad' : 'r-health__ic--ok'" />
+            <RIcon
+              :icon="bucket(c.id).count ? c.icon : 'mdi-check-circle-outline'"
+              size="20"
+              :class="
+                bucket(c.id).count ? 'r-health__ic--bad' : 'r-health__ic--ok'
+              "
+            />
             <span class="r-health__title">{{ c.title }}</span>
-            <span class="r-health__count" :class="{ 'r-health__count--ok': !bucket(c.id).count }">{{ bucket(c.id).count }}</span>
-            <RIcon v-if="bucket(c.id).count" :icon="open === c.id ? 'mdi-chevron-up' : 'mdi-chevron-down'" size="18" />
+            <span
+              class="r-health__count"
+              :class="{ 'r-health__count--ok': !bucket(c.id).count }"
+              >{{ bucket(c.id).count }}</span
+            >
+            <RIcon
+              v-if="bucket(c.id).count"
+              :icon="open === c.id ? 'mdi-chevron-up' : 'mdi-chevron-down'"
+              size="18"
+            />
           </button>
           <div v-if="open === c.id" class="r-health__body">
             <p class="r-health__hint">{{ c.hint }}</p>
-            <div v-if="c.fix === 'art'" class="r-health__bulk">
+            <div
+              v-if="c.fix === 'art' && permissions.isAdmin"
+              class="r-health__bulk"
+            >
               <RButton
                 size="small"
                 variant="outlined"
@@ -145,12 +231,20 @@ async function fixAllArt() {
                 {{ t("settings.health-art-all") }}
               </RButton>
               <span v-if="data.bulk.running" class="r-health__muted">
-                {{ t("settings.health-art-progress", { done: data.bulk.done, total: data.bulk.total }) }}
+                {{
+                  t("settings.health-art-progress", {
+                    done: data.bulk.done,
+                    total: data.bulk.total,
+                  })
+                }}
               </span>
             </div>
             <ul class="r-health__list">
               <li v-for="g in bucket(c.id).items" :key="g.id">
-                <RouterLink :to="{ name: ROUTES.ROM, params: { rom: g.id } }" class="r-health__game">
+                <RouterLink
+                  :to="{ name: ROUTES.ROM, params: { rom: g.id } }"
+                  class="r-health__game"
+                >
                   <img v-if="g.cover" :src="g.cover" alt="" loading="lazy" />
                   <span v-else class="r-health__nocover" />
                   <span class="r-health__gtext">
@@ -170,8 +264,15 @@ async function fixAllArt() {
                 </RButton>
               </li>
             </ul>
-            <p v-if="bucket(c.id).count > bucket(c.id).items.length" class="r-health__muted">
-              {{ t("settings.health-more", { n: bucket(c.id).count - bucket(c.id).items.length }) }}
+            <p
+              v-if="bucket(c.id).count > bucket(c.id).items.length"
+              class="r-health__muted"
+            >
+              {{
+                t("settings.health-more", {
+                  n: bucket(c.id).count - bucket(c.id).items.length,
+                })
+              }}
             </p>
           </div>
         </div>
@@ -241,10 +342,18 @@ async function fixAllArt() {
   border-radius: 99px;
   text-align: center;
   font-weight: 700;
-  background: color-mix(in srgb, var(--r-color-warning, #f0b429) 22%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--r-color-warning, #f0b429) 22%,
+    transparent
+  );
 }
 .r-health__count--ok {
-  background: color-mix(in srgb, var(--r-color-success, #3bb273) 22%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--r-color-success, #3bb273) 22%,
+    transparent
+  );
 }
 .r-health__body {
   padding: 4px 4px 16px 36px;

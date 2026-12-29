@@ -24,6 +24,10 @@ export interface LibraryHealth {
   no_cover: HealthBucket;
   no_summary: HealthBucket;
   no_page_art: HealthBucket;
+  ra_hash_unlinked: HealthBucket;
+  ra_link_no_hash: HealthBucket;
+  ra_hash_unconfirmed: HealthBucket;
+  ra_hash_confirmed: number;
   missing_from_disk: number;
   bulk: BulkState;
 }

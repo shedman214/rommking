@@ -9,7 +9,7 @@ from decorators.auth import protected_route
 from endpoints.responses import BulkOperationResponse
 from endpoints.roms import delete_roms
 from handler.auth.constants import Scope
-from handler.auth.dependencies import visible_rom_or_404
+from handler.auth.dependencies import get_rom_visibility_filter, visible_rom_or_404
 from handler.database import db_rom_handler
 from handler.database.duplicates_handler import DBDuplicatesHandler
 from logger.formatter import highlight as hl
@@ -43,7 +43,7 @@ def get_exact_duplicates(request: Request, id: RomIdPath) -> list[ExactDuplicate
     """Other ROMs on the same platform whose file is byte-identical to this one."""
     visible_rom_or_404(request, db_rom_handler.get_rom(id), id)
     out = []
-    for d in duplicates.exact_duplicates(id):
+    for d in duplicates.exact_duplicates(id, get_rom_visibility_filter(request)):
         other = db_rom_handler.get_rom(d.rom_id)
         out.append(
             ExactDuplicate(
@@ -59,7 +59,7 @@ def get_exact_duplicates(request: Request, id: RomIdPath) -> list[ExactDuplicate
 @protected_route(router.get, "/duplicates/exact", [Scope.ROMS_READ])
 def get_duplicate_groups(request: Request) -> list[list[int]]:
     """Every set of byte-identical ROMs in the library, as lists of ROM ids."""
-    return duplicates.duplicate_groups()
+    return duplicates.duplicate_groups(get_rom_visibility_filter(request))
 
 
 @protected_route(
@@ -98,7 +98,8 @@ async def merge_duplicate(
         )
     target = visible_rom_or_404(request, db_rom_handler.get_rom(target_id), target_id)
     if rom.platform_id != target.platform_id or target_id not in {
-        d.rom_id for d in duplicates.exact_duplicates(id)
+        d.rom_id
+        for d in duplicates.exact_duplicates(id, get_rom_visibility_filter(request))
     }:
         raise HTTPException(
             status.HTTP_409_CONFLICT,
