@@ -1,21 +1,50 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { RChip, RProgressLinear } from "@/lib";
+import { useUISettings } from "@/composables/useUISettings";
+import { RChip, RProgressLinear, RSelect } from "@/lib";
 import { toBrowserLocale } from "@/utils";
 import {
-  ascensionProgress,
-  WEEKLY_GOAL,
-  XP_PER_ACHIEVEMENT,
-  XP_PER_LEVEL,
-} from "./ascension";
+  DEFAULT_MONTHLY_GOAL,
+  DEFAULT_WEEKLY_GOAL,
+  MONTHLY_GOALS,
+  resolveAchievementGoal,
+  WEEKLY_GOALS,
+} from "@/utils/ascensionGoals";
+import { ascensionProgress, XP_PER_ACHIEVEMENT, XP_PER_LEVEL } from "./ascension";
 import type { LeaderboardRow } from "./leaderboard";
 
 const props = defineProps<{ row: LeaderboardRow }>();
 const { t, locale } = useI18n();
-const progress = computed(() => ascensionProgress(props.row));
+const { ascensionWeeklyGoal, ascensionMonthlyGoal } = useUISettings();
+const progress = computed(() =>
+  ascensionProgress(
+    props.row,
+    ascensionWeeklyGoal.value,
+    ascensionMonthlyGoal.value,
+  ),
+);
 const num = (value: number) =>
   value.toLocaleString(toBrowserLocale(locale.value));
+
+const weeklyOptions = computed(() =>
+  WEEKLY_GOALS.map((goal) => ({ title: num(goal), value: String(goal) })),
+);
+const monthlyOptions = computed(() =>
+  MONTHLY_GOALS.map((goal) => ({ title: num(goal), value: String(goal) })),
+);
+
+function setWeeklyGoal(value: string) {
+  ascensionWeeklyGoal.value = String(
+    resolveAchievementGoal(value, WEEKLY_GOALS, DEFAULT_WEEKLY_GOAL),
+  );
+}
+
+function setMonthlyGoal(value: string) {
+  ascensionMonthlyGoal.value = String(
+    resolveAchievementGoal(value, MONTHLY_GOALS, DEFAULT_MONTHLY_GOAL),
+  );
+}
 </script>
 
 <template>
@@ -48,20 +77,51 @@ const num = (value: number) =>
           :height="8"
         />
       </div>
-      <div v-if="progress.weekly !== null" class="r-ascension__card">
-        <strong>{{ t("home.ascension-weekly") }}</strong>
+      <div v-if="progress.weekly.earned !== null" class="r-ascension__card">
+        <RSelect
+          :model-value="String(progress.weekly.goal)"
+          :items="weeklyOptions"
+          :label="t('home.ascension-weekly')"
+          density="compact"
+          hide-details
+          @update:model-value="setWeeklyGoal"
+        />
         <span>
           {{
             t("home.ascension-weekly-progress", {
-              earned: num(progress.weekly),
-              goal: num(WEEKLY_GOAL),
+              earned: num(progress.weekly.earned),
+              goal: num(progress.weekly.goal),
             })
           }}
         </span>
         <RProgressLinear
-          :model-value="progress.weeklyPercent"
+          :model-value="progress.weekly.percent"
           :aria-label="t('home.ascension-weekly')"
-          :color="progress.weeklyComplete ? 'success' : 'primary'"
+          :color="progress.weekly.complete ? 'success' : 'primary'"
+          :height="8"
+        />
+      </div>
+      <div v-if="progress.monthly.earned !== null" class="r-ascension__card">
+        <RSelect
+          :model-value="String(progress.monthly.goal)"
+          :items="monthlyOptions"
+          :label="t('home.ascension-monthly')"
+          density="compact"
+          hide-details
+          @update:model-value="setMonthlyGoal"
+        />
+        <span>
+          {{
+            t("home.ascension-weekly-progress", {
+              earned: num(progress.monthly.earned),
+              goal: num(progress.monthly.goal),
+            })
+          }}
+        </span>
+        <RProgressLinear
+          :model-value="progress.monthly.percent"
+          :aria-label="t('home.ascension-monthly')"
+          :color="progress.monthly.complete ? 'success' : 'primary'"
           :height="8"
         />
       </div>
@@ -70,7 +130,8 @@ const num = (value: number) =>
       v-if="
         progress.firstAchievement ||
         progress.firstMastery ||
-        progress.weeklyComplete
+        progress.weekly.complete ||
+        progress.monthly.complete
       "
       class="r-ascension__badges"
     >
@@ -85,12 +146,20 @@ const num = (value: number) =>
         {{ t("home.ascension-first-mastery") }}
       </RChip>
       <RChip
-        v-if="progress.weeklyComplete"
+        v-if="progress.weekly.complete"
         size="small"
         color="success"
         prepend-icon="mdi-check-circle-outline"
       >
         {{ t("home.ascension-weekly-complete") }}
+      </RChip>
+      <RChip
+        v-if="progress.monthly.complete"
+        size="small"
+        color="success"
+        prepend-icon="mdi-check-circle-outline"
+      >
+        {{ t("home.ascension-monthly-complete") }}
       </RChip>
     </div>
     <p class="r-ascension__note">

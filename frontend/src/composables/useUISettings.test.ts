@@ -33,24 +33,40 @@ describe("useUISettings", () => {
       flush: "sync",
     });
 
-    authStore.setCurrentUser(userWith(1, { theme: "dark" }));
-    const { theme, similarGamesSource } = useUISettings();
+    authStore.setCurrentUser(
+      userWith(1, { theme: "dark", ascensionWeeklyGoal: "10" }),
+    );
+    const {
+      theme,
+      similarGamesSource,
+      ascensionWeeklyGoal,
+      ascensionMonthlyGoal,
+    } = useUISettings();
     expect(similarGamesSource.value).toBe("romm");
     await nextTick();
     vi.runAllTimers();
     expect(theme.value).toBe("dark");
+    expect(ascensionWeeklyGoal.value).toBe("10");
+    expect(ascensionMonthlyGoal.value).toBe("25");
 
     authStore.setCurrentUser(null);
     await nextTick();
     localStorage.setItem("user:2:settings.theme", "dark");
     authStore.setCurrentUser(
-      userWith(2, { theme: "light", similarGamesSource: "igdb" }),
+      userWith(2, {
+        theme: "light",
+        similarGamesSource: "igdb",
+        ascensionWeeklyGoal: "20",
+        ascensionMonthlyGoal: "100",
+      }),
     );
     await nextTick();
     vi.runAllTimers();
     await nextTick();
 
     expect(theme.value).toBe("light");
+    expect(ascensionWeeklyGoal.value).toBe("20");
+    expect(ascensionMonthlyGoal.value).toBe("100");
     expect(similarGamesSource.value).toBe("igdb");
     expect(localStorage.getItem("user:2:settings.similarGamesSource")).toBe(
       "igdb",
@@ -67,6 +83,12 @@ describe("useUISettings", () => {
       expect.objectContaining({
         id: 2,
         ui_settings: expect.stringContaining('"similarGamesSource":"romm"'),
+      }),
+    );
+    expect(updateUser).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 2,
+        ui_settings: expect.stringContaining('"ascensionMonthlyGoal":"100"'),
       }),
     );
   });
