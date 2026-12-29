@@ -58,3 +58,8 @@ RUN /lsiopy/bin/python3 /tmp/patch_screens.py && rm /tmp/patch_screens.py \
 COPY patch_touch.py /tmp/patch_touch.py
 RUN /lsiopy/bin/python3 /tmp/patch_touch.py && rm /tmp/patch_touch.py \
  && /lsiopy/bin/python3 -c "import webstation_broker.api as a; assert any(getattr(r,'path','')=='/api/session/touch' for r in a.router.routes); print('touch ok')"
+# rommking: .rar games (e.g. Dreamcast dumps) are unpacked into a per-slot cache before RetroArch boots them.
+COPY rommking_rar.py /lsiopy/lib/python3.14/site-packages/webstation_broker/rommking_rar.py
+COPY patch_rar.py /tmp/patch_rar.py
+RUN /lsiopy/bin/python3 /tmp/patch_rar.py && rm /tmp/patch_rar.py \
+ && /lsiopy/bin/python3 -c "import inspect, pathlib, tempfile, webstation_broker.emulators.retroarch as r, webstation_broker.rommking_rar as m; assert 'rommking_rar.boot_path' in inspect.getsource(r); d = pathlib.Path(tempfile.mkdtemp()); (d / 'g').mkdir(); [(d / 'g' / n).write_bytes(b'x') for n in ('a (Track 1).bin', 'a.gdi')]; assert m.boot_target(d).name == 'a.gdi'; assert m.boot_path(None, pathlib.Path('x.zip')).name == 'x.zip'; print('rar ok')"
