@@ -1,0 +1,23 @@
+{
+  "all-platforms": "Tất cả nền tảng",
+  "checklists": "Danh sách kiểm tra",
+  "count": "{n} trò chơi | {n} trò chơi",
+  "load-more": "Hiện thêm (còn {n})",
+  "manage": "Quản lý trong Quản lý thư viện",
+  "nav": "Tệp bị thiếu",
+  "none": "Không thiếu tệp nào",
+  "none-hint": "Mọi trò chơi trong thư viện đều có tệp.",
+  "platform": "Nền tảng",
+  "request": "Yêu cầu",
+  "request-all": "Yêu cầu {n} trò đang hiển thị | Yêu cầu tất cả {n} trò đang hiển thị",
+  "request-all-body": "Gửi yêu cầu cho trò chơi này? | Gửi yêu cầu cho {n} trò chơi này? Hệ thống sẽ tìm lại và chúng sẽ xuất hiện sau lần quét thư viện tiếp theo.",
+  "request-all-confirm": "Yêu cầu {n} trò chơi | Yêu cầu {n} trò chơi",
+  "request-all-title": "Yêu cầu trò chơi bị thiếu",
+  "request-failed": "Không thể gửi yêu cầu: {error}",
+  "requested": "Đã yêu cầu",
+  "requested-many": "Đã yêu cầu {n} trong {total} trò chơi",
+  "requested-one": "Đã yêu cầu {title}",
+  "search": "Tìm trò chơi bị thiếu",
+  "subtitle": "Các trò chơi trong thư viện có tệp không còn trên ổ đĩa. Gửi yêu cầu để tìm lại.",
+  "title": "Tệp bị thiếu"
+}

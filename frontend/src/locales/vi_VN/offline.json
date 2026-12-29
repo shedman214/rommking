@@ -1,0 +1,14 @@
+{
+  "none": "Chưa có trò chơi tải xuống",
+  "none-hint": "Mở một trò chơi, mở menu ⋮ và chọn Tải xuống để chơi ngoại tuyến.",
+  "remove": "Xóa",
+  "remove-body": "Bản sao ngoại tuyến bị xóa khỏi thiết bị này. Các bản lưu của bạn vẫn nằm trong RomKing.",
+  "remove-title": "Xóa {name}?",
+  "status-offline": "Ngoại tuyến",
+  "storage": "Đã dùng {used}",
+  "storage-free": "Còn trống {free}",
+  "subtitle": "Trò chơi được lưu trên thiết bị này. Bạn có thể chơi mà không cần kết nối với RomKing.",
+  "title": "Trò chơi đã tải xuống",
+  "unsupported": "Không hỗ trợ chơi ngoại tuyến tại đây",
+  "unsupported-hint": "Cần kết nối bảo mật (https) và trình duyệt hỗ trợ ngoại tuyến."
+}

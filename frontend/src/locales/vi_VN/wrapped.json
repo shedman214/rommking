@@ -1,0 +1,23 @@
+{
+  "best-streak": "Chuỗi ngày chơi dài nhất",
+  "by-month": "Theo từng tháng",
+  "by-weekday": "Thời điểm chơi",
+  "days": "{n} ngày | {n} ngày",
+  "days-played": "Số ngày đã chơi",
+  "empty-body": "Hãy chơi một trò trong RomKing và thông tin sẽ xuất hiện tại đây.",
+  "empty-title": "Chưa có thời gian chơi",
+  "games-played": "Trò chơi đã chơi",
+  "hours-played": "Số giờ chơi",
+  "load-error": "Không thể tải thời gian chơi của bạn: {error}",
+  "longest-session": "Phiên chơi dài nhất",
+  "menu": "Tổng kết thời gian chơi",
+  "month": "Tháng",
+  "session-count": "{n} phiên | {n} phiên",
+  "sessions": "Phiên chơi",
+  "subtitle": "Thời gian chơi từ các phiên chơi của chính bạn.",
+  "title": "Tổng kết",
+  "top-games": "Chơi nhiều nhất",
+  "top-platforms": "Nền tảng hàng đầu",
+  "whole-year": "Cả năm",
+  "year": "Năm"
+}
