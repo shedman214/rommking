@@ -18,7 +18,7 @@
 // Status enum + flags (now_playing / backlogged / hidden) and personal
 // metrics (rating / difficulty / completion) live in the action ribbon (see
 // GameActionButton for status, and MetricMenuButton).
-import { computed, ref, watch } from "vue";
+import { computed, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type {
   RelatedGame,
@@ -37,6 +37,7 @@ import HowToPlay from "@/components/GameDetails/HowToPlay.vue";
 import type { InfoGridSection } from "@/components/GameDetails/InfoGrid.vue";
 import InfoGrid from "@/components/GameDetails/InfoGrid.vue";
 import MediaShelf from "@/components/GameDetails/MediaShelf.vue";
+import CompatibilityChips from "@/components/GameDetails/CompatibilityChips.vue";
 import OwnedPhysicalToggle from "@/components/GameDetails/OwnedPhysicalToggle.vue";
 import PlayHistory from "@/components/GameDetails/PlayHistory.vue";
 import PlayerCountBadge from "@/components/GameDetails/PlayerCountBadge.vue";
@@ -80,6 +81,8 @@ const props = defineProps<{
   ports: RelatedGame[];
   similarRoms: SimilarRomSchema[];
 }>();
+
+const compatChips = useTemplateRef<InstanceType<typeof CompatibilityChips>>("compatChips");
 
 // rommking: "Also on" — this game's copies on other platforms, as a
 // grid section next to Genres/Developers. Hidden when there are none.
@@ -363,6 +366,13 @@ const coverSource = computed(() => {
         <div class="overview-tab__label">{{ t("rom.age-rating") }}</div>
         <div class="overview-tab__field">
           <AgeRatingBadges :rom="rom" />
+        </div>
+      </div>
+
+      <div v-show="compatChips?.chips.length" class="overview-tab__row">
+        <div class="overview-tab__label">{{ t("rom.compatibility") }}</div>
+        <div class="overview-tab__field">
+          <CompatibilityChips ref="compatChips" :rom="rom" />
         </div>
       </div>
 

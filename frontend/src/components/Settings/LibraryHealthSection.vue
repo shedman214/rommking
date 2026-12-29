@@ -9,6 +9,8 @@ import SettingsSection from "@/components/Settings/SettingsSection.vue";
 import { useSnackbar } from "@/composables/useSnackbar";
 import { RButton, RIcon, RSpinner } from "@/lib";
 import { ROUTES } from "@/plugins/router";
+import type { FailingGameSchema } from "@/__generated__";
+import api from "@/services/api";
 import healthApi, {
   type HealthBucket,
   type LibraryHealth,
@@ -36,7 +38,19 @@ async function load() {
     loading.value = false;
   }
 }
-onMounted(load);
+const failures = ref<FailingGameSchema[]>([]);
+async function loadFailures() {
+  if (!permissions.isAdmin) return;
+  failures.value = await api
+    .get<FailingGameSchema[]>("/compatibility/launch-failures")
+    .then(({ data }) => data)
+    .catch(() => []);
+}
+
+onMounted(() => {
+  void load();
+  void loadFailures();
+});
 onBeforeUnmount(() => poll && clearInterval(poll));
 
 function startPoll() {
@@ -276,6 +290,61 @@ async function fixAllArt() {
                 })
               }}
             </p>
+          </div>
+        </div>
+
+        <div v-if="permissions.isAdmin" class="r-health__check">
+          <button
+            type="button"
+            class="r-health__row"
+            :aria-expanded="open === 'launch'"
+            :disabled="failures.length === 0"
+            @click="open = open === 'launch' ? null : 'launch'"
+          >
+            <RIcon
+              :icon="
+                failures.length
+                  ? 'mdi-alert-circle-outline'
+                  : 'mdi-check-circle-outline'
+              "
+              size="20"
+              :class="failures.length ? 'r-health__ic--bad' : 'r-health__ic--ok'"
+            />
+            <span class="r-health__title">
+              {{ t("settings.health-launch-failures") }}
+            </span>
+            <span
+              class="r-health__count"
+              :class="{ 'r-health__count--ok': !failures.length }"
+              >{{ failures.length }}</span
+            >
+            <RIcon
+              v-if="failures.length"
+              :icon="open === 'launch' ? 'mdi-chevron-up' : 'mdi-chevron-down'"
+              size="18"
+            />
+          </button>
+          <div v-if="open === 'launch'" class="r-health__body">
+            <p class="r-health__hint">
+              {{ t("settings.health-launch-failures-hint") }}
+            </p>
+            <ul class="r-health__list">
+              <li v-for="g in failures" :key="g.rom_id">
+                <RouterLink
+                  :to="{ name: ROUTES.ROM, params: { rom: g.rom_id } }"
+                  class="r-health__game"
+                >
+                  <span class="r-health__gtext">
+                    <span class="r-health__gname">
+                      {{ g.name }} ({{ g.failures }}×)
+                    </span>
+                    <span class="r-health__muted">
+                      {{ g.platform_name }} · {{ g.detail }}
+                    </span>
+                  </span>
+                </RouterLink>
+              </li>
+            </ul>
           </div>
         </div>
       </template>

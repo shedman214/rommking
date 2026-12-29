@@ -11,6 +11,7 @@ from typing import Any, Literal, NamedTuple
 
 from fastapi import HTTPException
 
+from handler.compatibility import record_launch_safely
 from islands.streaming import background
 from islands.streaming.config import ResolvedContainer
 from islands.streaming.containers import broker, commands, webstation
@@ -259,6 +260,9 @@ async def run_launch(
         else:
             log.exception("launch failed, platform=%s", platform)
         await lifecycle.abort_claim(session_key, session, blank_card_id)
+        await asyncio.to_thread(
+            record_launch_safely, rom.id, user.id, platform, False, failure_detail(exc)
+        )
         refused = exc if isinstance(exc, broker.ImportRefusedError) else None
         await push_to_user(
             session.get("user_id"),
@@ -278,6 +282,7 @@ async def run_launch(
         claim_hold.cancel()
 
     log.info("session claimed, platform=%s rom=%s", platform, rom_name)
+    await asyncio.to_thread(record_launch_safely, rom.id, user.id, platform, True, None)
     host = container.protocol.stream_url(container.host, launch_result)
     # Only a configured core is worth a word to the player: the broker reports
     # its default's tier on every RetroArch launch.

@@ -53,6 +53,7 @@ from endpoints.game_requests import router as game_requests_router
 from endpoints.heartbeat import router as heartbeat_router
 from endpoints.lan_hint import router as lan_hint_router
 from endpoints.level_select import router as level_select_router
+from endpoints.compatibility import router as compatibility_router
 from endpoints.library_health import router as library_health_router
 from endpoints.logs import router as logs_router
 from endpoints.memory_cards import router as memory_cards_router
@@ -316,6 +317,7 @@ app.include_router(duplicates_router, prefix="/api")
 app.include_router(checklists_router, prefix="/api")
 app.include_router(wrapped_router, prefix="/api")
 app.include_router(library_health_router, prefix="/api")
+app.include_router(compatibility_router, prefix="/api")
 app.include_router(game_requests_router, prefix="/api")
 app.include_router(export_router, prefix="/api")
 app.include_router(netplay_router, prefix="/api")

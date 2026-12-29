@@ -205,6 +205,13 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Compatibility</b> on every game page: chips that say whether a game
+          has <b>achievements</b>, <b>streams</b>, <b>plays in the browser</b>,
+          <b>needs a BIOS</b>, or <b>failed to launch</b> last time (hold or
+          hover the chip for the reason). See
+          <a href="#find">Finding games</a>.
+        </li>
+        <li>
           <b>Game of the Week</b> on Home: your own pick from the library that
           changes every Monday. <b>Community challenges</b>: a weekly and a
           monthly achievement goal everyone who shares progress works on
@@ -706,6 +713,17 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         </li>
         <li><b>Collections</b>: hand-picked lists, and your own.</li>
         <li><b>Search</b>: type any part of a name.</li>
+        <li>
+          <b>Compatibility</b>: on a game's page, the row of chips tells you
+          what to expect before you press Play. <b>Verified playable</b> means
+          its last stream started fine; <b>Launch failed</b> means it did not
+          (hover or hold the chip for the reason, and tell the admin).
+          <b>Needs BIOS</b> means the console's BIOS file is missing.
+          <b>Achievements supported</b> means this exact file works with
+          RetroAchievements; <b>unconfirmed</b> means the game is linked but the
+          file is not confirmed yet. <b>Streams</b> and
+          <b>Plays in browser</b> say how you can play it.
+        </li>
         <li>
           <b>Filters</b> (the filter button above the games): narrow any list by
           console, genre, players and more. <b>ROM hack</b> shows only fan-made
