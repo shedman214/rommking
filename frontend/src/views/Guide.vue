@@ -205,6 +205,18 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Dreamcast games stored as .rar</b> now stream, for example
+          <b>Power Stone 2</b>, which used to close straight away. The first
+          time you play one it takes 10 to 30 seconds longer to start while it
+          is unpacked; after that it starts as fast as any other game.
+        </li>
+        <li>
+          <b>26 new ROM hacks with achievements</b>, including
+          <b>Pokémon Radical Red</b>, <b>Unbound</b>, <b>Origin HeartGold</b>,
+          <b>Super Metroid: Redesign</b> and
+          <b>Zelda: Parallel Worlds</b>. See <a href="#hacks">ROM hacks</a>.
+        </li>
+        <li>
           <b>Platform icons</b>: an admin can give any platform folder its own
           icon in the platform's <b>Settings</b> tab, for example a separate
           folder for hacks or homebrew. It keeps the same emulator and game
@@ -946,6 +958,23 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           <b>Paper Mario: The Tower of Trials</b> (with achievements),
           <b>Donkey Kong Country 2: The Lost Levels</b>, and
           <b>Mega Man X6: Survivor</b> (much harder, for experts).
+        </li>
+        <li>
+          <b>More with achievements</b>: <b>Pokémon Radical Red</b> (a tough
+          FireRed remake), <b>Unbound</b> and <b>Odyssey</b> (whole new
+          regions), <b>Rocket Edition</b> (play as Team Rocket),
+          <b>Origin HeartGold</b>, <b>Blaze Black</b> and <b>Volt White</b>,
+          <b>Crystal Clear</b> (open-world Crystal),
+          <b>Polished Crystal</b>, <b>Shin Pokémon Red and Blue</b>,
+          <b>Yellow Legacy</b>, <b>Super Metroid: Redesign</b>,
+          <b>Ascent</b> and <b>Hyper Metroid</b>,
+          <b>Metroid: Rogue Dawn</b>, <b>Zelda: Parallel Worlds</b>,
+          <b>Goddess of Wisdom</b> and <b>Outlands</b>,
+          <b>Majora's Mask: Masked Quest</b>,
+          <b>Chrono Trigger: Flames of Eternity</b>,
+          <b>Super Mario 64: Beyond the Cursed Mirror</b> and
+          <b>Last Impact</b>, <b>Super Mario Bros. 3Mix</b>,
+          <b>Sonic Megamix</b> and <b>Fire Emblem: Vision Quest</b>.
         </li>
         <li>
           <b>Finding them</b>: hacks show a <b>🔧 Hack</b> badge on their cover
