@@ -42,7 +42,9 @@ const num = (value: number) =>
         </strong>
         <RProgressLinear
           :model-value="progress.levelPercent"
-          :aria-label="t('home.ascension-level', { level: num(progress.level) })"
+          :aria-label="
+            t('home.ascension-level', { level: num(progress.level) })
+          "
           :height="8"
         />
       </div>
@@ -79,11 +81,7 @@ const num = (value: number) =>
       >
         {{ t("home.ascension-first-achievement") }}
       </RChip>
-      <RChip
-        v-if="progress.firstMastery"
-        size="small"
-        prepend-icon="mdi-crown"
-      >
+      <RChip v-if="progress.firstMastery" size="small" prepend-icon="mdi-crown">
         {{ t("home.ascension-first-mastery") }}
       </RChip>
       <RChip
