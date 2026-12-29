@@ -1,4 +1,13 @@
 {
+  "ascension-first-achievement": "Első eredmény",
+  "ascension-first-mastery": "Első mesteri teljesítés",
+  "ascension-level": "{level}. szint",
+  "ascension-note": "Minden szinkronizált eredményért {xpPerAchievement} RomKing XP jár, és minden {xpPerLevel} XP után egy szint. A heti cél hétfőn (UTC) áll vissza.",
+  "ascension-title": "A felemelkedésed",
+  "ascension-weekly": "Heti kihívás",
+  "ascension-weekly-complete": "Heti kihívás teljesítve",
+  "ascension-weekly-progress": "{earned}/{goal} eredmény",
+  "ascension-xp": "{xp} XP · {remaining} XP a következő szintig",
   "continue-playing": "Játék folytatása",
   "empty-detected-games": "{count} játék észlelve | {count} játék észlelve",
   "empty-detected-platforms": "{count} platform észlelve | {count} platform észlelve",

@@ -1,4 +1,13 @@
 {
+  "ascension-first-achievement": "Първо постижение",
+  "ascension-first-mastery": "Първа пълна победа",
+  "ascension-level": "Ниво {level}",
+  "ascension-note": "Печелиш {xpPerAchievement} RomKing XP за всяко синхронизирано постижение и ниво на всеки {xpPerLevel} XP. Седмичната цел се нулира в понеделник (UTC).",
+  "ascension-title": "Твоето издигане",
+  "ascension-weekly": "Седмично предизвикателство",
+  "ascension-weekly-complete": "Седмичното предизвикателство е завършено",
+  "ascension-weekly-progress": "{earned} от {goal} постижения",
+  "ascension-xp": "{xp} XP · {remaining} XP до следващото ниво",
   "continue-playing": "Продължи играта",
   "empty-detected-games": "{count} открита игра | {count} открити игри",
   "empty-detected-platforms": "{count} открита платформа | {count} открити платформи",

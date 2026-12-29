@@ -1,4 +1,13 @@
 {
+  "ascension-first-achievement": "First achievement",
+  "ascension-first-mastery": "First mastery",
+  "ascension-level": "Level {level}",
+  "ascension-note": "Earn {xpPerAchievement} RomKing XP per synced achievement and a level every {xpPerLevel} XP. The weekly goal resets Monday (UTC).",
+  "ascension-title": "Your Ascension",
+  "ascension-weekly": "Weekly challenge",
+  "ascension-weekly-complete": "Weekly challenge complete",
+  "ascension-weekly-progress": "{earned} of {goal} achievements",
+  "ascension-xp": "{xp} XP · {remaining} XP to next level",
   "continue-playing": "Continue playing",
   "empty-detected-games": "{count} game detected | {count} games detected",
   "empty-detected-platforms": "{count} platform detected | {count} platforms detected",

@@ -1,4 +1,13 @@
 {
+  "ascension-first-achievement": "Primer logro",
+  "ascension-first-mastery": "Primera maestría",
+  "ascension-level": "Nivel {level}",
+  "ascension-note": "Gana {xpPerAchievement} XP de RomKing por cada logro sincronizado y un nivel cada {xpPerLevel} XP. El objetivo semanal se reinicia los lunes (UTC).",
+  "ascension-title": "Tu ascenso",
+  "ascension-weekly": "Desafío semanal",
+  "ascension-weekly-complete": "Desafío semanal completado",
+  "ascension-weekly-progress": "{earned} de {goal} logros",
+  "ascension-xp": "{xp} XP · {remaining} XP para el siguiente nivel",
   "continue-playing": "Continuar jugando",
   "empty-detected-games": "{count} juego detectado | {count} juegos detectados",
   "empty-detected-platforms": "{count} plataforma detectada | {count} plataformas detectadas",

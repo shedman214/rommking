@@ -1,4 +1,13 @@
 {
+  "ascension-first-achievement": "İlk başarım",
+  "ascension-first-mastery": "İlk ustalık",
+  "ascension-level": "Seviye {level}",
+  "ascension-note": "Senkronize edilen her başarım için {xpPerAchievement} RomKing XP ve her {xpPerLevel} XP için bir seviye kazan. Haftalık hedef pazartesi (UTC) sıfırlanır.",
+  "ascension-title": "Yükselişin",
+  "ascension-weekly": "Haftalık meydan okuma",
+  "ascension-weekly-complete": "Haftalık meydan okuma tamamlandı",
+  "ascension-weekly-progress": "{goal} başarımın {earned} tanesi",
+  "ascension-xp": "{xp} XP · sonraki seviyeye {remaining} XP",
   "continue-playing": "Kaldığın yerden devam et",
   "empty-detected-games": "{count} oyun algılandı | {count} oyun algılandı",
   "empty-detected-platforms": "{count} platform algılandı | {count} platform algılandı",

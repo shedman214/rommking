@@ -1,4 +1,13 @@
 {
+  "ascension-first-achievement": "První achievement",
+  "ascension-first-mastery": "První mistrovské dokončení",
+  "ascension-level": "Úroveň {level}",
+  "ascension-note": "Za každý synchronizovaný achievement získáš {xpPerAchievement} RomKing XP a úroveň za každých {xpPerLevel} XP. Týdenní cíl se obnovuje v pondělí (UTC).",
+  "ascension-title": "Tvůj vzestup",
+  "ascension-weekly": "Týdenní výzva",
+  "ascension-weekly-complete": "Týdenní výzva splněna",
+  "ascension-weekly-progress": "{earned} z {goal} achievementů",
+  "ascension-xp": "{xp} XP · {remaining} XP do další úrovně",
   "continue-playing": "Pokračovat ve hraní",
   "empty-detected-games": "{count} her detekováno | {count} hra detekována | {count} hry detekovány | {count} her detekováno",
   "empty-detected-platforms": "{count} platforem detekováno | {count} platforma detekována | {count} platformy detekovány | {count} platforem detekováno",

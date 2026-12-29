@@ -1,4 +1,13 @@
 {
+  "ascension-first-achievement": "Första prestationen",
+  "ascension-first-mastery": "Första bemästringen",
+  "ascension-level": "Nivå {level}",
+  "ascension-note": "Få {xpPerAchievement} RomKing-XP per synkroniserad prestation och en nivå var {xpPerLevel} XP. Veckomålet återställs på måndagar (UTC).",
+  "ascension-title": "Din utveckling",
+  "ascension-weekly": "Veckoutmaning",
+  "ascension-weekly-complete": "Veckoutmaning klar",
+  "ascension-weekly-progress": "{earned} av {goal} prestationer",
+  "ascension-xp": "{xp} XP · {remaining} XP till nästa nivå",
   "continue-playing": "Fortsätt spela",
   "empty-detected-games": "{count} spel hittades | {count} spel hittades",
   "empty-detected-platforms": "{count} plattform hittades | {count} plattformar hittades",

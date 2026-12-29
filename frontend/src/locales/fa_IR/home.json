@@ -1,4 +1,13 @@
 {
+  "ascension-first-achievement": "اولین دستاورد",
+  "ascension-first-mastery": "اولین تسلط کامل",
+  "ascension-level": "سطح {level}",
+  "ascension-note": "به ازای هر دستاورد همگام‌سازی‌شده {xpPerAchievement} XP روم‌کینگ کسب کنید و با هر {xpPerLevel} XP یک سطح ارتقا یابید. هدف هفتگی دوشنبه (UTC) بازنشانی می‌شود.",
+  "ascension-title": "پیشرفت شما",
+  "ascension-weekly": "چالش هفتگی",
+  "ascension-weekly-complete": "چالش هفتگی کامل شد",
+  "ascension-weekly-progress": "{earned} از {goal} دستاورد",
+  "ascension-xp": "{xp} XP · {remaining} XP تا سطح بعدی",
   "continue-playing": "ادامه بازی",
   "empty-detected-games": "{count} بازی شناسایی شد | {count} بازی شناسایی شد",
   "empty-detected-platforms": "{count} پلتفرم شناسایی شد | {count} پلتفرم شناسایی شد",
