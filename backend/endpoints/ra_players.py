@@ -345,9 +345,7 @@ def leaderboard_row(
         elif kind in BEATEN_KINDS:
             beaten += 1
         for achievement in earned:
-            earned_date = (
-                achievement.get("date_hardcore") or achievement.get("date") or ""
-            )
+            earned_date = achievement.get("date_hardcore") or achievement.get("date")
             if isinstance(earned_date, str) and earned_date:
                 if earned_date.startswith(month):
                     month_count += 1
