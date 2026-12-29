@@ -17,9 +17,15 @@ from fastapi import Request
 from pydantic import BaseModel
 
 from decorators.auth import protected_route
+from endpoints.responses.community_challenges import (
+    RACommunityChallenge,
+    RACommunityChallenges,
+    RACommunityContribution,
+)
 from handler.auth.constants import Scope
 from handler.auth.dependencies import get_rom_visibility_filter, visible_rom_or_404
 from handler.auth.ra_avatar import is_ra_avatar
+from handler.community_challenges import ChallengeProgress, community_challenges
 from handler.database import db_rom_handler, db_user_handler
 from utils.rommking_responses import errors
 from utils.router import APIRouter, RomIdPath
@@ -402,6 +408,39 @@ def ra_leaderboard(request: Request) -> list[RALeaderboardRow]:
     _link_library_games(request, rows)
     rows.sort(key=lambda r: (-r.unlocks_month, -r.unlocks_total, r.username.lower()))
     return rows
+
+
+@protected_route(router.get, "/achievements/community-challenges", [Scope.ROMS_READ])
+def ra_community_challenges(request: Request) -> RACommunityChallenges:
+    """Current UTC community goals from enabled accounts that share progress."""
+    users = (
+        user
+        for user in db_user_handler.get_users()
+        if user.enabled and user.ra_username and _shares(user)
+    )
+    weekly, monthly, sharing_players = community_challenges(
+        users, datetime.now(timezone.utc)
+    )
+
+    def response(progress: ChallengeProgress) -> RACommunityChallenge:
+        return RACommunityChallenge(
+            start=progress.start,
+            end=progress.end,
+            goal=progress.goal,
+            earned=sum(count for _, count in progress.contributions),
+            contributors=[
+                RACommunityContribution(
+                    user_id=user.id, username=user.username, unlocks=count
+                )
+                for user, count in progress.contributions
+            ],
+        )
+
+    return RACommunityChallenges(
+        sharing_players=sharing_players,
+        weekly=response(weekly),
+        monthly=response(monthly),
+    )
 
 
 def _link_library_games(request: Request, rows: list[RALeaderboardRow]) -> None:
