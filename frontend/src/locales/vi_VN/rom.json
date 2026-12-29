@@ -521,6 +521,7 @@
   "tab-overview": "Tổng quan",
   "title-id": "Mã tựa game",
   "title-id-missing-switch": "RomM không giải mã tệp Switch nên bản dump mã hoá không có Title ID. Bản đã giải mã, hoặc ứng dụng có khoá của bạn, mới nhận diện được trò này.",
+  "total-time-gaming": "Tổng thời gian chơi",
   "tracks-n": "{n} bản nhạc | {n} bản nhạc",
   "tracks-summary": "{count} bản nhạc · {duration}",
   "unlock": "Mở khóa",

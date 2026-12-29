@@ -620,6 +620,7 @@
   "theme-up-to-date": "Aucun nouveau thème",
   "title-id": "ID du titre",
   "title-id-missing-switch": "RomM ne déchiffre pas les fichiers Switch, donc les dumps chiffrés n'obtiennent pas de Title ID. Un dump déchiffré, ou un client possédant vos clés, peut identifier ce jeu.",
+  "total-time-gaming": "Temps de jeu total",
   "tracks-n": "{n} piste | {n} pistes",
   "tracks-summary": "{count} pistes · {duration}",
   "unlock": "Déverrouiller",

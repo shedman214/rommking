@@ -620,6 +620,7 @@
   "theme-up-to-date": "Žádná nová znělka",
   "title-id": "ID titulu",
   "title-id-missing-switch": "RomM nedešifruje soubory Switch, takže šifrované dumpy nemají Title ID. Hru dokážou identifikovat dešifrované dumpy nebo klient s vašimi klíči.",
+  "total-time-gaming": "Celkový čas hraní",
   "tracks-n": "{n} skladeb | {n} skladba | {n} skladby | {n} skladeb",
   "tracks-summary": "{count} skladeb · {duration}",
   "unlock": "Odemknout",

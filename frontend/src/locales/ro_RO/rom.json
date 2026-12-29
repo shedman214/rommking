@@ -620,6 +620,7 @@
   "theme-up-to-date": "Nicio temă nouă",
   "title-id": "ID titlu",
   "title-id-missing-switch": "RomM nu decriptează fișierele Switch, așa că dump-urile criptate nu primesc Title ID. Dump-urile decriptate sau un client care are cheile tale pot identifica acest joc.",
+  "total-time-gaming": "Timp total de joc",
   "tracks-n": "{n} piesă | {n} piese",
   "tracks-summary": "{count} piese · {duration}",
   "unlock": "Deblochează",

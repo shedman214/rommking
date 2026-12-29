@@ -620,6 +620,7 @@
   "theme-up-to-date": "Keine neue Titelmusik",
   "title-id": "Titel-ID",
   "title-id-missing-switch": "RomM entschlüsselt keine Switch-Dateien, daher erhalten verschlüsselte Dumps keine Title-ID. Entschlüsselte Dumps oder ein Client mit deinen Schlüsseln können dieses Spiel identifizieren.",
+  "total-time-gaming": "Gesamte Spielzeit",
   "tracks-n": "{n} Track | {n} Tracks",
   "tracks-summary": "{count} Tracks · {duration}",
   "unlock": "Entsperren",

@@ -620,6 +620,7 @@
   "theme-up-to-date": "새 테마 없음",
   "title-id": "타이틀 ID",
   "title-id-missing-switch": "RomM은 Switch 파일을 복호화하지 않으므로 암호화된 덤프에는 Title ID가 없습니다. 복호화된 덤프나 키를 가진 클라이언트로 이 게임을 식별할 수 있습니다.",
+  "total-time-gaming": "총 플레이 시간",
   "tracks-n": "{n}개 트랙 | {n}개 트랙",
   "tracks-summary": "{count}개 트랙 · {duration}",
   "unlock": "잠금 해제",

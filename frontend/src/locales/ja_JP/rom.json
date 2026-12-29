@@ -620,6 +620,7 @@
   "theme-up-to-date": "新しいテーマはありません",
   "title-id": "タイトルID",
   "title-id-missing-switch": "RomM は Switch のファイルを復号しないため、暗号化されたダンプには Title ID が付きません。復号済みのダンプ、またはキーを持つクライアントならこのゲームを識別できます。",
+  "total-time-gaming": "総プレイ時間",
   "tracks-n": "{n}件のトラック | {n}件のトラック",
   "tracks-summary": "{count}件のトラック · {duration}",
   "unlock": "ロック解除",

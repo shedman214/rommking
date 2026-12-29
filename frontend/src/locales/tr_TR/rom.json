@@ -620,6 +620,7 @@
   "theme-up-to-date": "Yeni tema yok",
   "title-id": "Başlık ID",
   "title-id-missing-switch": "RomM, Switch dosyalarının şifresini çözmez; bu yüzden şifreli dökümler Title ID almaz. Şifresi çözülmüş dökümler veya anahtarlarınıza sahip bir istemci bu oyunu tanımlayabilir.",
+  "total-time-gaming": "Toplam oyun süresi",
   "tracks-n": "{n} parça | {n} parça",
   "tracks-summary": "{count} parça · {duration}",
   "unlock": "Kilidi aç",

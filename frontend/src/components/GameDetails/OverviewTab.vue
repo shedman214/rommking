@@ -21,6 +21,7 @@
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type {
+  PlaySessionSchema,
   RelatedGame,
   RomHLTBMetadata,
   SimilarRomSchema,
@@ -57,6 +58,7 @@ import storeCollections from "@/stores/collections";
 import type { DetailedRom } from "@/stores/roms";
 import { collectionCoverList } from "@/utils/collectionCovers";
 import { resolvePinnedMedia } from "@/utils/pinnedMedia";
+import api from "@/services/api";
 
 defineOptions({ inheritAttrs: false });
 
@@ -81,6 +83,34 @@ const props = defineProps<{
 
 // rommking: "Also on" — this game's copies on other platforms, as a
 // grid section next to Genres/Developers. Hidden when there are none.
+// Total time gaming (rommking): the sum of your own play sessions with this
+// game on every device, shown under Last played. Hidden until you've played.
+const totalPlayMs = ref(0);
+watch(
+  () => props.rom.id,
+  async (id) => {
+    totalPlayMs.value = 0;
+    try {
+      const { data } = await api.get<PlaySessionSchema[]>(
+        `/roms/${id}/play-history`,
+      );
+      if (props.rom.id !== id) return;
+      totalPlayMs.value = data.reduce((sum, s) => sum + (s.duration_ms || 0), 0);
+    } catch {
+      // Without access to the history the row just stays hidden.
+    }
+  },
+  { immediate: true },
+);
+const totalTimeGaming = computed(() => {
+  const mins = Math.round(totalPlayMs.value / 60000);
+  if (mins < 1) return null;
+  if (mins < 60) return `${mins} min`;
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return m ? `${h} h ${m} min` : `${h} h`;
+});
+
 // "Level Select" — the other games of its series, oldest first.
 const alsoOn = ref<AlsoOn[]>([]);
 const levelSelect = ref<LevelSelectGame[]>([]);
@@ -303,6 +333,7 @@ const coverSource = computed(() => {
         revision ||
         version ||
         lastPlayed ||
+        totalTimeGaming ||
         hasQuickFacts ||
         userCollectionTiles.length ||
         rom.rom_user
@@ -322,6 +353,11 @@ const coverSource = computed(() => {
       <div v-if="lastPlayed" class="overview-tab__row">
         <div class="overview-tab__label">{{ t("rom.last-played") }}</div>
         <div class="overview-tab__field">{{ lastPlayed }}</div>
+      </div>
+
+      <div v-if="totalTimeGaming" class="overview-tab__row">
+        <div class="overview-tab__label">{{ t("rom.total-time-gaming") }}</div>
+        <div class="overview-tab__field">{{ totalTimeGaming }}</div>
       </div>
 
       <div v-if="playerCount" class="overview-tab__row">

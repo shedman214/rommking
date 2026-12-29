@@ -205,6 +205,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Total time gaming</b> on every game page, right under Last played:
+          how long you've played that game, on all your devices. See
+          <a href="#find">Finding games</a>.
+        </li>
+        <li>
           <b>Dreamcast games stored as .rar</b> now stream, for example
           <b>Power Stone 2</b>, which used to close straight away. The first
           time you play one it takes 10 to 30 seconds longer to start while it
@@ -679,6 +684,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <li>
           <b>Missing files</b>: games we know about but don't have yet. Press
           <b>Request</b> if you want one.
+        </li>
+        <li>
+          <b>Total time gaming</b>: on a game's page, under Last played, is how
+          long you've played that game in all, counting every device. It shows
+          once you've played the game.
         </li>
       </ul>
       <figure>

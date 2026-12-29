@@ -620,6 +620,7 @@
   "theme-up-to-date": "Няма нова тема",
   "title-id": "ID на заглавието",
   "title-id-missing-switch": "RomM не дешифрира файлове за Switch, затова криптираните дъмпове нямат Title ID. Дешифрирани дъмпове или клиент с вашите ключове могат да идентифицират тази игра.",
+  "total-time-gaming": "Общо време в игра",
   "tracks-n": "{n} песен | {n} песни",
   "tracks-summary": "{count} песни · {duration}",
   "unlock": "Отключване",
