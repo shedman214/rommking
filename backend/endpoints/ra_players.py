@@ -116,7 +116,9 @@ class PlayTimeSchema(BaseModel):
     total_ms: int
 
 
-@protected_route(router.get, "/play-time", [Scope.ROMS_USER_READ], responses=errors(404))
+@protected_route(
+    router.get, "/play-time", [Scope.ROMS_USER_READ], responses=errors(404)
+)
 def play_time(request: Request, rom_id: int | None = None) -> PlayTimeSchema:
     """The caller's own total play time on all devices: for one game when
     `rom_id` is given, otherwise for every game."""

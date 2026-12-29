@@ -39,27 +39,40 @@ describe("CommunityChallengesWidget", () => {
     const wrapper = mount(CommunityChallengesWidget);
     await flushPromises();
 
-    expect(get).toHaveBeenCalledExactlyOnceWith("/achievements/community-challenges");
+    expect(get).toHaveBeenCalledExactlyOnceWith(
+      "/achievements/community-challenges",
+    );
     expect(
-      wrapper.findAll('[role="progressbar"]').map((bar) => bar.attributes("aria-valuenow")),
+      wrapper
+        .findAll('[role="progressbar"]')
+        .map((bar) => bar.attributes("aria-valuenow")),
     ).toEqual(["100", "50"]);
     wrapper.unmount();
   });
 
   it("refreshes and displays ranked contributions and only completed badges", async () => {
     get.mockResolvedValue({ data: summary });
-    const wrapper = mount(CommunityChallengesWidget, { attachTo: document.body });
+    const wrapper = mount(CommunityChallengesWidget, {
+      attachTo: document.body,
+    });
     await flushPromises();
     await wrapper.get('[aria-label="home.community-open"]').trigger("click");
     await flushPromises();
 
     expect(get).toHaveBeenCalledTimes(2);
     const dialog = document.body.querySelector(".r-community-detail");
-    const names = [...(dialog?.querySelectorAll(".r-community-detail__name") ?? [])];
+    const names = [
+      ...(dialog?.querySelectorAll(".r-community-detail__name") ?? []),
+    ];
     expect(names.map((name) => name.textContent)).toEqual([
-      "first", "second", "second", "first",
+      "first",
+      "second",
+      "second",
+      "first",
     ]);
-    expect(dialog?.textContent?.match(/home.community-achieved/g)).toHaveLength(1);
+    expect(dialog?.textContent?.match(/home.community-achieved/g)).toHaveLength(
+      1,
+    );
     wrapper.unmount();
   });
 

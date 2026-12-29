@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import type { RACommunityChallenge, RACommunityChallenges } from "@/__generated__";
+import type {
+  RACommunityChallenge,
+  RACommunityChallenges,
+} from "@/__generated__";
 import { RButton, RChip, RDialog, RProgressLinear, RSpinner } from "@/lib";
 import api from "@/services/api";
 import { toBrowserLocale } from "@/utils";
@@ -17,8 +20,16 @@ const details = ref(false);
 const periods = computed(() =>
   summary.value
     ? [
-        { key: "weekly", label: "home.leaderboard-week", goal: summary.value.weekly },
-        { key: "monthly", label: "home.leaderboard-month", goal: summary.value.monthly },
+        {
+          key: "weekly",
+          label: "home.leaderboard-week",
+          goal: summary.value.weekly,
+        },
+        {
+          key: "monthly",
+          label: "home.leaderboard-month",
+          goal: summary.value.monthly,
+        },
       ]
     : [],
 );
@@ -29,14 +40,20 @@ const percent = (goal: RACommunityChallenge) =>
   Math.min(100, (goal.earned / goal.goal) * 100);
 const completed = (goal: RACommunityChallenge) => goal.earned >= goal.goal;
 const progressText = (goal: RACommunityChallenge) =>
-  t("home.community-progress", { earned: num(goal.earned), goal: num(goal.goal) });
-const resetDate = (date: string) =>
-  new Date(`${date}T00:00:00Z`).toLocaleDateString(toBrowserLocale(locale.value), {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
+  t("home.community-progress", {
+    earned: num(goal.earned),
+    goal: num(goal.goal),
   });
+const resetDate = (date: string) =>
+  new Date(`${date}T00:00:00Z`).toLocaleDateString(
+    toBrowserLocale(locale.value),
+    {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      timeZone: "UTC",
+    },
+  );
 
 async function refresh() {
   if (loading.value) return;
@@ -113,9 +130,17 @@ onMounted(refresh);
         <template v-else-if="summary">
           <p class="r-community-detail__note">{{ t("home.community-desc") }}</p>
           <p class="r-community-detail__note">
-            {{ t("home.community-sharing", { count: num(summary.sharing_players) }) }}
+            {{
+              t("home.community-sharing", {
+                count: num(summary.sharing_players),
+              })
+            }}
           </p>
-          <section v-for="p in periods" :key="p.key" class="r-community-detail__card">
+          <section
+            v-for="p in periods"
+            :key="p.key"
+            class="r-community-detail__card"
+          >
             <header class="r-community-detail__header">
               <h3>{{ t(p.label) }}</h3>
               <RChip
@@ -138,17 +163,29 @@ onMounted(refresh);
             <p class="r-community-detail__note">
               {{ t("home.community-reset", { date: resetDate(p.goal.end) }) }}
             </p>
-            <ol v-if="p.goal.contributors.length" class="r-community-detail__list">
-              <li v-for="(contributor, i) in p.goal.contributors" :key="contributor.user_id">
+            <ol
+              v-if="p.goal.contributors.length"
+              class="r-community-detail__list"
+            >
+              <li
+                v-for="(contributor, i) in p.goal.contributors"
+                :key="contributor.user_id"
+              >
                 <span class="r-community-detail__rank">{{ num(i + 1) }}</span>
-                <span class="r-community-detail__name">{{ contributor.username }}</span>
+                <span class="r-community-detail__name">{{
+                  contributor.username
+                }}</span>
                 <strong>{{ num(contributor.unlocks) }}</strong>
               </li>
             </ol>
-            <p v-else class="r-community-detail__note">{{ t("home.community-empty") }}</p>
+            <p v-else class="r-community-detail__note">
+              {{ t("home.community-empty") }}
+            </p>
           </section>
         </template>
-        <p v-else class="r-community-detail__note">{{ t("home.community-unavailable") }}</p>
+        <p v-else class="r-community-detail__note">
+          {{ t("home.community-unavailable") }}
+        </p>
       </div>
     </template>
   </RDialog>

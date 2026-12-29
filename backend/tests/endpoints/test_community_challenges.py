@@ -11,14 +11,20 @@ from models.user import User
 URL = "/api/achievements/community-challenges"
 
 
-def _set_progress(user: User, name: str, *unlocks: dict[str, Any], **settings: Any) -> None:
+def _set_progress(
+    user: User, name: str, *unlocks: dict[str, Any], **settings: Any
+) -> None:
     db_user_handler.update_user(
         user.id,
         {
             "ra_username": name,
             "ra_progression": {
                 "results": [
-                    {"rom_ra_id": 7, "num_awarded": 100, "earned_achievements": list(unlocks)}
+                    {
+                        "rom_ra_id": 7,
+                        "num_awarded": 100,
+                        "earned_achievements": list(unlocks),
+                    }
                 ]
             },
             **settings,
@@ -63,14 +69,24 @@ def test_unique_first_unlocks_and_utc_boundaries(
     assert summary["sharing_players"] == 2
     weekly, monthly = summary["weekly"], summary["monthly"]
     assert (weekly["start"], weekly["end"], weekly["goal"], weekly["earned"]) == (
-        "2026-12-28", "2027-01-04", 50, 3
+        "2026-12-28",
+        "2027-01-04",
+        50,
+        3,
     )
     assert (monthly["start"], monthly["end"], monthly["goal"], monthly["earned"]) == (
-        "2026-12-01", "2027-01-01", 200, 4
+        "2026-12-01",
+        "2027-01-01",
+        200,
+        4,
     )
     representative = min([admin_user, editor_user], key=lambda u: u.id)
     assert weekly["contributors"] == [
-        {"user_id": representative.id, "username": representative.username, "unlocks": 2},
+        {
+            "user_id": representative.id,
+            "username": representative.username,
+            "unlocks": 2,
+        },
         {"user_id": viewer_user.id, "username": viewer_user.username, "unlocks": 1},
     ]
 
@@ -81,7 +97,10 @@ def test_unique_first_unlocks_and_utc_boundaries(
 
 
 def test_private_and_disabled_accounts_do_not_contribute_even_for_self(
-    client: TestClient, admin_user: User, editor_user: User, viewer_user: User,
+    client: TestClient,
+    admin_user: User,
+    editor_user: User,
+    viewer_user: User,
     mocker: MockerFixture,
 ) -> None:
     clock = mocker.patch("endpoints.ra_players.datetime", wraps=datetime)
