@@ -12,6 +12,7 @@ import { ROUTES } from "@/plugins/router";
 import api from "@/services/api";
 import { toBrowserLocale } from "@/utils";
 import { userAvatarUrl } from "@/utils/userAvatar";
+import AscensionProgress from "./AscensionProgress.vue";
 import {
   LEADERBOARD_PERIODS,
   type LeaderboardPeriod,
@@ -33,6 +34,8 @@ const PERIOD_LABEL: Record<LeaderboardPeriod, string> = {
   month: "home.leaderboard-month",
   all: "home.leaderboard-total",
 };
+
+const viewer = computed(() => props.rows.find((row) => row.is_me));
 
 const ranked = computed(() =>
   [...props.rows]
@@ -198,6 +201,7 @@ function stats(row: LeaderboardRow) {
           </button>
         </div>
         <template v-if="board === 'romking'">
+          <AscensionProgress v-if="viewer" :row="viewer" />
           <div class="r-lb__tabs" role="tablist">
             <button
               v-for="p in LEADERBOARD_PERIODS"

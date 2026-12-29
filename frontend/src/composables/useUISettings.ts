@@ -5,6 +5,10 @@ import type { UserSchema } from "@/__generated__";
 import { useUserLocalStorage } from "@/composables/useUserLocalStorage";
 import userApi from "@/services/api/user";
 import storeAuth from "@/stores/auth";
+import {
+  DEFAULT_MONTHLY_GOAL,
+  DEFAULT_WEEKLY_GOAL,
+} from "@/utils/ascensionGoals";
 
 export const UI_SETTINGS_KEYS = {
   // Language
@@ -62,6 +66,14 @@ export const UI_SETTINGS_KEYS = {
     default: true,
   },
   widgetLeaderboard: { key: "settings.widgetLeaderboard", default: true },
+  ascensionWeeklyGoal: {
+    key: "settings.ascensionWeeklyGoal",
+    default: String(DEFAULT_WEEKLY_GOAL),
+  },
+  ascensionMonthlyGoal: {
+    key: "settings.ascensionMonthlyGoal",
+    default: String(DEFAULT_MONTHLY_GOAL),
+  },
   widgetPlayingNow: { key: "settings.widgetPlayingNow", default: true },
   widgetMonth: { key: "settings.widgetMonth", default: true },
   widgetScan: { key: "settings.widgetScan", default: true },
