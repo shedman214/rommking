@@ -122,6 +122,7 @@ class DBPlaySessionsHandler(DBBaseHandler):
     def get_user_play_time(
         self,
         user_id: int,
+        visibility: RomVisibilityFilter,
         rom_id: int | None = None,
         session: Session = INJECTED_SESSION,
     ) -> int:
@@ -130,6 +131,10 @@ class DBPlaySessionsHandler(DBBaseHandler):
         query = select(func.sum(PlaySession.duration_ms)).where(
             PlaySession.user_id == user_id
         )
+        if not visibility.is_unrestricted:
+            query = query.outerjoin(Rom, PlaySession.rom_id == Rom.id).where(
+                or_(PlaySession.rom_id.is_(None), and_(*visibility.clauses()))
+            )
         if rom_id is not None:
             query = query.where(PlaySession.rom_id == rom_id)
         return int(session.scalar(query) or 0)

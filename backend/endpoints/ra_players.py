@@ -59,7 +59,7 @@ def rom_ra_players(request: Request, id: RomIdPath) -> list[RAPlayer]:
     players: list[RAPlayer] = []
     for user in db_user_handler.get_users():
         is_me = user.id == request.user.id
-        if not is_me and not _shares(user):
+        if not user.enabled or (not is_me and not _shares(user)):
             continue
         results = (user.ra_progression or {}).get("results") or []
         game = next((g for g in results if g.get("rom_ra_id") == rom.ra_id), None)
@@ -117,7 +117,9 @@ def play_time(request: Request, rom_id: int | None = None) -> PlayTimeSchema:
     if rom_id is not None:
         visible_rom_or_404(request, db_rom_handler.get_rom(rom_id), rom_id)
     return PlayTimeSchema(
-        total_ms=db_play_session_handler.get_user_play_time(request.user.id, rom_id)
+        total_ms=db_play_session_handler.get_user_play_time(
+            request.user.id, get_rom_visibility_filter(request), rom_id
+        )
     )
 
 
@@ -321,6 +323,9 @@ def leaderboard_row(
     "YYYY-MM-DD" (defaults to this week).
     """
     week = week or week_start(datetime.now(timezone.utc))
+    week_end = (datetime.strptime(week, "%Y-%m-%d") + timedelta(days=7)).strftime(
+        "%Y-%m-%d"
+    )
     results = (user.ra_progression or {}).get("results") or []
     week_count = month_count = total = hardcore = games = beaten = mastered = 0
     last: str | None = None
@@ -346,7 +351,7 @@ def leaderboard_row(
             if isinstance(date, str) and date:
                 if date.startswith(month):
                     month_count += 1
-                if date[:10] >= week:
+                if week <= date[:10] < week_end:
                     week_count += 1
                 if last is None or date > last:
                     last = date
@@ -396,7 +401,7 @@ def ra_leaderboard(request: Request) -> list[RALeaderboardRow]:
     rows: list[RALeaderboardRow] = []
     for user in db_user_handler.get_users():
         is_me = user.id == request.user.id
-        if not user.ra_username or not (is_me or _shares(user)):
+        if not user.enabled or not user.ra_username or not (is_me or _shares(user)):
             continue
         rows.append(leaderboard_row(user, is_me=is_me, month=month, week=week))
     _link_library_games(request, rows)

@@ -2,8 +2,10 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import status
 from fastapi.testclient import TestClient
+from tests.auth_helpers import hide, user_headers
 
 from handler.database import db_play_session_handler
+from models.permission import PermEntity
 from models.play_session import PlaySession
 from models.rom import Rom
 from models.user import User
@@ -58,3 +60,16 @@ def test_play_time_unknown_game_is_404(client: TestClient, access_token: str):
         headers={"Authorization": f"Bearer {access_token}"},
     )
     assert response.status_code == status.HTTP_404_NOT_FOUND
+
+
+def test_play_time_excludes_hidden_games(
+    client: TestClient, editor_user: User, rom: Rom, second_rom: Rom
+):
+    _played(editor_user, rom, 90)
+    _played(editor_user, second_rom, 15)
+    hide(PermEntity.ROMS, second_rom.id, user_id=editor_user.id)
+    headers = user_headers(editor_user)
+
+    response = client.get("/api/play-time", headers=headers)
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json() == {"total_ms": 90 * 60_000}

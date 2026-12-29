@@ -272,3 +272,35 @@ def test_week_counts_unlocks_since_monday(admin_user: User):
     }
     row = leaderboard_row(admin_user, is_me=True, month="2026-12", week="2026-12-28")
     assert (row.unlocks_week, row.unlocks_month, row.unlocks_total) == (2, 3, 3)
+
+
+def test_week_does_not_include_next_monday(admin_user: User):
+    admin_user.ra_progression = {
+        "results": [
+            {
+                "rom_ra_id": 1,
+                "num_awarded": 2,
+                "earned_achievements": [
+                    {"date": "2026-12-28 00:00:00"},
+                    {"date": "2027-01-04 00:00:00"},
+                ],
+            }
+        ],
+    }
+    row = leaderboard_row(admin_user, is_me=True, month="2026-12", week="2026-12-28")
+    assert row.unlocks_week == 1
+    assert row.unlocks_total == 2
+
+
+def test_disabled_player_is_not_ranked(client, admin_user: User, editor_user: User):
+    db_user_handler.update_user(
+        editor_user.id,
+        {
+            "ra_username": "disabled",
+            "ra_progression": _progress(_month()),
+            "enabled": False,
+        },
+    )
+    response = client.get(URL, headers=user_headers(admin_user))
+    assert response.status_code == 200
+    assert editor_user.id not in {row["user_id"] for row in response.json()}
