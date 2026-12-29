@@ -60,6 +60,7 @@ export type { Body_set_achievement_sound_api_users__id__achievement_sound_put } 
 export type { Body_set_collection_logo_api_collections_virtual__id__page_art_logo_put } from './models/Body_set_collection_logo_api_collections_virtual__id__page_art_logo_put';
 export type { Body_set_cover_if_missing_api_roms__id__cover_if_missing_post } from './models/Body_set_cover_if_missing_api_roms__id__cover_if_missing_post';
 export type { Body_set_platform_bezel_api_platforms__id__page_art_bezel_put } from './models/Body_set_platform_bezel_api_platforms__id__page_art_bezel_put';
+export type { Body_set_platform_icon_api_platforms__id__page_art_icon_put } from './models/Body_set_platform_icon_api_platforms__id__page_art_icon_put';
 export type { Body_set_rom_bezel_api_roms__id__page_art_bezel_put } from './models/Body_set_rom_bezel_api_roms__id__page_art_bezel_put';
 export type { Body_set_rom_logo_api_roms__id__page_art_logo_put } from './models/Body_set_rom_logo_api_roms__id__page_art_logo_put';
 export type { Body_set_rom_theme_api_roms__id__page_art_theme_put } from './models/Body_set_rom_theme_api_roms__id__page_art_theme_put';

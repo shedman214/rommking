@@ -9,7 +9,10 @@ const BLOCKING_IMPACTS = new Set(["critical"]);
 /** Run axe on the page as it stands, attach every violation to the report,
  *  and fail on any at a blocking impact. */
 export async function expectNoA11yViolations(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  // Third-party embeds (the Guide's YouTube player) are outside our control.
+  const { violations } = await new AxeBuilder({ page })
+    .exclude('iframe[src*="youtube-nocookie.com"]')
+    .analyze();
   if (violations.length > 0) {
     await test.info().attach("axe-violations", {
       body: JSON.stringify(violations, null, 2),

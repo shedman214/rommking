@@ -29,7 +29,9 @@ def test_admin_sets_and_removes_platform_icon(client, admin_user, platform, reso
     got = client.get(f"/api/platforms/{platform.id}", headers=headers).json()
     assert got["custom_icon_url"] is None
 
-    res = client.put(url, headers=headers, files={"image": ("i.png", _png(), "image/png")})
+    res = client.put(
+        url, headers=headers, files={"image": ("i.png", _png(), "image/png")}
+    )
     assert res.status_code == status.HTTP_204_NO_CONTENT
     saved = resources / page_art.platform_icon_path(platform.id)
     with Image.open(saved) as im:
