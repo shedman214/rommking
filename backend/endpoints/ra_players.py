@@ -345,7 +345,8 @@ def leaderboard_row(
         elif kind in BEATEN_KINDS:
             beaten += 1
         for achievement in earned:
-            earned_date = achievement.get("date_hardcore") or achievement.get("date")
+            earned_date = achievement.get("date_hardcore")
+            earned_date = earned_date or achievement.get("date")
             if isinstance(earned_date, str) and earned_date:
                 if earned_date.startswith(month):
                     month_count += 1
@@ -399,7 +400,9 @@ def ra_leaderboard(request: Request) -> list[RALeaderboardRow]:
     rows: list[RALeaderboardRow] = []
     for user in db_user_handler.get_users():
         is_me = user.id == request.user.id
-        if not user.enabled or not user.ra_username or not (is_me or _shares(user)):
+        if not user.enabled or not user.ra_username:
+            continue
+        if not (is_me or _shares(user)):
             continue
         rows.append(leaderboard_row(user, is_me=is_me, month=month, week=week))
     _link_library_games(request, rows)

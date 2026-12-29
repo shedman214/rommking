@@ -50,3 +50,31 @@ def test_global_art_fetch_requires_admin(client, editor_user):
         "/api/library-health/fetch-page-art", headers=user_headers(editor_user)
     )
     assert response.status_code == 403
+
+
+def test_ra_diagnostics_are_visible_and_file_backed(
+    client, editor_user, platform, mocker
+):
+    mocker.patch("endpoints.library_health.has_page_art", return_value=(True, True))
+    unlinked = make_rom(platform, "Hash only", ra_hash="a" * 32)
+    no_hash = make_rom(platform, "Link only", ra_id=123)
+    hidden = make_rom(platform, "Hidden hash", ra_hash="b" * 32)
+    matched = make_rom(platform, "Both", ra_id=456, ra_hash="c" * 32)
+    missing = make_rom(
+        platform, "Missing file", ra_hash="d" * 32, missing_from_fs=True
+    )
+    physical = make_rom(platform, "Physical", is_physical=True, ra_id=789)
+    no_metadata = make_rom(platform, "Neither")
+    hide(PermEntity.ROMS, hidden.id, user_id=editor_user.id)
+    response = client.get("/api/library-health", headers=user_headers(editor_user))
+    assert response.status_code == 200
+    body = response.json()
+    hash_ids = {item["id"] for item in body["ra_hash_unlinked"]["items"]}
+    link_ids = {item["id"] for item in body["ra_link_no_hash"]["items"]}
+    assert unlinked.id in hash_ids
+    assert no_hash.id in link_ids
+    assert unlinked.id not in link_ids
+    assert no_hash.id not in hash_ids
+    assert not {hidden.id, matched.id, missing.id, physical.id, no_metadata.id} & (
+        hash_ids | link_ids
+    )

@@ -94,6 +94,17 @@ def _health(
     no_art = [
         (r, p) for r, p in everything if not all(has_page_art(r.platform_id, r.id))
     ]
+    # These are stored ROM-level metadata diagnostics, not live hash verification.
+    ra_hash_unlinked = [
+        (r, p)
+        for r, p in everything
+        if r.has_file_on_disk and r.ra_hash and not r.ra_id
+    ]
+    ra_link_no_hash = [
+        (r, p)
+        for r, p in everything
+        if r.has_file_on_disk and r.ra_id and not r.ra_hash
+    ]
     missing_files = session.scalar(
         select(func.count())
         .select_from(Rom)
@@ -105,6 +116,8 @@ def _health(
         "no_cover": _bucket(no_cover),
         "no_summary": _bucket(no_summary),
         "no_page_art": _bucket(no_art),
+        "ra_hash_unlinked": _bucket(ra_hash_unlinked),
+        "ra_link_no_hash": _bucket(ra_link_no_hash),
         "missing_from_disk": missing_files or 0,
         "bulk": dict(_bulk_state),
     }
