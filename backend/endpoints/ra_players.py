@@ -202,7 +202,7 @@ async def rom_ra_live_progress(request: Request, id: RomIdPath) -> RALiveProgres
 
 
 # ---------------- leaderboard (rommking) ----------------
-from datetime import datetime, timedelta, timezone  # noqa: E402
+from datetime import date, datetime, timedelta, timezone  # noqa: E402
 
 BEATEN_KINDS = frozenset({"beaten-softcore", "beaten-hardcore"})
 MASTERED_KINDS = frozenset({"completed", "mastered"})
@@ -323,9 +323,7 @@ def leaderboard_row(
     "YYYY-MM-DD" (defaults to this week).
     """
     week = week or week_start(datetime.now(timezone.utc))
-    week_end = (datetime.strptime(week, "%Y-%m-%d") + timedelta(days=7)).strftime(
-        "%Y-%m-%d"
-    )
+    week_end = (date.fromisoformat(week) + timedelta(days=7)).isoformat()
     results = (user.ra_progression or {}).get("results") or []
     week_count = month_count = total = hardcore = games = beaten = mastered = 0
     last: str | None = None
@@ -347,19 +345,21 @@ def leaderboard_row(
         elif kind in BEATEN_KINDS:
             beaten += 1
         for achievement in earned:
-            date = achievement.get("date_hardcore") or achievement.get("date") or ""
-            if isinstance(date, str) and date:
-                if date.startswith(month):
+            earned_date = (
+                achievement.get("date_hardcore") or achievement.get("date") or ""
+            )
+            if isinstance(earned_date, str) and earned_date:
+                if earned_date.startswith(month):
                     month_count += 1
-                if week <= date[:10] < week_end:
+                if week <= earned_date[:10] < week_end:
                     week_count += 1
-                if last is None or date > last:
-                    last = date
+                if last is None or earned_date > last:
+                    last = earned_date
                 unlocks.append(
                     RALeaderboardUnlock(
                         title=str(achievement.get("title") or ""),
                         badge_url=achievement.get("badge_url"),
-                        date=date,
+                        date=earned_date,
                         hardcore=bool(achievement.get("date_hardcore")),
                         game_ra_id=game.get("rom_ra_id"),
                     )
