@@ -32,10 +32,16 @@ def _utc_date(value: object) -> datetime | None:
 
 def _first_unlocks(user: User) -> dict[int, datetime]:
     unlocks: dict[int, datetime] = {}
-    for game in (user.ra_progression or {}).get("results") or []:
+    results = (user.ra_progression or {}).get("results")
+    if not isinstance(results, list):
+        return unlocks
+    for game in results:
         if not isinstance(game, dict):
             continue
-        for achievement in game.get("earned_achievements") or []:
+        earned = game.get("earned_achievements")
+        if not isinstance(earned, list):
+            continue
+        for achievement in earned:
             if not isinstance(achievement, dict):
                 continue
             ra_id = achievement.get("ra_id")

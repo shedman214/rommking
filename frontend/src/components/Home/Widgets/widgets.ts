@@ -6,6 +6,7 @@
 // settings reorder list pick it up automatically.
 import type { Component } from "vue";
 import AnniversaryWidget from "./AnniversaryWidget.vue";
+import CommunityChallengesWidget from "./CommunityChallengesWidget.vue";
 import LeaderboardWidget from "./LeaderboardWidget.vue";
 import LibraryStatsWidget from "./LibraryStatsWidget.vue";
 import MonthWidget from "./MonthWidget.vue";
@@ -20,6 +21,7 @@ export type WidgetId =
   | "anniversaries"
   | "recentAchievements"
   | "leaderboard"
+  | "communityChallenges"
   | "playingNow"
   | "libraryStats"
   | "month"
@@ -36,6 +38,7 @@ export interface WidgetDef {
     | "widgetAnniversaries"
     | "widgetRecentAchievements"
     | "widgetLeaderboard"
+    | "widgetCommunityChallenges"
     | "widgetPlayingNow"
     | "widgetLibraryStats"
     | "widgetMonth"
@@ -76,6 +79,13 @@ export const WIDGETS: readonly WidgetDef[] = [
     enabledKey: "widgetLeaderboard",
     labelKey: "settings.widget-leaderboard",
     icon: "mdi-podium-gold",
+  },
+  {
+    id: "communityChallenges",
+    component: CommunityChallengesWidget,
+    enabledKey: "widgetCommunityChallenges",
+    labelKey: "home.community-challenges",
+    icon: "mdi-account-group-outline",
   },
   {
     id: "playingNow",

@@ -62,6 +62,10 @@ export const UI_SETTINGS_KEYS = {
     default: true,
   },
   widgetLeaderboard: { key: "settings.widgetLeaderboard", default: true },
+  widgetCommunityChallenges: {
+    key: "settings.widgetCommunityChallenges",
+    default: true,
+  },
   widgetPlayingNow: { key: "settings.widgetPlayingNow", default: true },
   widgetMonth: { key: "settings.widgetMonth", default: true },
   widgetScan: { key: "settings.widgetScan", default: true },

@@ -1,4 +1,13 @@
 {
+  "community-achieved": "目標達成",
+  "community-challenges": "コミュニティチャレンジ",
+  "community-desc": "進捗を共有しているアカウントの初回実績解除を集計します。週と月の切り替えはUTC基準です。",
+  "community-empty": "まだ記録された貢献はありません",
+  "community-open": "コミュニティチャレンジを表示",
+  "community-progress": "{earned} / {goal}",
+  "community-reset": "{date} にリセット（UTC）",
+  "community-sharing": "共有アカウント数：{count}",
+  "community-unavailable": "コミュニティチャレンジを読み込めませんでした",
   "continue-playing": "プレイを継続",
   "empty-detected-games": "{count}件のゲームを検出 | {count}件のゲームを検出",
   "empty-detected-platforms": "{count}件のプラットフォームを検出 | {count}件のプラットフォームを検出",

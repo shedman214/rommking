@@ -1,4 +1,13 @@
 {
+  "community-achieved": "Objectif atteint",
+  "community-challenges": "Défis de la communauté",
+  "community-desc": "Premiers déblocages des comptes partageant leur progression. Les semaines et les mois sont réinitialisés en UTC.",
+  "community-empty": "Aucune contribution enregistrée pour le moment",
+  "community-open": "Voir les défis de la communauté",
+  "community-progress": "{earned} / {goal}",
+  "community-reset": "Réinitialisation le {date} (UTC)",
+  "community-sharing": "Comptes partageant leur progression : {count}",
+  "community-unavailable": "Impossible de charger les défis de la communauté",
   "continue-playing": "Continuer à jouer",
   "empty-detected-games": "{count} jeu détecté | {count} jeux détectés",
   "empty-detected-platforms": "{count} plateforme détectée | {count} plateformes détectées",

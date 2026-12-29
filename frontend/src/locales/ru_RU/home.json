@@ -1,4 +1,13 @@
 {
+  "community-achieved": "Цель достигнута",
+  "community-challenges": "Испытания сообщества",
+  "community-desc": "Первые разблокировки достижений аккаунтами, которые делятся прогрессом. Недели и месяцы сбрасываются по UTC.",
+  "community-empty": "Пока нет зарегистрированных вкладов",
+  "community-open": "Открыть испытания сообщества",
+  "community-progress": "{earned} / {goal}",
+  "community-reset": "Сброс {date} (UTC)",
+  "community-sharing": "Аккаунты с общим прогрессом: {count}",
+  "community-unavailable": "Не удалось загрузить испытания сообщества",
   "continue-playing": "Продолжить просмотр",
   "empty-detected-games": "обнаружена {count} игра | обнаружено {count} игр",
   "empty-detected-platforms": "обнаружена {count} платформа | обнаружено {count} платформ",

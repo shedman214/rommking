@@ -1,4 +1,13 @@
 {
+  "community-achieved": "目標已達成",
+  "community-challenges": "社群挑戰",
+  "community-desc": "統計共享進度的帳戶首次解鎖的成就。週目標與月目標依 UTC 重設。",
+  "community-empty": "尚無貢獻紀錄",
+  "community-open": "查看社群挑戰",
+  "community-progress": "{earned} / {goal}",
+  "community-reset": "於 {date} 重設（UTC）",
+  "community-sharing": "共享帳戶數：{count}",
+  "community-unavailable": "無法載入社群挑戰",
   "continue-playing": "繼續遊玩",
   "empty-detected-games": "已偵測到 {count} 個遊戲 | 已偵測到 {count} 個遊戲",
   "empty-detected-platforms": "已偵測到 {count} 個平台 | 已偵測到 {count} 個平台",
