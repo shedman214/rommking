@@ -53,7 +53,7 @@ describe("CompatibilityChips", () => {
     expect(get).toHaveBeenCalledWith("/roms/7/compatibility");
     const texts = wrapper.findAll(".r-compat > *").map((c) => c.text());
     expect(texts).toEqual([
-      "rom.compat-launch-failed-n",
+      `rom.compat-launch-failed-n:${JSON.stringify({ n: 3 })}`,
       "rom.compat-needs-bios",
       "rom.compat-achievements",
       "rom.compat-streams",
