@@ -124,7 +124,7 @@ const allRows = computed<Row[]>(() => {
   <WidgetCard
     :title="t('home.widget-library-stats')"
     :loading="loading"
-    :width="mode === 'extended' ? 'max-content' : '220px'"
+    :width="mode === 'extended' ? 'max-content' : '270px'"
   >
     <div
       class="r-widget-lib__stats"
@@ -169,7 +169,9 @@ const allRows = computed<Row[]>(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  /* rommking: roomier gap so long values ("42 h 32 min") never touch
+     their label. */
+  gap: 16px;
   font-size: 12.5px;
   min-width: 0;
 }
