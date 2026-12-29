@@ -116,7 +116,7 @@ const checks = computed<Check[]>(() => [
   },
   {
     id: "ra_hash_unconfirmed",
-    icon: "mdi-shield-question-outline",
+    icon: "mdi-help-circle-outline",
     title: t("settings.health-ra-hash-unconfirmed"),
     hint: t("settings.health-ra-diagnostic-hint"),
     fix: "open",
