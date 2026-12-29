@@ -51,7 +51,9 @@ async function pollOnce() {
   if (!fresh.bulk.running && poll) {
     clearInterval(poll);
     poll = null;
-    snackbar.success(t("settings.health-art-all-done", { n: fresh.bulk.saved }));
+    snackbar.success(
+      t("settings.health-art-all-done", { n: fresh.bulk.saved }),
+    );
   }
 }
 
@@ -342,18 +344,10 @@ async function fixAllArt() {
   border-radius: 99px;
   text-align: center;
   font-weight: 700;
-  background: color-mix(
-    in srgb,
-    var(--r-color-warning) 22%,
-    transparent
-  );
+  background: color-mix(in srgb, var(--r-color-warning) 22%, transparent);
 }
 .r-health__count--ok {
-  background: color-mix(
-    in srgb,
-    var(--r-color-success) 22%,
-    transparent
-  );
+  background: color-mix(in srgb, var(--r-color-success) 22%, transparent);
 }
 .r-health__body {
   padding: 4px 4px 16px 36px;

@@ -486,9 +486,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           <b>Share my achievement progress</b> in Settings › User interface.
         </li>
         <li>
-          <b>Your Ascension.</b> Open the full leaderboard and your own row shows
-          your RomKing level: 10 XP for every achievement, and a new level every
-          100 XP. It also has a <b>weekly</b> and a <b>monthly challenge</b>
+          <b>Your Ascension.</b> Open the full leaderboard and your own row
+          shows your RomKing level: 10 XP for every achievement, and a new level
+          every 100 XP. It also has a <b>weekly</b> and a
+          <b>monthly challenge</b>
           (how many achievements you want to unlock; change the numbers right
           there), plus badges for your first achievement and first mastery. Only
           you see your own panel. Weeks reset on Monday and months on the 1st
