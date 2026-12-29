@@ -15,7 +15,6 @@
 // The running state is a fixed stage hosting the Selkies iframe with an
 // auto-hiding control bar (volume, save/load state, fullscreen, exit).
 import { useDebounceFn, useEventListener, useIntervalFn } from "@vueuse/core";
-import { withClock } from "@/utils/clock";
 import { isAxiosError } from "axios";
 import {
   computed,
@@ -115,6 +114,7 @@ import storeGalleryRoms from "@/stores/galleryRoms";
 import storeHeartbeat from "@/stores/heartbeat";
 import storeRoms, { type DetailedRom, type SimpleRom } from "@/stores/roms";
 import { emulatorKey } from "@/utils/assets";
+import { withClock } from "@/utils/clock";
 import {
   ALL_DISCS,
   bootDiscId,

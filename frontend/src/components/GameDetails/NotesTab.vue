@@ -5,7 +5,6 @@
 // editor, edits save inline, and the active note is URL-persistent via
 // `?note=<id>` so links deep-link straight to a specific note.
 import { storeToRefs } from "pinia";
-import { withClock } from "@/utils/clock";
 import { computed, nextTick, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
@@ -37,6 +36,7 @@ import romApi from "@/services/api/rom";
 import storeAuth from "@/stores/auth";
 import type { DetailedRom } from "@/stores/roms";
 import { focusFromInput } from "@/utils/autofocus";
+import { withClock } from "@/utils/clock";
 import { syncQueryParam } from "@/utils/routeQuery";
 import { userAvatarUrl } from "@/utils/userAvatar";
 

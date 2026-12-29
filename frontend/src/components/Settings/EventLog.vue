@@ -2,7 +2,6 @@
 // EventLog: the audit log grouped by day, its filters in the URL. The list is
 // windowed and pulls the next page in as its end scrolls into view.
 import { useEventListener, useResizeObserver } from "@vueuse/core";
-import { withClock } from "@/utils/clock";
 import { isToday, isYesterday } from "date-fns";
 import { storeToRefs } from "pinia";
 import {
@@ -49,6 +48,7 @@ import {
   describeAuditEvent,
   type AuditEventView,
 } from "@/utils/auditEvents";
+import { withClock } from "@/utils/clock";
 import { syncQueryParam } from "@/utils/routeQuery";
 import { canvasMeasure, wrappedLineCount } from "@/utils/textLines";
 

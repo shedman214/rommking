@@ -207,8 +207,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <li>
           <b>Total time gaming</b> on every game page, right under Last played,
           and your total for all games in <b>Library stats</b> on Home. New
-          <b>24-hour clock</b> setting in Settings › User interface for anyone who
-          likes military time. See <a href="#find">Finding games</a>.
+          <b>24-hour clock</b> setting in Settings › User interface for anyone
+          who likes military time. See <a href="#find">Finding games</a>.
         </li>
         <li>
           <b>Dreamcast games stored as .rar</b> now stream, for example
@@ -697,8 +697,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           minutes.
         </li>
         <li>
-          <b>24-hour clock</b>: prefer 19:56 to 7:56 PM (military time)? Turn
-          on <b>24-hour clock</b> in <b>Settings</b> › <b>User interface</b>, under
+          <b>24-hour clock</b>: prefer 19:56 to 7:56 PM (military time)? Turn on
+          <b>24-hour clock</b> in <b>Settings</b> › <b>User interface</b>, under
           Language. Every date and time in RomKing follows it.
         </li>
       </ul>

@@ -273,6 +273,7 @@ export type { PlaySessionIngestPayload } from './models/PlaySessionIngestPayload
 export type { PlaySessionIngestResponse } from './models/PlaySessionIngestResponse';
 export type { PlaySessionIngestResult } from './models/PlaySessionIngestResult';
 export type { PlaySessionSchema } from './models/PlaySessionSchema';
+export type { PlayTimeSchema } from './models/PlayTimeSchema';
 export type { PouetCredit } from './models/PouetCredit';
 export type { RAEarned } from './models/RAEarned';
 export type { RAGameRomAchievement } from './models/RAGameRomAchievement';

@@ -3,10 +3,10 @@
 // sessions, first and last played, and the most recent sessions. Replays of a
 // finished game show up here instead of changing the game's status.
 import { computed, ref, watch } from "vue";
-import { withClock } from "@/utils/clock";
 import type { PlaySessionSchema } from "@/__generated__";
 import { RIcon } from "@/lib";
 import api from "@/services/api";
+import { withClock } from "@/utils/clock";
 
 const props = defineProps<{ romId: number }>();
 const SHOWN = 8;

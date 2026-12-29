@@ -6,7 +6,6 @@
 // orchestrator: data + tab state live here, every visual piece is a
 // sub-component under components/GameDetails/.
 import { computed, ref, watch } from "vue";
-import { withClock } from "@/utils/clock";
 import { useI18n } from "vue-i18n";
 import { onBeforeRouteUpdate, useRoute, useRouter } from "vue-router";
 import type { RelatedGame, SimilarRomSchema } from "@/__generated__";
@@ -49,6 +48,7 @@ import storeAuth from "@/stores/auth";
 import storeRoms from "@/stores/roms";
 import { toBrowserLocale } from "@/utils";
 import { raAchievementRows, steamAchievementRows } from "@/utils/achievements";
+import { withClock } from "@/utils/clock";
 import { releaseTypeLabel } from "@/utils/releaseTypes";
 import { isRomVerified } from "@/utils/romVerification";
 import { patchQuery } from "@/utils/routeQuery";

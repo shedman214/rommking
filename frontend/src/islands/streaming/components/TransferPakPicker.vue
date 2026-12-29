@@ -4,8 +4,8 @@
 // The choice is kept on the server for this game and used when the stream
 // starts. Renders nothing for any other game.
 import { computed, ref, watch } from "vue";
-import { withClock } from "@/utils/clock";
 import api from "@/services/api";
+import { withClock } from "@/utils/clock";
 
 interface PakSave {
   save_id: number;
