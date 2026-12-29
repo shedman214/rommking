@@ -32,7 +32,10 @@ const summary: RACommunityChallenges = {
 };
 
 describe("CommunityChallengesWidget", () => {
-  beforeEach(() => get.mockReset());
+  // Braces matter: a function returned from beforeEach runs as teardown.
+  beforeEach(() => {
+    get.mockReset();
+  });
 
   it("shows both goals and caps completed progress at 100 percent", async () => {
     get.mockResolvedValue({ data: summary });

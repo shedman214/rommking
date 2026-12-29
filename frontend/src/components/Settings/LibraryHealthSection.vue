@@ -41,18 +41,18 @@ onBeforeUnmount(() => poll && clearInterval(poll));
 
 function startPoll() {
   if (poll) return;
-  poll = setInterval(async () => {
-    const fresh = await healthApi.get().catch(() => null);
-    if (!fresh) return;
-    data.value = fresh;
-    if (!fresh.bulk.running && poll) {
-      clearInterval(poll);
-      poll = null;
-      snackbar.success(
-        t("settings.health-art-all-done", { n: fresh.bulk.saved }),
-      );
-    }
-  }, 3000);
+  poll = setInterval(() => void pollOnce(), 3000);
+}
+
+async function pollOnce() {
+  const fresh = await healthApi.get().catch(() => null);
+  if (!fresh) return;
+  data.value = fresh;
+  if (!fresh.bulk.running && poll) {
+    clearInterval(poll);
+    poll = null;
+    snackbar.success(t("settings.health-art-all-done", { n: fresh.bulk.saved }));
+  }
 }
 
 interface Check {
@@ -303,11 +303,11 @@ async function fixAllArt() {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--r-color-warning, #f0b429);
+  color: var(--r-color-warning);
   text-decoration: none;
 }
 .r-health__check {
-  border-top: 1px solid var(--r-color-border, rgb(255 255 255 / 0.08));
+  border-top: 1px solid var(--r-color-border);
 }
 .r-health__row {
   display: flex;
@@ -331,10 +331,10 @@ async function fixAllArt() {
   font-weight: 600;
 }
 .r-health__ic--bad {
-  color: var(--r-color-warning, #f0b429);
+  color: var(--r-color-warning);
 }
 .r-health__ic--ok {
-  color: var(--r-color-success, #3bb273);
+  color: var(--r-color-success);
 }
 .r-health__count {
   min-width: 28px;
@@ -344,14 +344,14 @@ async function fixAllArt() {
   font-weight: 700;
   background: color-mix(
     in srgb,
-    var(--r-color-warning, #f0b429) 22%,
+    var(--r-color-warning) 22%,
     transparent
   );
 }
 .r-health__count--ok {
   background: color-mix(
     in srgb,
-    var(--r-color-success, #3bb273) 22%,
+    var(--r-color-success) 22%,
     transparent
   );
 }
@@ -391,7 +391,7 @@ async function fixAllArt() {
   text-decoration: none;
 }
 .r-health__game:hover {
-  background: var(--r-color-surface-hover, rgb(255 255 255 / 0.06));
+  background: var(--r-color-surface-hover);
 }
 .r-health__game img,
 .r-health__nocover {
@@ -400,7 +400,7 @@ async function fixAllArt() {
   object-fit: cover;
   border-radius: 4px;
   flex: none;
-  background: var(--r-color-surface, rgb(255 255 255 / 0.08));
+  background: var(--r-color-surface);
 }
 .r-health__gtext {
   display: flex;
