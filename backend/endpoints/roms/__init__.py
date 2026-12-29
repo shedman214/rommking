@@ -1194,6 +1194,10 @@ def get_random_rom(
         int | None,
         Query(description="The ID of the smart collection.", ge=1),
     ] = None,
+    weekly: Annotated[
+        bool,
+        Query(description="Use a repeatable personal pick for the current UTC week."),
+    ] = False,
 ) -> SimpleRomSchema | None:
     """Retrieve one rom picked at random, or null when the scope holds none.
 
@@ -1220,7 +1224,11 @@ def get_random_rom(
         include_related=False,
     )
 
-    rom_id = db_rom_handler.get_random_rom_id(query=query)
+    seed = None
+    if weekly:
+        year, week, _ = datetime.now(timezone.utc).date().isocalendar()
+        seed = f"{request.user.id}:{year}:{week}"
+    rom_id = db_rom_handler.get_random_rom_id(query=query, seed=seed)
     if rom_id is None:
         return None
 

@@ -59,6 +59,7 @@ const orderedWidgets = computed(() => {
 
 function widgetProps(id: string): Record<string, unknown> {
   if (id === "libraryStats") return { mode: statsMode.value };
+  if (id === "gameOfWeek") return { weekly: true };
   return {};
 }
 

@@ -1,7 +1,6 @@
 import functools
 import json
 import re
-import secrets
 from collections import Counter
 from collections.abc import (
     Callable,
@@ -11,6 +10,7 @@ from collections.abc import (
 )
 from datetime import datetime
 from itertools import batched
+from random import Random, SystemRandom
 from typing import Any, Literal, NamedTuple
 from typing import cast as typing_cast
 
@@ -2897,6 +2897,7 @@ class DBRomsHandler(DBBaseHandler):
         self,
         query: RomSelect,
         *,
+        seed: str | None = None,
         session: Session = INJECTED_SESSION,
     ) -> int | None:
         """Pick one rom id at random, uniformly, from a filtered query.
@@ -2912,6 +2913,8 @@ class DBRomsHandler(DBBaseHandler):
         in it. That reads no rows, only index entries, since the statement
         selects nothing but the id.
         """
+        # Seeded draws are repeatable across requests while the library is unchanged.
+        rng = Random(seed) if seed is not None else SystemRandom()
         id_query = query.order_by(None).with_only_columns(Rom.id)
 
         # Bounds come from the table rather than the filtered set: they only
@@ -2926,16 +2929,18 @@ class DBRomsHandler(DBBaseHandler):
 
         span = highest - lowest + 1
         candidates = {
-            lowest + secrets.randbelow(span) for _ in range(RANDOM_ID_SAMPLE_SIZE)
+            lowest + rng.randrange(span) for _ in range(RANDOM_ID_SAMPLE_SIZE)
         }
         hits = session.scalars(id_query.where(Rom.id.in_(candidates))).all()
         if hits:
-            return secrets.choice(hits)
+            return rng.choice(sorted(hits))
 
         total = self.get_rom_count(query=query, session=session)
         if total == 0:
             return None
-        return session.scalar(id_query.limit(1).offset(secrets.randbelow(total)))
+        return session.scalar(
+            id_query.order_by(Rom.id).limit(1).offset(rng.randrange(total))
+        )
 
     @begin_session
     def get_roms_by_fs_name(

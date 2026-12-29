@@ -17,6 +17,7 @@ import ScanWidget from "./ScanWidget.vue";
 
 export type WidgetId =
   | "randomPick"
+  | "gameOfWeek"
   | "anniversaries"
   | "recentAchievements"
   | "leaderboard"
@@ -33,6 +34,7 @@ export interface WidgetDef {
   /** Key in `useUISettings` that controls visibility. */
   enabledKey:
     | "widgetRandomPick"
+    | "widgetGameOfWeek"
     | "widgetAnniversaries"
     | "widgetRecentAchievements"
     | "widgetLeaderboard"
@@ -54,6 +56,13 @@ export const WIDGETS: readonly WidgetDef[] = [
     enabledKey: "widgetRandomPick",
     labelKey: "settings.widget-random-pick",
     icon: "mdi-dice-5-outline",
+  },
+  {
+    id: "gameOfWeek",
+    component: RandomPickWidget,
+    enabledKey: "widgetGameOfWeek",
+    labelKey: "home.widget-game-of-week",
+    icon: "mdi-calendar-star",
   },
   {
     id: "anniversaries",

@@ -8,6 +8,7 @@ offset walk, no full count).
 """
 
 from collections import Counter
+from datetime import datetime, timezone
 from unittest.mock import patch
 
 import pytest
@@ -25,7 +26,7 @@ from handler.database.base_handler import sync_session
 from models.collection import Collection
 from models.permission import HiddenEntity, PermEntity
 from models.platform import Platform
-from models.rom import Rom
+from models.rom import Rom, RomUserStatus
 from models.user import User
 
 
@@ -278,3 +279,70 @@ def test_get_random_rom_falls_back_when_sampling_misses(
 
     # The fallback is a position in the set, so it reaches all of it too.
     assert seen == ids
+
+
+@pytest.mark.parametrize("sample_size", [0, 16])
+def test_weekly_pick_is_stable_within_the_utc_week(
+    client: TestClient,
+    access_token: str,
+    rom: Rom,
+    platform: Platform,
+    sample_size: int,
+) -> None:
+    ids = {rom.id} | {make_rom(platform, f"weekly_{i}").id for i in range(8)}
+    with (
+        patch.object(roms_handler, "RANDOM_ID_SAMPLE_SIZE", sample_size),
+        patch("endpoints.roms.datetime") as clock,
+        patch.object(
+            db_rom_handler, "get_random_rom_id", wraps=db_rom_handler.get_random_rom_id
+        ) as sampler,
+    ):
+        clock.now.return_value = datetime(2026, 12, 28, tzinfo=timezone.utc)
+        headers = {"Authorization": f"Bearer {access_token}"}
+        first = client.get("/api/roms/random?weekly=true", headers=headers)
+        assert first.status_code == status.HTTP_200_OK
+        assert first.json()["id"] in ids
+        first_seed = sampler.call_args.kwargs["seed"]
+
+        clock.now.return_value = datetime(2027, 1, 3, 23, 59, tzinfo=timezone.utc)
+        same = client.get("/api/roms/random?weekly=true", headers=headers)
+        assert same.status_code == status.HTTP_200_OK
+        assert same.json()["id"] == first.json()["id"]
+        assert sampler.call_args.kwargs["seed"] == first_seed
+
+        clock.now.return_value = datetime(2027, 1, 4, tzinfo=timezone.utc)
+        next_week = client.get("/api/roms/random?weekly=true", headers=headers)
+        assert next_week.status_code == status.HTTP_200_OK
+        assert next_week.json()["id"] in ids
+        assert sampler.call_args.kwargs["seed"] != first_seed
+
+
+def test_weekly_pick_respects_visibility_and_play_status(
+    client: TestClient,
+    viewer_user: User,
+    viewer_access_token: str,
+    rom: Rom,
+    platform: Platform,
+) -> None:
+    visible = make_rom(platform, "weekly_visible")
+    with sync_session.begin() as session:
+        session.add(
+            HiddenEntity(
+                entity=PermEntity.ROMS, entity_id=rom.id, user_id=viewer_user.id
+            )
+        )
+    for play_status in (RomUserStatus.RETIRED, RomUserStatus.NEVER_PLAYING):
+        excluded = make_rom(platform, f"weekly_{play_status.value}")
+        rom_user = db_rom_handler.add_rom_user(excluded.id, viewer_user.id)
+        db_rom_handler.update_rom_user(rom_user.id, {"status": play_status})
+
+    headers = {"Authorization": f"Bearer {viewer_access_token}"}
+    response = client.get("/api/roms/random?weekly=true", headers=headers)
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json()["id"] == visible.id
+
+    rom_user = db_rom_handler.add_rom_user(visible.id, viewer_user.id)
+    db_rom_handler.update_rom_user(rom_user.id, {"status": RomUserStatus.RETIRED})
+    response = client.get("/api/roms/random?weekly=true", headers=headers)
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json() is None
