@@ -106,6 +106,21 @@ def rom_play_history(request: Request, id: RomIdPath) -> list[PlaySessionSchema]
     return out
 
 
+class PlayTimeSchema(BaseModel):
+    total_ms: int
+
+
+@protected_route(router.get, "/play-time", [Scope.ROMS_USER_READ], responses=errors(404))
+def play_time(request: Request, rom_id: int | None = None) -> PlayTimeSchema:
+    """The caller's own total play time on all devices: for one game when
+    `rom_id` is given, otherwise for every game."""
+    if rom_id is not None:
+        visible_rom_or_404(request, db_rom_handler.get_rom(rom_id), rom_id)
+    return PlayTimeSchema(
+        total_ms=db_play_session_handler.get_user_play_time(request.user.id, rom_id)
+    )
+
+
 # ---------------- live progress while playing (rommking) ----------------
 from typing import Literal  # noqa: E402
 

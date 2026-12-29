@@ -6,6 +6,7 @@
 // orchestrator: data + tab state live here, every visual piece is a
 // sub-component under components/GameDetails/.
 import { computed, ref, watch } from "vue";
+import { withClock } from "@/utils/clock";
 import { useI18n } from "vue-i18n";
 import { onBeforeRouteUpdate, useRoute, useRouter } from "vue-router";
 import type { RelatedGame, SimilarRomSchema } from "@/__generated__";
@@ -249,7 +250,7 @@ watch(
 const lastPlayed = computed(() => {
   const ts = currentRom.value?.rom_user?.last_played;
   if (!ts) return null;
-  return new Date(ts).toLocaleString();
+  return new Date(ts).toLocaleString(undefined, withClock());
 });
 
 // Companies is a merged developers + publishers list, so show it only when

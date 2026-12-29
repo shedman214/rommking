@@ -103,6 +103,8 @@
   "client-token-scopes": "Разрешения",
   "client-token-select-expiry": "Изтичане",
   "client-token-updated": "Токенът е обновен успешно",
+  "clock-24": "24-часов формат",
+  "clock-24-desc": "Часовете се показват като 19:56 вместо 7:56 PM.",
   "completed": "Завършено",
   "config-file-not-mounted-desc": "Файлът config.yml не е монтиран. Промените в конфигурацията няма да се запазят след рестартиране на приложението.",
   "config-file-not-mounted-title": "Конфигурационният файл не е монтиран!",

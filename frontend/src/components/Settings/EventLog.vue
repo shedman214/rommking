@@ -2,6 +2,7 @@
 // EventLog: the audit log grouped by day, its filters in the URL. The list is
 // windowed and pulls the next page in as its end scrolls into view.
 import { useEventListener, useResizeObserver } from "@vueuse/core";
+import { withClock } from "@/utils/clock";
 import { isToday, isYesterday } from "date-fns";
 import { storeToRefs } from "pinia";
 import {
@@ -216,10 +217,10 @@ const phase = useLoadingPhase(
 
 const timeFormat = computed(
   () =>
-    new Intl.DateTimeFormat(toBrowserLocale(locale.value), {
-      hour: "2-digit",
-      minute: "2-digit",
-    }),
+    new Intl.DateTimeFormat(
+      toBrowserLocale(locale.value),
+      withClock({ hour: "2-digit", minute: "2-digit" }),
+    ),
 );
 
 const dayFormats = computed(() => {

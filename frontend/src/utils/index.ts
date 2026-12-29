@@ -1,4 +1,5 @@
 import cronstrue from "cronstrue";
+import { withClock } from "@/utils/clock";
 import { formatDistanceToNow } from "date-fns";
 import type { RomFileSchema, RomUserStatus } from "@/__generated__";
 import type { Config } from "@/stores/config";
@@ -144,7 +145,7 @@ export function formatTimestamp(
   if (!timestamp) return "-";
 
   const date = new Date(timestamp);
-  return date.toLocaleString(toBrowserLocale(locale));
+  return date.toLocaleString(toBrowserLocale(locale), withClock());
 }
 
 /**

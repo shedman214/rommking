@@ -103,6 +103,8 @@
   "client-token-scopes": "Uprawnienia",
   "client-token-select-expiry": "Ważność",
   "client-token-updated": "Token został pomyślnie zaktualizowany",
+  "clock-24": "Zegar 24-godzinny",
+  "clock-24-desc": "Pokazuj godziny jako 19:56 zamiast 7:56 PM.",
   "completed": "Ukończono",
   "config-file-not-mounted-desc": "Plik config.yml nie został zamontowany. Wszelkie zmiany dokonane w konfiguracji nie będą zachowywane po ponownym uruchomieniu aplikacji.",
   "config-file-not-mounted-title": "Plik konfiguracyjny nie jest zamontowany!",

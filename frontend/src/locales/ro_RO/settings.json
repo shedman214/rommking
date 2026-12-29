@@ -103,6 +103,8 @@
   "client-token-scopes": "Permisiuni",
   "client-token-select-expiry": "Expirare",
   "client-token-updated": "Token actualizat cu succes",
+  "clock-24": "Format 24 de ore",
+  "clock-24-desc": "Orele apar ca 19:56 în loc de 7:56 PM.",
   "completed": "Finalizat",
   "config-file-not-mounted-desc": "Fișierul config.yml nu a fost montat. Orice modificări aduse configurației nu vor persista după repornirea aplicației.",
   "config-file-not-mounted-title": "Fișierul de configurare nu este montat!",

@@ -69,6 +69,7 @@ const {
   showLanguages,
   showStatus,
   showLogoTitle,
+  clock24,
   backdropInterval,
   themeMusic,
   themeMusicVolume,
@@ -282,6 +283,12 @@ function onVirtualCollectionTypeChange(value: unknown) {
       <div class="r-ui__field">
         <LanguageSelector prefix-label />
       </div>
+      <!-- rommking: 24-hour (military) clock for every time shown. -->
+      <SettingsToggleRow
+        v-model="clock24"
+        :title="t('settings.clock-24')"
+        :description="t('settings.clock-24-desc')"
+      />
     </SettingsSection>
 
     <SettingsSection :title="t('settings.theme')" icon="mdi-brush-variant">

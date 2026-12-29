@@ -2,6 +2,7 @@
 // LogViewer: the backend log, backfilled from `GET /logs` then streamed over
 // Socket.IO (`logs:entry`) into a capped in-memory buffer, newest line on top.
 import { computed, nextTick, onBeforeMount, ref, useTemplateRef } from "vue";
+import { withClock } from "@/utils/clock";
 import { useI18n } from "vue-i18n";
 import DocsLink from "@/components/shared/DocsLink.vue";
 import { useClipboard } from "@/composables/useClipboard";
@@ -221,7 +222,7 @@ function levelClass(level: string) {
 }
 
 function formatTime(ts: number) {
-  return new Date(ts).toLocaleTimeString();
+  return new Date(ts).toLocaleTimeString(undefined, withClock());
 }
 
 // Indented past the first line, so only an entry starts at the margin.

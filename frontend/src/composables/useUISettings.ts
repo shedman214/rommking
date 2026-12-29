@@ -88,6 +88,8 @@ export const UI_SETTINGS_KEYS = {
   showStatus: { key: "settings.showStatus", default: true },
   // v2 game page: the scraped logo in place of the title text.
   showLogoTitle: { key: "settings.showLogoTitle", default: true },
+  // rommking: 24-hour clock for dates with times (utils/clock reads it).
+  clock24: { key: "settings.clock24", default: false },
   // Game / collection page backdrops: seconds between images ("0" = no rotation).
   backdropInterval: { key: "settings.backdropInterval", default: "10" },
   // Plex-style theme music on game pages (title theme from the soundtrack).

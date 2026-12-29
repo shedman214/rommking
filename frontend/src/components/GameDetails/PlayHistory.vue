@@ -3,6 +3,7 @@
 // sessions, first and last played, and the most recent sessions. Replays of a
 // finished game show up here instead of changing the game's status.
 import { computed, ref, watch } from "vue";
+import { withClock } from "@/utils/clock";
 import type { PlaySessionSchema } from "@/__generated__";
 import { RIcon } from "@/lib";
 import api from "@/services/api";
@@ -55,10 +56,10 @@ function duration(ms: number): string {
 }
 function when(iso: string | null): string {
   if (!iso) return "";
-  return new Date(iso).toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
+  return new Date(iso).toLocaleString(
+    undefined,
+    withClock({ dateStyle: "medium", timeStyle: "short" }),
+  );
 }
 function day(iso: string | null): string {
   if (!iso) return "";

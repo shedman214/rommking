@@ -21,7 +21,6 @@
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type {
-  PlaySessionSchema,
   RelatedGame,
   RomHLTBMetadata,
   SimilarRomSchema,
@@ -50,6 +49,7 @@ import { useUISettings } from "@/composables/useUISettings";
 import { RButton, RIcon, RSegmentedControl } from "@/lib";
 import { ROUTES } from "@/plugins/router";
 import api from "@/services/api";
+import { formatPlayTime } from "@/utils/time";
 import alsoOnApi, {
   getLevelSelect,
   type AlsoOn,
@@ -83,36 +83,25 @@ const props = defineProps<{
 
 // rommking: "Also on" — this game's copies on other platforms, as a
 // grid section next to Genres/Developers. Hidden when there are none.
-// Total time gaming (rommking): the sum of your own play sessions with this
-// game on every device, shown under Last played. Hidden until you've played.
+// Total time gaming (rommking): your own play time with this game on every
+// device, shown under Last played. Hidden until you've played.
 const totalPlayMs = ref(0);
 watch(
   () => props.rom.id,
   async (id) => {
     totalPlayMs.value = 0;
     try {
-      const { data } = await api.get<PlaySessionSchema[]>(
-        `/roms/${id}/play-history`,
-      );
-      if (props.rom.id !== id) return;
-      totalPlayMs.value = data.reduce(
-        (sum, s) => sum + (s.duration_ms || 0),
-        0,
-      );
+      const { data } = await api.get<{ total_ms: number }>("/play-time", {
+        params: { rom_id: id },
+      });
+      if (props.rom.id === id) totalPlayMs.value = data.total_ms;
     } catch {
-      // Without access to the history the row just stays hidden.
+      // Without access to play history the row just stays hidden.
     }
   },
   { immediate: true },
 );
-const totalTimeGaming = computed(() => {
-  const mins = Math.round(totalPlayMs.value / 60000);
-  if (mins < 1) return null;
-  if (mins < 60) return `${mins} min`;
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  return m ? `${h} h ${m} min` : `${h} h`;
-});
+const totalTimeGaming = computed(() => formatPlayTime(totalPlayMs.value));
 
 // "Level Select" — the other games of its series, oldest first.
 const alsoOn = ref<AlsoOn[]>([]);

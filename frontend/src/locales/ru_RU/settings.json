@@ -103,6 +103,8 @@
   "client-token-scopes": "Права",
   "client-token-select-expiry": "Срок действия",
   "client-token-updated": "Токен успешно обновлён",
+  "clock-24": "24-часовой формат",
+  "clock-24-desc": "Показывать время как 19:56 вместо 7:56 PM.",
   "completed": "Завершено",
   "config-file-not-mounted-desc": "Файл config.yml не был смонтирован. Любые изменения конфигурации не будут сохранены после перезагрузки приложения.",
   "config-file-not-mounted-title": "Файл конфигурации не смонтирован!",

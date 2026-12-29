@@ -103,6 +103,8 @@
   "client-token-scopes": "权限",
   "client-token-select-expiry": "有效期",
   "client-token-updated": "令牌更新成功",
+  "clock-24": "24 小时制",
+  "clock-24-desc": "时间显示为 19:56，而不是 7:56 PM。",
   "completed": "已完成",
   "config-file-not-mounted-desc": "config.yml 文件未被挂载。对配置所做的任何更改在应用程序重新启动后都不会保留。",
   "config-file-not-mounted-title": "配置文件未挂载！",

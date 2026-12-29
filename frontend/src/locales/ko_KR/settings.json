@@ -103,6 +103,8 @@
   "client-token-scopes": "권한",
   "client-token-select-expiry": "만료 기간",
   "client-token-updated": "토큰을 업데이트했습니다",
+  "clock-24": "24시간제",
+  "clock-24-desc": "시간을 7:56 PM 대신 19:56처럼 표시합니다.",
   "completed": "완료됨",
   "config-file-not-mounted-desc": "config.yml 파일이 마운트되지 않았습니다. 구성에 대한 모든 변경 사항은 애플리케이션이 다시 시작된 후 유지되지 않습니다.",
   "config-file-not-mounted-title": "구성 파일이 마운트되지 않음!",

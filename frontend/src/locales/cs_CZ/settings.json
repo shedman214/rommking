@@ -103,6 +103,8 @@
   "client-token-scopes": "Oprávnění",
   "client-token-select-expiry": "Platnost",
   "client-token-updated": "Token byl úspěšně upraven",
+  "clock-24": "24hodinový formát",
+  "clock-24-desc": "Časy se zobrazují jako 19:56 místo 7:56 PM.",
   "completed": "Dokončeno",
   "config-file-not-mounted-desc": "Soubor config.yml nebyl připojen. Veškeré změny provedené v konfiguraci se po restartování aplikace neuchovají.",
   "config-file-not-mounted-title": "Konfigurační soubor není připojen!",

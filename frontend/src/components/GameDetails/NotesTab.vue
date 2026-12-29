@@ -5,6 +5,7 @@
 // editor, edits save inline, and the active note is URL-persistent via
 // `?note=<id>` so links deep-link straight to a specific note.
 import { storeToRefs } from "pinia";
+import { withClock } from "@/utils/clock";
 import { computed, nextTick, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
@@ -285,7 +286,7 @@ function selectNote(id: number) {
 
 function fmtDate(iso: string): string {
   try {
-    return new Date(iso).toLocaleString();
+    return new Date(iso).toLocaleString(undefined, withClock());
   } catch {
     return iso;
   }

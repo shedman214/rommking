@@ -103,6 +103,8 @@
   "client-token-scopes": "İzinler",
   "client-token-select-expiry": "Son kullanma tarihi",
   "client-token-updated": "Token başarıyla güncellendi",
+  "clock-24": "24 saat biçimi",
+  "clock-24-desc": "Saatleri 7:56 PM yerine 19:56 olarak göster.",
   "completed": "Tamamlandı",
   "config-file-not-mounted-desc": "config.yml dosyası bağlanmamış. Yapılandırmada yapılan değişiklikler uygulama yeniden başlatıldıktan sonra kaybolacak.",
   "config-file-not-mounted-title": "Yapılandırma dosyası bağlanmamış!",

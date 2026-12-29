@@ -103,6 +103,8 @@
   "client-token-scopes": "Behörigheter",
   "client-token-select-expiry": "Giltighetstid",
   "client-token-updated": "Token har uppdaterats",
+  "clock-24": "24-timmarsklocka",
+  "clock-24-desc": "Visa tider som 19:56 i stället för 7:56 PM.",
   "completed": "Slutförd",
   "config-file-not-mounted-desc": "Filen config.yml har inte monterats. Konfigurationsändringar bevaras inte efter att programmet startats om.",
   "config-file-not-mounted-title": "Konfigurationsfilen är inte monterad.",

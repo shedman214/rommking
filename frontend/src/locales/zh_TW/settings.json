@@ -103,6 +103,8 @@
   "client-token-scopes": "權限",
   "client-token-select-expiry": "到期時間",
   "client-token-updated": "權杖更新成功",
+  "clock-24": "24 小時制",
+  "clock-24-desc": "時間顯示為 19:56，而非 7:56 PM。",
   "completed": "已完成",
   "config-file-not-mounted-desc": "config.yml 檔案未被掛載。對組態所做的任何變更在應用程式重新啟動後都不會保留。",
   "config-file-not-mounted-title": "組態檔案未掛載！",

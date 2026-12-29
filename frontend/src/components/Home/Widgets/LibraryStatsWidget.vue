@@ -19,6 +19,7 @@ import { RIcon } from "@/lib";
 import api from "@/services/api";
 import storeCollections from "@/stores/collections";
 import { formatBytes } from "@/utils";
+import { formatPlayTime } from "@/utils/time";
 import WidgetCard from "./WidgetCard.vue";
 
 defineOptions({ inheritAttrs: false });
@@ -46,6 +47,15 @@ interface Stats {
 const { state: stats, isLoading: loading } = useFetchState<Stats | null>(
   () => api.get<Stats>("/stats").then(({ data }) => data),
   null,
+);
+
+// rommking: your total time gaming across every game (all devices).
+const { state: playTime } = useFetchState<number>(
+  () =>
+    api
+      .get<{ total_ms: number }>("/play-time")
+      .then(({ data }) => data.total_ms),
+  0,
 );
 
 const favoritesCount = computed(
@@ -76,6 +86,11 @@ const allRows = computed<Row[]>(() => {
       icon: "mdi-heart",
       label: t("home.widget-library-favorites"),
       value: favoritesCount.value.toLocaleString(),
+    },
+    {
+      icon: "mdi-timer-outline",
+      label: t("rom.total-time-gaming"),
+      value: formatPlayTime(playTime.value) ?? "0 min",
     },
   ];
   if (props.mode !== "extended") return base;

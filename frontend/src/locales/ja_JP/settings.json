@@ -103,6 +103,8 @@
   "client-token-scopes": "権限",
   "client-token-select-expiry": "有効期限",
   "client-token-updated": "トークンを更新しました",
+  "clock-24": "24時間表示",
+  "clock-24-desc": "時刻を 7:56 PM ではなく 19:56 のように表示します。",
   "completed": "完了済み",
   "config-file-not-mounted-desc": "config.ymlファイルがマウントされていません。設定に加えられた変更は、アプリケーションの再起動後に保持されません。",
   "config-file-not-mounted-title": "設定ファイルがマウントされていません！",

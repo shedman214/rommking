@@ -103,6 +103,8 @@
   "client-token-scopes": "Jogosultságok",
   "client-token-select-expiry": "Lejárat",
   "client-token-updated": "Token sikeresen frissítve",
+  "clock-24": "24 órás formátum",
+  "clock-24-desc": "Az időpontok 19:56 formában jelennek meg 7:56 PM helyett.",
   "completed": "Befejezve",
   "config-file-not-mounted-desc": "A config.yml fájl nincs csatolva. A konfigurációban végrehajtott összes módosítás az alkalmazás újraindítása után nem marad meg.",
   "config-file-not-mounted-title": "Konfigurációs fájl nincs csatolva!",

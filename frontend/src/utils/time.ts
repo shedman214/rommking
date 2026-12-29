@@ -127,3 +127,16 @@ export function anniversaryQuery(today: Date): AnniversaryQuery | null {
   // its own anniversary.
   return { days, beforeYear: year };
 }
+
+/**
+ * A total play time in milliseconds as hours and minutes: "36 h 40 min",
+ * "23 min", "2 h"; null under a minute (rommking).
+ */
+export function formatPlayTime(ms: number | null | undefined): string | null {
+  const mins = Math.round((ms ?? 0) / 60000);
+  if (!Number.isFinite(mins) || mins < 1) return null;
+  if (mins < 60) return `${mins} min`;
+  const h = Math.floor(mins / 60).toLocaleString();
+  const m = mins % 60;
+  return m ? `${h} h ${m} min` : `${h} h`;
+}

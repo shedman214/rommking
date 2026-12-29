@@ -103,6 +103,8 @@
   "client-token-scopes": "Permissions",
   "client-token-select-expiry": "Expiration",
   "client-token-updated": "Token updated successfully",
+  "clock-24": "24-hour clock",
+  "clock-24-desc": "Show times like 19:56 (military time) instead of 7:56 PM.",
   "completed": "Completed",
   "config-file-not-mounted-desc": "The config.yml file has not been mounted. Any changes made to the configuration will not persist after the application restarts.",
   "config-file-not-mounted-title": "Configuration file not mounted!",

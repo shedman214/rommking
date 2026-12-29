@@ -15,6 +15,7 @@
 // The running state is a fixed stage hosting the Selkies iframe with an
 // auto-hiding control bar (volume, save/load state, fullscreen, exit).
 import { useDebounceFn, useEventListener, useIntervalFn } from "@vueuse/core";
+import { withClock } from "@/utils/clock";
 import { isAxiosError } from "axios";
 import {
   computed,
@@ -1859,7 +1860,9 @@ const slotStates = computed(() => {
 function slotTime(iso: string | null | undefined): string {
   if (!iso) return "";
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? "" : d.toLocaleString();
+  return Number.isNaN(d.getTime())
+    ? ""
+    : d.toLocaleString(undefined, withClock());
 }
 
 // rommking: set when a slot save failed, e.g. a ScummVM engine (Backyard
@@ -2713,7 +2716,7 @@ useEventListener(window, "gamepad:exitchord", () => void openExitDialog());
 
 function formatTime(iso: string): string {
   try {
-    return new Date(iso).toLocaleTimeString();
+    return new Date(iso).toLocaleTimeString(undefined, withClock());
   } catch {
     return iso;
   }

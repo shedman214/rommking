@@ -103,6 +103,8 @@
   "client-token-scopes": "Berechtigungen",
   "client-token-select-expiry": "Ablaufzeit",
   "client-token-updated": "Token erfolgreich aktualisiert",
+  "clock-24": "24-Stunden-Format",
+  "clock-24-desc": "Uhrzeiten als 19:56 statt 7:56 PM anzeigen.",
   "completed": "Abgeschlossen",
   "config-file-not-mounted-desc": "Die config.yml-Datei wurde nicht eingebunden. Alle an der Konfiguration vorgenommenen Änderungen werden nach dem Neustart der Anwendung nicht beibehalten.",
   "config-file-not-mounted-title": "Konfigurationsdatei nicht eingebunden!",

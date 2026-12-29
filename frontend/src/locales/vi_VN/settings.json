@@ -75,6 +75,8 @@
   "client-token-scopes": "Quyền",
   "client-token-select-expiry": "Hết hạn",
   "client-token-updated": "Đã cập nhật token",
+  "clock-24": "Đồng hồ 24 giờ",
+  "clock-24-desc": "Hiển thị giờ dạng 19:56 thay vì 7:56 PM.",
   "completed": "Đã xong",
   "config-file-not-mounted-desc": "Tệp config.yml chưa được gắn vào. Mọi thay đổi cấu hình sẽ mất sau khi ứng dụng khởi động lại.",
   "config-file-not-mounted-title": "Chưa gắn tệp cấu hình!",

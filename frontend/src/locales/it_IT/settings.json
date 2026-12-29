@@ -103,6 +103,8 @@
   "client-token-scopes": "Permessi",
   "client-token-select-expiry": "Scadenza",
   "client-token-updated": "Token aggiornato con successo",
+  "clock-24": "Formato 24 ore",
+  "clock-24-desc": "Mostra gli orari come 19:56 invece di 7:56 PM.",
   "completed": "Completato",
   "config-file-not-mounted-desc": "Il file config.yml non è stato montato. Qualsiasi modifica apportata alla configurazione non persisterà dopo il riavvio dell'applicazione.",
   "config-file-not-mounted-title": "File di configurazione non montato!",

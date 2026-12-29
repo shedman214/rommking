@@ -4,6 +4,7 @@
 // The choice is kept on the server for this game and used when the stream
 // starts. Renders nothing for any other game.
 import { computed, ref, watch } from "vue";
+import { withClock } from "@/utils/clock";
 import api from "@/services/api";
 
 interface PakSave {
@@ -56,12 +57,15 @@ function when(iso: string): string {
   const d = new Date(iso);
   return Number.isNaN(d.getTime())
     ? ""
-    : d.toLocaleString(undefined, {
-        month: "short",
-        day: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
-      });
+    : d.toLocaleString(
+        undefined,
+        withClock({
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+        }),
+      );
 }
 
 async function choose(value: string): Promise<void> {

@@ -103,6 +103,8 @@
   "client-token-scopes": "مجوزها",
   "client-token-select-expiry": "زمان انقضا",
   "client-token-updated": "توکن با موفقیت به‌روزرسانی شد",
+  "clock-24": "ساعت ۲۴ ساعته",
+  "clock-24-desc": "زمان‌ها به‌صورت 19:56 به‌جای 7:56 PM نمایش داده شوند.",
   "completed": "تکمیل‌شده",
   "config-file-not-mounted-desc": "فایل config.yml متصل نشده است. تغییرات پیکربندی پس از راه‌اندازی مجدد برنامه باقی نمی‌مانند.",
   "config-file-not-mounted-title": "فایل پیکربندی متصل نشده است!",

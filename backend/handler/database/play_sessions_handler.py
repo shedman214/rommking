@@ -119,6 +119,22 @@ class DBPlaySessionsHandler(DBBaseHandler):
         return result or 0
 
     @begin_session
+    def get_user_play_time(
+        self,
+        user_id: int,
+        rom_id: int | None = None,
+        session: Session = INJECTED_SESSION,
+    ) -> int:
+        """Total milliseconds the user played: one game, or every game when
+        `rom_id` is None (rommking)."""
+        query = select(func.sum(PlaySession.duration_ms)).where(
+            PlaySession.user_id == user_id
+        )
+        if rom_id is not None:
+            query = query.where(PlaySession.rom_id == rom_id)
+        return int(session.scalar(query) or 0)
+
+    @begin_session
     def delete_session(
         self,
         session_id: int,

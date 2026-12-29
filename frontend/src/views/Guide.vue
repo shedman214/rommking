@@ -205,9 +205,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
-          <b>Total time gaming</b> on every game page, right under Last played:
-          how long you've played that game, on all your devices. See
-          <a href="#find">Finding games</a>.
+          <b>Total time gaming</b> on every game page, right under Last played,
+          and your total for all games in <b>Library stats</b> on Home. New
+          <b>24-hour clock</b> setting in Settings › User interface for anyone who
+          likes military time. See <a href="#find">Finding games</a>.
         </li>
         <li>
           <b>Dreamcast games stored as .rar</b> now stream, for example
@@ -689,6 +690,16 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           <b>Total time gaming</b>: on a game's page, under Last played, is how
           long you've played that game in all, counting every device. It shows
           once you've played the game.
+        </li>
+        <li>
+          <b>Library stats</b> on Home also shows your
+          <b>Total time gaming</b> for every game added together, in hours and
+          minutes.
+        </li>
+        <li>
+          <b>24-hour clock</b>: prefer 19:56 to 7:56 PM (military time)? Turn
+          on <b>24-hour clock</b> in <b>Settings</b> › <b>User interface</b>, under
+          Language. Every date and time in RomKing follows it.
         </li>
       </ul>
       <figure>
