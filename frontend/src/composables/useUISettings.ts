@@ -53,6 +53,7 @@ export const UI_SETTINGS_KEYS = {
   // screenshots/disk) view of the Library Snapshot widget.
   showHomeWidgets: { key: "settings.showHomeWidgets", default: true },
   widgetRandomPick: { key: "settings.widgetRandomPick", default: true },
+  widgetGameOfWeek: { key: "settings.widgetGameOfWeek", default: true },
   widgetLibraryStats: {
     key: "settings.widgetLibraryStats",
     default: true,

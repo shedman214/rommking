@@ -600,11 +600,13 @@ async function getRandomRom({
   collectionId = null,
   virtualCollectionId = null,
   smartCollectionId = null,
+  weekly = false,
 }: {
   platformIds?: number[] | null;
   collectionId?: number | null;
   virtualCollectionId?: string | null;
   smartCollectionId?: number | null;
+  weekly?: boolean;
 } = {}) {
   return api.get<SimpleRom | null>("/roms/random", {
     params: {
@@ -613,6 +615,7 @@ async function getRandomRom({
       collection_id: collectionId,
       virtual_collection_id: virtualCollectionId,
       smart_collection_id: smartCollectionId,
+      weekly: weekly || undefined,
     },
   });
 }
