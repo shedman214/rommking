@@ -50,7 +50,11 @@ export function ascensionProgress(
     ),
     monthly: challenge(
       row.unlocks_month,
-      resolveAchievementGoal(monthlyTarget, MONTHLY_GOALS, DEFAULT_MONTHLY_GOAL),
+      resolveAchievementGoal(
+        monthlyTarget,
+        MONTHLY_GOALS,
+        DEFAULT_MONTHLY_GOAL,
+      ),
     ),
     firstAchievement: total > 0,
     firstMastery: count(row.mastered) > 0,

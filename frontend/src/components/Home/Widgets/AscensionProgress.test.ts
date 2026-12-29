@@ -52,9 +52,9 @@ describe("AscensionProgress", () => {
     monthly!.vm.$emit("update:modelValue", "10");
     await flushPromises();
     expect(
-      w.findAll('[role="progressbar"]').map((bar) =>
-        bar.attributes("aria-valuenow"),
-      ),
+      w
+        .findAll('[role="progressbar"]')
+        .map((bar) => bar.attributes("aria-valuenow")),
     ).toEqual(["20", "50", "100"]);
     expect(w.text()).not.toContain("home.ascension-weekly-complete");
     expect(w.text()).toContain("home.ascension-monthly-complete");

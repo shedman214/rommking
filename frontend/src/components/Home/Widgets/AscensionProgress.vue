@@ -11,7 +11,11 @@ import {
   resolveAchievementGoal,
   WEEKLY_GOALS,
 } from "@/utils/ascensionGoals";
-import { ascensionProgress, XP_PER_ACHIEVEMENT, XP_PER_LEVEL } from "./ascension";
+import {
+  ascensionProgress,
+  XP_PER_ACHIEVEMENT,
+  XP_PER_LEVEL,
+} from "./ascension";
 import type { LeaderboardRow } from "./leaderboard";
 
 const props = defineProps<{ row: LeaderboardRow }>();
