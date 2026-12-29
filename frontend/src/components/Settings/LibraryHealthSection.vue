@@ -64,6 +64,7 @@ interface Check {
     | "no_page_art"
     | "ra_hash_unlinked"
     | "ra_link_no_hash"
+    | "ra_hash_unconfirmed"
   >;
   icon: string;
   title: string;
@@ -110,6 +111,13 @@ const checks = computed<Check[]>(() => [
     id: "ra_link_no_hash",
     icon: "mdi-file-question-outline",
     title: t("settings.health-ra-link-no-hash"),
+    hint: t("settings.health-ra-diagnostic-hint"),
+    fix: "open",
+  },
+  {
+    id: "ra_hash_unconfirmed",
+    icon: "mdi-shield-question-outline",
+    title: t("settings.health-ra-hash-unconfirmed"),
     hint: t("settings.health-ra-diagnostic-hint"),
     fix: "open",
   },
@@ -162,6 +170,9 @@ async function fixAllArt() {
         <div class="r-health__summary">
           <span>
             <strong>{{ data.total }}</strong> {{ t("settings.health-games") }}
+          </span>
+          <span>
+            {{ t("settings.health-ra-confirmed", { n: data.ra_hash_confirmed }) }}
           </span>
           <RouterLink
             v-if="data.missing_from_disk"

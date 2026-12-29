@@ -105,6 +105,23 @@ def _health(
         for r, p in everything
         if r.has_file_on_disk and r.ra_id and not r.ra_hash
     ]
+    # A stored false or absent flag can also mean the previous check was unavailable.
+    ra_hash_unconfirmed = [
+        (r, p)
+        for r, p in everything
+        if r.has_file_on_disk
+        and r.ra_id
+        and r.ra_hash
+        and (r.ra_metadata or {}).get("hash_match") is not True
+    ]
+    ra_hash_confirmed = sum(
+        1
+        for r, _ in everything
+        if r.has_file_on_disk
+        and r.ra_id
+        and r.ra_hash
+        and (r.ra_metadata or {}).get("hash_match") is True
+    )
     missing_files = session.scalar(
         select(func.count())
         .select_from(Rom)
@@ -118,6 +135,8 @@ def _health(
         "no_page_art": _bucket(no_art),
         "ra_hash_unlinked": _bucket(ra_hash_unlinked),
         "ra_link_no_hash": _bucket(ra_link_no_hash),
+        "ra_hash_unconfirmed": _bucket(ra_hash_unconfirmed),
+        "ra_hash_confirmed": ra_hash_confirmed,
         "missing_from_disk": missing_files or 0,
         "bulk": dict(_bulk_state),
     }

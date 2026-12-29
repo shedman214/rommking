@@ -59,7 +59,19 @@ def test_ra_diagnostics_are_visible_and_file_backed(
     unlinked = make_rom(platform, "Hash only", ra_hash="a" * 32)
     no_hash = make_rom(platform, "Link only", ra_id=123)
     hidden = make_rom(platform, "Hidden hash", ra_hash="b" * 32)
-    matched = make_rom(platform, "Both", ra_id=456, ra_hash="c" * 32)
+    matched = make_rom(
+        platform, "Both", ra_id=456, ra_hash="c" * 32, ra_metadata={"hash_match": True}
+    )
+    unconfirmed = make_rom(
+        platform, "Unconfirmed", ra_id=457, ra_hash="e" * 32,
+        ra_metadata={"hash_match": False}
+    )
+    unknown = make_rom(platform, "Unknown", ra_id=458, ra_hash="f" * 32)
+    hidden_match = make_rom(
+        platform, "Hidden match", ra_id=459, ra_hash="1" * 32,
+        ra_metadata={"hash_match": True}
+    )
+    hide(PermEntity.ROMS, hidden_match.id, user_id=editor_user.id)
     missing = make_rom(
         platform, "Missing file", ra_hash="d" * 32, missing_from_fs=True
     )
@@ -71,6 +83,10 @@ def test_ra_diagnostics_are_visible_and_file_backed(
     body = response.json()
     hash_ids = {item["id"] for item in body["ra_hash_unlinked"]["items"]}
     link_ids = {item["id"] for item in body["ra_link_no_hash"]["items"]}
+    unknown_ids = {item["id"] for item in body["ra_hash_unconfirmed"]["items"]}
+    assert {unconfirmed.id, unknown.id} <= unknown_ids
+    assert not {matched.id, hidden_match.id, unlinked.id, no_hash.id} & unknown_ids
+    assert body["ra_hash_confirmed"] == 1
     assert unlinked.id in hash_ids
     assert no_hash.id in link_ids
     assert unlinked.id not in link_ids
