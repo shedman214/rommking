@@ -2914,7 +2914,7 @@ class DBRomsHandler(DBBaseHandler):
         selects nothing but the id.
         """
         # Seeded draws are repeatable across requests while the library is unchanged.
-        rng = Random(seed) if seed is not None else SystemRandom()
+        rng = Random(seed) if seed is not None else SystemRandom()  # nosec B311
         id_query = query.order_by(None).with_only_columns(Rom.id)
 
         # Bounds come from the table rather than the filtered set: they only
