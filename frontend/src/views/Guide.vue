@@ -213,8 +213,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <li>
           <b>26 new ROM hacks with achievements</b>, including
           <b>Pokémon Radical Red</b>, <b>Unbound</b>, <b>Origin HeartGold</b>,
-          <b>Super Metroid: Redesign</b> and
-          <b>Zelda: Parallel Worlds</b>. See <a href="#hacks">ROM hacks</a>.
+          <b>Super Metroid: Redesign</b> and <b>Zelda: Parallel Worlds</b>. See
+          <a href="#hacks">ROM hacks</a>.
         </li>
         <li>
           <b>Platform icons</b>: an admin can give any platform folder its own
@@ -224,15 +224,15 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           <a href="#hacks">ROM hacks</a>.
         </li>
         <li>
-          <b>On-screen buttons</b> on a phone held upright are laid out in
-          neat rows under the game, with nothing on top of each other. With a
+          <b>On-screen buttons</b> on a phone held upright are laid out in neat
+          rows under the game, with nothing on top of each other. With a
           <b>border</b> on, the buttons turn solid and outlined so you can see
           them over the border art.
         </li>
         <li>
           <b>Wii U games</b> now stream (on Cemu), and your
-          <b>controller layout</b> works for Wii U too. Wii and Wii U games
-          that arrive zipped are unpacked for you so they can be played. See
+          <b>controller layout</b> works for Wii U too. Wii and Wii U games that
+          arrive zipped are unpacked for you so they can be played. See
           <a href="#controller-layout">Change your controller layout</a>.
         </li>
         <li>
@@ -753,8 +753,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           console in Settings › User interface › <b>Controller layout</b>, or
           for one game with <b>Controller layout</b> on its page (under the
           borders). A game's own layout wins over the console's. It applies only
-          to you and starts with your next game. It works for Wii U games
-          (Cemu) as well as the RetroArch consoles. Step by step:
+          to you and starts with your next game. It works for Wii U games (Cemu)
+          as well as the RetroArch consoles. Step by step:
           <a href="#controller-layout">Change your controller layout</a>.
         </li>
         <li>
@@ -964,13 +964,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           FireRed remake), <b>Unbound</b> and <b>Odyssey</b> (whole new
           regions), <b>Rocket Edition</b> (play as Team Rocket),
           <b>Origin HeartGold</b>, <b>Blaze Black</b> and <b>Volt White</b>,
-          <b>Crystal Clear</b> (open-world Crystal),
-          <b>Polished Crystal</b>, <b>Shin Pokémon Red and Blue</b>,
-          <b>Yellow Legacy</b>, <b>Super Metroid: Redesign</b>,
-          <b>Ascent</b> and <b>Hyper Metroid</b>,
-          <b>Metroid: Rogue Dawn</b>, <b>Zelda: Parallel Worlds</b>,
-          <b>Goddess of Wisdom</b> and <b>Outlands</b>,
-          <b>Majora's Mask: Masked Quest</b>,
+          <b>Crystal Clear</b> (open-world Crystal), <b>Polished Crystal</b>,
+          <b>Shin Pokémon Red and Blue</b>, <b>Yellow Legacy</b>,
+          <b>Super Metroid: Redesign</b>, <b>Ascent</b> and
+          <b>Hyper Metroid</b>, <b>Metroid: Rogue Dawn</b>,
+          <b>Zelda: Parallel Worlds</b>, <b>Goddess of Wisdom</b> and
+          <b>Outlands</b>, <b>Majora's Mask: Masked Quest</b>,
           <b>Chrono Trigger: Flames of Eternity</b>,
           <b>Super Mario 64: Beyond the Cursed Mirror</b> and
           <b>Last Impact</b>, <b>Super Mario Bros. 3Mix</b>,
