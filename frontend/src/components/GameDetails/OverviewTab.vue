@@ -49,6 +49,7 @@ import { usePinnedMedia } from "@/composables/usePinnedMedia";
 import { useUISettings } from "@/composables/useUISettings";
 import { RButton, RIcon, RSegmentedControl } from "@/lib";
 import { ROUTES } from "@/plugins/router";
+import api from "@/services/api";
 import alsoOnApi, {
   getLevelSelect,
   type AlsoOn,
@@ -58,7 +59,6 @@ import storeCollections from "@/stores/collections";
 import type { DetailedRom } from "@/stores/roms";
 import { collectionCoverList } from "@/utils/collectionCovers";
 import { resolvePinnedMedia } from "@/utils/pinnedMedia";
-import api from "@/services/api";
 
 defineOptions({ inheritAttrs: false });
 
@@ -95,7 +95,10 @@ watch(
         `/roms/${id}/play-history`,
       );
       if (props.rom.id !== id) return;
-      totalPlayMs.value = data.reduce((sum, s) => sum + (s.duration_ms || 0), 0);
+      totalPlayMs.value = data.reduce(
+        (sum, s) => sum + (s.duration_ms || 0),
+        0,
+      );
     } catch {
       // Without access to the history the row just stays hidden.
     }
