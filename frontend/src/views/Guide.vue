@@ -214,7 +214,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           <b>Controller port 2</b>: while you stream a game, press
           <b>Port 1</b> at the top left to move your controller to port 2, and
           press it again to move back. Handy for Psycho Mantis in Metal Gear
-          Solid. See <a href="#controller-port">Move your controller to port 2</a>.
+          Solid. See
+          <a href="#controller-port">Move your controller to port 2</a>.
         </li>
         <li>
           <b>Artwork Studio</b>: on a game's Media tab, open Artwork and press
