@@ -2817,7 +2817,7 @@ async def update_rom(
         cleaned_data.update(await fs_resource_handler.remove_cover(rom))
         cleaned_data.update({"url_cover": ""})
     else:
-        if uploads_cover:
+        if artwork is not None and artwork.filename is not None:
             file_ext = validate_image_upload(
                 artwork, label="Artwork", allow_converted=True
             )

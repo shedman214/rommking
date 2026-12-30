@@ -39,6 +39,13 @@ def history(client: TestClient, token: str, rom: Rom):
     )
 
 
+def top_left(data: bytes | Path) -> tuple[int, int, int]:
+    with Image.open(data if isinstance(data, Path) else BytesIO(data)) as img:
+        pixel = img.convert("RGB").getpixel((0, 0))
+    assert isinstance(pixel, tuple)
+    return (pixel[0], pixel[1], pixel[2])
+
+
 def cover_bytes(resources: Path, rom: Rom) -> bytes:
     refreshed = db_rom_handler.get_rom(rom.id)
     assert refreshed is not None and refreshed.path_cover_l
@@ -57,8 +64,7 @@ def test_replacing_a_cover_keeps_the_old_one(
     assert set(kept[0]) == {"name", "url", "saved_at"}
     entry = cover_history.find(rom, kept[0]["name"])
     assert entry is not None
-    with Image.open(entry.path) as img:
-        assert img.getpixel((0, 0))[:3] == (255, 0, 0)
+    assert top_left(entry.path) == (255, 0, 0)
 
 
 def test_an_edit_that_leaves_the_cover_keeps_nothing(
@@ -99,8 +105,7 @@ def test_restoring_brings_the_cover_back_and_keeps_the_replaced_one(
         headers={"Authorization": f"Bearer {access_token}"},
     )
     assert response.status_code == status.HTTP_200_OK
-    with Image.open(BytesIO(cover_bytes(resources, rom))) as img:
-        assert img.getpixel((0, 0))[:3] == (255, 0, 0)
+    assert top_left(cover_bytes(resources, rom)) == (255, 0, 0)
     refreshed = db_rom_handler.get_rom(rom.id)
     assert refreshed is not None
     assert "url_cover" in (refreshed.locked_fields or [])

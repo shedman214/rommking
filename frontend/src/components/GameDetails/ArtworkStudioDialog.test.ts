@@ -1,7 +1,8 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import romApi from "@/services/api/rom";
-import type { DetailedRom } from "@/stores/roms";
+import type { RomArtworkSchema } from "@/__generated__";
+import { detailedRomFixture } from "@/utils/rom.fixtures";
 import ArtworkStudioDialog from "./ArtworkStudioDialog.vue";
 
 vi.mock("vue-i18n");
@@ -24,7 +25,7 @@ const confirm = vi.fn();
 vi.mock("@/composables/useConfirm", () => ({ useConfirm: () => confirm }));
 vi.mock("@/utils/artQuality", async (original) => ({
   ...(await original<typeof import("@/utils/artQuality")>()),
-  measureImage: vi.fn(async () => ({ width: 200, height: 280 })),
+  measureImage: vi.fn(() => Promise.resolve({ width: 200, height: 280 })),
 }));
 
 const RDialog = {
@@ -37,17 +38,28 @@ const RButton = {
   template: `<button :disabled="disabled" @click="$emit('click')"><slot /></button>`,
 };
 
-const rom = {
+const art = (slot: string, url: string, fileName: string | null = null) =>
+  ({
+    slot,
+    url,
+    is_video: false,
+    disc: null,
+    file_id: null,
+    file_name: fileName,
+    label: null,
+    is_override: false,
+  }) satisfies RomArtworkSchema;
+const rom = detailedRomFixture({
   id: 7,
   name: "Star Fox",
   fs_name: "Star Fox.sfc",
   platform_id: 3,
   locked_fields: [],
   resolved_artwork: [
-    { slot: "cover", url: "/covers/big.png", is_video: false },
-    { slot: "fanart", url: "/fanart.jpg", is_video: false, file_name: "fanart.jpg" },
+    art("cover", "/covers/big.png"),
+    art("fanart", "/fanart.jpg", "fanart.jpg"),
   ],
-} as unknown as DetailedRom;
+});
 
 const kept = {
   name: "20261230T101500000000.png",
@@ -66,7 +78,6 @@ function mountStudio() {
 }
 
 beforeEach(() => {
-  vi.clearAllMocks();
   URL.createObjectURL = vi.fn(() => "blob:cover");
   URL.revokeObjectURL = vi.fn();
   vi.mocked(romApi.getCoverHistory).mockResolvedValue({ data: [kept] } as never);

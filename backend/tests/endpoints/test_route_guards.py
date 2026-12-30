@@ -111,6 +111,7 @@ _OTHER_PARAMS = {
     "path": "x",
     "target_id": "1",
     "media_type": "bezel",
+    "name": "x",
 }
 # Answers that come before the entity lookup, so hidden and missing match vacuously.
 _NOT_REACHED = frozenset(

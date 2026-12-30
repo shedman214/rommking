@@ -630,14 +630,14 @@ const QUALITY_ICON: Record<ArtQuality["level"], string> = {
   max-width: 40%;
   object-fit: contain;
   border-radius: 4px;
-  box-shadow: 0 6px 18px rgb(0 0 0 / 45%);
+  box-shadow: 0 6px 18px var(--r-color-overlay-scrim-soft);
 }
 .r-studio__hero-title {
   position: relative;
   color: var(--r-color-overlay-fg);
   font-size: 1.25rem;
   font-weight: 700;
-  text-shadow: 0 2px 6px rgb(0 0 0 / 60%);
+  text-shadow: 0 2px 6px var(--r-color-overlay-scrim-strong);
 }
 .r-studio__preview-actions {
   display: flex;
