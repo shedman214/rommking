@@ -308,9 +308,7 @@ watch(
 );
 
 const gridRoot = ref<HTMLElement | null>(null);
-useGridNav(gridRoot, {
-  rowSelector: ".card-row__track, .r-home-cinema__nav",
-});
+useGridNav(gridRoot, { rowSelector: ".card-row__track, .r-home-cinema__nav" });
 
 // Flips once every initial request has settled: before a fetch starts, an
 // empty store can't tell an empty library from one that hasn't loaded yet.
