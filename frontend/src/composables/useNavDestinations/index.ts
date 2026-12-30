@@ -82,7 +82,8 @@ export function navDestinationAt(path: string): NavDestinationId | null {
   }
   if (isUnder(path, "/search")) return "search";
   if (isUnder(path, "/missing-games")) return "missing";
-  if (isUnder(path, "/wrapped") || isUnder(path, "/gamer-profile")) return "stats";
+  if (isUnder(path, "/wrapped") || isUnder(path, "/gamer-profile"))
+    return "stats";
   if (isUnder(path, "/guide")) return "guide";
   return null;
 }
