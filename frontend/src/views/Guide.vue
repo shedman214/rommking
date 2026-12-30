@@ -223,9 +223,9 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
-          <b>Retro UI sounds</b>: choose Arcade, Console or Handheld in Quick
-          Controls or User interface. Adjust the volume or turn them off.
-          These original effects are silent during gameplay.
+          <b>Retro UI sounds</b>: choose a sound pack in Quick Controls or User
+          interface. Set its volume or turn it off. Effects never play during
+          gameplay.
         </li>
         <li>
           <b>✨ Glow around streamed games</b>: press Glow at the top left of a

@@ -7,7 +7,6 @@ import {
   uiSoundTone,
 } from "./uiSound";
 
-
 describe("UI sound effects", () => {
   it("defaults to silence and rejects unknown preferences", () => {
     expect(resolveUiSoundTheme("unknown")).toBe("off");
