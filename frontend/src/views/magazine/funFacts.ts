@@ -356,7 +356,7 @@ export const FUN_FACTS: readonly FunFact[] = [
     emoji: "🔮",
     link: `${W}Psycho_Mantis`,
     video: "Psycho Mantis memory card controller port 2",
-    fact: 'In Metal Gear Solid, Psycho Mantis "reads your mind" by checking your memory card. Plug your controller into port 2 and he cannot predict you.',
+    fact: 'In Metal Gear Solid, Psycho Mantis "reads your mind" by checking your memory card. Plug your controller into port 2 and he cannot predict you. In RomKing, press the Port 1 button at the top left of the stream to move to port 2.',
   },
   {
     id: "ff7-discs",

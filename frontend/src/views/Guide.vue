@@ -211,6 +211,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Controller port 2</b>: while you stream a game, press
+          <b>Port 1</b> at the top left to move your controller to port 2, and
+          press it again to move back. Handy for Psycho Mantis in Metal Gear
+          Solid. See <a href="#controller-port">Move your controller to port 2</a>.
+        </li>
+        <li>
           <b>Artwork Studio</b>: on a game's Media tab, open Artwork and press
           Artwork Studio. It checks each picture's quality, lets you try a new
           cover from your device, a search or a link and see it on a game card
@@ -1081,6 +1087,28 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         />
         <figcaption>The How to play card on a game page.</figcaption>
       </figure>
+      <h3 id="controller-port">Move your controller to port 2</h3>
+      <p>
+        A few games care which port your controller is plugged into. The best
+        known is the Psycho Mantis fight in Metal Gear Solid: he "reads your
+        mind" and dodges everything until you move your controller to port 2.
+      </p>
+      <ol class="r-guide__steps">
+        <li>
+          While the game streams, press <b>🎮 Port 1</b> in the row of buttons
+          at the top left. It turns purple and says <b>Port 2</b>.
+        </li>
+        <li>Keep playing: the switch is instant and the game keeps running.</li>
+        <li>
+          Press <b>Port 2</b> again to move back to port 1. Do this after the
+          fight, because most games only listen to port 1.
+        </li>
+      </ol>
+      <p>
+        Only the player holding the controller sees the button. Use it when you
+        play alone: if a friend is already player 2, you would both control
+        player 2.
+      </p>
     </section>
 
     <section id="saving" class="r-guide__section">
