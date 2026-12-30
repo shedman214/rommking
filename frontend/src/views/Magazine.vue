@@ -873,13 +873,20 @@ function dateLabel(timestamp: string) {
 /* Publisher cabinets. */
 .r-press__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
-  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
+}
+/* An odd one out spans the row, so the cabinets always form a rectangle. */
+.r-press__source:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 .r-press__source {
   --r-press-tone: var(--r-color-brand-primary);
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  /* Equal cabinets; each scrolls its own headlines. */
+  height: clamp(560px, 78vh, 880px);
   padding: 14px;
   border: 2px solid
     color-mix(in srgb, var(--r-press-tone) 55%, var(--r-color-panel-border));
@@ -958,9 +965,17 @@ function dateLabel(timestamp: string) {
 
 .r-press__headlines {
   display: grid;
+  align-content: start;
+  flex: 1;
+  min-height: 0;
   margin: 0;
-  padding: 0;
+  padding: 0 4px 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--r-press-tone) 60%, transparent)
+    transparent;
 }
 .r-press__story + .r-press__story {
   border-top: 1px solid var(--r-color-panel-border);
@@ -1104,6 +1119,16 @@ function dateLabel(timestamp: string) {
 
 html[data-bp~="sm-and-down"] .r-press__cover-story {
   grid-template-columns: 1fr;
+}
+/* One column on phones: the page scrolls, not each cabinet. */
+html[data-bp~="sm-and-down"] .r-press__grid {
+  grid-template-columns: 1fr;
+}
+html[data-bp~="sm-and-down"] .r-press__source {
+  height: auto;
+}
+html[data-bp~="sm-and-down"] .r-press__headlines {
+  overflow-y: visible;
 }
 html[data-bp~="sm-and-down"] .r-press__cover-story-link {
   min-height: 300px;
