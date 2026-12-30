@@ -211,7 +211,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           the original order. Hidden rows stay hidden.
         </li>
         <li>
-          <b>Cinema Mode</b>: choose it on Home for large featured game art.
+          <b>Home layouts</b>: choose Classic Arcade, Cinema Mode, Cover Flow or
+          Handheld. Your choice is saved for this device and account.
         </li>
         <li>
           <b>New in the library</b>: <b>Newer Super Mario Bros. Wii</b> (a whole

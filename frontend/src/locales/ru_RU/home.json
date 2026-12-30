@@ -40,6 +40,8 @@
   "gamer-profile-year": "Время игры за {year} год",
   "layout-cinema": "Режим кино",
   "layout-classic": "Классическая аркада",
+  "layout-cover-flow": "Карусель обложек",
+  "layout-handheld": "Портативный режим",
   "leaderboard-beaten": "Пройдено",
   "leaderboard-board-ra": "RetroAchievements",
   "leaderboard-board-romking": "RomKing",

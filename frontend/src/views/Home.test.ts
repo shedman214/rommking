@@ -57,7 +57,10 @@ vi.mock("@/components/Collections/CollectionTile.vue", () => ({
 }));
 
 vi.mock("@/components/GameCard", () => ({
-  GameCard: defineComponent({ template: "<div />" }),
+  GameCard: defineComponent({
+    props: { size: { type: String, default: "md" } },
+    template: '<div :data-card-size="size" />',
+  }),
   GameCardSkeleton: defineComponent({
     template: '<div data-test="game-skeleton" />',
   }),
@@ -90,7 +93,8 @@ vi.mock("@/components/Home/HomeRowOrder.vue", () => ({
 vi.mock("@/components/Home/HomeCinema.vue", () => ({
   default: defineComponent({
     props: { roms: { type: Array, required: true } },
-    template: '<div data-test="home-cinema">{{ roms.length }}</div>',
+    emits: ["layout"],
+    template: `<button data-test="home-cinema" @click="$emit('layout', 'handheld')">{{ roms.length }}</button>`,
   }),
 }));
 
@@ -277,6 +281,19 @@ describe("Home", () => {
     expect(getLibraryInfo).not.toHaveBeenCalled();
     expect(wrapper.text()).not.toContain("home.empty-headline");
     expect(wrapper.get('[data-test="home-cinema"]').text()).toBe("1");
+  });
+
+  it("uses smaller game cards in Handheld mode", async () => {
+    stubHomeFetches(true);
+    const wrapper = mountHome();
+    await flushPromises();
+    expect(wrapper.findAll('[data-card-size="md"]').length).toBeGreaterThan(0);
+
+    await wrapper.get('[data-test="home-cinema"]').trigger("click");
+
+    expect(wrapper.find(".r-home--handheld").exists()).toBe(true);
+    expect(wrapper.findAll('[data-card-size="sm"]').length).toBeGreaterThan(0);
+    expect(wrapper.find('[data-card-size="md"]').exists()).toBe(false);
   });
 
   it("moves actual dashboard rows without changing visibility", async () => {

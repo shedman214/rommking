@@ -9,13 +9,18 @@ vi.mock("@/lib", () => ({
   RButton: { template: "<button><slot /></button>" },
 }));
 vi.mock("@/plugins/router", () => ({ ROUTES: { ROM: "rom" } }));
+vi.mock("@/components/GameCard", () => ({
+  GameCard: { template: "<div />" },
+}));
 vi.mock("@/components/shared/GameCover.vue", () => ({
   default: { template: "<div />" },
 }));
 
 const cinema = ref(false);
+const savedLayout = ref("");
 vi.mock("@/composables/useUserLocalStorage", () => ({
-  useUserLocalStorage: () => cinema,
+  useUserLocalStorage: (key: string) =>
+    key === "settings.homeLayout" ? savedLayout : cinema,
 }));
 
 function mountCinema() {
@@ -44,6 +49,7 @@ function mountCinema() {
 describe("HomeCinema", () => {
   beforeEach(() => {
     cinema.value = false;
+    savedLayout.value = "";
   });
 
   it("switches from Classic to Cinema and back", async () => {
@@ -51,12 +57,12 @@ describe("HomeCinema", () => {
     expect(wrapper.find(".r-home-cinema__hero").exists()).toBe(false);
 
     await wrapper.findAll("button")[1]!.trigger("click");
-    expect(cinema.value).toBe(true);
+    expect(savedLayout.value).toBe("cinema");
     expect(wrapper.get("h2").text()).toBe("First");
     expect(wrapper.get("img").attributes("src")).toBe("/hero.jpg");
 
     await wrapper.findAll("button")[0]!.trigger("click");
-    expect(cinema.value).toBe(false);
+    expect(savedLayout.value).toBe("classic");
     expect(wrapper.find(".r-home-cinema__hero").exists()).toBe(false);
   });
 
@@ -64,12 +70,37 @@ describe("HomeCinema", () => {
     cinema.value = true;
     const wrapper = mountCinema();
 
-    await wrapper.findAll("button")[3]!.trigger("click");
+    await wrapper.findAll("button")[5]!.trigger("click");
     expect(wrapper.get("h2").text()).toBe("Second");
     expect(wrapper.find("img").exists()).toBe(false);
 
-    await wrapper.findAll("button")[3]!.trigger("click");
+    await wrapper.findAll("button")[5]!.trigger("click");
     expect(wrapper.get("h2").text()).toBe("First");
+  });
+
+  it("retains the previous Cinema preference", () => {
+    cinema.value = true;
+    const wrapper = mountCinema();
+    expect(wrapper.get("h2").text()).toBe("First");
+    expect(wrapper.emitted("layout")).toEqual([["cinema"]]);
+  });
+
+  it("displays real game card slots in Cover Flow", async () => {
+    const wrapper = mountCinema();
+    await wrapper.findAll("button")[2]!.trigger("click");
+    expect(savedLayout.value).toBe("cover-flow");
+    expect(wrapper.findAll(".r-home-cinema__flow-item")).toHaveLength(2);
+    expect(wrapper.get("h2").text()).toBe("First");
+    await wrapper.findAll("button")[5]!.trigger("click");
+    expect(wrapper.get("h2").text()).toBe("Second");
+  });
+
+  it("selects Handheld without displaying a cinematic hero", async () => {
+    const wrapper = mountCinema();
+    await wrapper.findAll("button")[3]!.trigger("click");
+    expect(savedLayout.value).toBe("handheld");
+    expect(wrapper.emitted("layout")?.at(-1)).toEqual(["handheld"]);
+    expect(wrapper.find(".r-home-cinema__hero").exists()).toBe(false);
   });
 
   it("keeps the hero usable when the backdrop fails", async () => {
