@@ -123,6 +123,7 @@ export type { ConvertoSettingsPayload } from './models/ConvertoSettingsPayload';
 export type { CopyRequest } from './models/CopyRequest';
 export type { CopyResult } from './models/CopyResult';
 export type { CoverFromScreenshotSchema } from './models/CoverFromScreenshotSchema';
+export type { CoverHistoryEntrySchema } from './models/CoverHistoryEntrySchema';
 export type { CoverResource } from './models/CoverResource';
 export type { CredentialField } from './models/CredentialField';
 export type { CsdbCredit } from './models/CsdbCredit';

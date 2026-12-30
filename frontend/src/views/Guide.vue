@@ -219,6 +219,21 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           player.
         </li>
         <li>
+          <b>Controller port 2</b>: while you stream a game, press
+          <b>Port 1</b> at the top left to move your controller to port 2, and
+          press it again to move back. Handy for Psycho Mantis in Metal Gear
+          Solid. See
+          <a href="#controller-port">Move your controller to port 2</a>.
+        </li>
+        <li>
+          <b>Artwork Studio</b>: on a game's Media tab, open Artwork and press
+          Artwork Studio. It checks each picture's quality, lets you try a new
+          cover from your device, a search or a link and see it on a game card
+          and the game page before you use it, and keeps the last five covers
+          you replace so you can restore one. See
+          <a href="#artwork-studio">Artwork Studio</a>.
+        </li>
+        <li>
           <b>System requirements</b>: a new Guide section explains what your
           phone, tablet or computer needs for streamed and in-browser games. See
           <a href="#requirements">System requirements</a>.
@@ -1081,6 +1096,28 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         />
         <figcaption>The How to play card on a game page.</figcaption>
       </figure>
+      <h3 id="controller-port">Move your controller to port 2</h3>
+      <p>
+        A few games care which port your controller is plugged into. The best
+        known is the Psycho Mantis fight in Metal Gear Solid: he "reads your
+        mind" and dodges everything until you move your controller to port 2.
+      </p>
+      <ol class="r-guide__steps">
+        <li>
+          While the game streams, press <b>🎮 Port 1</b> in the row of buttons
+          at the top left. It turns purple and says <b>Port 2</b>.
+        </li>
+        <li>Keep playing: the switch is instant and the game keeps running.</li>
+        <li>
+          Press <b>Port 2</b> again to move back to port 1. Do this after the
+          fight, because most games only listen to port 1.
+        </li>
+      </ol>
+      <p>
+        Only the player holding the controller sees the button. Use it when you
+        play alone: if a friend is already player 2, you would both control
+        player 2.
+      </p>
     </section>
 
     <section id="saving" class="r-guide__section">
@@ -1367,6 +1404,26 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <li>
           On phones and tablets the browser player plays without a border, so it
           never covers the on-screen buttons.
+        </li>
+      </ul>
+      <h3 id="artwork-studio">Artwork Studio (editors)</h3>
+      <ul class="r-guide__list">
+        <li>
+          On a game's page, open <b>Media</b> › <b>Artwork</b> and press
+          <b>Artwork Studio</b>. Each picture shows where it came from and a
+          quality check: <i>Sharp</i>, <i>Fine</i> or <i>Low resolution</i>, and
+          a note when its shape will not fit.
+        </li>
+        <li>
+          <b>Try a new cover</b>: upload one, search, or paste a link. You see
+          it on a game card and the game page first, and nothing changes until
+          you press <b>Use this cover</b>. Your cover is then kept when scans
+          run.
+        </li>
+        <li>
+          <b>Previous covers</b>: the last five covers you replace are kept.
+          Press <b>Restore</b> to bring one back; the cover it replaces is kept
+          too.
         </li>
       </ul>
     </section>

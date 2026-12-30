@@ -53,6 +53,7 @@ from decorators.auth import protected_route
 from endpoints.responses import BulkOperationResponse
 from endpoints.responses.base import PAGE_QUERY, BaseModel, LimitOffsetPage, PageParams
 from endpoints.responses.recommendation import SimilarRomSchema
+from endpoints.responses.cover_history import CoverHistoryEntrySchema
 from endpoints.responses.roulette import RoulettePickSchema
 from endpoints.responses.rom import (
     DetailedRomSchema,
@@ -102,6 +103,7 @@ from handler.database.roms_handler import (
 from handler.filesystem import fs_resource_handler, fs_rom_handler
 from handler.filesystem.assets_handler import validate_image_upload
 from handler.filesystem.resources_handler import LOCAL_FILE_SCHEMES
+from handler.media import cover_history
 from handler.media.overrides import (
     accepts_upload,
     remove_override,
@@ -2806,6 +2808,11 @@ async def update_rom(
     # An edit locks each field it changes and any uploaded cover.
     edited: set[str] = set()
 
+    # rommking: keep the cover this edit replaces, so Artwork Studio can restore it.
+    uploads_cover = artwork is not None and artwork.filename is not None
+    if remove_cover or uploads_cover or edited_value("url_cover") != rom.url_cover:
+        cover_history.snapshot(rom)
+
     if remove_cover:
         cleaned_data.update(await fs_resource_handler.remove_cover(rom))
         cleaned_data.update({"url_cover": ""})
@@ -2982,6 +2989,87 @@ async def update_rom(
     db_rom_handler.invalidate_filter_values_cache()
     refresh_affected_smart_collections([id])
     return DetailedRomSchema.from_orm_with_request(rom, request)
+
+
+@protected_route(
+    router.get,
+    "/{id}/cover-history",
+    [Scope.ROMS_WRITE],
+    responses={
+        status.HTTP_404_NOT_FOUND: {
+            "description": "No rom the caller can see has this ID."
+        },
+    },
+)
+def get_cover_history(
+    request: Request,
+    id: RomIdPath,
+) -> list[CoverHistoryEntrySchema]:
+    """The covers edits replaced on this rom, newest first, for restoring."""
+    rom = visible_rom_or_404(request, db_rom_handler.get_rom(id), id)
+    return [
+        CoverHistoryEntrySchema(name=entry.name, url=entry.url, saved_at=entry.saved_at)
+        for entry in cover_history.entries(rom)
+    ]
+
+
+@protected_route(
+    router.post,
+    "/{id}/cover-history/{name}/restore",
+    [Scope.ROMS_WRITE],
+    responses={
+        status.HTTP_400_BAD_REQUEST: {
+            "description": "The kept cover is no longer a readable image."
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "No rom the caller can see has this ID, or it kept no cover by this name."
+        },
+    },
+)
+async def restore_cover(
+    request: Request,
+    id: RomIdPath,
+    name: Annotated[str, PathVar(description="The kept cover's name.")],
+) -> DetailedRomSchema:
+    """Make a kept cover the rom's cover again, keeping the one it replaces.
+
+    The cover is locked, as after an upload, so scans leave it alone.
+    """
+    rom = visible_rom_or_404(request, db_rom_handler.get_rom(id), id)
+    entry = cover_history.find(rom, name)
+    if entry is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No kept cover has this name",
+        )
+    # Read first: keeping the current cover may prune this one.
+    content = BytesIO(entry.path.read_bytes())
+    cover_history.snapshot(rom)
+    await fs_resource_handler.remove_cover(rom)
+    path_cover_l, path_cover_s = await fs_resource_handler.store_artwork(
+        rom, content, entry.path.suffix.lstrip(".").lower()
+    )
+    if not path_cover_l:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="The kept cover could not be read",
+        )
+    db_rom_handler.update_rom(
+        id,
+        {
+            "url_cover": "",
+            "path_cover_s": path_cover_s,
+            "path_cover_l": path_cover_l,
+            "locked_fields": sorted(
+                set(rom.locked_fields or []) | {LockableField.COVER}
+            ),
+        },
+    )
+    refreshed = db_rom_handler.get_rom(id)
+    if not refreshed:
+        raise RomNotFoundInDatabaseException(id)
+    _record_rom_update(request, rom, refreshed)
+    return DetailedRomSchema.from_orm_with_request(refreshed, request)
 
 
 @protected_route(
