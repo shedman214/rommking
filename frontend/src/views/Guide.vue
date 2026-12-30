@@ -205,6 +205,15 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>New in the library</b>: <b>Newer Super Mario Bros. Wii</b> (a
+          whole new Mario adventure), <b>Mario Kart: Double Dash!! Plus</b>,
+          <b>Chrono Trigger+</b>, <b>Final Fantasy IV Ultima</b>,
+          <b>Fire Emblem: The Last Promise</b> and more ROM hacks, plus
+          <b>Saints Row 2</b>, <b>Saints Row: The Third</b>,
+          <b>Saints Row IV</b> and <b>Skate 3</b> for PlayStation 3 (streamed).
+          See <a href="#hacks">ROM hacks</a>.
+        </li>
+        <li>
           <b>Bulk Want to play</b>: select several games in Search, Platforms or
           Collections and press the bookmark in the selection bar to add them
           all to Want to play, or remove them all in one go.
@@ -213,7 +222,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           <b>The Arcade Press goes retro</b>: Magazine now looks like a classic
           game magazine, with story pictures, a big cover story, a scrolling
           breaking-news ticker, a RANews cover and NEW! stickers on fresh
-          stories. It follows your light or dark theme.
+          stories. It follows your light or dark theme. Each magazine is its own
+          box: scroll inside it for more headlines.
         </li>
         <li>
           <b>The Arcade Press</b>: tap Magazine between Home and Platforms for
@@ -1089,8 +1099,9 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           <b>Sands of Time</b> (new Zelda adventures),
           <b>Paper Mario: Star Nova</b>,
           <b>Paper Mario: The Tower of Trials</b> (with achievements),
-          <b>Donkey Kong Country 2: The Lost Levels</b>, and
-          <b>Mega Man X6: Survivor</b> (much harder, for experts).
+          <b>Donkey Kong Country 2: The Lost Levels</b>,
+          <b>Mega Man X6: Survivor</b> (much harder, for experts), and
+          <b>Newer Super Mario Bros. Wii</b> (a full new game for Wii).
         </li>
         <li>
           <b>More with achievements</b>: <b>Pokémon Radical Red</b> (a tough
