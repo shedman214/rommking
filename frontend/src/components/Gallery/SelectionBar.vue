@@ -48,6 +48,7 @@ import { useFavoriteToggle } from "@/composables/useFavoriteToggle";
 import { useGallerySelectAll } from "@/composables/useGallerySelectAll";
 import { useRomSync } from "@/composables/useRomSync";
 import { useSnackbar } from "@/composables/useSnackbar";
+import { useWantToPlay } from "@/composables/useWantToPlay";
 import {
   RButton,
   RIcon,
@@ -59,6 +60,7 @@ import {
 } from "@/lib";
 import collectionApi from "@/services/api/collection";
 import romApi from "@/services/api/rom";
+import storeAuth from "@/stores/auth";
 import storeCollections from "@/stores/collections";
 import storeGalleryRoms from "@/stores/galleryRoms";
 import storeGallerySelection from "@/stores/gallerySelection";
@@ -96,6 +98,7 @@ const selection = storeGallerySelection();
 // The count rolls up to its new value rather than snapping, so a selection
 // that grew by a tap is a number you see move.
 const rollingCount = useAnimatedNumber(() => selection.count);
+const auth = storeAuth();
 const collectionsStore = storeCollections();
 const galleryRomsStore = storeGalleryRoms();
 const { ensureFavoriteCollection } = useFavoriteToggle();
@@ -225,10 +228,66 @@ const hasAnyStatus = computed(() => {
 
 // One batch at a time, so a slower earlier batch can't land after a newer choice.
 const applyingStatus = ref(false);
+const applyingWishlist = ref(false);
+const { canToggle, setMany } = useWantToPlay();
+const canWishlist = computed(
+  () => selection.count > 0 && selection.roms.every(canToggle),
+);
+const allWishlisted = computed(
+  () =>
+    selection.count > 0 &&
+    selection.roms.every((rom) => rom.rom_user?.wishlist === true),
+);
+const wishlistLabel = computed(() =>
+  t(allWishlisted.value ? "rom.wishlist-yes" : "rom.wishlist-no"),
+);
+
+async function bulkWishlist() {
+  const userId = auth.user?.id;
+  if (
+    userId === undefined ||
+    !canWishlist.value ||
+    applyingWishlist.value ||
+    applyingStatus.value
+  )
+    return;
+  const roms = selection.roms;
+  const wishlist = !allWishlisted.value;
+  applyingWishlist.value = true;
+  try {
+    const saved = await setMany(roms, wishlist);
+    if (auth.user?.id !== userId) return;
+    if (saved.length > 0) {
+      if (galleryRomsStore.currentSmartCollection) {
+        galleryRomsStore.invalidateWindows();
+        void galleryRomsStore.fetchInitialMetadata();
+      } else {
+        refreshAfterUserStateChange();
+      }
+    }
+    if (saved.length === roms.length) {
+      snackbar.success(
+        t("gallery.selection-status-success", { n: saved.length }),
+      );
+    } else if (saved.length > 0) {
+      snackbar.warning(
+        t("gallery.selection-status-partial", {
+          n: saved.length,
+          total: roms.length,
+        }),
+      );
+    } else {
+      snackbar.error(t("gallery.selection-status-fail"));
+    }
+  } finally {
+    applyingWishlist.value = false;
+  }
+}
 
 async function applyStatus(data: Partial<RomUserData>) {
   const roms = selection.roms;
-  if (roms.length === 0 || applyingStatus.value) return;
+  if (roms.length === 0 || applyingStatus.value || applyingWishlist.value)
+    return;
   applyingStatus.value = true;
   try {
     await applyStatusTo(roms, data);
@@ -449,6 +508,24 @@ function clear() {
         </template>
       </RTooltip>
 
+      <RTooltip v-if="canWishlist" :text="wishlistLabel">
+        <template #activator="{ props: tipProps }">
+          <RButton
+            v-bind="tipProps"
+            :icon="
+              allWishlisted ? 'mdi-bookmark-check' : 'mdi-bookmark-plus-outline'
+            "
+            variant="text"
+            :color="allWishlisted ? 'primary' : undefined"
+            :aria-label="wishlistLabel"
+            :aria-pressed="allWishlisted"
+            :loading="applyingWishlist"
+            :disabled="applyingWishlist || applyingStatus"
+            @click="bulkWishlist"
+          />
+        </template>
+      </RTooltip>
+
       <!-- Set status: opens a picker that toggles one play-status across
            the whole selection. Mirrors the per-ROM status menu
            (GameActionButton) and the favourite button's all-or-nothing
@@ -479,7 +556,7 @@ function clear() {
           :key="key"
           :icon="STATUS_ICONS[key]"
           :variant="enumAllActive[key] ? 'active' : 'default'"
-          :disabled="applyingStatus"
+          :disabled="applyingStatus || applyingWishlist"
           @click="toggleEnumStatus(key)"
         >
           {{ t(romStatusMap[key].i18nKey) }}
@@ -496,7 +573,7 @@ function clear() {
           :icon="STATUS_ICONS[key]"
           :text-color="flagAllActive[key] ? 'brand-primary' : undefined"
           :icon-color="flagAllActive[key] ? 'brand-primary' : undefined"
-          :disabled="applyingStatus"
+          :disabled="applyingStatus || applyingWishlist"
           @click="toggleFlagStatus(key)"
         >
           {{ t(romStatusMap[key].i18nKey) }}
@@ -515,7 +592,7 @@ function clear() {
           :icon="STATUS_ICONS[key]"
           :text-color="flagAllActive[key] ? 'brand-primary' : undefined"
           :icon-color="flagAllActive[key] ? 'brand-primary' : undefined"
-          :disabled="applyingStatus"
+          :disabled="applyingStatus || applyingWishlist"
           @click="toggleFlagStatus(key)"
         >
           {{ t(romStatusMap[key].i18nKey) }}
@@ -529,7 +606,7 @@ function clear() {
           <RMenuItem
             icon="mdi-close-circle-outline"
             variant="danger"
-            :disabled="applyingStatus"
+            :disabled="applyingStatus || applyingWishlist"
             @click="clearStatus"
           >
             {{ t("rom.clear-all") }}
@@ -733,5 +810,9 @@ html[data-bp~="sm-and-down"] .selection-bar {
 html[data-bp~="xs"] .selection-bar__panel {
   gap: 2px;
   padding: 0 6px;
+}
+
+html[data-bp~="xs"] .selection-bar__panel :deep(.r-button--icon) {
+  --r-button-rest-h: 30px;
 }
 </style>

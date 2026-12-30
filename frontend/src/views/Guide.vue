@@ -572,6 +572,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         Press the bookmark in the upper-left corner to add or remove a game
         without opening its page. Your collection updates automatically.
       </p>
+      <p>
+        In Search, Platforms or Collections, select several games and press the
+        Want to play bookmark in the floating selection bar. It adds every
+        selected game if any are not on your list. When all are on your list,
+        press the filled bookmark to remove them all.
+      </p>
       <figure>
         <img
           :src="img('want-to-play-button')"

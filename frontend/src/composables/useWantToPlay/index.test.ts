@@ -133,6 +133,32 @@ describe("useWantToPlay", () => {
     expect(updateUserRomProps).not.toHaveBeenCalled();
   });
 
+  it("sets a mixed batch, skips already saved games, and refreshes once", async () => {
+    const games = [
+      romFixture({ id: 1, rom_user: romUserFixture({ wishlist: true }) }),
+      romFixture({ id: 2, rom_user: romUserFixture({ wishlist: false }) }),
+      romFixture({
+        id: 3,
+        rom_user: romUserFixture({ id: -1, user_id: -1, rom_id: -1 }),
+      }),
+    ];
+    const saved = romUserFixture({ id: 3, rom_id: 3, wishlist: true });
+    updateUserRomProps.mockRejectedValueOnce(new Error("offline"));
+    updateUserRomProps.mockResolvedValueOnce({ data: saved });
+
+    const result = await useWantToPlay().setMany(games, true);
+
+    expect(result.map((rom) => rom.id)).toEqual([1, 3]);
+    expect(games.map((rom) => rom.rom_user?.wishlist)).toEqual([
+      true,
+      false,
+      true,
+    ]);
+    expect(games[2]?.rom_user).toEqual(saved);
+    expect(updateUserRomProps).toHaveBeenCalledTimes(2);
+    expect(fetchSmartCollections).toHaveBeenCalledOnce();
+  });
+
   it("keeps saved membership after a failed collection refresh", async () => {
     const game = romFixture();
     fetchSmartCollections.mockRejectedValueOnce(new Error("offline"));

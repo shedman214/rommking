@@ -8,7 +8,7 @@ import storeGallerySelection from "@/stores/gallerySelection";
 import type { SimpleRom } from "@/stores/roms";
 import { stubResizeObserver } from "@/test-utils/resizeObserver";
 import { collectionFixture } from "@/utils/collection.fixtures";
-import { romFixture } from "@/utils/rom.fixtures";
+import { romFixture, romUserFixture } from "@/utils/rom.fixtures";
 import { userFixture } from "@/utils/user.fixtures";
 import SelectionBar from "./SelectionBar.vue";
 import { selectionBarOutline } from "./selectionBarOutline";
@@ -17,19 +17,23 @@ const {
   addRomsToCollection,
   createCollection,
   getCollections,
+  getSmartCollections,
   removeRomsFromCollection,
   selectAll,
   snackbarError,
   snackbarSuccess,
+  snackbarWarning,
   updateUserRomProps,
 } = vi.hoisted(() => ({
   addRomsToCollection: vi.fn(),
   createCollection: vi.fn(),
   getCollections: vi.fn(),
+  getSmartCollections: vi.fn(),
   removeRomsFromCollection: vi.fn(),
   selectAll: vi.fn(),
   snackbarError: vi.fn(),
   snackbarSuccess: vi.fn(),
+  snackbarWarning: vi.fn(),
   updateUserRomProps: vi.fn(),
 }));
 
@@ -60,6 +64,7 @@ vi.mock("@/services/api/collection", () => ({
     addRomsToCollection,
     createCollection,
     getCollections,
+    getSmartCollections,
     removeRomsFromCollection,
   },
 }));
@@ -75,7 +80,7 @@ vi.mock("@/composables/useSnackbar", () => ({
   useSnackbar: () => ({
     success: snackbarSuccess,
     error: snackbarError,
-    warning: vi.fn(),
+    warning: snackbarWarning,
     info: vi.fn(),
   }),
 }));
@@ -283,6 +288,81 @@ describe("SelectionBar bulk favorite", () => {
 
     expect(createCollection).toHaveBeenCalledTimes(1);
     expect(addRomsToCollection).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("SelectionBar bulk Want to play", () => {
+  beforeEach(() => {
+    storeAuth().setCurrentUser(
+      userFixture({ oauth_scopes: ["roms.user.write"] }),
+    );
+    getSmartCollections.mockResolvedValue({ data: [] });
+    updateUserRomProps.mockResolvedValue({ data: romUserFixture() });
+  });
+
+  function wishedRom(id: number, wishlist: boolean): SimpleRom {
+    return romFixture({
+      id,
+      rom_user: romUserFixture({ rom_id: id, wishlist }),
+    });
+  }
+
+  it("adds mixed selections and then removes the entire selection", async () => {
+    select(wishedRom(1, true), wishedRom(2, false));
+    const wrapper = mountBar();
+
+    await wrapper.get('[aria-label="rom.wishlist-no"]').trigger("click");
+    await flushPromises();
+
+    expect(updateUserRomProps).toHaveBeenCalledExactlyOnceWith({
+      romId: 2,
+      data: { wishlist: true },
+    });
+    expect(getSmartCollections).toHaveBeenCalledOnce();
+    expect(
+      wrapper.get('[aria-label="rom.wishlist-yes"]').attributes("aria-pressed"),
+    ).toBe("true");
+    expect(storeGallerySelection().count).toBe(2);
+
+    await wrapper.get('[aria-label="rom.wishlist-yes"]').trigger("click");
+    await flushPromises();
+
+    expect(updateUserRomProps).toHaveBeenCalledWith({
+      romId: 1,
+      data: { wishlist: false },
+    });
+    expect(updateUserRomProps).toHaveBeenCalledWith({
+      romId: 2,
+      data: { wishlist: false },
+    });
+    expect(getSmartCollections).toHaveBeenCalledTimes(2);
+    expect(
+      wrapper.get('[aria-label="rom.wishlist-no"]').attributes("aria-pressed"),
+    ).toBe("false");
+  });
+
+  it("keeps successful changes and rolls back a failed game", async () => {
+    updateUserRomProps.mockRejectedValueOnce(new Error("offline"));
+    select(wishedRom(1, false), wishedRom(2, false));
+    const wrapper = mountBar();
+    await wrapper.get('[aria-label="rom.wishlist-no"]').trigger("click");
+    await flushPromises();
+
+    expect(
+      storeGallerySelection().roms.map((r) => r.rom_user?.wishlist),
+    ).toEqual([false, true]);
+    expect(getSmartCollections).toHaveBeenCalledOnce();
+    expect(snackbarWarning).toHaveBeenCalledWith(
+      'gallery.selection-status-partial:{"n":1,"total":2}',
+    );
+  });
+
+  it("does not offer a write to a read-only user", () => {
+    storeAuth().setCurrentUser(userFixture());
+    select(wishedRom(1, false));
+    expect(
+      mountBar().find('[aria-label="rom.wishlist-no"]').exists(),
+    ).toBe(false);
   });
 });
 

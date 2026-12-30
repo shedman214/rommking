@@ -7,6 +7,7 @@ import romApi from "@/services/api/rom";
 import storeAuth from "@/stores/auth";
 import storeCollections from "@/stores/collections";
 import type { SimpleRom } from "@/stores/roms";
+import { settleWithLimit } from "@/utils/settleWithLimit";
 
 // The API supplies a dummy user row for games the user has never interacted with.
 export function isRomUserForAccount(
@@ -69,13 +70,17 @@ export function useWantToPlay(
     }
   }
 
-  async function toggle(rom: SimpleRom) {
+  async function write(rom: SimpleRom, next: boolean, userId: number) {
     const ru = rom.rom_user;
-    const user = auth.user;
-    if (!ru || !user || !canToggle(rom) || isPending(rom.id)) return;
-    const userId = user.id;
+    if (
+      !ru ||
+      auth.user?.id !== userId ||
+      !canToggle(rom) ||
+      isPending(rom.id)
+    )
+      return false;
     const before = ru.wishlist === true;
-    const next = !before;
+    if (before === next) return true;
     pending.set(rom.id, userId);
 
     function apply(wishlist: boolean, saved?: RomUserSchema) {
@@ -100,6 +105,18 @@ export function useWantToPlay(
       if (ru.id === -1) apply(next, saved);
     } catch {
       apply(before);
+      return false;
+    } finally {
+      if (pending.get(rom.id) === userId) pending.delete(rom.id);
+    }
+
+    return true;
+  }
+
+  async function toggle(rom: SimpleRom) {
+    const userId = auth.user?.id;
+    if (userId === undefined || !canToggle(rom) || isPending(rom.id)) return;
+    if (!(await write(rom, rom.rom_user?.wishlist !== true, userId))) {
       if (auth.user?.id === userId) {
         snackbar.error(
           t("rom.snackbar-update-field-failed", {
@@ -109,15 +126,28 @@ export function useWantToPlay(
         );
       }
       return;
-    } finally {
-      if (pending.get(rom.id) === userId) pending.delete(rom.id);
     }
-
     // A refresh failure must not undo a write that the server has accepted.
     await refreshCollection(userId).catch(() => undefined);
   }
 
-  return { canToggle, isPending, toggle };
+  async function setMany(roms: readonly SimpleRom[], wishlist: boolean) {
+    const userId = auth.user?.id;
+    if (userId === undefined) return [];
+    const results = await settleWithLimit(roms, 4, (rom) =>
+      write(rom, wishlist, userId),
+    );
+    const saved = roms.filter((_, i) => {
+      const result = results[i];
+      return result?.status === "fulfilled" && result.value;
+    });
+    if (saved.length > 0 && auth.user?.id === userId) {
+      await refreshCollection(userId).catch(() => undefined);
+    }
+    return saved;
+  }
+
+  return { canToggle, isPending, toggle, setMany };
 }
 
 export const WANT_TO_PLAY_KEY: InjectionKey<ReturnType<typeof useWantToPlay>> =
