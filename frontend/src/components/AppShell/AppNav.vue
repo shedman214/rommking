@@ -355,6 +355,11 @@ html[data-bp~="xs"] .r-nav__logo-word {
 html[data-bp~="xs"] .r-nav__right {
   gap: var(--r-space-2);
 }
+/* Laptop widths keep the destination pill, which needs the wordmark's room;
+   the isotipo stays as the home link. */
+html[data-bp~="md-and-down"]:not([data-bp~="sm-and-down"]) .r-nav__logo-word {
+  display: none;
+}
 
 .r-nav__title {
   min-width: 0;
