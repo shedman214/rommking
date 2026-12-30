@@ -223,9 +223,12 @@ async function toggleShared(memory: MemorySchema) {
         <h1><span aria-hidden="true">📸 </span>{{ t("memories.title") }}</h1>
         <p class="r-mem__sub">{{ t("memories.subtitle") }}</p>
       </div>
+      <!-- Labelled items need the tab variant: segmented is a fixed-size
+           icon-only cluster and squeezes the labels under its pill. -->
       <RSegmentedControl
         v-model="scope"
         :items="scopeItems"
+        variant="tab"
         :aria-label="t('memories.title')"
       />
     </header>
