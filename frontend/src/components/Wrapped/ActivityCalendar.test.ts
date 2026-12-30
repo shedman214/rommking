@@ -24,7 +24,9 @@ describe("ActivityCalendar", () => {
     expect(cells.find((c) => c.key === "2025-03-10")?.level).toBe(4);
     expect(cells.find((c) => c.key === "2025-01-01")?.level).toBe(1);
     expect(cells.find((c) => c.key === "2025-01-02")?.level).toBe(0);
-    expect(w.find('[title="2025-03-10=4000"]').classes()).toContain("r-cal__day--l4");
+    expect(w.find('[title="2025-03-10=4000"]').classes()).toContain(
+      "r-cal__day--l4",
+    );
   });
 
   it("shows a month as a grid with day numbers", () => {

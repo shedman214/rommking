@@ -29,7 +29,9 @@ export interface Wrapped {
 }
 
 async function getWrapped(year = 0, month = 0): Promise<Wrapped> {
-  const { data } = await api.get<Wrapped>("/wrapped", { params: { year, month } });
+  const { data } = await api.get<Wrapped>("/wrapped", {
+    params: { year, month },
+  });
   return data;
 }
 

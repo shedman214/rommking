@@ -40,24 +40,35 @@ watch([year, month], load, { immediate: true });
 
 const yearItems = computed(() => {
   const ys = new Set<number>([thisYear, ...(data.value?.years ?? [])]);
-  return [...ys].sort((a, b) => b - a).map((y) => ({ title: String(y), value: y }));
+  return [...ys]
+    .sort((a, b) => b - a)
+    .map((y) => ({ title: String(y), value: y }));
 });
 const monthName = (i: number, style: "long" | "short" = "long") =>
-  new Date(Date.UTC(2000, i, 1)).toLocaleString(locale.value.replace("_", "-"), {
-    month: style,
-    timeZone: "UTC",
-  });
+  new Date(Date.UTC(2000, i, 1)).toLocaleString(
+    locale.value.replace("_", "-"),
+    {
+      month: style,
+      timeZone: "UTC",
+    },
+  );
 const monthItems = computed(() => [
   { title: t("wrapped.whole-year"), value: 0 },
-  ...Array.from({ length: 12 }, (_, i) => ({ title: monthName(i), value: i + 1 })),
+  ...Array.from({ length: 12 }, (_, i) => ({
+    title: monthName(i),
+    value: i + 1,
+  })),
 ]);
 // Monday-first, to match the backend's weekday() buckets.
 const weekdayNames = computed(() =>
   Array.from({ length: 7 }, (_, i) =>
-    new Date(Date.UTC(2024, 0, 1 + i)).toLocaleString(locale.value.replace("_", "-"), {
-      weekday: "short",
-      timeZone: "UTC",
-    }),
+    new Date(Date.UTC(2024, 0, 1 + i)).toLocaleString(
+      locale.value.replace("_", "-"),
+      {
+        weekday: "short",
+        timeZone: "UTC",
+      },
+    ),
   ),
 );
 
@@ -155,7 +166,9 @@ const hourMax = computed(() => Math.max(0, ...(data.value?.hour_ms ?? [])));
           <span class="r-wr__lbl">{{ t("wrapped.days-played") }}</span>
         </div>
         <div class="r-wr__tile">
-          <span class="r-wr__num">{{ t("wrapped.days", { n: data.best_streak }, data.best_streak) }}</span>
+          <span class="r-wr__num">{{
+            t("wrapped.days", { n: data.best_streak }, data.best_streak)
+          }}</span>
           <span class="r-wr__lbl">{{ t("wrapped.best-streak") }}</span>
         </div>
         <div class="r-wr__tile">
@@ -185,16 +198,30 @@ const hourMax = computed(() => Math.max(0, ...(data.value?.hour_ms ?? [])));
           <h2>{{ t("wrapped.top-games") }}</h2>
           <ol class="r-wr__games">
             <li v-for="(g, i) in data.top_games" :key="g.rom.id">
-              <RouterLink :to="{ name: ROUTES.ROM, params: { rom: g.rom.id } }" class="r-wr__game">
+              <RouterLink
+                :to="{ name: ROUTES.ROM, params: { rom: g.rom.id } }"
+                class="r-wr__game"
+              >
                 <span class="r-wr__rank">{{ i + 1 }}</span>
-                <img v-if="g.rom.cover" :src="g.rom.cover" alt="" class="r-wr__cover" loading="lazy" />
+                <img
+                  v-if="g.rom.cover"
+                  :src="g.rom.cover"
+                  alt=""
+                  class="r-wr__cover"
+                  loading="lazy"
+                />
                 <span v-else class="r-wr__cover r-wr__cover--none" />
                 <span class="r-wr__gtext">
                   <span class="r-wr__gname">{{ g.rom.name }}</span>
                   <span class="r-wr__gmeta">
-                    {{ g.rom.platform }} · {{ t("wrapped.session-count", { n: g.sessions }, g.sessions) }}
+                    {{ g.rom.platform }} ·
+                    {{
+                      t("wrapped.session-count", { n: g.sessions }, g.sessions)
+                    }}
                   </span>
-                  <span class="r-wr__bar"><span :style="{ width: pct(g.ms, topMax) }" /></span>
+                  <span class="r-wr__bar"
+                    ><span :style="{ width: pct(g.ms, topMax) }"
+                  /></span>
                 </span>
                 <span class="r-wr__dur">{{ duration(g.ms) }}</span>
               </RouterLink>
@@ -206,7 +233,10 @@ const hourMax = computed(() => Math.max(0, ...(data.value?.hour_ms ?? [])));
           <section v-if="data.longest_session?.rom" class="r-wr__card">
             <h2>{{ t("wrapped.longest-session") }}</h2>
             <RouterLink
-              :to="{ name: ROUTES.ROM, params: { rom: data.longest_session.rom.id } }"
+              :to="{
+                name: ROUTES.ROM,
+                params: { rom: data.longest_session.rom.id },
+              }"
               class="r-wr__game"
             >
               <img
@@ -216,10 +246,16 @@ const hourMax = computed(() => Math.max(0, ...(data.value?.hour_ms ?? [])));
                 class="r-wr__cover"
               />
               <span class="r-wr__gtext">
-                <span class="r-wr__gname">{{ data.longest_session.rom.name }}</span>
-                <span class="r-wr__gmeta">{{ data.longest_session.rom.platform }}</span>
+                <span class="r-wr__gname">{{
+                  data.longest_session.rom.name
+                }}</span>
+                <span class="r-wr__gmeta">{{
+                  data.longest_session.rom.platform
+                }}</span>
               </span>
-              <span class="r-wr__dur">{{ duration(data.longest_session.ms) }}</span>
+              <span class="r-wr__dur">{{
+                duration(data.longest_session.ms)
+              }}</span>
             </RouterLink>
           </section>
 
@@ -228,7 +264,9 @@ const hourMax = computed(() => Math.max(0, ...(data.value?.hour_ms ?? [])));
             <ul class="r-wr__rows">
               <li v-for="p in data.top_platforms" :key="p.name">
                 <span class="r-wr__rname">{{ p.name }}</span>
-                <span class="r-wr__bar"><span :style="{ width: pct(p.ms, platMax) }" /></span>
+                <span class="r-wr__bar"
+                  ><span :style="{ width: pct(p.ms, platMax) }"
+                /></span>
                 <span class="r-wr__dur">{{ duration(p.ms) }}</span>
               </li>
             </ul>
@@ -237,8 +275,14 @@ const hourMax = computed(() => Math.max(0, ...(data.value?.hour_ms ?? [])));
           <section class="r-wr__card">
             <h2>{{ t("wrapped.by-weekday") }}</h2>
             <div class="r-wr__cols">
-              <div v-for="(ms, i) in data.weekday_ms" :key="i" class="r-wr__col">
-                <span class="r-wr__colbar"><span :style="{ height: pct(ms, weekMax) }" /></span>
+              <div
+                v-for="(ms, i) in data.weekday_ms"
+                :key="i"
+                class="r-wr__col"
+              >
+                <span class="r-wr__colbar"
+                  ><span :style="{ height: pct(ms, weekMax) }"
+                /></span>
                 <span class="r-wr__collbl">{{ weekdayNames[i] }}</span>
               </div>
             </div>
@@ -253,8 +297,12 @@ const hourMax = computed(() => Math.max(0, ...(data.value?.hour_ms ?? [])));
                 class="r-wr__col"
                 :title="`${hourName(h)} · ${duration(ms)}`"
               >
-                <span class="r-wr__colbar"><span :style="{ height: pct(ms, hourMax) }" /></span>
-                <span class="r-wr__collbl">{{ h % 6 === 0 ? hourName(h) : "" }}</span>
+                <span class="r-wr__colbar"
+                  ><span :style="{ height: pct(ms, hourMax) }"
+                /></span>
+                <span class="r-wr__collbl">{{
+                  h % 6 === 0 ? hourName(h) : ""
+                }}</span>
               </div>
             </div>
           </section>
@@ -270,8 +318,12 @@ const hourMax = computed(() => Math.max(0, ...(data.value?.hour_ms ?? [])));
                 :title="`${monthName(i)} · ${duration(ms)}`"
                 @click="month = i + 1"
               >
-                <span class="r-wr__colbar"><span :style="{ height: pct(ms, monthMax) }" /></span>
-                <span class="r-wr__collbl">{{ monthName(i, "short").slice(0, 3) }}</span>
+                <span class="r-wr__colbar"
+                  ><span :style="{ height: pct(ms, monthMax) }"
+                /></span>
+                <span class="r-wr__collbl">{{
+                  monthName(i, "short").slice(0, 3)
+                }}</span>
               </button>
             </div>
           </section>
@@ -311,7 +363,7 @@ const hourMax = computed(() => Math.max(0, ...(data.value?.hour_ms ?? [])));
   flex: 1;
 }
 .r-wr__error {
-  color: var(--r-color-danger, #f66);
+  color: var(--r-color-danger);
 }
 .r-wr__loading {
   display: grid;
@@ -334,7 +386,7 @@ const hourMax = computed(() => Math.max(0, ...(data.value?.hour_ms ?? [])));
   gap: 4px;
   padding: 16px;
   border-radius: 14px;
-  background: var(--r-color-surface, rgb(255 255 255 / 0.05));
+  background: var(--r-color-surface);
   min-width: 0;
 }
 .r-wr__tile--hero {
@@ -374,7 +426,7 @@ const hourMax = computed(() => Math.max(0, ...(data.value?.hour_ms ?? [])));
 .r-wr__card {
   padding: 16px;
   border-radius: 14px;
-  background: var(--r-color-surface, rgb(255 255 255 / 0.05));
+  background: var(--r-color-surface);
   min-width: 0;
 }
 .r-wr__card h2 {
@@ -404,7 +456,7 @@ const hourMax = computed(() => Math.max(0, ...(data.value?.hour_ms ?? [])));
   min-height: 44px;
 }
 .r-wr__game:hover {
-  background: var(--r-color-surface-hover, rgb(255 255 255 / 0.06));
+  background: var(--r-color-surface-hover);
 }
 .r-wr__rank {
   width: 20px;
@@ -421,7 +473,7 @@ const hourMax = computed(() => Math.max(0, ...(data.value?.hour_ms ?? [])));
   flex: none;
 }
 .r-wr__cover--none {
-  background: var(--r-color-surface, rgb(255 255 255 / 0.08));
+  background: var(--r-color-surface);
 }
 .r-wr__gtext {
   display: flex;
@@ -452,7 +504,7 @@ const hourMax = computed(() => Math.max(0, ...(data.value?.hour_ms ?? [])));
   display: block;
   height: 6px;
   border-radius: 99px;
-  background: rgb(255 255 255 / 0.08);
+  background: color-mix(in srgb, var(--r-color-fg) 8%, transparent);
   overflow: hidden;
 }
 .r-wr__bar > span {
@@ -516,7 +568,7 @@ button.r-wr__col {
   display: flex;
   align-items: flex-end;
   border-radius: 6px;
-  background: rgb(255 255 255 / 0.05);
+  background: color-mix(in srgb, var(--r-color-fg) 5%, transparent);
   overflow: hidden;
 }
 .r-wr__colbar > span {

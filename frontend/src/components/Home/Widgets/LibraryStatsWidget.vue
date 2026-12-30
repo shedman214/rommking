@@ -140,7 +140,14 @@ const allRows = computed<Row[]>(() => {
         :key="row.label"
         class="r-widget-lib__row"
         :class="{ 'r-widget-lib__row--link': row.link }"
-        v-bind="row.link ? { to: { name: ROUTES.WRAPPED }, title: t('home.widget-library-open-stats') } : {}"
+        v-bind="
+          row.link
+            ? {
+                to: { name: ROUTES.WRAPPED },
+                title: t('home.widget-library-open-stats'),
+              }
+            : {}
+        "
       >
         <span class="r-widget-lib__label">
           <RIcon :icon="row.icon" size="12" />

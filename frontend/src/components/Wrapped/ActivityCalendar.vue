@@ -31,7 +31,9 @@ function level(ms: number): number {
 }
 
 const cells = computed<Cell[]>(() => {
-  const start = new Date(Date.UTC(props.year, props.month ? props.month - 1 : 0, 1));
+  const start = new Date(
+    Date.UTC(props.year, props.month ? props.month - 1 : 0, 1),
+  );
   const end = props.month
     ? new Date(Date.UTC(props.year, props.month, 1))
     : new Date(Date.UTC(props.year + 1, 0, 1));
@@ -72,7 +74,12 @@ defineExpose({ cells });
       </span>
     </div>
     <div class="r-cal__legend" aria-hidden="true">
-      <span v-for="l in 5" :key="l" class="r-cal__day" :class="`r-cal__day--l${l - 1}`" />
+      <span
+        v-for="l in 5"
+        :key="l"
+        class="r-cal__day"
+        :class="`r-cal__day--l${l - 1}`"
+      />
     </div>
   </div>
 </template>
