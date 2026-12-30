@@ -205,6 +205,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Did you know?</b>: Magazine now shows three fun facts, under the RANews cover,
+          about consoles and games in your library. They change every Monday,
+          and each one has a Read more article and a Watch link for videos.
+        </li>
+        <li>
           <b>Collection appearance</b>: open any collection and select the
           palette button to choose a mosaic, folder with live game cover
           previews, or icon. Pick an icon and save. This personal display

@@ -6,8 +6,10 @@ import type { GamingNewsArticle, GamingNewsSource } from "@/__generated__";
 import { usePageTitle } from "@/composables/usePageTitle";
 import { RButton, RIcon, RSpinner } from "@/lib";
 import gamingNewsApi from "@/services/api/gamingNews";
+import storePlatforms from "@/stores/platforms";
 import { toBrowserLocale } from "@/utils";
 import { withClock } from "@/utils/clock";
+import { FUN_FACTS, factsForWeek } from "./magazine/funFacts";
 
 const { t, locale } = useI18n();
 usePageTitle(() => t("magazine.title"));
@@ -139,6 +141,29 @@ function refreshVisible() {
 onMounted(refresh);
 useIntervalFn(refreshVisible, 60_000);
 useEventListener(document, "visibilitychange", refreshVisible);
+
+// "Did you know?": three facts about consoles and games in this library,
+// the same for everyone all week and new each Monday (UTC).
+const platformsStore = storePlatforms();
+const today = ref(new Date());
+useIntervalFn(() => (today.value = new Date()), 60 * 60 * 1000);
+const platformNames = computed(
+  () =>
+    new Map(
+      platformsStore.filledPlatforms.map((p) => [p.slug, p.display_name]),
+    ),
+);
+const funFacts = computed(() =>
+  factsForWeek(
+    FUN_FACTS,
+    new Set(platformNames.value.keys()),
+    today.value,
+  ).map((fact) => ({
+    ...fact,
+    platformName: platformNames.value.get(fact.platform) ?? fact.platform,
+    videoUrl: `https://www.youtube.com/results?search_query=${encodeURIComponent(fact.video)}`,
+  })),
+);
 
 function dateLabel(timestamp: string) {
   return new Date(timestamp).toLocaleString(
@@ -301,6 +326,51 @@ function dateLabel(timestamp: string) {
           </a>
         </div>
       </div>
+    </section>
+
+    <section
+      v-if="funFacts.length"
+      class="r-press__facts"
+      aria-labelledby="r-press-facts-title"
+    >
+      <header class="r-press__facts-head">
+        <h2 id="r-press-facts-title">
+          <span aria-hidden="true">🧠 </span>{{ t("magazine.facts-title") }}
+        </h2>
+        <p>{{ t("magazine.facts-note") }}</p>
+      </header>
+      <ul class="r-press__facts-list">
+        <li v-for="fact in funFacts" :key="fact.id" class="r-press__fact">
+          <span class="r-press__fact-emoji" aria-hidden="true">
+            {{ fact.emoji }}
+          </span>
+          <p class="r-press__fact-tag">
+            {{ fact.platformName }}
+            <template v-if="fact.game"> · {{ fact.game }}</template>
+          </p>
+          <p class="r-press__fact-text">{{ fact.fact }}</p>
+          <div class="r-press__fact-actions">
+            <a
+              :href="fact.link"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="r-press__fact-link"
+            >
+              <RIcon icon="mdi-book-open-variant" size="18" />
+              {{ t("magazine.facts-read-more") }}
+            </a>
+            <a
+              :href="fact.videoUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="r-press__fact-link"
+            >
+              <RIcon icon="mdi-youtube" size="18" />
+              {{ t("magazine.facts-watch") }}
+            </a>
+          </div>
+        </li>
+      </ul>
     </section>
 
     <p v-if="error" role="alert" class="r-press__notice">
@@ -870,6 +940,89 @@ function dateLabel(timestamp: string) {
   box-shadow: 6px 6px 0 color-mix(in srgb, var(--r-color-fg) 25%, transparent);
 }
 
+/* "Did you know?" facts. */
+.r-press__facts {
+  margin: 18px 0;
+  padding: 20px;
+  border: 2px solid var(--r-color-panel-border);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--r-color-brand-primary) 7%, transparent);
+}
+.r-press__facts-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 14px;
+}
+.r-press__facts-head h2 {
+  margin: 0;
+  font-family: var(--r-press-pixel);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.r-press__facts-head p {
+  margin: 0;
+  color: var(--r-color-fg-secondary);
+  font-size: 0.875rem;
+}
+.r-press__facts-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.r-press__fact {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 2px solid var(--r-color-panel-border);
+  border-radius: 4px;
+  background: var(--r-color-surface);
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--r-color-fg) 18%, transparent);
+}
+.r-press__fact-emoji {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+.r-press__fact-tag {
+  margin: 0;
+  color: var(--r-color-brand-primary);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.r-press__fact-text {
+  flex: 1;
+  margin: 0;
+  line-height: 1.55;
+}
+.r-press__fact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.r-press__fact-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 2px solid var(--r-color-brand-primary);
+  border-radius: 4px;
+  font-weight: 600;
+  transition: transform 120ms ease;
+}
+.r-press__fact-link:hover,
+.r-press__fact-link:focus-visible {
+  transform: translate(-2px, -2px);
+}
+
 /* Publisher cabinets. */
 .r-press__grid {
   display: grid;
@@ -1123,6 +1276,15 @@ html[data-bp~="sm-and-down"] .r-press__cover-story {
 /* One column on phones: the page scrolls, not each cabinet. */
 html[data-bp~="sm-and-down"] .r-press__grid {
   grid-template-columns: 1fr;
+}
+html[data-bp~="sm-and-down"] .r-press__facts-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+html[data-bp~="xs"] .r-press__facts-list {
+  grid-template-columns: 1fr;
+}
+html[data-bp~="xs"] .r-press__facts {
+  padding: 14px 12px;
 }
 html[data-bp~="sm-and-down"] .r-press__source {
   height: auto;

@@ -1,6 +1,9 @@
 import { flushPromises, shallowMount } from "@vue/test-utils";
+import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Platform } from "@/stores/platforms";
 import gamingNewsApi from "@/services/api/gamingNews";
+import storePlatforms from "@/stores/platforms";
 import Magazine from "./Magazine.vue";
 
 vi.mock("vue-i18n");
@@ -26,8 +29,16 @@ const source = {
 };
 
 beforeEach(() => {
+  setActivePinia(createPinia());
   vi.mocked(gamingNewsApi.getNews).mockReset();
 });
+
+function holdPlatforms(...slugs: string[]) {
+  storePlatforms().allPlatforms = slugs.map(
+    (slug, id) =>
+      ({ id, slug, display_name: slug.toUpperCase(), rom_count: 5 }) as Platform,
+  );
+}
 
 describe("Arcade Press", () => {
   it("links to the current magazine and publisher announcements", async () => {
@@ -136,6 +147,39 @@ describe("Arcade Press", () => {
     await story.get("img").trigger("error");
     expect(story.find("img").exists()).toBe(false);
     expect(story.get(".r-press__tile").text()).toBe("🏆");
+    wrapper.unmount();
+  });
+
+  it("shows three weekly fun facts with article and video links", async () => {
+    vi.mocked(gamingNewsApi.getNews).mockResolvedValue([source]);
+    holdPlatforms("n64", "snes", "psx", "gb");
+    const wrapper = shallowMount(Magazine);
+    await flushPromises();
+    const facts = wrapper.findAll(".r-press__fact");
+    expect(facts).toHaveLength(3);
+    expect(wrapper.text()).toContain("magazine.facts-title");
+    for (const fact of facts) {
+      const [article, video] = fact.findAll("a");
+      expect(article.attributes("href")).toMatch(
+        /^https:\/\/en\.wikipedia\.org\/wiki\//,
+      );
+      expect(video.attributes("href")).toMatch(
+        /^https:\/\/www\.youtube\.com\/results\?search_query=/,
+      );
+      expect(article.attributes("rel")).toBe("noopener noreferrer");
+      expect(fact.get(".r-press__fact-tag").text()).toMatch(
+        /^(N64|SNES|PSX|GB)/,
+      );
+    }
+    wrapper.unmount();
+  });
+
+  it("hides fun facts until the library has a matching console", async () => {
+    vi.mocked(gamingNewsApi.getNews).mockResolvedValue([source]);
+    holdPlatforms("not-a-console");
+    const wrapper = shallowMount(Magazine);
+    await flushPromises();
+    expect(wrapper.find(".r-press__facts").exists()).toBe(false);
     wrapper.unmount();
   });
 });
