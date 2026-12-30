@@ -1,6 +1,6 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import { defineComponent, h, ref } from "vue";
+import { h, ref } from "vue";
 import type { CompatibilitySchema } from "@/__generated__";
 import { provideGameCompatibility, useGameCompatibility } from "./index";
 
@@ -23,20 +23,18 @@ it("shares one request and ignores a superseded game result", async () => {
       }),
   );
   get.mockResolvedValue({ data: { ...answer, bios: "ok" } });
-  const child = defineComponent({
+  const child = {
     setup() {
       const { state } = useGameCompatibility(() => id.value);
       return () => h("span", state.value?.bios ?? "unknown");
     },
+  };
+  const wrapper = mount({
+    setup() {
+      provideGameCompatibility(() => id.value);
+      return () => h("div", [h(child), h(child)]);
+    },
   });
-  const wrapper = mount(
-    defineComponent({
-      setup() {
-        provideGameCompatibility(() => id.value);
-        return () => h("div", [h(child), h(child)]);
-      },
-    }),
-  );
   expect(get).toHaveBeenCalledTimes(1);
   const signal = get.mock.calls[0]![1].signal as AbortSignal;
   id.value = 2;
@@ -53,15 +51,13 @@ describe("game compatibility", () => {
   it("clears the check when a refresh fails", async () => {
     get.mockReset().mockResolvedValueOnce({ data: answer });
     get.mockRejectedValueOnce(new Error("Offline"));
-    const wrapper = mount(
-      defineComponent({
-        setup() {
-          const { state, refresh } = useGameCompatibility(() => 7);
-          return () =>
-            h("button", { onClick: refresh }, state.value?.bios ?? "unknown");
-        },
-      }),
-    );
+    const wrapper = mount({
+      setup() {
+        const { state, refresh } = useGameCompatibility(() => 7);
+        return () =>
+          h("button", { onClick: refresh }, state.value?.bios ?? "unknown");
+      },
+    });
     await flushPromises();
     expect(wrapper.text()).toBe("missing");
     await wrapper.trigger("click");

@@ -33,7 +33,16 @@ const review = computed(
     compat.value?.achievements === "linked",
 );
 
-const slots = ref<{ total: number; online: number; free: number } | null>(null);
+const reviewIcon = computed(() =>
+  review.value ? "mdi-alert-circle-outline" : "mdi-clipboard-check-outline",
+);
+
+interface SlotAvailability {
+  total: number;
+  online: number;
+  free: number;
+}
+const slots = ref<SlotAvailability | null>(null);
 const checkingSlots = ref(false);
 watch(
   [open, () => props.rom.id, play.canPlayStream],
@@ -46,12 +55,9 @@ watch(
     try {
       const { data } = await streamingApi.fetchAvailability();
       if (!stale) {
+        const slug = props.rom.platform_slug.toLowerCase();
         slots.value =
-          data.find(
-            (row) =>
-              row.platform.toLowerCase() ===
-              props.rom.platform_slug.toLowerCase(),
-          ) ?? null;
+          data.find((row) => row.platform.toLowerCase() === slug) ?? null;
       }
     } catch {
       // A failed request must never be mistaken for a free station.
@@ -213,9 +219,7 @@ const checks = computed<Check[]>(() => {
       size="default"
       variant="outlined"
       :color="review ? 'warning' : undefined"
-      :prepend-icon="
-        review ? 'mdi-alert-circle-outline' : 'mdi-clipboard-check-outline'
-      "
+      :prepend-icon="reviewIcon"
       aria-haspopup="dialog"
       data-test="readiness-open"
       @click="show"
