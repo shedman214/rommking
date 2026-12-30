@@ -1,10 +1,8 @@
-import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { flushPromises, mount } from "@vue/test-utils";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick, ref } from "vue";
 import { romFixture } from "@/utils/rom.fixtures";
 import HomeCinema from "./HomeCinema.vue";
-
-enableAutoUnmount(afterEach);
 
 const { observeVisibility } = vi.hoisted(() => ({
   observeVisibility: vi.fn(),

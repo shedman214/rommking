@@ -360,9 +360,9 @@ describe("getCinemaRoms", () => {
 
   it("does not issue the second random request after cancellation", async () => {
     const controller = new AbortController();
-    get.mockImplementationOnce(async () => {
+    get.mockImplementationOnce(() => {
       controller.abort();
-      return { data: { items: [], total: 500 } };
+      return Promise.resolve({ data: { items: [], total: 500 } });
     });
 
     await expect(

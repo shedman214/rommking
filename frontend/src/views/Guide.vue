@@ -1495,9 +1495,9 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <p>
         Open <b>Order</b> above the banner to choose which games it shows. Your
         choice is saved for your account on this device, and Cover Flow uses it
-        too. Classic Arcade and Handheld Mode skip these library requests.
-        Game rows also use a lighter cover fade and smoother scroll-arrow
-        updates to reduce work on your device.
+        too. Classic Arcade and Handheld Mode skip these library requests. Game
+        rows also use a lighter cover fade and smoother scroll-arrow updates
+        to reduce work on your device.
       </p>
       <ul class="r-guide__list">
         <li>
