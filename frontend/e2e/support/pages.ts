@@ -22,6 +22,7 @@ export type PageDef = { open: Opener } | { skip: string };
 const VIEWER_OPENS: ReadonlySet<RouteName> = new Set([
   ROUTES.CLIENT_API_TOKENS,
   ROUTES.DEVICES,
+  ROUTES.GAMER_PROFILE,
 ]);
 
 export function isAdminOnly(name: RouteName): boolean {
@@ -42,6 +43,7 @@ export const PAGES: Record<RouteName, PageDef> = {
   [ROUTES.MISSING_FROM_LIBRARY]: { open: "/missing" },
   [ROUTES.MISSING_GAMES]: { open: "/missing-games" },
   [ROUTES.WRAPPED]: { open: "/wrapped" },
+  [ROUTES.GAMER_PROFILE]: { open: "/gamer-profile" },
   [ROUTES.ROM]: { open: clickThroughToFirstRom },
   [ROUTES.SCAN]: { open: "/scan" },
   [ROUTES.UPLOAD]: { open: "/upload" },

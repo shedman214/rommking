@@ -14,7 +14,6 @@ describe("ActivityCalendar", () => {
   afterEach(() => {
     xs.value = false;
     vi.useRealTimers();
-    vi.restoreAllMocks();
   });
   it("lays out a whole year with Monday padding and shades played days", () => {
     const w = mount(ActivityCalendar, {
@@ -57,7 +56,6 @@ describe("mobile year calendar positioning", () => {
   afterEach(() => {
     xs.value = false;
     vi.useRealTimers();
-    vi.restoreAllMocks();
   });
 
   it("centers the current UTC date on mount and leaves other years at the start", async () => {
