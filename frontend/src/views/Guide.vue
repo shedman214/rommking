@@ -557,9 +557,9 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       </header>
       <h3 id="cheat-vault">Cheat Vault</h3>
       <p>
-        Save private cheat references on any game page. Acknowledge the fair play
-        warning before opening the vault. Your codes and favorites follow you
-        across devices.
+        Save private cheat references on any game page. Acknowledge the fair
+        play warning before opening the vault. Your codes and favorites follow
+        you across devices.
       </p>
       <p>
         Submit shared references with an exact scanned game-file SHA-1, code

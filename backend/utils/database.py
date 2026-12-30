@@ -84,6 +84,12 @@ POSTGRESQL_FK_INDEXES: tuple[tuple[str, str, str], ...] = (
         "ix_streaming_container_adoptions_decided_by_user_id",
         "decided_by_user_id",
     ),
+    ("cheat_catalog_entries", "ix_cheat_catalog_entries_platform_id", "platform_id"),
+    (
+        "cheat_catalog_entries",
+        "ix_cheat_catalog_entries_submitted_by",
+        "submitted_by",
+    ),
 )
 
 HLTB_MAIN_STORY_COLUMN = "generated_hltb_main_story"

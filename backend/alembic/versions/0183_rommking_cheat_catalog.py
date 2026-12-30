@@ -7,10 +7,18 @@ Revises: 0182_rommking_cheat_vault
 import sqlalchemy as sa
 from alembic import op
 
+from utils.database import is_postgresql
+
 revision = "0183_rommking_cheat_catalog"
 down_revision = "0182_rommking_cheat_vault"
 branch_labels = None
 depends_on = None
+
+# MariaDB and MySQL index these foreign keys implicitly; PostgreSQL does not.
+POSTGRESQL_FK_INDEXES = (
+    ("ix_cheat_catalog_entries_platform_id", "platform_id"),
+    ("ix_cheat_catalog_entries_submitted_by", "submitted_by"),
+)
 
 
 def upgrade() -> None:
@@ -52,6 +60,11 @@ def upgrade() -> None:
         ["rom_id"],
         if_not_exists=True,
     )
+    if is_postgresql(op.get_bind()):
+        for name, column in POSTGRESQL_FK_INDEXES:
+            op.create_index(
+                name, "cheat_catalog_entries", [column], if_not_exists=True
+            )
 
 
 def downgrade() -> None:

@@ -44,7 +44,12 @@ def _schema(entry: CheatCatalogEntry) -> CheatCatalogEntrySchema:
     )
 
 
-@protected_route(router.get, "/{id}/cheat-catalog", [Scope.ROMS_READ])
+@protected_route(
+    router.get,
+    "/{id}/cheat-catalog",
+    [Scope.ROMS_READ],
+    responses={404: {"description": "No visible ROM has this ID."}},
+)
 async def list_cheat_catalog(
     request: Request, id: RomIdPath, response: Response
 ) -> CheatCatalogSchema:
@@ -73,7 +78,17 @@ async def list_cheat_catalog(
     )
 
 
-@protected_route(router.post, "/{id}/cheat-catalog", [Scope.ROMS_USER_WRITE])
+@protected_route(
+    router.post,
+    "/{id}/cheat-catalog",
+    [Scope.ROMS_USER_WRITE],
+    responses={
+        404: {"description": "No visible ROM has this ID."},
+        409: {
+            "description": "No matching hashed game file, or the catalog is full."
+        },
+    },
+)
 async def submit_cheat_catalog(
     request: Request, id: RomIdPath, payload: CheatCatalogPayload
 ) -> CheatCatalogEntrySchema:
@@ -102,7 +117,10 @@ async def submit_cheat_catalog(
 
 
 @protected_route(
-    router.put, "/{id}/cheat-catalog/{entry_id}/review", [Scope.ROMS_USER_WRITE]
+    router.put,
+    "/{id}/cheat-catalog/{entry_id}/review",
+    [Scope.ROMS_USER_WRITE],
+    responses={404: {"description": "No visible ROM or catalog entry matches."}},
 )
 async def review_cheat_catalog(
     request: Request, id: RomIdPath, entry_id: EntryId, payload: CheatCatalogReview

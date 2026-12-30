@@ -21,7 +21,9 @@ class DBCheatCatalogHandler(DBBaseHandler):
         )
         return [
             file
-            for file in session.scalars(visibility.restrict(query, RomFile.rom_id))
+            for file in session.scalars(
+                visibility.restrict(query, RomFile.rom_id)
+            ).all()
             if file.sha1_hash and re.fullmatch(r"[0-9a-fA-F]{40}", file.sha1_hash)
         ]
 

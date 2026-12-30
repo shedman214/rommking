@@ -107,6 +107,8 @@ _ENTITY_PATH = re.compile(
 )
 _OTHER_PARAMS = {
     "note_id": "1",
+    "code_id": "1",
+    "entry_id": "1",
     "file_name": "x",
     "path": "x",
     "target_id": "1",
