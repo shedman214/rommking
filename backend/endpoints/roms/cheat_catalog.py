@@ -9,6 +9,8 @@ from decorators.auth import protected_route
 from endpoints.responses.cheat_catalog import (
     CheatCatalogEntrySchema,
     CheatCatalogFileSchema,
+    CheatCatalogImportPayload,
+    CheatCatalogImportResult,
     CheatCatalogPayload,
     CheatCatalogReview,
     CheatCatalogSchema,
@@ -16,7 +18,10 @@ from endpoints.responses.cheat_catalog import (
 from handler.auth.constants import Scope
 from handler.auth.dependencies import get_rom_visibility_filter, visible_rom_or_404
 from handler.database import db_rom_handler
-from handler.database.cheat_catalog_handler import db_cheat_catalog_handler
+from handler.database.cheat_catalog_handler import (
+    CheatImportValues,
+    db_cheat_catalog_handler,
+)
 from models.cheat_catalog import CheatCatalogEntry
 from models.rom import RomVisibility
 from models.user import Role
@@ -124,3 +129,40 @@ async def review_cheat_catalog(
             status_code=status.HTTP_404_NOT_FOUND, detail="Catalog entry not found"
         )
     return _schema(entry)
+
+
+@protected_route(
+    router.post, "/{id}/cheat-catalog/import", [Scope.ROMS_USER_WRITE]
+)
+async def import_cheat_catalog(
+    request: Request, id: RomIdPath, payload: CheatCatalogImportPayload
+) -> CheatCatalogImportResult:
+    """Queue attributed, licensed references for review without applying them."""
+    rom = await _visible(request, id)
+    if request.user.role != Role.ADMIN:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin only")
+    result = await asyncio.to_thread(
+        db_cheat_catalog_handler.import_batch,
+        id,
+        rom.platform_id,
+        request.user.id,
+        payload.file_id,
+        payload.file_sha1,
+        f"{payload.license}: {payload.source}",
+        [
+            CheatImportValues(
+                title=item.title,
+                code=item.code,
+                category=item.category,
+                format=item.format,
+            )
+            for item in payload.entries
+        ],
+        get_rom_visibility_filter(request),
+    )
+    if result is None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="No matching hashed game file or catalog capacity reached",
+        )
+    return CheatCatalogImportResult(imported=result[0], skipped=result[1])

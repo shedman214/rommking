@@ -1,5 +1,6 @@
 import re
 from collections.abc import Sequence
+from typing import TypedDict
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
@@ -10,6 +11,13 @@ from models.cheat_catalog import CHEAT_CATALOG_LIMIT, CheatCatalogEntry
 from models.rom import Rom, RomFile, RomFileCategory
 
 from .base_handler import DBBaseHandler
+
+
+class CheatImportValues(TypedDict):
+    title: str
+    code: str
+    category: str
+    format: str
 
 
 class DBCheatCatalogHandler(DBBaseHandler):
@@ -100,6 +108,60 @@ class DBCheatCatalogHandler(DBBaseHandler):
         session.add(entry)
         session.flush()
         return entry
+
+    @begin_session
+    def import_batch(
+        self,
+        rom_id: int,
+        platform_id: int,
+        user_id: int,
+        file_id: int,
+        file_sha1: str,
+        source: str,
+        entries: list[CheatImportValues],
+        visibility: RomVisibilityFilter,
+        session: Session = INJECTED_SESSION,
+    ) -> tuple[int, int] | None:
+        query = select(Rom.id).where(Rom.id == rom_id, Rom.platform_id == platform_id)
+        if session.scalar(visibility.restrict(query, Rom.id).with_for_update()) is None:
+            return None
+        if not any(
+            file.id == file_id
+            and file.sha1_hash
+            and file.sha1_hash.lower() == file_sha1
+            for file in self._files(rom_id, visibility, session)
+        ):
+            return None
+        existing = session.scalars(
+            select(CheatCatalogEntry).where(CheatCatalogEntry.rom_id == rom_id)
+        ).all()
+        seen = {
+            (entry.format, entry.code)
+            for entry in existing
+            if entry.file_sha1 == file_sha1 and entry.platform_id == platform_id
+        }
+        new_entries: list[CheatCatalogEntry] = []
+        for item in entries:
+            key = (item["format"], item["code"])
+            if key in seen:
+                continue
+            seen.add(key)
+            new_entries.append(
+                CheatCatalogEntry(
+                    rom_id=rom_id,
+                    platform_id=platform_id,
+                    submitted_by=user_id,
+                    file_sha1=file_sha1,
+                    source=source,
+                    status="pending",
+                    **item,
+                )
+            )
+        if len(existing) + len(new_entries) > CHEAT_CATALOG_LIMIT:
+            return None
+        session.add_all(new_entries)
+        session.flush()
+        return len(new_entries), len(entries) - len(new_entries)
 
     @begin_session
     def review(
