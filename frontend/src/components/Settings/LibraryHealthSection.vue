@@ -300,6 +300,10 @@ async function fixAllArt() {
 </template>
 
 <style scoped>
+/* Same inset as the section header, so text, cards and rows line up with it. */
+.r-health {
+  padding: 12px 16px 16px;
+}
 .r-health__intro,
 .r-health__hint {
   margin: 0 0 12px;
@@ -336,7 +340,7 @@ async function fixAllArt() {
   gap: 12px;
   width: 100%;
   min-height: 52px;
-  padding: 8px 4px;
+  padding: 8px 0;
   border: 0;
   background: none;
   color: inherit;
