@@ -225,8 +225,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <li>
           <b>Scheduled theme</b>: choose Scheduled in Quick Controls or User
           interface to switch between light and dark automatically. Set the
-          times in User interface. The default is light from 07:00 to 19:00
-          on your device's local clock. Manual and system modes still work.
+          times in User interface. The default is light from 07:00 to 19:00 on
+          your device's local clock. Manual and system modes still work.
         </li>
         <li>
           <b>Cinema banner rotates</b>: in Cinema Mode the big banner moves on
