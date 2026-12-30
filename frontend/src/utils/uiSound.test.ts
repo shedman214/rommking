@@ -50,11 +50,14 @@ describe("UI sound effects", () => {
       createOscillator,
       close,
     };
-    vi.stubGlobal("AudioContext", class {
-      constructor() {
-        return context;
-      }
-    });
+    vi.stubGlobal(
+      "AudioContext",
+      class {
+        constructor() {
+          return context;
+        }
+      },
+    );
     const player = createUiSoundPlayer();
     let allowed = true;
     const pending = player.play("arcade", "focus", "25", () => allowed);
