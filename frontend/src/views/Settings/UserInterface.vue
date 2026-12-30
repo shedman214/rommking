@@ -718,7 +718,9 @@ function onVirtualCollectionTypeChange(value: unknown) {
       :title="t('settings.ui-sound-theme')"
       icon="mdi-volume-high"
     >
-      <UiSoundSettings />
+      <div class="r-ui__field">
+        <UiSoundSettings />
+      </div>
     </SettingsSection>
 
     <!-- Jukebox -->

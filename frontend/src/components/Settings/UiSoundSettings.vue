@@ -32,12 +32,16 @@ const levels = ["10", "25", "50", "75", "100"].map((value) => ({
       v-model="selected"
       :items="themes"
       :label="t('settings.ui-sound-theme')"
+      prefix-label="stacked"
+      hide-details
       :disabled="disabled"
     />
     <RSelect
       v-model="uiSoundVolume"
       :items="levels"
       :label="t('settings.ui-sound-volume')"
+      prefix-label="stacked"
+      hide-details
       :disabled="disabled || theme === 'off'"
     />
     <RButton
