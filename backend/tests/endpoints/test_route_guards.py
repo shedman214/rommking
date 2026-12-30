@@ -157,6 +157,19 @@ def _request(
         )
     # Only a note has a required field; the other bodies ignore this one.
     body = {"title": "x"} if method in {"POST", "PUT"} else None
+    # The cheat codes, catalog, review and import bodies share one superset.
+    if body is not None and "/cheat-" in url:
+        cheat = {"title": "x", "code": "x", "format": "gameshark"}
+        body = {
+            **cheat,
+            "file_id": file_id,
+            "file_sha1": "0" * 40,
+            "source": "x",
+            "status": "approved",
+            "license": "CC0-1.0",
+            "attribution_confirmed": True,
+            "entries": [cheat],
+        }
     return client.request(
         method,
         url,
