@@ -31,6 +31,7 @@ import { prefetchPlatformIcons } from "@/composables/usePlatformIconCache";
 import { useReducedMotion } from "@/composables/useReducedMotion";
 import { installScanLifecycle } from "@/composables/useScanLifecycle";
 import { useSpatialNav } from "@/composables/useSpatialNav";
+import { useUiSound } from "@/composables/useUiSound";
 import { installStageActiveClass } from "@/composables/useStageActive";
 import { installSyncConflictToast } from "@/composables/useSyncConflictToast";
 import { installBackMorph } from "@/composables/useViewTransition";
@@ -98,6 +99,7 @@ const { install: installInputModality } = useInputModality();
 const { install: installGamepad } = useGamepad();
 const { install: installGlobalHotkeys } = useGlobalHotkeys();
 const { install: installSpatialNav } = useSpatialNav();
+const { install: installUiSound } = useUiSound();
 const router = useRouter();
 
 let removeBackMorph: (() => void) | null = null;
@@ -110,6 +112,7 @@ onMounted(() => {
   installGamepad();
   installGlobalHotkeys();
   installSpatialNav();
+  installUiSound();
   // Dialogs and drawers are mounted above the router view, so nothing else
   // dismisses them when the route changes under them (browser back included).
   removeOverlayRouteDismiss = installOverlayRouteDismiss(router);

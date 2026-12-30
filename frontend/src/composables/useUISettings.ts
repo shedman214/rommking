@@ -121,6 +121,9 @@ export const UI_SETTINGS_KEYS = {
   // rommking: a game with several theme songs plays its "first" or a "random"
   // one; the game page's track menu can choose differently for one game.
   themeMusicPick: { key: "settings.themeMusicPick", default: "first" },
+  // Optional UI effects, separate from game music and achievement sounds.
+  uiSoundTheme: { key: "settings.uiSoundTheme", default: "off" },
+  uiSoundVolume: { key: "settings.uiSoundVolume", default: "25" },
   // rommking: per-platform button layouts for streamed RetroArch games (JSON).
   controllerRemaps: { key: "settings.controllerRemaps", default: "{}" },
   // rommking: the border picked per game (JSON {romId: key | "off"}), kept on

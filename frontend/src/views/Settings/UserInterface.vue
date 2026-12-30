@@ -20,6 +20,7 @@ import SettingsSubsection from "@/components/Settings/SettingsSubsection.vue";
 import SettingsToggleRow from "@/components/Settings/SettingsToggleRow.vue";
 import ThemeAccentPicker from "@/components/Settings/ThemeAccentPicker.vue";
 import ThemeScheduleSettings from "@/components/Settings/ThemeScheduleSettings.vue";
+import UiSoundSettings from "@/components/Settings/UiSoundSettings.vue";
 import DocsLink from "@/components/shared/DocsLink.vue";
 import LanguageSelector from "@/components/shared/LanguageSelector.vue";
 import { useAppLaunch } from "@/composables/useAppLaunch";
@@ -711,6 +712,13 @@ function onVirtualCollectionTypeChange(value: unknown) {
           </RSelect>
         </template>
       </div>
+    </SettingsSection>
+
+    <SettingsSection
+      :title="t('settings.ui-sound-theme')"
+      icon="mdi-volume-high"
+    >
+      <UiSoundSettings />
     </SettingsSection>
 
     <!-- Jukebox -->
