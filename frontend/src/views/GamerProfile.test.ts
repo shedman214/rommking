@@ -31,8 +31,24 @@ const row: LeaderboardRow = {
   mastered: 2,
   last_unlock: null,
   recent: [
-    { title: "Visible unlock", badge_url: null, date: "", hardcore: false, game_ra_id: 1, rom_id: 1, rom_name: "Visible game" },
-    { title: "Hidden unlock", badge_url: null, date: "", hardcore: false, game_ra_id: 2, rom_id: null, rom_name: null },
+    {
+      title: "Visible unlock",
+      badge_url: null,
+      date: "",
+      hardcore: false,
+      game_ra_id: 1,
+      rom_id: 1,
+      rom_name: "Visible game",
+    },
+    {
+      title: "Hidden unlock",
+      badge_url: null,
+      date: "",
+      hardcore: false,
+      game_ra_id: 2,
+      rom_id: null,
+      rom_name: null,
+    },
   ],
 };
 const activity: Wrapped = {
@@ -58,7 +74,14 @@ const activity: Wrapped = {
 function mountProfile(scopes = ["roms.read", "roms.user.read"], linked = true) {
   const pinia = createPinia();
   const auth = storeAuth(pinia);
-  auth.setCurrentUser(userFixture({ id: 1, username: "player", oauth_scopes: scopes, ra_username: linked ? "player" : null }));
+  auth.setCurrentUser(
+    userFixture({
+      id: 1,
+      username: "player",
+      oauth_scopes: scopes,
+      ra_username: linked ? "player" : null,
+    }),
+  );
   const wrapper = shallowMount(GamerProfile, {
     global: { plugins: [pinia], stubs: { RouterLink: true } },
   });
@@ -72,7 +95,16 @@ beforeEach(() => {
 
 describe("Gamer profile", () => {
   it("shows only the caller's row and only unlocks linked to visible games", async () => {
-    vi.mocked(api.get).mockResolvedValue({ data: [{ ...row, user_id: 2, recent: [{ ...row.recent[0], title: "Other player's unlock" }] }, row] });
+    vi.mocked(api.get).mockResolvedValue({
+      data: [
+        {
+          ...row,
+          user_id: 2,
+          recent: [{ ...row.recent[0], title: "Other player's unlock" }],
+        },
+        row,
+      ],
+    });
     vi.mocked(wrappedApi.getWrapped).mockResolvedValue(activity);
     const { wrapper } = mountProfile();
     await flushPromises();
@@ -105,9 +137,15 @@ describe("Gamer profile", () => {
 
   it("ignores an outstanding response after an account switch", async () => {
     let resolve!: (value: Wrapped) => void;
-    vi.mocked(wrappedApi.getWrapped).mockReturnValueOnce(new Promise((done) => { resolve = done; }));
+    vi.mocked(wrappedApi.getWrapped).mockReturnValueOnce(
+      new Promise((done) => {
+        resolve = done;
+      }),
+    );
     const { auth, wrapper } = mountProfile(["roms.user.read"]);
-    auth.setCurrentUser(userFixture({ id: 2, username: "second", oauth_scopes: [] }));
+    auth.setCurrentUser(
+      userFixture({ id: 2, username: "second", oauth_scopes: [] }),
+    );
     resolve(activity);
     await flushPromises();
     expect(wrapper.text()).toContain("second");

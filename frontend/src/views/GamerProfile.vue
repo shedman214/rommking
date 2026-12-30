@@ -42,15 +42,20 @@ watch(
   [userId, raUsername, canReadAchievements],
   async ([id, username, allowed], _, onCleanup) => {
     let active = true;
-    onCleanup(() => { active = false; });
+    onCleanup(() => {
+      active = false;
+    });
     row.value = null;
     raError.value = false;
     raLoading.value = !!(id && username && allowed);
     if (!raLoading.value) return;
     try {
-      const { data } = await api.get<LeaderboardRow[]>("/achievements/leaderboard");
+      const { data } = await api.get<LeaderboardRow[]>(
+        "/achievements/leaderboard",
+      );
       if (!active) return;
-      row.value = data.find((entry) => entry.is_me && entry.user_id === id) ?? null;
+      row.value =
+        data.find((entry) => entry.is_me && entry.user_id === id) ?? null;
       raError.value = !row.value;
     } catch {
       if (active) raError.value = true;
@@ -65,7 +70,9 @@ watch(
   [userId, canReadPlaytime],
   async ([id, allowed], _, onCleanup) => {
     let active = true;
-    onCleanup(() => { active = false; });
+    onCleanup(() => {
+      active = false;
+    });
     activity.value = null;
     activityError.value = false;
     activityLoading.value = !!(id && allowed);
@@ -82,31 +89,51 @@ watch(
   { immediate: true, flush: "sync" },
 );
 
-const num = (value: number) => value.toLocaleString(toBrowserLocale(locale.value));
+const num = (value: number) =>
+  value.toLocaleString(toBrowserLocale(locale.value));
 const hours = (ms: number) =>
   (ms / 3_600_000).toLocaleString(toBrowserLocale(locale.value), {
     maximumFractionDigits: 1,
   });
-const recent = computed(() =>
-  row.value?.recent.filter((unlock) => unlock.rom_id !== null) ?? [],
+const recent = computed(
+  () => row.value?.recent.filter((unlock) => unlock.rom_id !== null) ?? [],
 );
 const achievementStats = computed(() =>
   row.value
     ? [
-        { label: t("home.leaderboard-total"), value: num(row.value.unlocks_total) },
-        { label: t("home.leaderboard-hardcore"), value: num(row.value.unlocks_hardcore) },
+        {
+          label: t("home.leaderboard-total"),
+          value: num(row.value.unlocks_total),
+        },
+        {
+          label: t("home.leaderboard-hardcore"),
+          value: num(row.value.unlocks_hardcore),
+        },
         { label: t("home.leaderboard-beaten"), value: num(row.value.beaten) },
-        { label: t("home.leaderboard-mastered"), value: num(row.value.mastered) },
+        {
+          label: t("home.leaderboard-mastered"),
+          value: num(row.value.mastered),
+        },
       ]
     : [],
 );
 const activityStats = computed(() =>
   activity.value
     ? [
-        { label: t("wrapped.hours-played"), value: hours(activity.value.total_ms) },
+        {
+          label: t("wrapped.hours-played"),
+          value: hours(activity.value.total_ms),
+        },
         { label: t("wrapped.games-played"), value: num(activity.value.games) },
         { label: t("wrapped.sessions"), value: num(activity.value.sessions) },
-        { label: t("wrapped.current-streak"), value: t("wrapped.days", { n: activity.value.current_streak }, activity.value.current_streak) },
+        {
+          label: t("wrapped.current-streak"),
+          value: t(
+            "wrapped.days",
+            { n: activity.value.current_streak },
+            activity.value.current_streak,
+          ),
+        },
       ]
     : [],
 );
@@ -135,10 +162,16 @@ const activityStats = computed(() =>
         <h2>{{ t("home.leaderboard-board-ra") }}</h2>
         <RSpinner v-if="raLoading" />
         <p v-else-if="!raUsername">{{ t("home.gamer-profile-ra-unlinked") }}</p>
-        <p v-else-if="raError" role="alert">{{ t("home.gamer-profile-ra-unavailable") }}</p>
+        <p v-else-if="raError" role="alert">
+          {{ t("home.gamer-profile-ra-unavailable") }}
+        </p>
         <template v-else-if="row">
           <div class="r-gp__tiles">
-            <div v-for="stat in achievementStats" :key="stat.label" class="r-gp__tile">
+            <div
+              v-for="stat in achievementStats"
+              :key="stat.label"
+              class="r-gp__tile"
+            >
               <strong>{{ stat.value }}</strong>
               <span>{{ stat.label }}</span>
             </div>
@@ -158,8 +191,16 @@ const activityStats = computed(() =>
           <p v-if="!recent.length">{{ t("home.leaderboard-none") }}</p>
           <ul v-else class="r-gp__list">
             <li v-for="(unlock, index) in recent" :key="index">
-              <RouterLink :to="{ name: ROUTES.ROM, params: { rom: unlock.rom_id } }" class="r-gp__item">
-                <img v-if="unlock.badge_url" :src="unlock.badge_url" alt="" loading="lazy" />
+              <RouterLink
+                :to="{ name: ROUTES.ROM, params: { rom: unlock.rom_id } }"
+                class="r-gp__item"
+              >
+                <img
+                  v-if="unlock.badge_url"
+                  :src="unlock.badge_url"
+                  alt=""
+                  loading="lazy"
+                />
                 <span class="r-gp__item-text">
                   <strong>{{ unlock.title }}</strong>
                   <span>{{ unlock.rom_name }}</span>
@@ -178,10 +219,16 @@ const activityStats = computed(() =>
           </RButton>
         </header>
         <RSpinner v-if="activityLoading" />
-        <p v-else-if="activityError" role="alert">{{ t("home.gamer-profile-activity-unavailable") }}</p>
+        <p v-else-if="activityError" role="alert">
+          {{ t("home.gamer-profile-activity-unavailable") }}
+        </p>
         <template v-else-if="activity">
           <div class="r-gp__tiles">
-            <div v-for="stat in activityStats" :key="stat.label" class="r-gp__tile">
+            <div
+              v-for="stat in activityStats"
+              :key="stat.label"
+              class="r-gp__tile"
+            >
               <strong>{{ stat.value }}</strong>
               <span>{{ stat.label }}</span>
             </div>
@@ -195,14 +242,27 @@ const activityStats = computed(() =>
           <template v-else-if="activity.top_games.length">
             <h3>{{ t("wrapped.top-games") }}</h3>
             <ol class="r-gp__list">
-              <li v-for="game in activity.top_games.slice(0, 3)" :key="game.rom.id">
-                <RouterLink :to="{ name: ROUTES.ROM, params: { rom: game.rom.id } }" class="r-gp__item">
-                  <img v-if="game.rom.cover" :src="game.rom.cover" alt="" loading="lazy" />
+              <li
+                v-for="game in activity.top_games.slice(0, 3)"
+                :key="game.rom.id"
+              >
+                <RouterLink
+                  :to="{ name: ROUTES.ROM, params: { rom: game.rom.id } }"
+                  class="r-gp__item"
+                >
+                  <img
+                    v-if="game.rom.cover"
+                    :src="game.rom.cover"
+                    alt=""
+                    loading="lazy"
+                  />
                   <span class="r-gp__item-text">
                     <strong>{{ game.rom.name }}</strong>
                     <span>{{ game.rom.platform }}</span>
                   </span>
-                  <span>{{ hours(game.ms) }} {{ t("wrapped.hours-played") }}</span>
+                  <span
+                    >{{ hours(game.ms) }} {{ t("wrapped.hours-played") }}</span
+                  >
                 </RouterLink>
               </li>
             </ol>

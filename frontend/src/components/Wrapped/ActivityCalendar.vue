@@ -39,11 +39,14 @@ function scrollToToday() {
   // Scroll only the calendar, not the page; physical offsets also work in RTL.
   const viewport = el.getBoundingClientRect();
   const day = cell.getBoundingClientRect();
-  el.scrollLeft += day.left + day.width / 2 - (viewport.left + viewport.width / 2);
+  el.scrollLeft +=
+    day.left + day.width / 2 - (viewport.left + viewport.width / 2);
 }
 
 onMounted(scrollToToday);
-watch([() => props.year, () => props.month, xs], scrollToToday, { flush: "post" });
+watch([() => props.year, () => props.month, xs], scrollToToday, {
+  flush: "post",
+});
 
 const byDate = computed(() => new Map(props.daily.map((d) => [d.date, d.ms])));
 const max = computed(() => Math.max(0, ...props.daily.map((d) => d.ms)));

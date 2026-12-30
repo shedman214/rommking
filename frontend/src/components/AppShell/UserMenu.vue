@@ -72,7 +72,9 @@ const canSeeProfile = computed(
   () => !!user.value?.id && scopes.value.includes("me.write"),
 );
 const canSeeGamerProfile = computed(
-  () => scopes.value.includes("roms.read") || scopes.value.includes("roms.user.read"),
+  () =>
+    scopes.value.includes("roms.read") ||
+    scopes.value.includes("roms.user.read"),
 );
 const canScan = useCan("library.scan");
 const canUpload = computed(() => scopes.value.includes("roms.write"));

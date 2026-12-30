@@ -6,7 +6,9 @@ const { xs } = await vi.hoisted(async () => {
   const { ref } = await import("vue");
   return { xs: ref(false) };
 });
-vi.mock("@/composables/useBreakpoint", () => ({ useBreakpoint: () => ({ xs }) }));
+vi.mock("@/composables/useBreakpoint", () => ({
+  useBreakpoint: () => ({ xs }),
+}));
 
 const label = (d: Date, ms: number) => `${d.toISOString().slice(0, 10)}=${ms}`;
 
@@ -51,7 +53,6 @@ describe("ActivityCalendar", () => {
   });
 });
 
-
 describe("mobile year calendar positioning", () => {
   afterEach(() => {
     xs.value = false;
@@ -63,12 +64,16 @@ describe("mobile year calendar positioning", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-12-29T01:00:00Z"));
     const scroll = vi.spyOn(Element.prototype, "scrollLeft", "set");
-    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-      return this.getAttribute("data-date") === "2026-12-29"
-        ? new DOMRect(700, 0, 12, 12)
-        : new DOMRect(0, 0, 320, 84);
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+      function (this: Element) {
+        return this.getAttribute("data-date") === "2026-12-29"
+          ? new DOMRect(700, 0, 12, 12)
+          : new DOMRect(0, 0, 320, 84);
+      },
+    );
+    const w = mount(ActivityCalendar, {
+      props: { year: 2026, month: 0, daily: [], label },
     });
-    const w = mount(ActivityCalendar, { props: { year: 2026, month: 0, daily: [], label } });
     expect(scroll).toHaveBeenCalledWith(546);
 
     scroll.mockClear();
@@ -85,7 +90,9 @@ describe("mobile year calendar positioning", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-12-29T01:00:00Z"));
     const scroll = vi.spyOn(Element.prototype, "scrollLeft", "set");
-    const w = mount(ActivityCalendar, { props: { year: 2026, month: 0, daily: [], label } });
+    const w = mount(ActivityCalendar, {
+      props: { year: 2026, month: 0, daily: [], label },
+    });
     expect(scroll).not.toHaveBeenCalled();
     xs.value = true;
     await w.vm.$nextTick();
