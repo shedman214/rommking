@@ -13,8 +13,10 @@ import MissingFirmwareSection from "@/components/Settings/MissingFirmwareSection
 import MissingGamesSection from "@/components/Settings/MissingGamesSection.vue";
 import { useRouteQueryParam } from "@/composables/useRouteQueryParam";
 import { RTabNav, type RTabNavItem } from "@/lib";
+import storePermissions from "@/stores/permissions";
 
 const { t } = useI18n();
+const permissions = storePermissions();
 
 type Tab =
   | "mapping"
@@ -62,7 +64,9 @@ const tabs = computed<RTabNavItem[]>(() => [
   },
   {
     id: "health",
-    label: t("settings.health-tab"),
+    label: t(
+      permissions.isAdmin ? "settings.doctor-title" : "settings.health-tab",
+    ),
     icon: "mdi-heart-pulse",
   },
 ]);

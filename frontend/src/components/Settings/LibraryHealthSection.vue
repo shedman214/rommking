@@ -5,12 +5,11 @@
 // fetch its logo + background from SteamGridDB (one game, or all of them).
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import type { FailingGameSchema } from "@/__generated__";
+import LibraryDoctorOverview from "@/components/Settings/LibraryDoctorOverview.vue";
 import SettingsSection from "@/components/Settings/SettingsSection.vue";
 import { useSnackbar } from "@/composables/useSnackbar";
 import { RButton, RIcon, RSpinner } from "@/lib";
 import { ROUTES } from "@/plugins/router";
-import api from "@/services/api";
 import healthApi, {
   type HealthBucket,
   type LibraryHealth,
@@ -28,29 +27,19 @@ const fixing = ref<Set<number>>(new Set());
 let poll: ReturnType<typeof setInterval> | null = null;
 
 async function load() {
+  if (loading.value) return;
   loading.value = true;
   try {
     data.value = await healthApi.get();
     if (data.value.bulk.running) startPoll();
   } catch (e) {
+    data.value = null;
     snackbar.error(toError(e).message);
   } finally {
     loading.value = false;
   }
 }
-const failures = ref<FailingGameSchema[]>([]);
-async function loadFailures() {
-  if (!permissions.isAdmin) return;
-  failures.value = await api
-    .get<FailingGameSchema[]>("/compatibility/launch-failures")
-    .then(({ data }) => data)
-    .catch(() => []);
-}
-
-onMounted(() => {
-  void load();
-  void loadFailures();
-});
+onMounted(load);
 onBeforeUnmount(() => poll && clearInterval(poll));
 
 function startPoll() {
@@ -178,8 +167,18 @@ async function fixAllArt() {
 </script>
 
 <template>
-  <SettingsSection :title="t('settings.health-title')" icon="mdi-heart-pulse">
+  <SettingsSection
+    :title="
+      t(permissions.isAdmin ? 'settings.doctor-title' : 'settings.health-title')
+    "
+    icon="mdi-heart-pulse"
+  >
     <div class="r-health">
+      <LibraryDoctorOverview
+        v-if="permissions.isAdmin"
+        :loading="loading"
+        @refresh="load"
+      />
       <p class="r-health__intro">{{ t("settings.health-intro") }}</p>
       <div v-if="loading && !data" class="r-health__loading"><RSpinner /></div>
       <template v-else-if="data">
@@ -193,9 +192,9 @@ async function fixAllArt() {
             }}
           </span>
           <RouterLink
-            v-if="data.missing_from_disk"
             :to="{ name: ROUTES.LIBRARY_MANAGEMENT, query: { tab: 'missing' } }"
-            class="r-health__warn"
+            class="r-health__missing"
+            :class="{ 'r-health__warn': data.missing_from_disk > 0 }"
           >
             <RIcon icon="mdi-file-alert-outline" size="16" />
             {{
@@ -292,64 +291,10 @@ async function fixAllArt() {
             </p>
           </div>
         </div>
-
-        <div v-if="permissions.isAdmin" class="r-health__check">
-          <button
-            type="button"
-            class="r-health__row"
-            :aria-expanded="open === 'launch'"
-            :disabled="failures.length === 0"
-            @click="open = open === 'launch' ? null : 'launch'"
-          >
-            <RIcon
-              :icon="
-                failures.length
-                  ? 'mdi-alert-circle-outline'
-                  : 'mdi-check-circle-outline'
-              "
-              size="20"
-              :class="
-                failures.length ? 'r-health__ic--bad' : 'r-health__ic--ok'
-              "
-            />
-            <span class="r-health__title">
-              {{ t("settings.health-launch-failures") }}
-            </span>
-            <span
-              class="r-health__count"
-              :class="{ 'r-health__count--ok': !failures.length }"
-              >{{ failures.length }}</span
-            >
-            <RIcon
-              v-if="failures.length"
-              :icon="open === 'launch' ? 'mdi-chevron-up' : 'mdi-chevron-down'"
-              size="18"
-            />
-          </button>
-          <div v-if="open === 'launch'" class="r-health__body">
-            <p class="r-health__hint">
-              {{ t("settings.health-launch-failures-hint") }}
-            </p>
-            <ul class="r-health__list">
-              <li v-for="g in failures" :key="g.rom_id">
-                <RouterLink
-                  :to="{ name: ROUTES.ROM, params: { rom: g.rom_id } }"
-                  class="r-health__game"
-                >
-                  <span class="r-health__gtext">
-                    <span class="r-health__gname">
-                      {{ g.name }} ({{ g.failures }}×)
-                    </span>
-                    <span class="r-health__muted">
-                      {{ g.platform_name }} · {{ g.detail }}
-                    </span>
-                  </span>
-                </RouterLink>
-              </li>
-            </ul>
-          </div>
-        </div>
       </template>
+      <p v-else role="status" class="r-health__muted">
+        {{ t("settings.doctor-unavailable") }}
+      </p>
     </div>
   </SettingsSection>
 </template>
@@ -372,12 +317,15 @@ async function fixAllArt() {
   align-items: center;
   margin-bottom: 12px;
 }
-.r-health__warn {
+.r-health__missing {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--r-color-warning);
+  color: inherit;
   text-decoration: none;
+}
+.r-health__warn {
+  color: var(--r-color-warning);
 }
 .r-health__check {
   border-top: 1px solid var(--r-color-border);
