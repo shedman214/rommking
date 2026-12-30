@@ -9,7 +9,10 @@ export default {
     return api.post<CheatCodeSchema>(`/roms/${romId}/cheat-codes`, payload);
   },
   update(romId: number, id: number, payload: CheatCodePayload) {
-    return api.put<CheatCodeSchema>(`/roms/${romId}/cheat-codes/${id}`, payload);
+    return api.put<CheatCodeSchema>(
+      `/roms/${romId}/cheat-codes/${id}`,
+      payload,
+    );
   },
   remove(romId: number, id: number) {
     return api.delete(`/roms/${romId}/cheat-codes/${id}`);

@@ -51,18 +51,15 @@ function open() {
 describe("CheatVaultTab", () => {
   beforeEach(() => {
     auth.user!.id = 1;
-    list.mockImplementation(async (romId: number) => ({
-      data: romId === 23 ? [entry] : [],
-    }));
-    create.mockImplementation(
-      async (_romId: number, data: CheatCodePayload) => ({
-        data: { ...data, id: 2 },
-      }),
+    list.mockImplementation((romId: number) =>
+      Promise.resolve({ data: romId === 23 ? [entry] : [] }),
+    );
+    create.mockImplementation((_romId: number, data: CheatCodePayload) =>
+      Promise.resolve({ data: { ...data, id: 2 } }),
     );
     update.mockImplementation(
-      async (_romId: number, id: number, data: CheatCodePayload) => ({
-        data: { ...data, id },
-      }),
+      (_romId: number, id: number, data: CheatCodePayload) =>
+        Promise.resolve({ data: { ...data, id } }),
     );
     remove.mockResolvedValue({});
   });
