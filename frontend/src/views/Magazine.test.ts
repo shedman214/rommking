@@ -82,4 +82,60 @@ describe("Arcade Press", () => {
     expect(wrapper.find(".r-press__magazine-link").exists()).toBe(true);
     wrapper.unmount();
   });
+
+  it("leads with a picture cover story and keeps publisher images private", async () => {
+    vi.mocked(gamingNewsApi.getNews).mockResolvedValue([
+      source,
+      {
+        id: "ign",
+        name: "IGN",
+        website: "https://www.ign.com/",
+        articles: [
+          {
+            title: "Big reveal",
+            url: "https://www.ign.com/articles/big-reveal",
+            published_at: "2026-12-29T10:00:00Z",
+            image_url: "https://assets-prd.ignimgs.com/reveal.jpg",
+            summary: "Everything we saw.",
+          },
+        ],
+        fetched_at: "2026-12-29T10:05:00Z",
+        stale: false,
+      },
+    ]);
+    const wrapper = shallowMount(Magazine);
+    await flushPromises();
+    const cover = wrapper.get(".r-press__cover-story-link");
+    expect(cover.attributes("href")).toBe(
+      "https://www.ign.com/articles/big-reveal",
+    );
+    expect(cover.text()).toContain("Big reveal");
+    const img = cover.get("img");
+    expect(img.attributes("referrerpolicy")).toBe("no-referrer");
+    wrapper.unmount();
+  });
+
+  it("swaps a broken picture for a pixel tile", async () => {
+    vi.mocked(gamingNewsApi.getNews).mockResolvedValue([
+      {
+        ...source,
+        articles: [
+          {
+            title: "New Sets: Xanadu",
+            url: "https://retroachievements.org/game/4706",
+            published_at: null,
+            image_url: "https://media.retroachievements.org/Images/1.png",
+            summary: null,
+          },
+        ],
+      },
+    ]);
+    const wrapper = shallowMount(Magazine);
+    await flushPromises();
+    const story = wrapper.get(".r-press__story");
+    await story.get("img").trigger("error");
+    expect(story.find("img").exists()).toBe(false);
+    expect(story.get(".r-press__tile").text()).toBe("🏆");
+    wrapper.unmount();
+  });
 });

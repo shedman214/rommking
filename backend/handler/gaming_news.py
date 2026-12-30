@@ -13,6 +13,7 @@ from defusedxml.common import DefusedXmlException
 
 from endpoints.responses.gaming_news import GamingNewsArticle, GamingNewsSource
 from utils.context import ctx_httpx_client
+from utils.html_text import html_to_text
 
 CACHE_SECONDS = 300
 RETRY_SECONDS = 60
@@ -20,6 +21,12 @@ MAX_STALE_SECONDS = 86_400
 # PC Gamer's feed carries full article bodies and runs to ~6 MB.
 MAX_FEED_BYTES = 10_000_000
 MAX_ARTICLES = 12
+MAX_SUMMARY = 220
+MAX_RA_ART = 500
+RA_MEDIA = "https://media.retroachievements.org"
+RA_GAME_LINK = re.compile(r"^https://(?:www\.)?retroachievements\.org/game/(\d+)(?:[/?#]|$)")
+IMG_SRC = re.compile(r"""<img\b[^>]*?\bsrc=["']([^"']+)["']""", re.IGNORECASE)
+IMAGE_EXT = re.compile(r"\.(?:jpe?g|png|webp|gif|avif)(?:$|[?#])", re.IGNORECASE)
 FEED_TIMEOUT = 8
 
 
@@ -34,6 +41,8 @@ class Publisher:
     # The newest article matching this is kept even past MAX_ARTICLES, so a
     # monthly issue (RANews) stays reachable after a busy news week.
     keep_latest: re.Pattern[str] | None = None
+    # Hosts article pictures may come from; anything else is dropped.
+    image_hosts: frozenset[str] = frozenset()
 
     def allows(self, url: str, *, feed: bool = False) -> bool:
         try:
@@ -46,6 +55,21 @@ class Publisher:
                 and parsed.port in (None, 443)
                 and not parsed.username
                 and not parsed.password
+            )
+        except ValueError:
+            return False
+
+    def allows_image(self, url: str) -> bool:
+        try:
+            parsed = urlsplit(url)
+            return (
+                parsed.scheme == "https"
+                and parsed.hostname in self.image_hosts
+                and parsed.port in (None, 443)
+                and not parsed.username
+                and not parsed.password
+                and len(url) <= 2048
+                and not any(c in url for c in "\\\"'<> ")
             )
         except ValueError:
             return False
@@ -65,6 +89,7 @@ PUBLISHERS = (
             }
         ),
         keep_latest=re.compile(r"\bRANews\b", re.IGNORECASE),
+        image_hosts=frozenset({"media.retroachievements.org"}),
     ),
     Publisher(
         "game-informer",
@@ -72,6 +97,7 @@ PUBLISHERS = (
         "https://gameinformer.com/",
         "https://gameinformer.com/rss.xml",
         frozenset({"gameinformer.com", "www.gameinformer.com"}),
+        image_hosts=frozenset({"static.gameinformer.com", "www.gameinformer.com"}),
     ),
     Publisher(
         "ign",
@@ -79,6 +105,7 @@ PUBLISHERS = (
         "https://www.ign.com/",
         "https://www.ign.com/rss/v2/articles/feed",
         frozenset({"ign.com", "www.ign.com"}),
+        image_hosts=frozenset({"assets-prd.ignimgs.com", "assets.ign.com"}),
     ),
     Publisher(
         "pc-gamer",
@@ -86,6 +113,7 @@ PUBLISHERS = (
         "https://www.pcgamer.com/",
         "https://www.pcgamer.com/feeds.xml",
         frozenset({"pcgamer.com", "www.pcgamer.com"}),
+        image_hosts=frozenset({"cdn.mos.cms.futurecdn.net"}),
     ),
 )
 
@@ -109,6 +137,42 @@ def _text(entry: Element, *names: str) -> str:
             if child.tag.rsplit("}", 1)[-1] == name and child.text:
                 return child.text.strip()
     return ""
+
+
+def _local(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1]
+
+
+def _image(entry: Element, publisher: Publisher) -> str | None:
+    """The article's picture: media tags, an image enclosure, then the first <img>."""
+    candidates: list[str] = []
+    for child in entry.iter():
+        name = _local(child.tag)
+        url = child.attrib.get("url", "")
+        if name == "thumbnail" and url:
+            candidates.append(url)
+        elif name in {"content", "enclosure"} and url:
+            kind = child.attrib.get("type", "") + child.attrib.get("medium", "")
+            if "image" in kind or IMAGE_EXT.search(url):
+                candidates.append(url)
+    for child in entry:
+        if _local(child.tag) in {"description", "encoded", "content", "summary"}:
+            candidates.extend(IMG_SRC.findall(child.text or ""))
+    for candidate in candidates:
+        url = urljoin(publisher.website, candidate.strip().replace("&amp;", "&"))
+        if publisher.allows_image(url):
+            return url
+    return None
+
+
+def _summary(entry: Element) -> str | None:
+    raw = _text(entry, "description", "summary")
+    text = " ".join(html_to_text(raw).split())
+    if not text:
+        return None
+    if len(text) > MAX_SUMMARY:
+        text = text[: MAX_SUMMARY - 1].rsplit(" ", 1)[0] + "\u2026"
+    return text
 
 
 def parse_feed(xml: bytes, publisher: Publisher) -> list[GamingNewsArticle]:
@@ -142,6 +206,8 @@ def parse_feed(xml: bytes, publisher: Publisher) -> list[GamingNewsArticle]:
             published_at=_published(
                 _text(entry, "pubDate", "published", "updated", "date")
             ),
+            image_url=_image(entry, publisher),
+            summary=_summary(entry),
         )
     ordered = sorted(
         articles.values(),
@@ -184,6 +250,43 @@ async def fetch_feed(publisher: Publisher) -> list[GamingNewsArticle]:
     raise ValueError("Too many redirects")
 
 
+_ra_art: dict[int, str | None] = {}
+
+
+async def _ra_box_art(game_id: int) -> str | None:
+    """Box art for a RetroAchievements game, remembered for the process lifetime."""
+    if game_id in _ra_art:
+        return _ra_art[game_id]
+    from handler.metadata import meta_ra_handler
+
+    art: str | None = None
+    try:
+        details = await meta_ra_handler.ra_service.get_game_extended_details(game_id)
+    except Exception:  # noqa: BLE001 - art is decoration; never fail the feed
+        return None
+    if details:
+        path = details.get("ImageBoxArt") or details.get("ImageIcon") or ""
+        if path.startswith("/Images/"):
+            art = RA_MEDIA + path
+    if len(_ra_art) >= MAX_RA_ART:
+        _ra_art.clear()
+    _ra_art[game_id] = art
+    return art
+
+
+async def add_ra_art(articles: list[GamingNewsArticle]) -> list[GamingNewsArticle]:
+    """Give RetroAchievements posts that link to a game that game's box art."""
+    result = []
+    for article in articles:
+        match = RA_GAME_LINK.match(article.url)
+        if match and not article.image_url:
+            art = await _ra_box_art(int(match.group(1)))
+            if art:
+                article = article.model_copy(update={"image_url": art})
+        result.append(article)
+    return result
+
+
 @dataclass
 class CacheEntry:
     source: GamingNewsSource
@@ -203,6 +306,8 @@ class GamingNewsCache:
             return entry.source
         try:
             articles = await fetch_feed(publisher)
+            if publisher.id == "retro":
+                articles = await add_ra_art(articles)
         except (
             httpx2.HTTPError,
             TimeoutError,
