@@ -12,6 +12,7 @@ import { useSnackbar } from "@/composables/useSnackbar";
 import { RButton, RSelect, RTextField } from "@/lib";
 import cheatCatalog from "@/services/api/cheatCatalog";
 import storeAuth from "@/stores/auth";
+import CheatCatalogImportPanel from "./CheatCatalogImportPanel.vue";
 
 const props = defineProps<{ romId: number }>();
 const { t } = useI18n();
@@ -151,6 +152,12 @@ async function review(
       {{ t("rom.cheat-catalog-no-file") }}
     </p>
     <template v-else>
+      <CheatCatalogImportPanel
+        v-if="canReview"
+        :rom-id="romId"
+        :files="catalog.files"
+        @imported="load"
+      />
       <RButton
         v-if="canWrite && !draft"
         variant="outlined"

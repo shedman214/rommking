@@ -69,3 +69,39 @@ class CheatCatalogSchema(BaseModel):
 
 class CheatCatalogReview(BaseModel):
     status: Literal["approved", "rejected"]
+
+
+class CheatCatalogImportItem(BaseModel):
+    title: Annotated[
+        str,
+        StringConstraints(
+            strip_whitespace=True, min_length=1, max_length=CHEAT_TITLE_MAX_LENGTH
+        ),
+    ]
+    code: Annotated[
+        str,
+        StringConstraints(
+            strip_whitespace=True, min_length=1, max_length=CHEAT_CODE_MAX_LENGTH
+        ),
+    ]
+    category: Annotated[
+        str,
+        StringConstraints(strip_whitespace=True, max_length=CHEAT_CATEGORY_MAX_LENGTH),
+    ] = ""
+    format: CheatFormat
+
+
+class CheatCatalogImportPayload(BaseModel):
+    file_id: Annotated[int, Field(ge=1)]
+    file_sha1: Sha1
+    license: Literal["CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0"]
+    source: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=220)
+    ]
+    attribution_confirmed: Literal[True]
+    entries: Annotated[list[CheatCatalogImportItem], Field(min_length=1, max_length=50)]
+
+
+class CheatCatalogImportResult(BaseModel):
+    imported: int
+    skipped: int

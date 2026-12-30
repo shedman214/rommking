@@ -567,6 +567,20 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         Approval does not guarantee a code works.
       </p>
       <p>
+        Administrators can import up to 50 licensed references at a time. Paste
+        a JSON manifest with the exact lowercase SHA-1, license, source with
+        creator attribution, and entries. Each entry needs a title, code and
+        format. Duplicate codes are skipped and imports await review.
+      </p>
+      <pre v-pre class="r-guide__cheat-manifest">{
+  "file_sha1": "0123456789012345678901234567890123456789",
+  "license": "CC-BY-SA-4.0",
+  "source": "Creator name and source URL, with any changes noted",
+  "entries": [
+    { "title": "Example only", "code": "EXAMPLE", "format": "other" }
+  ]
+}</pre>
+      <p>
         RomKing never applies codes, disables achievements or isolates saves.
         Disable achievements in the emulator and use a separate save before
         using cheats. Never use cheats to earn achievements unfairly.
@@ -2099,6 +2113,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
   grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
   gap: 16px;
   align-items: start;
+}
+.r-guide__cheat-manifest {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .r-guide kbd {
   padding: 1px 6px;
