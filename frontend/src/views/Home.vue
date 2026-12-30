@@ -8,7 +8,7 @@
 // or pressed) we autofocus the first cell so the synthetic keys
 // dispatched by `useGamepad` have somewhere to go.
 import { storeToRefs } from "pinia";
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onMounted, provide, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type {
   RecommendedRomSchema,
@@ -24,6 +24,7 @@ import { useGridNav } from "@/composables/useGridNav";
 import { useLoadingPhase } from "@/composables/useLoadingPhase";
 import { useUISettings } from "@/composables/useUISettings";
 import { useVisiblePoll } from "@/composables/useVisiblePoll";
+import { WANT_TO_PLAY_KEY, useWantToPlay } from "@/composables/useWantToPlay";
 import LiveSessionCard from "@/islands/streaming/components/LiveSessionCard.vue";
 import { useStreamingStore } from "@/islands/streaming/store";
 import { RChip, RDivider, RIcon, RSkeletonBlock } from "@/lib";
@@ -203,6 +204,20 @@ const fetchingContinue = ref(false);
 // Ranked server-side from the similarity index plus this user's play history,
 // so the row is fetched here rather than derived from the store's rails.
 const recommendedRoms = ref<RecommendedRomSchema[]>([]);
+provide(
+  WANT_TO_PLAY_KEY,
+  useWantToPlay((romId, userId, wishlist) => {
+    const localRoms = [
+      ...recommendedRoms.value.map((item) => item.rom),
+      ...Object.values(smartPreviewRoms.value).flat(),
+    ];
+    for (const rom of localRoms) {
+      if (rom.id === romId && rom.rom_user?.user_id === userId) {
+        rom.rom_user.wishlist = wishlist;
+      }
+    }
+  }),
+);
 const fetchingRecommendations = ref(false);
 
 async function loadRecommendations() {

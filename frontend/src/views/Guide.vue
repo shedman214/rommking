@@ -560,6 +560,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <b>Want to play</b> (press it again to take it off). Owning a physical
         copy doesn't take a game off the list.
       </p>
+      <p>
+        On Home, hover over a game cover or focus it with your keyboard or
+        controller. On touch screens, the bookmark is visible without hovering.
+        Press the bookmark in the upper-left corner to add or remove a game
+        without opening its page. Your collection updates automatically.
+      </p>
       <figure>
         <img
           :src="img('want-to-play-button')"

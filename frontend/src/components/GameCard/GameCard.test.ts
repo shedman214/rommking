@@ -1,9 +1,10 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { createMemoryHistory, createRouter, type Router } from "vue-router";
+import { WANT_TO_PLAY_KEY } from "@/composables/useWantToPlay";
 import storeGallerySelection from "@/stores/gallerySelection";
 import type { SimpleRom } from "@/stores/roms";
-import { romFixture } from "@/utils/rom.fixtures";
+import { romFixture, romUserFixture } from "@/utils/rom.fixtures";
 import GameCard from "./GameCard.vue";
 
 vi.mock("vue-i18n");
@@ -133,5 +134,49 @@ describe("GameCard static", () => {
       global: { plugins: [makeRouter()] },
     });
     expect(toggle.find(".r-gc").attributes("aria-pressed")).toBe("false");
+  });
+});
+
+describe("GameCard Home bookmark", () => {
+  it("toggles without navigating and reflects saved state", async () => {
+    const router = makeRouter();
+    await router.push("/");
+    await router.isReady();
+    const game = romFixture({
+      rom_user: romUserFixture({ wishlist: false }),
+    });
+    const toggle = vi.fn();
+    const wrapper = mount(GameCard, {
+      props: { rom: game },
+      global: {
+        plugins: [router],
+        provide: {
+          [WANT_TO_PLAY_KEY]: {
+            canToggle: () => true,
+            isPending: () => false,
+            toggle,
+          },
+        },
+      },
+    });
+    const bookmark = wrapper.get(".r-gc__want-to-play");
+    expect(bookmark.attributes("aria-pressed")).toBe("false");
+    await bookmark.trigger("click");
+    expect(toggle).toHaveBeenCalledWith(game);
+    await flushPromises();
+    expect(router.currentRoute.value.fullPath).toBe("/");
+
+    await wrapper.setProps({
+      rom: { ...game, rom_user: romUserFixture({ wishlist: true }) },
+    });
+    expect(bookmark.attributes("aria-pressed")).toBe("true");
+    await bookmark.trigger("click");
+    expect(toggle).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not render the bookmark outside Home or on selection cards", async () => {
+    const router = makeRouter();
+    const wrapper = await mountCard(1, router);
+    expect(wrapper.find(".r-gc__want-to-play").exists()).toBe(false);
   });
 });
