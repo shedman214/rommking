@@ -52,7 +52,7 @@ function dateLabel(timestamp: string) {
 </script>
 
 <template>
-  <main class="r-press">
+  <div class="r-press">
     <header class="r-press__masthead">
       <div>
         <h1>{{ t("magazine.title") }}</h1>
@@ -141,7 +141,7 @@ function dateLabel(timestamp: string) {
         </ul>
       </section>
     </div>
-  </main>
+  </div>
 </template>
 
 <style scoped>
