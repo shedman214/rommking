@@ -9,13 +9,14 @@ vi.mock("@/services/api/gamingNews", () => ({
   default: { getNews: vi.fn() },
 }));
 
+const issueTitle = "November 2026 RANews";
 const source = {
   id: "retro",
   name: "RetroAchievements",
   website: "https://news.retroachievements.org/",
   articles: [
     {
-      title: "November 2026 RANews",
+      title: issueTitle,
       url: "https://retroachievements.org/forums/topic/38763",
       published_at: null,
     },
@@ -33,7 +34,7 @@ describe("Arcade Press", () => {
     vi.mocked(gamingNewsApi.getNews).mockResolvedValue([source]);
     const wrapper = shallowMount(Magazine);
     await flushPromises();
-    expect(wrapper.text()).toContain(source.articles[0].title);
+    expect(wrapper.text()).toContain(issueTitle);
     expect(wrapper.get(".r-press__magazine-link").attributes("href")).toBe(
       source.website,
     );
@@ -50,7 +51,7 @@ describe("Arcade Press", () => {
     const wrapper = shallowMount(Magazine);
     await flushPromises();
     expect(wrapper.text()).toContain("magazine.stale");
-    expect(wrapper.text()).toContain(source.articles[0].title);
+    expect(wrapper.text()).toContain(issueTitle);
     wrapper.unmount();
   });
 
@@ -78,7 +79,7 @@ describe("Arcade Press", () => {
     expect(wrapper.get('[role="alert"]').text()).toContain(
       "magazine.load-error",
     );
-    expect(wrapper.get(".r-press__magazine-link").exists()).toBe(true);
+    expect(wrapper.find(".r-press__magazine-link").exists()).toBe(true);
     wrapper.unmount();
   });
 });
