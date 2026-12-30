@@ -69,7 +69,7 @@ onMounted(() => {
   if (canBrowse.value) void streaming.refreshAvailability();
 });
 
-const themes = ["auto", "light", "dark"] as const;
+const themes = ["auto", "light", "dark", "schedule"] as const;
 const qualities = ["auto", "smooth", "sharp"] as const;
 const modes = ["softcore", "hardcore"] as const;
 </script>

@@ -105,6 +105,8 @@ describe("QuickControlCenter", () => {
         .find((b) => b.text() === label)!
         .trigger("click");
     };
+    await click("settings.theme-schedule");
+    expect(theme.value).toBe("schedule");
     await click("settings.theme-dark");
     await click("home.layout-handheld");
     await click("settings.quick-quality-sharp");
