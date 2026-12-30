@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { reactive, ref } from "vue";
 import CheatVaultTab from "./CheatVaultTab.vue";
 
@@ -40,11 +40,6 @@ describe("CheatVaultTab", () => {
       ],
     };
     auth.user.id = 1;
-    copy.mockClear();
-    confirm.mockClear();
-  });
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   it("requires acknowledgment again after switching games", async () => {
@@ -70,7 +65,7 @@ describe("CheatVaultTab", () => {
     wrapper.unmount();
   });
 
-  it("adds a reference to the current game and does not show it on another", async () => {
+  it("keeps new references with their game", async () => {
     const wrapper = open();
     await wrapper.get('input[type="checkbox"]').setValue(true);
     const button = (label: string) =>
@@ -90,15 +85,14 @@ describe("CheatVaultTab", () => {
     wrapper.unmount();
   });
 
-  it("copies reference text and toggles a favorite without launching", async () => {
+  it("copies text and toggles a favorite", async () => {
     const wrapper = open();
     await wrapper.get('input[type="checkbox"]').setValue(true);
     await wrapper.get('[aria-label="rom.cheat-copy"]').trigger("click");
     expect(copy).toHaveBeenCalledWith("EXAMPLE-CODE");
     await wrapper.get('[aria-label="rom.favorite"]').trigger("click");
-    expect(
-      wrapper.get('[aria-label="rom.remove-favorite"]').attributes("aria-pressed"),
-    ).toBe("true");
+    const favorite = wrapper.get('[aria-label="rom.remove-favorite"]');
+    expect(favorite.attributes("aria-pressed")).toBe("true");
     wrapper.unmount();
   });
 });

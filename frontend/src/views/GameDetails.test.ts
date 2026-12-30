@@ -109,7 +109,9 @@ vi.mock("@/components/GameDetails/AchievementsTab.vue", () =>
   panel("achievements"),
 );
 vi.mock("@/components/GameDetails/ArcadeTab.vue", () => panel("arcade"));
-vi.mock("@/components/GameDetails/CheatVaultTab.vue", () => panel("cheat-vault"));
+vi.mock("@/components/GameDetails/CheatVaultTab.vue", () =>
+  panel("cheat-vault"),
+);
 vi.mock("@/components/GameDetails/CoverColumn.vue", () => panel("cover"));
 vi.mock("@/components/GameDetails/FilesTab/FilesTab.vue", () => panel("files"));
 vi.mock("@/components/GameDetails/GameHeader.vue", () => panel("header"));
