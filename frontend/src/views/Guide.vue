@@ -223,6 +223,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Achievement Hunt Planner</b>: find games to master, sets you
+          started and left, and sets you have not started yet, then pin your
+          next hunts. See
+          <a href="#hunt-planner">Achievement Hunt Planner</a>.
+        </li>
+        <li>
           <b>Launch links &amp; NFC tags</b>: start a game in one tap from a
           bookmark, a home screen shortcut, a QR card or an NFC tag. See
           <a href="#launch-links">Launch links &amp; NFC tags</a>.
@@ -843,6 +849,44 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           Your Want to play collection appears in Collections by itself.
         </figcaption>
       </figure>
+      <h3 id="hunt-planner">Achievement Hunt Planner</h3>
+      <p>
+        The planner helps you choose your next RetroAchievements hunt. Click
+        your <b>avatar</b> (top right) and choose
+        <b>Achievement Hunt Planner</b>. It works on phones, tablets and with a
+        controller.
+      </p>
+      <ul class="r-guide__list">
+        <li>
+          <b>Almost there</b>: games you started, closest to mastery first.
+        </li>
+        <li>
+          <b>Beaten</b>: games you beat but have not mastered, fewest
+          achievements left first.
+        </li>
+        <li>
+          <b>Gone cold</b>: started games you have not touched for the longest.
+        </li>
+        <li>
+          <b>Not started</b>: library games with achievements you have not
+          tried. Your <b>Want to play</b> games come first, then the shortest
+          sets.
+        </li>
+        <li>
+          Tap the <b>pin</b> on a game to add it to <b>My hunts</b> (up to 6).
+          Choose <b>Beat</b> or <b>Master</b> as the goal. Your hunts follow you
+          to every device.
+        </li>
+        <li>
+          <b>Pick for me</b> suggests one game. Tap it again for another.
+        </li>
+        <li>
+          Progress comes from your RetroAchievements profile. Add your
+          RetroAchievements username in your <b>Profile</b> first; progress
+          updates in the background, so a new unlock can take a little while to
+          show.
+        </li>
+      </ul>
       <h3 id="achievement-sounds">Achievement sounds</h3>
       <p>
         When you unlock an achievement while streaming a game, RomKing plays a

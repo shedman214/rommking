@@ -53,6 +53,7 @@ from endpoints.firmware import router as firmware_router
 from endpoints.game_requests import router as game_requests_router
 from endpoints.gaming_news import router as gaming_news_router
 from endpoints.heartbeat import router as heartbeat_router
+from endpoints.hunt_planner import router as hunt_planner_router
 from endpoints.lan_hint import router as lan_hint_router
 from endpoints.level_select import router as level_select_router
 from endpoints.library_health import router as library_health_router
@@ -315,6 +316,7 @@ app.include_router(level_select_router, prefix="/api")
 app.include_router(bezels_router, prefix="/api")
 app.include_router(lan_hint_router, prefix="/api")
 app.include_router(ra_players_router, prefix="/api")
+app.include_router(hunt_planner_router, prefix="/api")
 app.include_router(share_saves_router, prefix="/api")
 app.include_router(age_exceptions_router, prefix="/api")
 app.include_router(metadata_credentials_router, prefix="/api")

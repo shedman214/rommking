@@ -214,6 +214,24 @@ def json_array_contains_all(
     )
 
 
+def json_object_array_length(
+    column: SQLColumnExpression[Any], key: str
+) -> DialectCase[int]:
+    """The length of the array under `key` in a JSON object column, else NULL."""
+    member = sa.type_coerce(column, sa_pg.JSONB)[key]
+    return DialectCase(
+        # jsonb_array_length raises on anything but an array, so guard it.
+        postgresql=sa.case(
+            (
+                func.jsonb_typeof(member) == "array",
+                func.jsonb_array_length(member),
+            ),
+            else_=sa.null(),
+        ),
+        mysql=func.json_length(column, f"$.{key}"),
+    )
+
+
 class Analyze(ExecutableDDLElement):
     """Refresh the planner statistics of `table`."""
 

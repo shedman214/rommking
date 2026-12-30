@@ -159,7 +159,18 @@ const activityStats = computed(() =>
 
     <div class="r-gp__columns">
       <section v-if="canReadAchievements" class="r-gp__panel">
-        <h2>{{ t("home.leaderboard-board-ra") }}</h2>
+        <header class="r-gp__panel-head">
+          <h2>{{ t("home.leaderboard-board-ra") }}</h2>
+          <!-- The planner reads your own per-game data (roms.user.read). -->
+          <RButton
+            v-if="canReadPlaytime"
+            :to="{ name: ROUTES.HUNT_PLANNER }"
+            variant="outlined"
+            prepend-icon="mdi-trophy-outline"
+          >
+            {{ t("hunt.title") }}
+          </RButton>
+        </header>
         <RSpinner v-if="raLoading" />
         <p v-else-if="!raUsername">{{ t("home.gamer-profile-ra-unlinked") }}</p>
         <p v-else-if="raError" role="alert">

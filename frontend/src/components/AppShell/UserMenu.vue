@@ -233,6 +233,12 @@ async function onLogout() {
         @click="open = false"
       />
       <RMenuItem
+        :to="{ name: ROUTES.HUNT_PLANNER }"
+        icon="mdi-trophy-outline"
+        :label="t('hunt.title')"
+        @click="open = false"
+      />
+      <RMenuItem
         :to="{ name: ROUTES.OFFLINE_GAMES }"
         icon="mdi-cloud-download-outline"
         :label="t('offline.title')"

@@ -181,6 +181,9 @@ export const UI_SETTINGS_KEYS = {
   // Jukebox
   resumeMusic: { key: "settings.resumeMusic", default: false },
 
+  // Achievement Hunt Planner goals, as JSON: [{ "rom_id": 1, "target": "master" }].
+  huntGoals: { key: "settings.huntGoals", default: "" },
+
   // Gameplay
   confirmProtectedLaunch: {
     key: "settings.confirmProtectedLaunch",

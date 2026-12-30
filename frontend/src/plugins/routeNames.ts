@@ -45,6 +45,7 @@ export const ROUTES = {
   WRAPPED: "wrapped",
   // rommking: every screenshot you took, across the library.
   MEMORIES: "memories",
+  HUNT_PLANNER: "hunt-planner",
   GAMER_PROFILE: "gamer-profile",
   MISSING_GAMES: "missing-games",
   // rommking: the illustrated user guide.

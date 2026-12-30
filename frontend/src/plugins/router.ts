@@ -431,6 +431,12 @@ const routes = [
         component: routeComponent(ROUTES.MEMORIES),
       },
       {
+        path: "achievements/hunt",
+        name: ROUTES.HUNT_PLANNER,
+        meta: { title: "hunt.title" },
+        component: routeComponent(ROUTES.HUNT_PLANNER),
+      },
+      {
         path: ":pathMatch(.*)*",
         name: ROUTES.NOT_FOUND,
         component: notFoundComponent,
