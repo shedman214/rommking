@@ -284,6 +284,8 @@ export type { PlaySessionIngestResult } from './models/PlaySessionIngestResult';
 export type { PlaySessionSchema } from './models/PlaySessionSchema';
 export type { PlayTimeSchema } from './models/PlayTimeSchema';
 export type { PouetCredit } from './models/PouetCredit';
+export type { PresenceAchievementsSchema } from './models/PresenceAchievementsSchema';
+export type { PresenceSchema } from './models/PresenceSchema';
 export type { RACommunityChallenge } from './models/RACommunityChallenge';
 export type { RACommunityChallenges } from './models/RACommunityChallenges';
 export type { RACommunityContribution } from './models/RACommunityContribution';
