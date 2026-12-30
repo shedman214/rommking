@@ -67,6 +67,7 @@ export async function gotoFirstRom(page: Page) {
 export async function gotoOwnProfile(page: Page) {
   await gotoHydrated(page, "/");
   await accountMenu(page).click();
-  await page.getByRole("menuitem", { name: "Profile" }).click();
+  // Exact: "Gamer profile" also contains "Profile".
+  await page.getByRole("menuitem", { name: "Profile", exact: true }).click();
   await expect(page).toHaveURL(/\/user\/\d+/);
 }

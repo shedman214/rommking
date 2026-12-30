@@ -83,7 +83,11 @@ function mountProfile(scopes = ["roms.read", "roms.user.read"], linked = true) {
     }),
   );
   const wrapper = shallowMount(GamerProfile, {
-    global: { plugins: [pinia], stubs: { RouterLink: true } },
+    // Render link contents so unlock titles inside links are visible.
+    global: {
+      plugins: [pinia],
+      stubs: { RouterLink: { template: "<a><slot /></a>" } },
+    },
   });
   return { auth, wrapper };
 }
