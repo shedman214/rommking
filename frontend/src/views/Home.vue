@@ -18,6 +18,7 @@ import CollectionTile from "@/components/Collections/CollectionTile.vue";
 import { GameCard, GameCardSkeleton } from "@/components/GameCard";
 import HomeCinema from "@/components/Home/HomeCinema.vue";
 import WidgetBar from "@/components/Home/Widgets/WidgetBar.vue";
+import type { HomeLayout } from "@/components/Home/homeLayout";
 import PlatformTile from "@/components/Platforms/PlatformTile.vue";
 import CardRow from "@/components/shared/CardRow.vue";
 import RecommendationReason from "@/components/shared/RecommendationReason.vue";
@@ -226,6 +227,9 @@ provide(
 );
 const fetchingRecommendations = ref(false);
 
+const homeLayout = ref<HomeLayout>("classic");
+const isHandheld = computed(() => homeLayout.value === "handheld");
+const homeCardSize = computed(() => (isHandheld.value ? "sm" : "md"));
 const cinemaRoms = computed(() => {
   const candidates = [
     ...(showContinuePlaying.value ? continueSorted.value : []),
@@ -433,7 +437,7 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
 </script>
 
 <template>
-  <div class="r-home">
+  <div class="r-home" :class="`r-home--${homeLayout}`">
     <div ref="gridRoot" class="r-home__sections">
       <!-- Empty library state, shown when nothing has been ingested
            yet. Hides every section underneath so the user lands on a
@@ -528,7 +532,11 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
         <!-- Widget bar: random pick, library snapshot, future RA widgets.
              Hidden when the master toggle is off; the bar itself also
              drops out when every individual widget is disabled. -->
-        <HomeCinema v-if="cinemaRoms.length" :roms="cinemaRoms" />
+        <HomeCinema
+          v-if="cinemaRoms.length"
+          :roms="cinemaRoms"
+          @layout="homeLayout = $event"
+        />
         <WidgetBar v-if="showHomeWidgets" />
 
         <!-- Live now: multiplayer streams open to a second player -->
@@ -564,6 +572,7 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
             <GameCardSkeleton
               v-for="n in RECENT_PLAYED_ROMS_LIMIT"
               :key="`cs-${n}`"
+              :size="homeCardSize"
             />
           </template>
           <template v-else>
@@ -573,6 +582,7 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
               class="r-home__rec"
             >
               <GameCard
+                :size="homeCardSize"
                 class="r-card-fade"
                 :style="{ '--card-fade-i': i }"
                 :rom="rom"
@@ -608,6 +618,7 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
             class="r-home__rec"
           >
             <GameCard
+              :size="homeCardSize"
               class="r-card-fade"
               :style="{ '--card-fade-i': i }"
               :rom="rom"
@@ -639,7 +650,7 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
               :key="`fys-${n}`"
               class="r-home__rec"
             >
-              <GameCardSkeleton />
+              <GameCardSkeleton :size="homeCardSize" />
               <span class="r-home__rec-caption">
                 <RSkeletonBlock width="60%" :height="10" />
               </span>
@@ -652,6 +663,7 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
               class="r-home__rec"
             >
               <GameCard
+                :size="homeCardSize"
                 class="r-card-fade"
                 :style="{ '--card-fade-i': i }"
                 :rom="item.rom"
@@ -674,7 +686,11 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
             <RIcon icon="mdi-shimmer" size="20" />
           </template>
           <template v-if="fetchingRecent && !recentRoms.length">
-            <GameCardSkeleton v-for="n in RECENT_ROMS_LIMIT" :key="`rs-${n}`" />
+            <GameCardSkeleton
+              v-for="n in RECENT_ROMS_LIMIT"
+              :key="`rs-${n}`"
+              :size="homeCardSize"
+            />
           </template>
           <div v-else-if="!recentRoms.length" class="r-home__empty">
             {{ t("home.no-games-yet") }}
@@ -683,6 +699,7 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
             <GameCard
               v-for="(rom, i) in recentRoms"
               :key="`rec-${rom.id}`"
+              :size="homeCardSize"
               class="r-card-fade"
               :style="{ '--card-fade-i': i }"
               :rom="rom"
@@ -788,6 +805,7 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
             <GameCard
               v-for="rom in smartPreviewRoms[collection.id]"
               :key="rom.id"
+              :size="homeCardSize"
               :rom="rom"
             />
           </CardRow>
@@ -861,6 +879,19 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
 }
 html[data-bp~="xs"] .r-home {
   padding-top: calc(var(--r-page-head-band-offset, 0px) + var(--r-space-4));
+}
+
+.r-home--handheld {
+  --r-row-pad: var(--r-space-4);
+}
+
+.r-home--handheld :deep(.card-row) {
+  margin-bottom: var(--r-space-2);
+}
+
+.r-home--handheld :deep(.card-row__track) {
+  padding-top: var(--r-space-2);
+  padding-bottom: var(--r-space-3);
 }
 
 .r-home__sections {

@@ -40,6 +40,8 @@
   "gamer-profile-year": "Temps de jeu en {year}",
   "layout-cinema": "Mode cinéma",
   "layout-classic": "Arcade classique",
+  "layout-cover-flow": "Carrousel de jaquettes",
+  "layout-handheld": "Mode portable",
   "leaderboard-beaten": "Terminés",
   "leaderboard-board-ra": "RetroAchievements",
   "leaderboard-board-romking": "RomKing",
