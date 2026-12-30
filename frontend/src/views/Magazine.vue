@@ -26,8 +26,10 @@ const magazineIssue = computed(() =>
 // "November 2026 RANews" -> "November 2026"; the cover shows the issue name.
 const issueName = computed(
   () =>
-    magazineIssue.value?.title.replace(RANEWS, "").replace(/\s+/g, " ").trim() ||
-    "",
+    magazineIssue.value?.title
+      .replace(RANEWS, "")
+      .replace(/\s+/g, " ")
+      .trim() || "",
 );
 
 const PUBLISHER_STYLE: Record<string, { emoji: string; tone: string }> = {
@@ -208,8 +210,8 @@ function dateLabel(timestamp: string) {
         </span>
         <span class="r-press__cover-story-copy">
           <span class="r-press__cover-story-label">
-            <span aria-hidden="true">⭐ </span>{{ t("magazine.cover-story") }}
-            · {{ coverStory.source.name }}
+            <span aria-hidden="true">⭐ </span>{{ t("magazine.cover-story") }} ·
+            {{ coverStory.source.name }}
           </span>
           <span class="r-press__cover-story-title">{{ coverStory.title }}</span>
           <span v-if="coverStory.summary" class="r-press__cover-story-summary">
@@ -223,11 +225,7 @@ function dateLabel(timestamp: string) {
           :key="line.article.url"
           :style="{ '--r-press-tone': publisherStyle(line.source.id).tone }"
         >
-          <a
-            :href="line.article.url"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a :href="line.article.url" target="_blank" rel="noopener noreferrer">
             <span class="r-press__cover-line-badge" aria-hidden="true">
               {{ publisherStyle(line.source.id).emoji }}
             </span>
@@ -413,7 +411,11 @@ function dateLabel(timestamp: string) {
 <style scoped>
 .r-press {
   --r-press-pixel: "Press Start 2P", ui-monospace, monospace;
-  --r-press-glow: color-mix(in srgb, var(--r-color-brand-primary) 60%, transparent);
+  --r-press-glow: color-mix(
+    in srgb,
+    var(--r-color-brand-primary) 60%,
+    transparent
+  );
   max-width: 1240px;
   margin: 0 auto;
   padding: 24px;
@@ -605,10 +607,15 @@ function dateLabel(timestamp: string) {
   background:
     repeating-linear-gradient(
       to bottom,
-      color-mix(in srgb, var(--r-color-overlay-scrim-soft) 25%, transparent) 0 1px,
+      color-mix(in srgb, var(--r-color-overlay-scrim-soft) 25%, transparent) 0
+        1px,
       transparent 1px 3px
     ),
-    linear-gradient(180deg, transparent 25%, var(--r-color-overlay-scrim-strong));
+    linear-gradient(
+      180deg,
+      transparent 25%,
+      var(--r-color-overlay-scrim-strong)
+    );
 }
 .r-press__cover-story-copy {
   display: grid;
@@ -689,9 +696,26 @@ function dateLabel(timestamp: string) {
   font-family: var(--r-press-pixel);
   color: var(--r-color-fg-heading);
   clip-path: polygon(
-    50% 0%, 61% 18%, 82% 9%, 79% 31%, 100% 35%, 84% 50%, 100% 65%, 79% 69%,
-    82% 91%, 61% 82%, 50% 100%, 39% 82%, 18% 91%, 21% 69%, 0% 65%, 16% 50%,
-    0% 35%, 21% 31%, 18% 9%, 39% 18%
+    50% 0%,
+    61% 18%,
+    82% 9%,
+    79% 31%,
+    100% 35%,
+    84% 50%,
+    100% 65%,
+    79% 69%,
+    82% 91%,
+    61% 82%,
+    50% 100%,
+    39% 82%,
+    18% 91%,
+    21% 69%,
+    0% 65%,
+    16% 50%,
+    0% 35%,
+    21% 31%,
+    18% 9%,
+    39% 18%
   );
 }
 .r-press__burst--hot {
@@ -729,7 +753,11 @@ function dateLabel(timestamp: string) {
   background:
     linear-gradient(
       135deg,
-      color-mix(in srgb, var(--r-color-provider-retroachievements) 14%, transparent),
+      color-mix(
+        in srgb,
+        var(--r-color-provider-retroachievements) 14%,
+        transparent
+      ),
       transparent 55%
     ),
     var(--r-color-panel);
@@ -744,13 +772,12 @@ function dateLabel(timestamp: string) {
   border: 3px solid var(--r-color-fg-heading);
   border-radius: 4px;
   color: var(--r-color-fg-heading);
-  background:
-    linear-gradient(
-      160deg,
-      var(--r-color-brand-primary),
-      var(--r-color-brand-accent) 60%,
-      var(--r-color-provider-retroachievements)
-    );
+  background: linear-gradient(
+    160deg,
+    var(--r-color-brand-primary),
+    var(--r-color-brand-accent) 60%,
+    var(--r-color-provider-retroachievements)
+  );
   box-shadow: 8px 8px 0 color-mix(in srgb, var(--r-color-fg) 22%, transparent);
   transform: rotate(-2deg);
   transition: transform 160ms ease;
@@ -854,7 +881,8 @@ function dateLabel(timestamp: string) {
   --r-press-tone: var(--r-color-brand-primary);
   min-width: 0;
   padding: 14px;
-  border: 2px solid color-mix(in srgb, var(--r-press-tone) 55%, var(--r-color-panel-border));
+  border: 2px solid
+    color-mix(in srgb, var(--r-press-tone) 55%, var(--r-color-panel-border));
   border-radius: 6px;
   background:
     linear-gradient(
@@ -870,7 +898,8 @@ function dateLabel(timestamp: string) {
   align-items: center;
   gap: 12px;
   padding-bottom: 12px;
-  border-bottom: 3px dashed color-mix(in srgb, var(--r-press-tone) 70%, transparent);
+  border-bottom: 3px dashed
+    color-mix(in srgb, var(--r-press-tone) 70%, transparent);
 }
 .r-press__badge {
   display: grid;
@@ -881,7 +910,11 @@ function dateLabel(timestamp: string) {
   font-size: 1.5rem;
   border: 2px solid var(--r-press-tone);
   border-radius: 4px;
-  background: color-mix(in srgb, var(--r-press-tone) 18%, var(--r-color-surface));
+  background: color-mix(
+    in srgb,
+    var(--r-press-tone) 18%,
+    var(--r-color-surface)
+  );
   box-shadow: 3px 3px 0 color-mix(in srgb, var(--r-press-tone) 45%, transparent);
 }
 .r-press__source-title {
@@ -954,7 +987,8 @@ function dateLabel(timestamp: string) {
   display: block;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border: 2px solid color-mix(in srgb, var(--r-press-tone) 40%, var(--r-color-panel-border));
+  border: 2px solid
+    color-mix(in srgb, var(--r-press-tone) 40%, var(--r-color-panel-border));
   border-radius: 3px;
   background: var(--r-color-surface);
 }

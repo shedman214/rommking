@@ -6,5 +6,7 @@ export type GamingNewsArticle = {
     title: string;
     url: string;
     published_at: (string | null);
+    image_url?: (string | null);
+    summary?: (string | null);
 };
 
