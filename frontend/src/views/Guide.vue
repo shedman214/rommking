@@ -223,11 +223,6 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
-          <b>Shared Cheat Vault</b>: submit attributed codes for exact scanned
-          game files. Administrators review them before sharing. See
-          <a href="#cheat-vault">Cheat Vault</a> for the fair-play disclosure.
-        </li>
-        <li>
           <b>Choose the Cinema order</b>: open <b>Order</b> above the banner to
           show games at random, by release date (oldest or newest first),
           recently added, recently played, A to Z or top rated, from your whole
