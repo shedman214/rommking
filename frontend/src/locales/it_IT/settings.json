@@ -738,7 +738,7 @@
   "widget-playing-now": "In gioco ora",
   "widget-playing-now-desc": "Mostra un gioco a cui qualcuno sta giocando ora, con un link a Sessioni attive. Nascosto quando nessuno sta giocando.",
   "widget-random-pick": "Scelta casuale",
-  "widget-random-pick-desc": "Suggerisce una ROM casuale dalla tua libreria, con un pulsante per rilanciare.",
+  "widget-random-pick-desc": "Suggerisce un gioco dalla tua libreria, a caso o con la roulette intelligente (Voglio giocare, non finiti, coop, il tempo che hai e altro), con un pulsante per ritirare.",
   "widget-recent-achievements": "Obiettivi recenti",
   "widget-recent-achievements-desc": "Mostra gli obiettivi RetroAchievements sbloccati più di recente nei giochi della libreria, con le frecce per scorrerli.",
   "widget-reorder-drag": "Trascina per riordinare",

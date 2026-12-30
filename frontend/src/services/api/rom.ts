@@ -620,6 +620,53 @@ async function getRandomRom({
   });
 }
 
+// rommking: Smart Game Roulette. Mirrors the backend's RouletteMode and pool.
+export type RouletteMode =
+  | "smart"
+  | "want_to_play"
+  | "unfinished"
+  | "never_played"
+  | "achievements"
+  | "coop"
+  | "for_you";
+
+export type RoulettePool =
+  | Exclude<RouletteMode, "smart">
+  | "genre"
+  | "random";
+
+export interface RoulettePick {
+  rom: SimpleRom | null;
+  pool: RoulettePool | null;
+  genre?: string | null;
+  seed_rom_name?: string | null;
+}
+
+async function getRoulettePick({
+  mode = "smart",
+  platformIds = null,
+  genres = null,
+  maxHours = null,
+  excludeRomId = null,
+}: {
+  mode?: RouletteMode;
+  platformIds?: number[] | null;
+  genres?: string[] | null;
+  maxHours?: number | null;
+  excludeRomId?: number | null;
+} = {}) {
+  return api.get<RoulettePick>("/roms/roulette", {
+    params: {
+      mode,
+      platform_ids:
+        platformIds && platformIds.length > 0 ? platformIds : undefined,
+      genres: genres && genres.length > 0 ? genres : undefined,
+      max_hours: maxHours ?? undefined,
+      exclude_rom_id: excludeRomId ?? undefined,
+    },
+  });
+}
+
 async function getRomByMetadataProvider({
   field,
   id,
@@ -1280,6 +1327,7 @@ export default {
   getRom,
   getRomSimple,
   getRandomRom,
+  getRoulettePick,
   getRomByMetadataProvider,
   getRomsByRaIds,
   downloadRom,

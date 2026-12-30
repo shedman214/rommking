@@ -205,6 +205,14 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Smart Game Roulette</b>: the Random pick card on Home can now pick
+          from your Want to play list, unfinished games, games you never
+          played, games with achievements, couch co-op games or your
+          recommendations, fit the time you have, and tell you why it picked
+          each game. Tap the sliders next to the die. See
+          <a href="#achievements">RetroAchievements</a>.
+        </li>
+        <li>
           <b>Home layouts</b>: choose Classic Arcade, Cinema Mode, Cover Flow or
           Handheld. Your choice is saved for this device and account.
         </li>
@@ -563,6 +571,17 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           you from what you can play. It stays the same all week and changes on
           Monday. Turn it on or off, or move it, in Settings › User interface ›
           Widgets.
+        </li>
+        <li>
+          <b>Smart Game Roulette.</b> The <b>Random pick</b> card on Home has a
+          tune button (the sliders next to the die). Pick where the game comes
+          from: <b>Anything</b> (plain random), <b>Smart mix</b>,
+          <b>Want to play</b>, <b>Unfinished games</b>, <b>Never played</b>,
+          <b>With achievements</b>, <b>Couch co-op</b> or
+          <b>Recommended for you</b>. You can also say how much time you have
+          (games are measured with HowLongToBeat), and pick a genre or a
+          platform. Each pick says why it was chosen, the die rolls again, and
+          tapping the game opens it. Your choice is remembered on this device.
         </li>
         <li>
           No profile picture? Link RetroAchievements and RomKing uses your RA

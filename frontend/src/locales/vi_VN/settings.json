@@ -738,7 +738,7 @@
   "widget-playing-now": "Đang chơi",
   "widget-playing-now-desc": "Hiện trò ai đó đang chơi ngay lúc này, kèm liên kết tới Phiên hoạt động. Tiện ích bị ẩn khi không ai chơi.",
   "widget-random-pick": "Chọn ngẫu nhiên",
-  "widget-random-pick-desc": "Gợi ý một ROM ngẫu nhiên trong thư viện, kèm nút chọn lại để xáo lần nữa.",
+  "widget-random-pick-desc": "Gợi ý một trò chơi từ thư viện, ngẫu nhiên thường hoặc vòng quay thông minh (Muốn chơi, chưa xong, chơi chung, thời gian bạn có và hơn nữa), kèm nút quay lại.",
   "widget-recent-achievements": "Thành tựu gần đây",
   "widget-recent-achievements-desc": "Hiện các thành tựu RetroAchievements mới nhất bạn mở khoá trong các trò của thư viện, kèm mũi tên chuyển trang.",
   "widget-reorder-drag": "Kéo để sắp xếp lại",

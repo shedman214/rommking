@@ -53,6 +53,7 @@ from decorators.auth import protected_route
 from endpoints.responses import BulkOperationResponse
 from endpoints.responses.base import PAGE_QUERY, BaseModel, LimitOffsetPage, PageParams
 from endpoints.responses.recommendation import SimilarRomSchema
+from endpoints.responses.roulette import RoulettePickSchema
 from endpoints.responses.rom import (
     DetailedRomSchema,
     ManualMetadata,
@@ -134,7 +135,9 @@ from handler.metadata.ss_handler import (
     ScreenScraperExhaustedError,
     add_ss_auth_to_url,
 )
-from handler.recommendation import similar_roms
+from handler import roulette
+from handler.recommendation import recommended_roms, similar_roms
+from handler.roulette import RouletteMode
 from handler.roms.conversion import promote_single_file_to_folder
 from handler.roms.files import assert_name_free
 from handler.scan.sources import (
@@ -1244,6 +1247,104 @@ def get_random_rom(
         return None
 
     return SimpleRomSchema.from_orm_with_request(rom, request)
+
+
+
+@protected_route(router.get, "/roulette", [Scope.ROMS_READ])
+def get_roulette_pick(
+    request: Request,
+    mode: Annotated[
+        RouletteMode,
+        Query(description="Which pool to spin, or `smart` to mix them by weight."),
+    ] = "smart",
+    platform_ids: Annotated[
+        QueryValues[int],
+        Query(description="Only pick from these platforms (any of them)."),
+    ] = None,
+    genres: Annotated[
+        QueryValues[str],
+        Query(description="Only pick games with any of these genres."),
+    ] = None,
+    max_hours: Annotated[
+        float | None,
+        Query(
+            gt=0,
+            le=500,
+            description=(
+                "Only pick games whose HowLongToBeat main story fits in this many"
+                " hours. Games without HowLongToBeat data are left out."
+            ),
+        ),
+    ] = None,
+    exclude_rom_id: Annotated[
+        int | None,
+        Query(ge=1, description="The game on screen now, so a reroll moves on."),
+    ] = None,
+) -> RoulettePickSchema:
+    """Smart Game Roulette: one game picked from a pool, with the reason.
+
+    Pools: Want to play, unfinished, never played, RetroAchievements, couch
+    co-op, personal recommendations and favourite genres. Games the player
+    retired or will never play are never picked, and hidden games stay hidden.
+    """
+    perms = get_permissions(request)
+    user_id = request.user.id
+
+    def pick_from(
+        filters: RomFilterParams, within: Sequence[int] | None
+    ) -> list[int] | int | None:
+        base_query, _ = db_rom_handler.get_roms_query(user_id=user_id)
+        query = db_rom_handler.filter_roms(
+            query=base_query,
+            filters=filters,
+            user_id=user_id,
+            visibility=perms.rom_visibility,
+            include_related=False,
+        ).where(roulette.not_excluded_status())
+        if within is not None:
+            return roulette.ids_within(query, within)
+        return db_rom_handler.get_random_rom_id(query=query)
+
+    def feed() -> list[tuple[int, float, str | None]]:
+        return [
+            (item.rom.id, item.score, item.seed_rom_name)
+            for item in recommended_roms(
+                user_id, limit=roulette.FOR_YOU_FEED_LIMIT, permissions=perms
+            )
+        ]
+
+    def top_genres() -> list[str]:
+        return roulette.favourite_genres(
+            roulette.recent_genre_lists(user_id), roulette.TOP_GENRES_LIMIT
+        )
+
+    result = roulette.spin(
+        mode=mode,
+        constraints=roulette.RouletteConstraints(
+            platform_ids=tuple(platform_ids or ()),
+            genres=tuple(genres or ()),
+            max_hours=max_hours,
+        ),
+        pick_from=pick_from,
+        feed=feed,
+        top_genres=top_genres,
+        rom_genres=roulette.genres_of,
+        exclude_rom_id=exclude_rom_id,
+    )
+    if result is None:
+        return RoulettePickSchema(rom=None, pool=None)
+
+    rom = db_rom_handler.get_rom_simple(result.rom_id)
+    # Re-checked on the loaded row, as the random route does: a rom moved to a
+    # hidden platform between the draw and the load must not leak.
+    if not rom or not perms.can_see_rom(rom):
+        return RoulettePickSchema(rom=None, pool=None)
+    return RoulettePickSchema(
+        rom=SimpleRomSchema.from_orm_with_request(rom, request),
+        pool=result.pool,
+        genre=result.genre,
+        seed_rom_name=result.seed_rom_name,
+    )
 
 
 def _bulk_download_target(
