@@ -150,12 +150,7 @@ function closeDialog() {
           </button>
         </div>
         <div class="r-qr__code-wrap">
-          <img
-            v-if="qrCode"
-            :src="qrCode"
-            :alt="header"
-            class="r-qr__code"
-          />
+          <img v-if="qrCode" :src="qrCode" :alt="header" class="r-qr__code" />
         </div>
         <p v-if="mode === 'launch'" class="r-qr__hint">
           {{ t("rom.qr-launch-hint") }}

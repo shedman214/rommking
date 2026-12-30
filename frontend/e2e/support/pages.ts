@@ -48,6 +48,7 @@ export const PAGES: Record<RouteName, PageDef> = {
   [ROUTES.MEMORIES]: { open: "/memories" },
   [ROUTES.GAMER_PROFILE]: { open: "/gamer-profile" },
   [ROUTES.ROM]: { open: clickThroughToFirstRom },
+  [ROUTES.LAUNCH]: { skip: "redirects at once to a player or game page" },
   [ROUTES.SCAN]: { open: "/scan" },
   [ROUTES.UPLOAD]: { open: "/upload" },
   [ROUTES.ACTIVITY]: { open: "/activity" },

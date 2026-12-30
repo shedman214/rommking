@@ -63,7 +63,8 @@ function mountDialog(): { wrapper: VueWrapper; emitter: Emitter<Events> } {
       provide: { emitter },
       stubs: {
         RButton: {
-          template: '<button class="r-btn" @click="$emit(\'click\')"><slot /></button>',
+          template:
+            '<button class="r-btn" @click="$emit(\'click\')"><slot /></button>',
         },
         RDialog: {
           props: { modelValue: { type: Boolean, default: false } },
@@ -79,7 +80,6 @@ describe("ShowQRCodeDialog", () => {
   beforeEach(() => {
     canPlay.value = false;
     nfc.supported = false;
-    vi.clearAllMocks();
   });
 
   it("encodes the ROM's download link", async () => {

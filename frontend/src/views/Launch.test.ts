@@ -32,7 +32,6 @@ function mountLaunch() {
 
 describe("Launch", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
     params.rom = "7";
     fetchConfig.mockResolvedValue(undefined);
     getRom.mockResolvedValue({ data: { id: 7, name: "Zelda" } });

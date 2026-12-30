@@ -54,7 +54,11 @@ onMounted(async () => {
       </RButton>
     </template>
     <template v-else>
-      <RIcon icon="mdi-rocket-launch-outline" size="48" class="r-launch__icon" />
+      <RIcon
+        icon="mdi-rocket-launch-outline"
+        size="48"
+        class="r-launch__icon"
+      />
       <p>
         {{
           t("rom.launch-starting", {

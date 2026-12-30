@@ -6,7 +6,9 @@ export function launchLink(romId: number, origin = window.location.origin) {
 }
 
 type NdefWriter = {
-  write(message: { records: { recordType: string; data: string }[] }): Promise<void>;
+  write(message: {
+    records: { recordType: string; data: string }[];
+  }): Promise<void>;
 };
 type NdefWindow = Window & { NDEFReader?: new () => NdefWriter };
 

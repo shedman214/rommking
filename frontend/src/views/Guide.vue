@@ -1073,14 +1073,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         </li>
         <li>
           <b>NFC tag</b>: on an Android phone in Chrome, press
-          <b>Write to NFC tag</b> and hold a blank tag (NTAG213 or bigger) to the
-          back of the phone. After that, any phone, iPhone included, can tap the
-          tag to play. Stick tags on game cases or amiibo-style figures.
+          <b>Write to NFC tag</b> and hold a blank tag (NTAG213 or bigger) to
+          the back of the phone. After that, any phone, iPhone included, can tap
+          the tag to play. Stick tags on game cases or amiibo-style figures.
         </li>
       </ol>
-      <p>
-        Games that can't be played here open on their game page instead.
-      </p>
+      <p>Games that can't be played here open on their game page instead.</p>
     </section>
 
     <section id="requirements" class="r-guide__section">
