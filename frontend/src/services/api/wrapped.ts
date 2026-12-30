@@ -14,6 +14,8 @@ export interface Wrapped {
   years: number[];
   total_ms: number;
   sessions: number;
+  avg_session_ms: number;
+  current_streak: number;
   games: number;
   days_played: number;
   best_streak: number;
@@ -22,6 +24,8 @@ export interface Wrapped {
   top_platforms: { name: string; ms: number }[];
   weekday_ms: number[];
   month_ms: number[];
+  hour_ms: number[];
+  daily_ms: { date: string; ms: number }[];
 }
 
 async function getWrapped(year = 0, month = 0): Promise<Wrapped> {

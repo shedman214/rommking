@@ -205,6 +205,15 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Stats center</b>: tap <b>Total time gaming</b> in Library stats (or
+          Playtime wrapped in your menu) for an <b>activity calendar</b>, the
+          <b>time of day</b> you play, your <b>average session</b> and your
+          <b>current streak</b>, next to your most played games and consoles.
+          <b>Community challenges</b>: tap the card to see each goal, how far
+          everyone has got and your own share. See
+          <a href="#find">Finding games</a>.
+        </li>
+        <li>
           <b>Compatibility</b> on every game page: chips that say whether a game
           has <b>achievements</b>, <b>streams</b>, <b>plays in the browser</b>,
           <b>needs a BIOS</b>, or <b>failed to launch</b> last time (hold or
@@ -504,7 +513,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <li>
           <b>Community challenges.</b> A card on Home with a shared goal for the
           week (50 achievements) and the month (200), counting everyone who
-          shares their progress. Tap it to see who helped most. Each achievement
+          shares their progress. Tap the card to see each goal, who helped most
+          and your own share (your row is marked <b>You</b>). Each achievement
           counts once per player.
         </li>
         <li>
@@ -741,7 +751,17 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <li>
           <b>Library stats</b> on Home also shows your
           <b>Total time gaming</b> for every game added together, in hours and
-          minutes.
+          minutes. Tap it to open your <b>Stats center</b>.
+        </li>
+        <li>
+          <b>Stats center</b> (Playtime wrapped): pick a year or a month to see
+          hours played, games, sessions, days played, best and current streak,
+          average and longest session, your most played games and consoles, and
+          charts for the day of the week, the month and the time of day. The
+          <b>activity calendar</b> has one square per day, darker the longer you
+          played; hold or hover a square for that day's time. On a phone the
+          year calendar scrolls sideways. Only your own play counts, and days
+          follow UTC.
         </li>
         <li>
           <b>24-hour clock</b>: prefer 19:56 to 7:56 PM (military time)? Turn on

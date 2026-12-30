@@ -2,13 +2,17 @@
 // Wrapped (rommking): your playtime for a year or a month, from your own
 // play sessions — total hours, games, sessions, days played, best streak,
 // longest session, most-played games and platforms, and when you play.
+// Stats center additions: average session, current streak, a day-by-day
+// activity calendar and a time-of-day chart.
 // Stacks to one column on phones; bars are plain divs (no chart library).
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import ActivityCalendar from "@/components/Wrapped/ActivityCalendar.vue";
 import { usePageTitle } from "@/composables/usePageTitle";
 import { REmptyState, RSelect, RSpinner } from "@/lib";
 import { ROUTES } from "@/plugins/router";
 import wrappedApi, { type Wrapped } from "@/services/api/wrapped";
+import { withClock } from "@/utils/clock";
 import { toError } from "@/utils/toError";
 
 const { t, locale } = useI18n();
@@ -70,11 +74,29 @@ function pct(ms: number, max: number): string {
   return `${max > 0 ? Math.max(2, (ms / max) * 100) : 0}%`;
 }
 
+const bcp47 = () => locale.value.replace("_", "-");
+function dayLabel(d: Date, ms: number): string {
+  const day = d.toLocaleDateString(bcp47(), {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
+  return `${day} · ${ms > 0 ? duration(ms) : t("wrapped.not-played")}`;
+}
+function hourName(h: number): string {
+  return new Date(Date.UTC(2000, 0, 1, h)).toLocaleTimeString(
+    bcp47(),
+    withClock({ hour: "numeric", timeZone: "UTC" }),
+  );
+}
+
 const empty = computed(() => !!data.value && data.value.total_ms === 0);
 const topMax = computed(() => data.value?.top_games[0]?.ms ?? 0);
 const platMax = computed(() => data.value?.top_platforms[0]?.ms ?? 0);
 const weekMax = computed(() => Math.max(0, ...(data.value?.weekday_ms ?? [])));
 const monthMax = computed(() => Math.max(0, ...(data.value?.month_ms ?? [])));
+const hourMax = computed(() => Math.max(0, ...(data.value?.hour_ms ?? [])));
 </script>
 
 <template>
@@ -136,6 +158,26 @@ const monthMax = computed(() => Math.max(0, ...(data.value?.month_ms ?? [])));
           <span class="r-wr__num">{{ t("wrapped.days", { n: data.best_streak }, data.best_streak) }}</span>
           <span class="r-wr__lbl">{{ t("wrapped.best-streak") }}</span>
         </div>
+        <div class="r-wr__tile">
+          <span class="r-wr__num">{{ duration(data.avg_session_ms) }}</span>
+          <span class="r-wr__lbl">{{ t("wrapped.avg-session") }}</span>
+        </div>
+        <div class="r-wr__tile">
+          <span class="r-wr__num">{{
+            t("wrapped.days", { n: data.current_streak }, data.current_streak)
+          }}</span>
+          <span class="r-wr__lbl">{{ t("wrapped.current-streak") }}</span>
+        </div>
+      </section>
+
+      <section class="r-wr__card r-wr__activity">
+        <h2>{{ t("wrapped.activity") }}</h2>
+        <ActivityCalendar
+          :year="data.year"
+          :month="data.month"
+          :daily="data.daily_ms"
+          :label="dayLabel"
+        />
       </section>
 
       <div class="r-wr__grid">
@@ -198,6 +240,21 @@ const monthMax = computed(() => Math.max(0, ...(data.value?.month_ms ?? [])));
               <div v-for="(ms, i) in data.weekday_ms" :key="i" class="r-wr__col">
                 <span class="r-wr__colbar"><span :style="{ height: pct(ms, weekMax) }" /></span>
                 <span class="r-wr__collbl">{{ weekdayNames[i] }}</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="r-wr__card">
+            <h2>{{ t("wrapped.by-hour") }}</h2>
+            <div class="r-wr__cols r-wr__cols--24">
+              <div
+                v-for="(ms, h) in data.hour_ms"
+                :key="h"
+                class="r-wr__col"
+                :title="`${hourName(h)} · ${duration(ms)}`"
+              >
+                <span class="r-wr__colbar"><span :style="{ height: pct(ms, hourMax) }" /></span>
+                <span class="r-wr__collbl">{{ h % 6 === 0 ? hourName(h) : "" }}</span>
               </div>
             </div>
           </section>
@@ -266,7 +323,7 @@ const monthMax = computed(() => Math.max(0, ...(data.value?.month_ms ?? [])));
 }
 .r-wr__tiles {
   display: grid;
-  grid-template-columns: 2fr repeat(4, 1fr);
+  grid-template-columns: 2fr repeat(6, 1fr);
   gap: 12px;
   margin-bottom: 16px;
 }
@@ -424,6 +481,19 @@ const monthMax = computed(() => Math.max(0, ...(data.value?.month_ms ?? [])));
 }
 .r-wr__cols--12 {
   grid-template-columns: repeat(12, 1fr);
+}
+/* 24 hour bars: labels every 6 hours may be wider than one bar. */
+.r-wr__cols--24 {
+  grid-template-columns: repeat(24, 1fr);
+  gap: 2px;
+}
+.r-wr__cols--24 .r-wr__collbl {
+  overflow: visible;
+  max-width: none;
+  min-height: 14px;
+}
+.r-wr__activity {
+  margin-bottom: 16px;
 }
 .r-wr__col {
   display: flex;

@@ -16,6 +16,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { useFetchState } from "@/composables/useFetchState";
 import { RIcon } from "@/lib";
+import { ROUTES } from "@/plugins/router";
 import api from "@/services/api";
 import storeCollections from "@/stores/collections";
 import { formatBytes } from "@/utils";
@@ -66,6 +67,8 @@ interface Row {
   icon: string;
   label: string;
   value: string;
+  /** Opens the Stats center (Wrapped) when set. */
+  link?: boolean;
 }
 
 const allRows = computed<Row[]>(() => {
@@ -91,6 +94,7 @@ const allRows = computed<Row[]>(() => {
       icon: "mdi-timer-outline",
       label: t("rom.total-time-gaming"),
       value: formatPlayTime(playTime.value) ?? "0 min",
+      link: true,
     },
   ];
   if (props.mode !== "extended") return base;
@@ -130,13 +134,20 @@ const allRows = computed<Row[]>(() => {
       class="r-widget-lib__stats"
       :class="{ 'r-widget-lib__stats--multi-col': mode === 'extended' }"
     >
-      <div v-for="row in allRows" :key="row.label" class="r-widget-lib__row">
+      <component
+        :is="row.link ? 'router-link' : 'div'"
+        v-for="row in allRows"
+        :key="row.label"
+        class="r-widget-lib__row"
+        :class="{ 'r-widget-lib__row--link': row.link }"
+        v-bind="row.link ? { to: { name: ROUTES.WRAPPED }, title: t('home.widget-library-open-stats') } : {}"
+      >
         <span class="r-widget-lib__label">
           <RIcon :icon="row.icon" size="12" />
           {{ row.label }}
         </span>
         <span class="r-widget-lib__val">{{ row.value }}</span>
-      </div>
+      </component>
     </div>
   </WidgetCard>
 </template>
@@ -174,6 +185,16 @@ const allRows = computed<Row[]>(() => {
   gap: 16px;
   font-size: 12.5px;
   min-width: 0;
+}
+
+.r-widget-lib__row--link {
+  color: inherit;
+  text-decoration: none;
+  border-radius: 4px;
+}
+.r-widget-lib__row--link:hover .r-widget-lib__label,
+.r-widget-lib__row--link:focus-visible .r-widget-lib__label {
+  color: var(--r-color-brand-primary);
 }
 
 .r-widget-lib__label {

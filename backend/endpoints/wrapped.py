@@ -1,22 +1,26 @@
 """rommking: "Wrapped" — a user's playtime summary for a year or a month.
 
 Built only from the caller's own play_sessions (no telemetry): total time,
-sessions, days played, longest session, top games, top platforms and the
-weekday / month spread. Times are bucketed in UTC.
+sessions, days played, longest session, top games, top platforms, the
+weekday / month / hour spread, a day-by-day activity calendar, the average
+session and the current streak. Times are bucketed in UTC. Games hidden from
+the caller are left out, the same as the play-time totals.
 """
 
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 from fastapi import HTTPException, Query, Request, status
-from sqlalchemy import select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
 
 from config import FRONTEND_RESOURCES_PATH
 from decorators.auth import protected_route
 from decorators.database import INJECTED_SESSION, begin_session
 from handler.auth.constants import Scope
+from handler.auth.dependencies import get_rom_visibility_filter
+from handler.auth.rom_visibility import UNRESTRICTED, RomVisibilityFilter
 from models.platform import Platform
 from models.play_session import PlaySession
 from models.rom import Rom
@@ -46,9 +50,24 @@ def _rom_out(rom: Rom | None, platform: str | None) -> dict[str, Any] | None:
     }
 
 
+def _current_streak(days: set[date], today: date) -> int:
+    """Days in a row played up to today (or up to yesterday, so a streak is
+    not lost before you have had the chance to play today)."""
+    day = today if today in days else today - timedelta(days=1)
+    n = 0
+    while day in days:
+        n += 1
+        day -= timedelta(days=1)
+    return n
+
+
 @begin_session
 def _wrapped(
-    user_id: int, year: int, month: int, session: Session = INJECTED_SESSION
+    user_id: int,
+    year: int,
+    month: int,
+    visibility: RomVisibilityFilter = UNRESTRICTED,
+    session: Session = INJECTED_SESSION,
 ) -> dict[str, Any]:
     if month:
         start = datetime(year, month, 1, tzinfo=timezone.utc)
@@ -61,6 +80,11 @@ def _wrapped(
         start = datetime(year, 1, 1, tzinfo=timezone.utc)
         end = datetime(year + 1, 1, 1, tzinfo=timezone.utc)
 
+    visible = (
+        []
+        if visibility.is_unrestricted
+        else [or_(PlaySession.rom_id.is_(None), and_(*visibility.clauses()))]
+    )
     rows = session.execute(
         select(PlaySession, Rom, Platform)
         .outerjoin(Rom, Rom.id == PlaySession.rom_id)
@@ -69,18 +93,26 @@ def _wrapped(
             PlaySession.user_id == user_id,
             PlaySession.start_time >= start,
             PlaySession.start_time < end,
+            *visible,
         )
     ).all()
 
-    years = sorted(
-        {
-            s.year
-            for s in session.scalars(
-                select(PlaySession.start_time).where(PlaySession.user_id == user_id)
-            ).all()
-            if s is not None
-        },
-        reverse=True,
+    all_starts = [
+        s
+        for s in session.scalars(
+            select(PlaySession.start_time)
+            .outerjoin(Rom, Rom.id == PlaySession.rom_id)
+            .where(
+                PlaySession.user_id == user_id,
+                PlaySession.duration_ms > 0,
+                *visible,
+            )
+        ).all()
+        if s is not None
+    ]
+    years = sorted({s.year for s in all_starts}, reverse=True)
+    current_streak = _current_streak(
+        {s.date() for s in all_starts}, datetime.now(timezone.utc).date()
     )
 
     total = 0
@@ -89,6 +121,9 @@ def _wrapped(
     per_platform: dict[str, int] = defaultdict(int)
     weekday = [0] * 7
     by_month = [0] * 12
+    by_hour = [0] * 24
+    per_day: dict[str, int] = defaultdict(int)
+    played_sessions = 0
     longest: tuple[int, Rom | None, str | None] = (0, None, None)
 
     for ps, rom, platform in rows:
@@ -96,10 +131,13 @@ def _wrapped(
         if ms <= 0:
             continue
         total += ms
+        played_sessions += 1
         st = ps.start_time
         days.add(st.date().isoformat())
+        per_day[st.date().isoformat()] += ms
         weekday[st.weekday()] += ms
         by_month[st.month - 1] += ms
+        by_hour[st.hour] += ms
         pname = (platform.custom_name or platform.name) if platform else None
         if pname:
             per_platform[pname] += ms
@@ -127,7 +165,9 @@ def _wrapped(
         "month": month,
         "years": years,
         "total_ms": total,
-        "sessions": sum(1 for ps, _, _ in rows if (ps.duration_ms or 0) > 0),
+        "sessions": played_sessions,
+        "avg_session_ms": total // played_sessions if played_sessions else 0,
+        "current_streak": current_streak,
         "games": len(per_rom),
         "days_played": len(days),
         "best_streak": best,
@@ -145,6 +185,8 @@ def _wrapped(
         ],
         "weekday_ms": weekday,
         "month_ms": by_month,
+        "hour_ms": by_hour,
+        "daily_ms": [{"date": d, "ms": ms} for d, ms in sorted(per_day.items())],
     }
 
 
@@ -156,9 +198,10 @@ def get_wrapped(
         default=0, ge=0, le=12, description="1-12, or 0 for the whole year."
     ),
 ) -> dict[str, Any]:
-    """Your playtime summary for a year or month, from your play sessions."""
+    """Your playtime summary for a year or month, from your play sessions.
+    Sessions on games hidden from you are left out."""
     if year == 0:
         year = datetime.now(timezone.utc).year
     if not 2000 <= year <= 2100:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Invalid year")
-    return _wrapped(request.user.id, year, month)
+    return _wrapped(request.user.id, year, month, get_rom_visibility_filter(request))

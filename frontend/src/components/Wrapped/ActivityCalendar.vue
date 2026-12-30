@@ -1,0 +1,146 @@
+<script setup lang="ts">
+// ActivityCalendar (rommking): one square per day of the chosen year or
+// month, shaded by how long you played that day. A year is a week-per-column
+// strip (scrolls sideways on phones); a month is a normal Monday-first grid
+// with the day numbers. Days are UTC, the same as the rest of Wrapped.
+import { computed } from "vue";
+
+const props = defineProps<{
+  year: number;
+  /** 1-12, or 0 for the whole year. */
+  month: number;
+  daily: { date: string; ms: number }[];
+  /** Formats a day's tooltip, e.g. "Mon 3 Mar · 1h 20m". */
+  label: (date: Date, ms: number) => string;
+}>();
+
+interface Cell {
+  key: string;
+  day: number;
+  level: number;
+  title: string;
+  pad: boolean;
+}
+
+const byDate = computed(() => new Map(props.daily.map((d) => [d.date, d.ms])));
+const max = computed(() => Math.max(0, ...props.daily.map((d) => d.ms)));
+
+function level(ms: number): number {
+  if (ms <= 0 || max.value <= 0) return 0;
+  return Math.min(4, Math.ceil((ms / max.value) * 4));
+}
+
+const cells = computed<Cell[]>(() => {
+  const start = new Date(Date.UTC(props.year, props.month ? props.month - 1 : 0, 1));
+  const end = props.month
+    ? new Date(Date.UTC(props.year, props.month, 1))
+    : new Date(Date.UTC(props.year + 1, 0, 1));
+  const out: Cell[] = [];
+  // Pad to Monday so rows line up with weekdays.
+  const lead = (start.getUTCDay() + 6) % 7;
+  for (let i = 0; i < lead; i++)
+    out.push({ key: `p${i}`, day: 0, level: 0, title: "", pad: true });
+  for (let d = new Date(start); d < end; d.setUTCDate(d.getUTCDate() + 1)) {
+    const iso = d.toISOString().slice(0, 10);
+    const ms = byDate.value.get(iso) ?? 0;
+    out.push({
+      key: iso,
+      day: d.getUTCDate(),
+      level: level(ms),
+      title: props.label(new Date(d), ms),
+      pad: false,
+    });
+  }
+  return out;
+});
+
+defineExpose({ cells });
+</script>
+
+<template>
+  <div class="r-cal" :class="month ? 'r-cal--month' : 'r-cal--year'">
+    <div class="r-cal__grid">
+      <span
+        v-for="c in cells"
+        :key="c.key"
+        class="r-cal__day"
+        :class="[`r-cal__day--l${c.level}`, { 'r-cal__day--pad': c.pad }]"
+        :title="c.title || undefined"
+        :aria-label="c.title || undefined"
+      >
+        <template v-if="month && !c.pad">{{ c.day }}</template>
+      </span>
+    </div>
+    <div class="r-cal__legend" aria-hidden="true">
+      <span v-for="l in 5" :key="l" class="r-cal__day" :class="`r-cal__day--l${l - 1}`" />
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.r-cal {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.r-cal--year .r-cal__grid {
+  display: grid;
+  grid-template-rows: repeat(7, 12px);
+  grid-auto-flow: column;
+  grid-auto-columns: 12px;
+  gap: 3px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.r-cal--month .r-cal__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.r-cal__day {
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--r-color-fg) 7%, transparent);
+  font-size: 11px;
+  color: var(--r-color-fg-secondary);
+}
+.r-cal--year .r-cal__grid .r-cal__day {
+  width: 12px;
+  height: 12px;
+}
+.r-cal--month .r-cal__grid .r-cal__day {
+  aspect-ratio: 1;
+  border-radius: 6px;
+}
+.r-cal__day--pad {
+  visibility: hidden;
+}
+.r-cal__day--l1 {
+  background: color-mix(in srgb, var(--r-color-brand-primary) 30%, transparent);
+}
+.r-cal__day--l2 {
+  background: color-mix(in srgb, var(--r-color-brand-primary) 55%, transparent);
+}
+.r-cal__day--l3 {
+  background: color-mix(in srgb, var(--r-color-brand-primary) 78%, transparent);
+}
+.r-cal__day--l4 {
+  background: var(--r-color-brand-primary);
+  color: var(--r-color-fg);
+}
+.r-cal__day--l3,
+.r-cal__day--l2 {
+  color: var(--r-color-fg);
+}
+.r-cal__legend {
+  display: flex;
+  gap: 3px;
+  justify-content: flex-end;
+}
+.r-cal__legend .r-cal__day {
+  width: 10px;
+  height: 10px;
+}
+</style>

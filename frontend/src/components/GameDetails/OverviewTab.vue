@@ -626,6 +626,13 @@ const coverSource = computed(() => {
   letter-spacing: 0.08em;
   color: var(--r-color-fg-faint);
 }
+/* Narrower labels on phones leave room for two chips on one line. */
+html[data-bp~="xs"] .overview-tab__label {
+  width: 92px;
+}
+html[data-bp~="xs"] .overview-tab__row {
+  gap: 12px;
+}
 .overview-tab__field {
   flex: 1;
   min-width: 0;

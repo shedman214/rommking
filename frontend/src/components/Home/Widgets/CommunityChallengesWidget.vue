@@ -7,12 +7,18 @@ import type {
 } from "@/__generated__";
 import { RButton, RChip, RDialog, RProgressLinear, RSpinner } from "@/lib";
 import api from "@/services/api";
+import storeAuth from "@/stores/auth";
 import { toBrowserLocale } from "@/utils";
 import WidgetCard from "./WidgetCard.vue";
 
 defineOptions({ inheritAttrs: false });
 
 const { t, locale } = useI18n();
+const authStore = storeAuth();
+const isMe = (userId: number) => userId === authStore.user?.id;
+// Your own unlocks in a period (0 when you have none yet).
+const mine = (goal: RACommunityChallenge) =>
+  goal.contributors.find((c) => isMe(c.user_id))?.unlocks ?? 0;
 const summary = ref<RACommunityChallenges | null>(null);
 const loading = ref(false);
 const details = ref(false);
@@ -96,7 +102,16 @@ onMounted(refresh);
         @click="openDetails"
       />
     </template>
-    <div v-if="summary" class="r-community-widget">
+    <div
+      v-if="summary"
+      class="r-community-widget"
+      role="button"
+      tabindex="0"
+      :title="t('home.community-open')"
+      @click="openDetails"
+      @keydown.enter.prevent="openDetails"
+      @keydown.space.prevent="openDetails"
+    >
       <div v-for="p in periods" :key="p.key" class="r-community-widget__goal">
         <div class="r-community-widget__label">
           <span>{{ t(p.label) }}</span>
@@ -152,7 +167,12 @@ onMounted(refresh);
                 {{ t("home.community-achieved") }}
               </RChip>
             </header>
-            <strong>{{ progressText(p.goal) }}</strong>
+            <div class="r-community-detail__totals">
+              <strong>{{ progressText(p.goal) }}</strong>
+              <span v-if="authStore.user" class="r-community-detail__mine">
+                {{ t("home.community-yours", { count: num(mine(p.goal)) }) }}
+              </span>
+            </div>
             <RProgressLinear
               :model-value="percent(p.goal)"
               :aria-label="t(p.label)"
@@ -170,11 +190,17 @@ onMounted(refresh);
               <li
                 v-for="(contributor, i) in p.goal.contributors"
                 :key="contributor.user_id"
+                :class="{ 'r-community-detail__me': isMe(contributor.user_id) }"
               >
                 <span class="r-community-detail__rank">{{ num(i + 1) }}</span>
                 <span class="r-community-detail__name">{{
                   contributor.username
                 }}</span>
+                <span
+                  v-if="isMe(contributor.user_id)"
+                  class="r-community-detail__you"
+                  >{{ t("home.community-you") }}</span
+                >
                 <strong>{{ num(contributor.unlocks) }}</strong>
               </li>
             </ol>
@@ -196,6 +222,17 @@ onMounted(refresh);
   display: grid;
   gap: 8px;
   min-width: 0;
+}
+.r-community-widget[role="button"] {
+  cursor: pointer;
+  border-radius: var(--r-radius-sm);
+  margin: -4px;
+  padding: 4px;
+}
+.r-community-widget[role="button"]:hover,
+.r-community-widget[role="button"]:focus-visible {
+  background: var(--r-color-surface);
+  outline: none;
 }
 .r-community-widget__goal {
   display: grid;
@@ -257,6 +294,30 @@ onMounted(refresh);
   padding: 8px;
   border-radius: var(--r-radius-sm);
   background: var(--r-color-surface);
+}
+.r-community-detail__totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.r-community-detail__mine {
+  color: var(--r-color-brand-primary);
+  font-size: 13px;
+  font-weight: var(--r-font-weight-bold);
+}
+.r-community-detail__list li.r-community-detail__me {
+  outline: 1px solid var(--r-color-brand-primary);
+  background: color-mix(in srgb, var(--r-color-brand-primary) 14%, transparent);
+}
+.r-community-detail__you {
+  flex-shrink: 0;
+  padding: 0 6px;
+  border-radius: 99px;
+  font-size: 11px;
+  background: var(--r-color-brand-primary);
+  color: var(--r-color-brand-on-primary);
 }
 .r-community-detail__rank {
   flex-shrink: 0;
