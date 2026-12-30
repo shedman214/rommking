@@ -205,6 +205,14 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Quick Control Center</b>: press the sliders in the top bar or open
+          Quick Controls from your avatar menu. Change the theme, home layout,
+          reduced motion, soundtrack volume, controller navigation, next-stream
+          quality and linked RetroAchievements mode. See available streaming
+          stations without starting or stopping a game. Game volume stays in
+          the player.
+        </li>
+        <li>
           <b>Collection appearance</b>: open any collection and select the
           palette button to choose a mosaic, folder with live game cover
           previews, or icon. Pick an icon and save. This personal display

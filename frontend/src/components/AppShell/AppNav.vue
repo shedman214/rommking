@@ -11,7 +11,7 @@
 // destinations: they live in the user menu's Library group, keeping the
 // primary nav focused on browsing destinations.
 import { useWindowScroll } from "@vueuse/core";
-import { computed, ref, watch } from "vue";
+import { computed, defineAsyncComponent, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import ScanningIndicator from "@/components/AppShell/ScanningIndicator.vue";
@@ -27,13 +27,17 @@ import { useNavGlass } from "@/composables/useNavGlass";
 import { useNavTitle } from "@/composables/useNavTitle";
 import ConvertingIndicator from "@/islands/conversion/components/ConvertingIndicator.vue";
 import NowPlayingPill from "@/islands/music/components/NowPlayingPill.vue";
-import { RSegmentedControl } from "@/lib";
+import { RButton, RSegmentedControl } from "@/lib";
 
 defineOptions({ inheritAttrs: false });
 
 const { navEl, collapsedTitle } = useNavTitle();
 const { t } = useI18n();
 const { smAndDown, mdAndDown } = useBreakpoint();
+const QuickControlCenter = defineAsyncComponent(
+  () => import("./QuickControlCenter.vue"),
+);
+const quickControlsOpen = ref(false);
 
 // Primary destinations + active-tab logic shared with BottomNav.
 const { destinations: allTabs, activeId: activeTab } = useNavDestinations();
@@ -152,9 +156,18 @@ function reload() {
         <ScanningIndicator />
         <ConvertingIndicator />
         <NowPlayingPill v-if="smAndDown" />
-        <UserMenu />
+        <RButton
+          v-if="!mdAndDown"
+          icon="mdi-tune-variant"
+          variant="text"
+          :aria-label="t('settings.quick-controls')"
+          :tooltip="t('settings.quick-controls')"
+          @click="quickControlsOpen = true"
+        />
+        <UserMenu @quick-controls="quickControlsOpen = true" />
       </div>
     </nav>
+    <QuickControlCenter v-if="quickControlsOpen" v-model="quickControlsOpen" />
   </header>
 </template>
 
