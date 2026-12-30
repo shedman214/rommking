@@ -1067,6 +1067,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           <b>Controller</b>: plug in or pair any gamepad (Xbox, PlayStation,
           Switch Pro…) and press a button once so the browser sees it.
         </li>
+        <li>
+          <b>Browse with a controller</b>: use the D-pad or left stick to move,
+          A to select, and B to go back. LB and RB switch sections. LT and RT or
+          the right stick move a page at a time. These shortcuts are off during
+          gameplay and do not move the library behind an open dialog.
+        </li>
         <li><b>Keyboard</b>: works too, on a computer.</li>
         <li>
           <b>Phone or tablet</b>: on-screen buttons appear by themselves and
