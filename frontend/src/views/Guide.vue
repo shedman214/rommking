@@ -223,6 +223,14 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Library Doctor</b>: admins can open Settings, Library management,
+          then Library Doctor to review duplicate groups, missing registered
+          firmware, recent streamed launch failures, art and RetroAchievements
+          metadata. Refresh checks without changing any files. An unavailable
+          check is not a clean bill of health. Missing firmware counts reflect
+          the last scan, not every BIOS an emulator might need.
+        </li>
+        <li>
           <b>Retro UI sounds</b>: choose a sound pack in Quick Controls or User
           interface. Set its volume or turn it off. Effects never play during
           gameplay.
