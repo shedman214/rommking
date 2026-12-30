@@ -24,7 +24,11 @@ import { useGridNav } from "@/composables/useGridNav";
 import { useLoadingPhase } from "@/composables/useLoadingPhase";
 import { useUISettings } from "@/composables/useUISettings";
 import { useVisiblePoll } from "@/composables/useVisiblePoll";
-import { WANT_TO_PLAY_KEY, useWantToPlay } from "@/composables/useWantToPlay";
+import {
+  isRomUserForAccount,
+  useWantToPlay,
+  WANT_TO_PLAY_KEY,
+} from "@/composables/useWantToPlay";
 import LiveSessionCard from "@/islands/streaming/components/LiveSessionCard.vue";
 import { useStreamingStore } from "@/islands/streaming/store";
 import { RChip, RDivider, RIcon, RSkeletonBlock } from "@/lib";
@@ -206,14 +210,15 @@ const fetchingContinue = ref(false);
 const recommendedRoms = ref<RecommendedRomSchema[]>([]);
 provide(
   WANT_TO_PLAY_KEY,
-  useWantToPlay((romId, userId, wishlist) => {
+  useWantToPlay((romId, userId, wishlist, saved) => {
     const localRoms = [
       ...recommendedRoms.value.map((item) => item.rom),
       ...Object.values(smartPreviewRoms.value).flat(),
     ];
     for (const rom of localRoms) {
-      if (rom.id === romId && rom.rom_user?.user_id === userId) {
-        rom.rom_user.wishlist = wishlist;
+      if (rom.id === romId && isRomUserForAccount(rom.rom_user, userId)) {
+        if (saved && rom.rom_user.id === -1) rom.rom_user = saved;
+        else rom.rom_user.wishlist = wishlist;
       }
     }
   }),

@@ -36,7 +36,7 @@ describe("useWantToPlay", () => {
     vi.resetAllMocks();
     auth.user.id = 1;
     auth.scopes = ["roms.user.write"];
-    updateUserRomProps.mockResolvedValue(undefined);
+    updateUserRomProps.mockResolvedValue({ data: romUserFixture() });
     fetchSmartCollections.mockResolvedValue([]);
   });
 
@@ -67,6 +67,28 @@ describe("useWantToPlay", () => {
     expect(fetchSmartCollections).toHaveBeenCalledTimes(2);
   });
 
+  it("creates a real user row on the first bookmark for an untouched game", async () => {
+    const game = romFixture({
+      id: 5,
+      rom_user: romUserFixture({ id: -1, user_id: -1, rom_id: -1 }),
+    });
+    const saved = romUserFixture({ id: 42, rom_id: 5, wishlist: true });
+    updateUserRomProps.mockResolvedValueOnce({ data: saved });
+    const syncLocal = vi.fn();
+    const { canToggle, toggle } = useWantToPlay(syncLocal);
+    expect(canToggle(game)).toBe(true);
+    await toggle(game);
+    expect(game.rom_user).toEqual(saved);
+    expect(syncLocal).toHaveBeenLastCalledWith(5, 1, true, saved);
+    expect(fetchSmartCollections).toHaveBeenCalledOnce();
+    await toggle(game);
+    expect(game.rom_user?.wishlist).toBe(false);
+    expect(updateUserRomProps).toHaveBeenLastCalledWith({
+      romId: 5,
+      data: { wishlist: false },
+    });
+  });
+
   it("rolls back a rejected write and does not refresh the collection", async () => {
     const game = romFixture({
       rom_user: romUserFixture({ wishlist: true }),
@@ -84,8 +106,8 @@ describe("useWantToPlay", () => {
     const game = romFixture();
     let finish!: () => void;
     updateUserRomProps.mockReturnValueOnce(
-      new Promise<void>((resolve) => {
-        finish = resolve;
+      new Promise((resolve) => {
+        finish = () => resolve({ data: romUserFixture({ wishlist: true }) });
       }),
     );
     const { toggle, isPending } = useWantToPlay();

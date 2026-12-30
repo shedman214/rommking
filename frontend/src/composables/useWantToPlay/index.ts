@@ -1,5 +1,6 @@
 import { reactive, watch, type InjectionKey } from "vue";
 import { useI18n } from "vue-i18n";
+import type { RomUserSchema } from "@/__generated__";
 import { useRomSync } from "@/composables/useRomSync";
 import { useSnackbar } from "@/composables/useSnackbar";
 import romApi from "@/services/api/rom";
@@ -7,8 +8,25 @@ import storeAuth from "@/stores/auth";
 import storeCollections from "@/stores/collections";
 import type { SimpleRom } from "@/stores/roms";
 
+// The API supplies a dummy user row for games the user has never interacted with.
+export function isRomUserForAccount(
+  romUser: RomUserSchema | null | undefined,
+  userId: number,
+): romUser is RomUserSchema {
+  return (
+    !!romUser &&
+    (romUser.user_id === userId ||
+      (romUser.id === -1 && romUser.user_id === -1))
+  );
+}
+
 export function useWantToPlay(
-  syncLocal?: (romId: number, userId: number, wishlist: boolean) => void,
+  syncLocal?: (
+    romId: number,
+    userId: number,
+    wishlist: boolean,
+    saved?: RomUserSchema,
+  ) => void,
 ) {
   const auth = storeAuth();
   const collections = storeCollections();
@@ -20,8 +38,8 @@ export function useWantToPlay(
   function canToggle(rom: SimpleRom) {
     return (
       !!rom.id &&
-      !!rom.rom_user &&
-      rom.rom_user.user_id === auth.user?.id &&
+      auth.user != null &&
+      isRomUserForAccount(rom.rom_user, auth.user.id) &&
       auth.scopes.includes("roms.user.write")
     );
   }
@@ -53,25 +71,33 @@ export function useWantToPlay(
 
   async function toggle(rom: SimpleRom) {
     const ru = rom.rom_user;
-    if (!ru || !canToggle(rom) || isPending(rom.id)) return;
-    const userId = ru.user_id;
+    const user = auth.user;
+    if (!ru || !user || !canToggle(rom) || isPending(rom.id)) return;
+    const userId = user.id;
     const before = ru.wishlist === true;
     const next = !before;
     pending.set(rom.id, userId);
 
-    function apply(wishlist: boolean) {
-      if (!ru || auth.user?.id !== userId) return;
-      ru.wishlist = wishlist;
+    function apply(wishlist: boolean, saved?: RomUserSchema) {
+      if (
+        auth.user?.id !== userId ||
+        !isRomUserForAccount(rom.rom_user, userId)
+      )
+        return;
+      if (saved && rom.rom_user.id === -1) rom.rom_user = saved;
+      else rom.rom_user.wishlist = wishlist;
       syncCachedRom(rom);
-      syncLocal?.(rom.id, userId, wishlist);
+      if (saved) syncLocal?.(rom.id, userId, wishlist, saved);
+      else syncLocal?.(rom.id, userId, wishlist);
     }
 
     try {
       apply(next);
-      await romApi.updateUserRomProps({
+      const { data: saved } = await romApi.updateUserRomProps({
         romId: rom.id,
         data: { wishlist: next },
       });
+      if (ru.id === -1) apply(next, saved);
     } catch {
       apply(before);
       if (auth.user?.id === userId) {
