@@ -138,16 +138,12 @@ def test_spin_for_you_respects_constraints() -> None:
     assert pick is None
 
 
-def test_reroll_avoids_the_current_game_when_it_can() -> None:
-    sequence = iter([7, 7, 9])
-
-    def pick_from(filters, within):
-        return next(sequence)
-
+def test_spin_takes_the_pick_as_given() -> None:
+    """Rerolls are filtered in the query (see the endpoint), not retried here."""
     pick = roulette.spin(
         mode="want_to_play",
         constraints=RouletteConstraints(),
-        pick_from=pick_from,
+        pick_from=lambda filters, within: 9,
         feed=list,
         top_genres=list,
         rom_genres=lambda _: [],

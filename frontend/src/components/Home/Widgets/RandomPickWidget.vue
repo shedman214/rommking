@@ -10,8 +10,8 @@ import { useI18n } from "vue-i18n";
 import CachedPlatformIcon from "@/components/shared/CachedPlatformIcon.vue";
 import GameCover from "@/components/shared/GameCover.vue";
 import { useSnackbar } from "@/composables/useSnackbar";
-import { useVisiblePoll } from "@/composables/useVisiblePoll";
 import { useUserLocalStorage } from "@/composables/useUserLocalStorage";
+import { useVisiblePoll } from "@/composables/useVisiblePoll";
 import {
   RButton,
   RChip,
@@ -76,12 +76,16 @@ const REASON_ICONS: Record<RoulettePool, string> = {
 
 // Per user and device, like the other Home widget choices.
 const mode = useUserLocalStorage<PickMode>("home.roulette.mode", "random");
-const maxHours = useUserLocalStorage<number | null>("home.roulette.maxHours", null, {
-  serializer: {
-    read: (v) => (v === "" || v === "null" ? null : Number(v) || null),
-    write: (v) => (v === null ? "null" : String(v)),
+const maxHours = useUserLocalStorage<number | null>(
+  "home.roulette.maxHours",
+  null,
+  {
+    serializer: {
+      read: (v) => (v === "" || v === "null" ? null : Number(v) || null),
+      write: (v) => (v === null ? "null" : String(v)),
+    },
   },
-});
+);
 const genre = useUserLocalStorage<string>("home.roulette.genre", "");
 const platformId = useUserLocalStorage<number>("home.roulette.platformId", 0);
 
@@ -127,14 +131,17 @@ const hasFilters = computed(
 const placeholder = computed(() => {
   if (failed.value) return t("home.widget-random-pick-error");
   if (props.weekly) return t("home.widget-game-of-week-empty");
-  if (isRoulette.value || hasFilters.value) return t("home.widget-roulette-empty");
+  if (isRoulette.value || hasFilters.value)
+    return t("home.widget-roulette-empty");
   return t("home.widget-random-pick-empty");
 });
 
 const reason = computed(() => {
   if (!isRoulette.value || !pool.value) return null;
   if (pool.value === "for_you" && seedName.value) {
-    return t("home.widget-roulette-reason-for-you-seed", { name: seedName.value });
+    return t("home.widget-roulette-reason-for-you-seed", {
+      name: seedName.value,
+    });
   }
   if (pool.value === "genre" && reasonGenre.value) {
     return t("home.widget-roulette-reason-genre", { genre: reasonGenre.value });

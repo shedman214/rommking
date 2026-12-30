@@ -1303,6 +1303,13 @@ def get_roulette_pick(
         ).where(roulette.not_excluded_status())
         if within is not None:
             return roulette.ids_within(query, within)
+        # A reroll moves on from the game on screen, unless it is the only match.
+        if exclude_rom_id is not None:
+            other = db_rom_handler.get_random_rom_id(
+                query=query.where(Rom.id != exclude_rom_id)
+            )
+            if other is not None:
+                return other
         return db_rom_handler.get_random_rom_id(query=query)
 
     def feed() -> list[tuple[int, float, str | None]]:

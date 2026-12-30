@@ -206,10 +206,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <ul class="r-guide__list">
         <li>
           <b>Smart Game Roulette</b>: the Random pick card on Home can now pick
-          from your Want to play list, unfinished games, games you never
-          played, games with achievements, couch co-op games or your
-          recommendations, fit the time you have, and tell you why it picked
-          each game. Tap the sliders next to the die. See
+          from your Want to play list, unfinished games, games you never played,
+          games with achievements, couch co-op games or your recommendations,
+          fit the time you have, and tell you why it picked each game. Tap the
+          sliders next to the die. See
           <a href="#achievements">RetroAchievements</a>.
         </li>
         <li>

@@ -239,11 +239,13 @@ def spin(
         mode: The requested mode.
         constraints: Platforms, genres and time for every pool.
         pick_from: Given filters (and optionally ids to stay within), returns a
-            random matching rom id, or the matching ids among those given.
+            random matching rom id, or the matching ids among those given. It
+            should avoid `exclude_rom_id` unless that is the only match.
         feed: The recommendation feed as (rom id, score, seed game name).
         top_genres: The player's favourite genres.
         rom_genres: A rom's genres, for the reason line.
-        exclude_rom_id: The game on screen now, so a reroll moves on.
+        exclude_rom_id: The game on screen now; only the recommendation pool
+            filters it here, `pick_from` handles it for the others.
         rng: The random source.
 
     Returns:
@@ -278,37 +280,20 @@ def spin(
         filters = pool_filters(pool, constraints, top_genres=genres() if pool == "genre" else ())
         if filters is None:
             continue
-        rom_id = _pick_other(pick_from, filters, exclude_rom_id)
-        if rom_id is None:
+        picked = pick_from(filters, None)
+        if not isinstance(picked, int):
             continue
+        rom_id = picked
         genre = matching_genre(rom_genres(rom_id), genres()) if pool == "genre" else None
         return RoulettePick(rom_id=rom_id, pool=pool, genre=genre)
 
     if mode == "smart":
-        filters = pool_filters("random", constraints)  # type: ignore[arg-type]
+        filters = pool_filters("random", constraints)
         assert filters is not None  # nosec B101
-        rom_id = _pick_other(pick_from, filters, exclude_rom_id)
-        if rom_id is not None:
-            return RoulettePick(rom_id=rom_id, pool="random")
-    return None
-
-
-def _pick_other(
-    pick_from: Callable[[RomFilterParams, Sequence[int] | None], list[int] | int | None],
-    filters: RomFilterParams,
-    exclude_rom_id: int | None,
-    attempts: int = 3,
-) -> int | None:
-    """A random id from the filters, trying again if it is the excluded one."""
-    last: int | None = None
-    for _ in range(attempts):
         picked = pick_from(filters, None)
-        if not isinstance(picked, int):
-            return None
-        last = picked
-        if picked != exclude_rom_id:
-            return picked
-    return last
+        if isinstance(picked, int):
+            return RoulettePick(rom_id=picked, pool="random")
+    return None
 
 
 @begin_session

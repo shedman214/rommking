@@ -6,12 +6,14 @@ import type { SimpleRom } from "@/stores/roms";
 import { romFixture } from "@/utils/rom.fixtures";
 import RandomPickWidget from "./RandomPickWidget.vue";
 
-const { getRandomRom, getRoulettePick, snackbarError, poll } = vi.hoisted(() => ({
-  getRandomRom: vi.fn(),
-  getRoulettePick: vi.fn(),
-  snackbarError: vi.fn(),
-  poll: vi.fn(),
-}));
+const { getRandomRom, getRoulettePick, snackbarError, poll } = vi.hoisted(
+  () => ({
+    getRandomRom: vi.fn(),
+    getRoulettePick: vi.fn(),
+    snackbarError: vi.fn(),
+    poll: vi.fn(),
+  }),
+);
 
 vi.mock("vue-i18n");
 
@@ -206,8 +208,7 @@ describe("Smart Game Roulette", () => {
 
     const shortest = wrapper
       .findAll("button")
-      .find((b) => b.text() === "home.widget-roulette-time-hours");
-    // The first hours button is the shortest option.
+      .find((b) => b.text() === 'home.widget-roulette-time-hours:{"n":2}');
     await shortest!.trigger("click");
     await flushPromises();
 
@@ -233,7 +234,7 @@ describe("Smart Game Roulette", () => {
     const wrapper = mountWidget();
     await flushPromises();
     expect(wrapper.get(".r-widget-pick__reason").text()).toBe(
-      "home.widget-roulette-reason-for-you-seed",
+      'home.widget-roulette-reason-for-you-seed:{"name":"Earthbound"}',
     );
   });
 

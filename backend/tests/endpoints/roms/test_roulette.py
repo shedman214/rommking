@@ -121,6 +121,14 @@ def test_reroll_moves_on(
         assert body["rom"]["id"] == other.id
 
 
+def test_reroll_keeps_the_only_match(
+    client: TestClient, access_token: str, admin_user: User, rom: Rom
+) -> None:
+    _set(rom, admin_user, wishlist=True)
+    body = _get(client, access_token, mode="want_to_play", exclude_rom_id=rom.id)
+    assert body["rom"]["id"] == rom.id
+
+
 def test_time_limit_leaves_out_games_without_hltb(
     client: TestClient, access_token: str, rom: Rom
 ) -> None:

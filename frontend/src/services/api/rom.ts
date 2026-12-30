@@ -28,6 +28,7 @@ import type {
   RomFiltersDict,
 } from "@/__generated__";
 import { type CustomLimitOffsetPage_SimpleRomSchema_ as GetRomsResponse } from "@/__generated__/models/CustomLimitOffsetPage_SimpleRomSchema_";
+import type { RoulettePickSchema } from "@/__generated__/models/RoulettePickSchema";
 import api from "@/services/api";
 import socket from "@/services/socket";
 import type { PlatformFilterLogic } from "@/stores/galleryFilter";
@@ -630,17 +631,11 @@ export type RouletteMode =
   | "coop"
   | "for_you";
 
-export type RoulettePool =
-  | Exclude<RouletteMode, "smart">
-  | "genre"
-  | "random";
+export type RoulettePool = NonNullable<RoulettePickSchema["pool"]>;
 
-export interface RoulettePick {
+export type RoulettePick = Omit<RoulettePickSchema, "rom"> & {
   rom: SimpleRom | null;
-  pool: RoulettePool | null;
-  genre?: string | null;
-  seed_rom_name?: string | null;
-}
+};
 
 async function getRoulettePick({
   mode = "smart",
