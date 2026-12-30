@@ -707,7 +707,7 @@ function onCardKeydown(e: KeyboardEvent) {
   ) !important;
 }
 html:not([data-input="pad"]) .r-gc:hover .r-gc__want-to-play,
-.r-gc:focus-within .r-gc__want-to-play,
+html:not([data-input="mouse"]) .r-gc:focus-within .r-gc__want-to-play,
 .r-gc--focused .r-gc__want-to-play,
 html[data-input="touch"] .r-gc__want-to-play {
   opacity: 1 !important;
