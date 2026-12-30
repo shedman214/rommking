@@ -205,6 +205,13 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Collection appearance</b>: open any collection and select the
+          palette button to choose a mosaic, folder with live game cover
+          previews, or icon. Pick an icon and save. This personal display
+          preference applies on this device, including Home and Collections,
+          without replacing the original cover artwork.
+        </li>
+        <li>
           <b>Smart Game Roulette</b>: the Random pick card on Home can now pick
           from your Want to play list, unfinished games, games you never played,
           games with achievements, couch co-op games or your recommendations,

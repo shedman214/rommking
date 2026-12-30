@@ -1,4 +1,9 @@
 {
+  "appearance": "Wygląd kolekcji",
+  "appearance-folder": "Folder",
+  "appearance-icon": "Ikona",
+  "appearance-local": "Zapisano dla Twojego konta na tym urządzeniu. Oryginalna okładka kolekcji pozostaje bez zmian.",
+  "appearance-mosaic": "Mozaika",
   "collection-deleted": "Usunięto kolekcję „{name}”",
   "cover": "Okładka",
   "create-collection": "Utwórz kolekcje",

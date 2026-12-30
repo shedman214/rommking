@@ -1,4 +1,9 @@
 {
+  "appearance": "Sammlungsdarstellung",
+  "appearance-folder": "Ordner",
+  "appearance-icon": "Symbol",
+  "appearance-local": "Wird für dein Konto auf diesem Gerät gespeichert. Das eigentliche Sammlungscover bleibt unverändert.",
+  "appearance-mosaic": "Mosaik",
   "collection-deleted": "Sammlung „{name}“ gelöscht",
   "cover": "Coverbild",
   "create-collection": "Sammlung erstellen",

@@ -1,4 +1,9 @@
 {
+  "appearance": "Aparência da coleção",
+  "appearance-folder": "Pasta",
+  "appearance-icon": "Ícone",
+  "appearance-local": "Salvo para sua conta neste dispositivo. A arte original da coleção permanece inalterada.",
+  "appearance-mosaic": "Mosaico",
   "collection-deleted": "Coleção \"{name}\" excluída",
   "cover": "Imagem da capa",
   "create-collection": "Criar coleção",

@@ -1,4 +1,9 @@
 {
+  "appearance": "컬렉션 모양",
+  "appearance-folder": "폴더",
+  "appearance-icon": "아이콘",
+  "appearance-local": "이 기기의 계정에 저장됩니다. 컬렉션의 원본 커버는 변경되지 않습니다.",
+  "appearance-mosaic": "모자이크",
   "collection-deleted": "모음집 \"{name}\"을(를) 삭제했습니다",
   "cover": "커버 이미지",
   "create-collection": "모음집 생성",

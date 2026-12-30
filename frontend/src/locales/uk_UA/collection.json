@@ -1,4 +1,9 @@
 {
+  "appearance": "Вигляд колекції",
+  "appearance-folder": "Папка",
+  "appearance-icon": "Значок",
+  "appearance-local": "Зберігається для вашого облікового запису на цьому пристрої. Оригінальна обкладинка колекції не змінюється.",
+  "appearance-mosaic": "Мозаїка",
   "collection-deleted": "Добірку «{name}» видалено",
   "cover": "Зображення обкладинки",
   "create-collection": "Створити добірку",

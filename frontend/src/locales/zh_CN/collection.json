@@ -1,4 +1,9 @@
 {
+  "appearance": "收藏集外观",
+  "appearance-folder": "文件夹",
+  "appearance-icon": "图标",
+  "appearance-local": "保存到此设备上的账户。收藏集的原始封面不会改变。",
+  "appearance-mosaic": "拼贴",
   "collection-deleted": "已删除收藏“{name}”",
   "cover": "封面图",
   "create-collection": "创建收藏",

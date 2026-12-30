@@ -1,4 +1,9 @@
 {
+  "appearance": "ظاهر مجموعه",
+  "appearance-folder": "پوشه",
+  "appearance-icon": "نماد",
+  "appearance-local": "برای حساب شما در این دستگاه ذخیره می‌شود. تصویر اصلی مجموعه بدون تغییر می‌ماند.",
+  "appearance-mosaic": "موزاییک",
   "collection-deleted": "مجموعه «{name}» حذف شد",
   "cover": "تصویر کاور",
   "create-collection": "ایجاد مجموعه",

@@ -1,4 +1,9 @@
 {
+  "appearance": "コレクションの外観",
+  "appearance-folder": "フォルダー",
+  "appearance-icon": "アイコン",
+  "appearance-local": "この端末のアカウントに保存されます。コレクションの元のアートワークは変更されません。",
+  "appearance-mosaic": "モザイク",
   "collection-deleted": "コレクション「{name}」を削除しました",
   "cover": "カバーアート",
   "create-collection": "コレクションを作成",

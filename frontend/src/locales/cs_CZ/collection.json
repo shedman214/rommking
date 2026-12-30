@@ -1,4 +1,9 @@
 {
+  "appearance": "Vzhled kolekce",
+  "appearance-folder": "Složka",
+  "appearance-icon": "Ikona",
+  "appearance-local": "Ukládá se pro váš účet na tomto zařízení. Původní obal kolekce zůstane beze změny.",
+  "appearance-mosaic": "Mozaika",
   "collection-deleted": "Kolekce „{name}“ byla smazána",
   "cover": "Obal",
   "create-collection": "Vytvořit kolekci",

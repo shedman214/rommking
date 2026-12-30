@@ -1,4 +1,9 @@
 {
+  "appearance": "Apariencia de la colección",
+  "appearance-folder": "Carpeta",
+  "appearance-icon": "Icono",
+  "appearance-local": "Se guarda para tu cuenta en este dispositivo. La portada original de la colección no cambia.",
+  "appearance-mosaic": "Mosaico",
   "collection-deleted": "Colección «{name}» eliminada",
   "cover": "Portada",
   "create-collection": "Crear colección",

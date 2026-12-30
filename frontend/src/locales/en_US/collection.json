@@ -1,4 +1,9 @@
 {
+  "appearance": "Collection appearance",
+  "appearance-folder": "Folder",
+  "appearance-icon": "Icon",
+  "appearance-local": "Saved for your account on this device. Your collection's actual artwork stays unchanged.",
+  "appearance-mosaic": "Mosaic",
   "collection-deleted": "Collection \"{name}\" deleted",
   "cover": "Cover artwork",
   "create-collection": "Create collection",

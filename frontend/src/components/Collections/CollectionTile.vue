@@ -13,11 +13,12 @@ import {
   useViewTransition,
 } from "@/composables/useViewTransition";
 import { RIcon, RTooltip } from "@/lib";
+import type { CollectionAppearanceKind } from "@/utils/collectionAppearance";
 
 defineOptions({ inheritAttrs: false });
 
 type Variant = "row" | "grid";
-export type Kind = "regular" | "virtual" | "smart";
+export type Kind = CollectionAppearanceKind;
 
 interface Props {
   name: string;
@@ -100,7 +101,11 @@ const morphStyle = computed(() =>
     @click="onTileClick"
   >
     <div ref="coverEl" class="coll-tile__cover" :style="morphStyle">
-      <CollectionMosaic :covers="covers" />
+      <CollectionMosaic
+        :covers="covers"
+        :collection-id="id"
+        :collection-kind="kind"
+      />
       <RTooltip v-if="kindBadge" :text="kindBadge.label" location="top">
         <template #activator="{ props: tip }">
           <span

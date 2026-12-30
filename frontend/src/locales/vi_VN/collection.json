@@ -1,4 +1,9 @@
 {
+  "appearance": "Giao diện bộ sưu tập",
+  "appearance-folder": "Thư mục",
+  "appearance-icon": "Biểu tượng",
+  "appearance-local": "Được lưu cho tài khoản của bạn trên thiết bị này. Ảnh bìa gốc của bộ sưu tập không thay đổi.",
+  "appearance-mosaic": "Ảnh ghép",
   "collection-deleted": "Đã xoá bộ sưu tập \"{name}\"",
   "cover": "Ảnh bìa",
   "create-collection": "Tạo bộ sưu tập",
