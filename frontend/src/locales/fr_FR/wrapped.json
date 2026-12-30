@@ -16,6 +16,7 @@
   "longest-session": "Session la plus longue",
   "menu": "Bilan du temps de jeu",
   "month": "Mois",
+  "nav": "Statistiques",
   "not-played": "Non joué",
   "session-count": "{n} session | {n} sessions",
   "sessions": "Sessions",

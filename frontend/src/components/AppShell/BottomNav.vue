@@ -8,6 +8,7 @@ import { useRouter } from "vue-router";
 import { useBreakpoint } from "@/composables/useBreakpoint";
 import {
   NAV_FILLED_ICONS,
+  PHONE_HIDDEN,
   useNavDestinations,
 } from "@/composables/useNavDestinations";
 import type {
@@ -20,7 +21,11 @@ import { skipTransitionTo } from "@/plugins/transition";
 
 const { t } = useI18n();
 const { smAndDown } = useBreakpoint();
-const { destinations, activeId } = useNavDestinations();
+const { destinations: allDestinations, activeId } = useNavDestinations();
+// The tab bar is full on phones; Stats lives in the user menu there.
+const destinations = computed(() =>
+  allDestinations.value.filter((d) => !PHONE_HIDDEN.includes(d.id)),
+);
 const router = useRouter();
 
 // The route updates only after the lazy view loads and the view transition is captured.
