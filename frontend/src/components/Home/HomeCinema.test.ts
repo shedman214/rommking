@@ -106,7 +106,13 @@ describe("HomeCinema", () => {
   it("keeps the hero usable when the backdrop fails", async () => {
     cinema.value = true;
     const wrapper = mountCinema();
-    await wrapper.get("img").trigger("error");
+    const backdrop = () => wrapper.find(".r-home-cinema__backdrop");
+    expect(backdrop().attributes("src")).toMatch(
+      /\/roms\/\d+\/1\/fanart\/fanart\.webp$/,
+    );
+    await backdrop().trigger("error");
+    expect(backdrop().attributes("src")).toBe("/hero.jpg");
+    await backdrop().trigger("error");
     expect(wrapper.find("img").exists()).toBe(false);
     expect(wrapper.get("h2").text()).toBe("First");
   });

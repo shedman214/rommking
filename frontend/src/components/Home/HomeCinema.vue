@@ -7,6 +7,7 @@ import { useUserLocalStorage } from "@/composables/useUserLocalStorage";
 import { RButton } from "@/lib";
 import { ROUTES } from "@/plugins/router";
 import type { SimpleRom } from "@/stores/roms";
+import { FRONTEND_RESOURCES_PATH } from "@/utils";
 import {
   HOME_LAYOUT_OPTIONS,
   resolveHomeLayout,
@@ -25,14 +26,40 @@ watch(layout, (value) => emit("layout", value), { immediate: true });
 
 const index = ref(0);
 const featured = computed(() => props.roms[index.value] ?? null);
+// rommking: the wide banner the game page shows (fetched from SteamGridDB,
+// 1920 x 620) comes first, then any provider fanart, then a screenshot. A
+// missing file moves on to the next one.
+const backdropCandidates = computed(() => {
+  const rom = featured.value;
+  if (!rom) return [];
+  return [
+    `${FRONTEND_RESOURCES_PATH}/roms/${rom.platform_id}/${rom.id}/fanart/fanart.webp`,
+    rom.media_urls.fanart,
+    rom.merged_screenshots[0],
+  ].filter((url): url is string => Boolean(url));
+});
+const backdropStep = ref(0);
+watch(featured, () => (backdropStep.value = 0));
 const backdrop = computed(
-  () =>
-    featured.value?.media_urls.fanart ??
-    featured.value?.merged_screenshots[0] ??
-    null,
+  () => backdropCandidates.value[backdropStep.value] ?? null,
 );
-const failedBackdrop = ref<string | null>(null);
-watch(backdrop, () => (failedBackdrop.value = null));
+function backdropFailed() {
+  backdropStep.value += 1;
+}
+// rommking: a small picture (a Game Boy screenshot is 240 px wide) is shown
+// sharp at its own shape on the right, over a blurred copy that fills the
+// banner, instead of being stretched into a blur. Wide art fills the banner.
+const SMALL_ART_WIDTH = 800;
+const smallArt = ref(false);
+watch(backdrop, () => {
+  smallArt.value = backdropStep.value >= 2;
+});
+function measureBackdrop(event: Event) {
+  const img = event.target as HTMLImageElement;
+  smallArt.value =
+    img.naturalWidth < SMALL_ART_WIDTH ||
+    img.naturalWidth / Math.max(img.naturalHeight, 1) < 1.5;
+}
 watch(
   () => props.roms.length,
   (length) => {
@@ -114,13 +141,22 @@ function step(delta: number) {
         class="r-home-cinema__hero"
         data-focus-key="home-cinema-featured"
       >
-        <img
-          v-if="backdrop && failedBackdrop !== backdrop"
-          class="r-home-cinema__backdrop"
-          :src="backdrop"
-          alt=""
-          @error="failedBackdrop = backdrop"
-        />
+        <template v-if="backdrop">
+          <img
+            v-if="smallArt"
+            class="r-home-cinema__fill"
+            :src="backdrop"
+            alt=""
+          />
+          <img
+            class="r-home-cinema__backdrop"
+            :class="{ 'r-home-cinema__backdrop--small': smallArt }"
+            :src="backdrop"
+            alt=""
+            @load="measureBackdrop"
+            @error="backdropFailed"
+          />
+        </template>
         <div class="r-home-cinema__shade" />
         <div class="r-home-cinema__copy">
           <span>{{ featured.platform_display_name }}</span>
@@ -178,10 +214,14 @@ function step(delta: number) {
   overflow: hidden;
   align-items: center;
   gap: var(--r-space-6);
-  min-height: clamp(220px, 30vw, 420px);
+  /* A wide banner like a media server's backdrop row: 1920 x 620 art fits. */
+  aspect-ratio: 1920 / 620;
+  min-height: 220px;
+  max-height: 460px;
+  width: 100%;
   padding: clamp(20px, 4vw, 60px);
-  background: var(--r-color-bg-elevated);
-  color: var(--r-color-fg);
+  background: var(--r-color-overlay-scrim-strong);
+  color: var(--r-color-overlay-fg);
   border: 1px solid var(--r-color-border);
   border-radius: var(--r-radius-lg);
   text-decoration: none;
@@ -193,6 +233,7 @@ function step(delta: number) {
 }
 
 .r-home-cinema__backdrop,
+.r-home-cinema__fill,
 .r-home-cinema__shade {
   position: absolute;
   inset: 0;
@@ -204,16 +245,40 @@ function step(delta: number) {
 
 .r-home-cinema__backdrop {
   object-fit: cover;
-  object-position: center;
+  object-position: center 30%;
 }
 
+/* Small art: sharp, at its own shape, on the right; the fill sits behind. */
+.r-home-cinema__backdrop--small {
+  left: auto;
+  right: 0;
+  width: auto;
+  max-width: 70%;
+  object-fit: contain;
+  object-position: right center;
+  image-rendering: pixelated;
+  mask-image: linear-gradient(90deg, transparent, black 30%);
+}
+
+.r-home-cinema__fill {
+  object-fit: cover;
+  filter: blur(24px) saturate(1.2);
+  transform: scale(1.15);
+  opacity: 0.7;
+}
+
+/* Always dark behind the words, whatever the theme or the picture: solid on
+   the left where the title sits, clear on the right, darker at the bottom. */
 .r-home-cinema__shade {
-  background: linear-gradient(
-    90deg,
-    var(--r-color-bg-elevated) 15%,
-    var(--r-color-bg-elevated) 40%,
-    color-mix(in srgb, var(--r-color-bg-elevated) 45%, transparent)
-  );
+  background:
+    linear-gradient(
+      90deg,
+      var(--r-color-overlay-scrim-strong) 0%,
+      var(--r-color-overlay-scrim-strong) 30%,
+      var(--r-color-overlay-scrim-soft) 55%,
+      transparent 80%
+    ),
+    linear-gradient(0deg, var(--r-color-overlay-scrim-soft), transparent 45%);
 }
 
 .r-home-cinema__copy {
@@ -224,11 +289,30 @@ function step(delta: number) {
   min-width: 0;
 }
 
+.r-home-cinema__copy {
+  max-width: 55%;
+  color: var(--r-color-overlay-fg);
+  text-shadow:
+    0 2px 4px var(--r-color-overlay-scrim-strong),
+    0 0 18px var(--r-color-overlay-scrim-strong);
+}
+
+.r-home-cinema__copy > span:first-child {
+  color: var(--r-color-overlay-fg-secondary);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .r-home-cinema__copy h2 {
   font-size: clamp(26px, 4vw, 54px);
   line-height: 1.1;
   margin: 0;
   overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .r-home-cinema__details {
@@ -236,13 +320,18 @@ function step(delta: number) {
   padding: var(--r-space-2) var(--r-space-4);
   border-radius: var(--r-radius-md);
   border: 1px solid var(--r-color-brand-primary);
-  color: var(--r-color-fg);
-  background: var(--r-color-bg-elevated);
+  color: var(--r-color-brand-on-primary);
+  background: var(--r-color-brand-primary);
+  font-weight: 600;
+  text-shadow: none;
 }
 
 .r-home-cinema__cover {
-  width: clamp(96px, 17vw, 220px);
+  width: clamp(96px, 14vw, 200px);
   flex-shrink: 0;
+  margin-left: auto;
+  border-radius: var(--r-radius-md);
+  box-shadow: 0 10px 30px var(--r-color-overlay-scrim-strong);
 }
 
 .r-home-cinema__flow {
@@ -291,6 +380,7 @@ function step(delta: number) {
 }
 
 html[data-bp~="xs"] .r-home-cinema__hero {
+  aspect-ratio: auto;
   min-height: 180px;
   gap: var(--r-space-3);
   padding: var(--r-space-4);
@@ -299,8 +389,12 @@ html[data-bp~="xs"] .r-home-cinema__hero {
 html[data-bp~="xs"] .r-home-cinema__shade {
   background: linear-gradient(
     90deg,
-    var(--r-color-bg-elevated) 45%,
-    color-mix(in srgb, var(--r-color-bg-elevated) 70%, transparent)
+    var(--r-color-overlay-scrim-strong) 50%,
+    var(--r-color-overlay-scrim-soft)
   );
+}
+
+html[data-bp~="xs"] .r-home-cinema__copy {
+  max-width: none;
 }
 </style>
