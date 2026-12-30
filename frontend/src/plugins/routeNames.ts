@@ -13,6 +13,7 @@ export const ROUTES = {
   VIRTUAL_COLLECTION: "virtual-collection",
   SMART_COLLECTION: "smart-collection",
   ROM: "rom",
+  LAUNCH: "launch",
   EMULATORJS: "emulatorjs",
   JSDOS: "jsdos",
   PICO8: "pico8",

@@ -223,6 +223,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Launch links &amp; NFC tags</b>: start a game in one tap from a
+          bookmark, a home screen shortcut, a QR card or an NFC tag. See
+          <a href="#launch-links">Launch links &amp; NFC tags</a>.
+        </li>
+        <li>
           <b>Retro UI sounds</b>: choose a sound pack in Quick Controls or User
           interface. Set its volume or turn it off. Effects never play during
           gameplay.
@@ -1045,6 +1050,37 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           Stream setup: your saves, quality, and <b>Multiplayer mode</b>.
         </figcaption>
       </figure>
+
+      <h3 id="launch-links">Launch links &amp; NFC tags</h3>
+      <p>
+        A launch link opens RomKing and starts a game straight away, the same
+        way the <b>Play</b> button does. You still need to be signed in.
+      </p>
+      <ol class="r-guide__steps">
+        <li>
+          On the game page, press the <b>QR code</b> button (or
+          <b>Share (QR code)</b> in the <b>⋯</b> menu, also on game cards), then
+          choose <b>Launch</b>.
+        </li>
+        <li>
+          <b>QR card</b>: print or save the code. Scanning it with a phone
+          camera starts the game.
+        </li>
+        <li>
+          <b>Bookmark or home screen</b>: press <b>Copy link</b>, then paste it
+          into a bookmark. On a phone, open the link and use your browser's
+          <i>Add to Home Screen</i> for a one-tap icon.
+        </li>
+        <li>
+          <b>NFC tag</b>: on an Android phone in Chrome, press
+          <b>Write to NFC tag</b> and hold a blank tag (NTAG213 or bigger) to the
+          back of the phone. After that, any phone, iPhone included, can tap the
+          tag to play. Stick tags on game cases or amiibo-style figures.
+        </li>
+      </ol>
+      <p>
+        Games that can't be played here open on their game page instead.
+      </p>
     </section>
 
     <section id="requirements" class="r-guide__section">

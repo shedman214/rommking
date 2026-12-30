@@ -32,6 +32,7 @@ export const routeComponents: Partial<Record<RouteName, RouteViewLoader>> = {
   [ROUTES.SMART_COLLECTION]: () => import("@/views/Gallery/Collection.vue"),
   // Wave 4: Game details
   [ROUTES.ROM]: () => import("@/views/GameDetails.vue"),
+  [ROUTES.LAUNCH]: () => import("@/views/Launch.vue"),
   // Wave 5: Players
   [ROUTES.EMULATORJS]: () => import("@/views/Player/EmulatorJS.vue"),
   [ROUTES.JSDOS]: () => import("@/views/Player/JsDos.vue"),

@@ -175,6 +175,12 @@ const routes = [
         }) as NavigationGuardWithThis<undefined>,
       },
       {
+        // rommking: a link, QR code or NFC tag that starts a game in one step.
+        path: "launch/:rom",
+        name: ROUTES.LAUNCH,
+        component: routeComponent(ROUTES.LAUNCH),
+      },
+      {
         path: "rom/:rom/ejs",
         name: ROUTES.EMULATORJS,
         component: routeComponent(ROUTES.EMULATORJS),
