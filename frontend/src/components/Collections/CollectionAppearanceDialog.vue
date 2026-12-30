@@ -25,7 +25,9 @@ const draft = ref(appearanceStore.get(props.kind, props.id));
 watch(
   [() => props.modelValue, () => props.kind, () => props.id],
   () => {
-    if (props.modelValue) draft.value = appearanceStore.get(props.kind, props.id);
+    if (props.modelValue) {
+      draft.value = appearanceStore.get(props.kind, props.id);
+    }
   },
   { immediate: true },
 );

@@ -25,9 +25,9 @@ interface Props {
   covers?: (string | null | undefined)[];
   aspectRatio?: string;
   radius?: string;
-  collectionId?: number | string;
-  collectionKind?: CollectionAppearanceKind;
-  appearance?: CollectionAppearance;
+  collectionId?: number | string | undefined;
+  collectionKind?: CollectionAppearanceKind | undefined;
+  appearance?: CollectionAppearance | undefined;
 }
 
 const props = withDefaults(defineProps<Props>(), {

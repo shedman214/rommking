@@ -11,11 +11,13 @@ const STORAGE_KEY = "settings.collectionAppearance";
 
 beforeEach(() => {
   setStorageUser(1);
+  localStorage.removeItem(STORAGE_KEY);
   localStorage.removeItem(`user:1:${STORAGE_KEY}`);
   localStorage.removeItem(`user:2:${STORAGE_KEY}`);
 });
 
 afterEach(() => {
+  storeCollectionAppearance().$dispose();
   setStorageUser(null);
   localStorage.removeItem(STORAGE_KEY);
   localStorage.removeItem(`user:1:${STORAGE_KEY}`);
