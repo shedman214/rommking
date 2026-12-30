@@ -18,7 +18,11 @@ def test_gaming_news_returns_publisher_status(client: TestClient, access_token: 
         fetched_at=None,
         stale=True,
     )
-    with patch("endpoints.gaming_news.gaming_news_cache.get", AsyncMock(return_value=[source])):
-        response = client.get("/api/gaming-news", headers={"Authorization": f"Bearer {access_token}"})
+    with patch(
+        "endpoints.gaming_news.gaming_news_cache.get", AsyncMock(return_value=[source])
+    ):
+        response = client.get(
+            "/api/gaming-news", headers={"Authorization": f"Bearer {access_token}"}
+        )
     assert response.status_code == 200
     assert response.json() == [source.model_dump(mode="json")]

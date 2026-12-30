@@ -38,12 +38,14 @@ def test_atom_links_and_dtd_rejection():
 @pytest.mark.asyncio
 async def test_cache_refreshes_and_keeps_last_good_result():
     cache = GamingNewsCache()
-    fetch = AsyncMock(return_value=parse_feed(
-        b"<rss><channel><item><title>Story</title><link>https://gameinformer.com/story</link></item></channel></rss>",
-        PUBLISHERS[1],
-    ))
+    fetch = AsyncMock(
+        return_value=parse_feed(
+            b"<rss><channel><item><title>Story</title><link>https://gameinformer.com/story</link></item></channel></rss>",
+            PUBLISHERS[1],
+        )
+    )
     with patch("handler.gaming_news.fetch_feed", fetch), patch(
-        "handler.gaming_news.time.monotonic", return_value=1000
+        "handler.gaming_news.monotonic", return_value=1000
     ) as now:
         initial = await cache.get()
         assert fetch.await_count == len(PUBLISHERS)

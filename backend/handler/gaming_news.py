@@ -1,13 +1,13 @@
 import asyncio
-import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
+from time import monotonic
 from urllib.parse import urljoin, urlsplit
-from xml.etree.ElementTree import Element, ParseError
+from xml.etree.ElementTree import Element, ParseError  # nosec B405
 
 import httpx2
-from defusedxml import ElementTree
+from defusedxml import ElementTree  # The only XML parser used for publisher input.
 from defusedxml.common import DefusedXmlException
 
 from endpoints.responses.gaming_news import GamingNewsArticle, GamingNewsSource
@@ -36,6 +36,7 @@ class Publisher:
             hosts = self.hosts | self.feed_hosts if feed else self.hosts
             return (
                 parsed.scheme == "https"
+                and "\\" not in url
                 and parsed.hostname in hosts
                 and parsed.port in (None, 443)
                 and not parsed.username
@@ -51,7 +52,13 @@ PUBLISHERS = (
         "RetroAchievements",
         "https://news.retroachievements.org/",
         "https://retroachievements.org/rss-news",
-        frozenset({"retroachievements.org", "www.retroachievements.org", "news.retroachievements.org"}),
+        frozenset(
+            {
+                "retroachievements.org",
+                "www.retroachievements.org",
+                "news.retroachievements.org",
+            }
+        ),
     ),
     Publisher(
         "game-informer",
@@ -126,7 +133,9 @@ def parse_feed(xml: bytes, publisher: Publisher) -> list[GamingNewsArticle]:
         articles[url] = GamingNewsArticle(
             title=title,
             url=url,
-            published_at=_published(_text(entry, "pubDate", "published", "updated", "date")),
+            published_at=_published(
+                _text(entry, "pubDate", "published", "updated", "date")
+            ),
         )
     return sorted(
         articles.values(),
@@ -142,7 +151,9 @@ async def fetch_feed(publisher: Publisher) -> list[GamingNewsArticle]:
         for _ in range(4):
             if not publisher.allows(url, feed=True):
                 raise ValueError("Unexpected publisher redirect")
-            async with client.stream("GET", url, follow_redirects=False, timeout=FEED_TIMEOUT) as response:
+            async with client.stream(
+                "GET", url, follow_redirects=False, timeout=FEED_TIMEOUT
+            ) as response:
                 if response.is_redirect:
                     location = response.headers.get("location")
                     if not location:
@@ -172,14 +183,26 @@ class GamingNewsCache:
         self._lock = asyncio.Lock()
 
     async def _refresh(self, publisher: Publisher) -> GamingNewsSource:
-        now = time.monotonic()
+        now = monotonic()
         entry = self._entries.get(publisher.id)
         if entry and entry.retry_at > now:
             return entry.source
         try:
             articles = await fetch_feed(publisher)
-        except (httpx2.HTTPError, TimeoutError, ValueError, ParseError, DefusedXmlException):
-            previous = entry if entry and entry.success_at is not None and now - entry.success_at < MAX_STALE_SECONDS else None
+        except (
+            httpx2.HTTPError,
+            TimeoutError,
+            ValueError,
+            ParseError,
+            DefusedXmlException,
+        ):
+            previous = (
+                entry
+                if entry
+                and entry.success_at is not None
+                and now - entry.success_at < MAX_STALE_SECONDS
+                else None
+            )
             result = GamingNewsSource(
                 id=publisher.id,
                 name=publisher.name,
@@ -188,7 +211,9 @@ class GamingNewsCache:
                 fetched_at=previous.source.fetched_at if previous else None,
                 stale=True,
             )
-            self._entries[publisher.id] = CacheEntry(result, now + RETRY_SECONDS, previous.success_at if previous else None)
+            self._entries[publisher.id] = CacheEntry(
+                result, now + RETRY_SECONDS, previous.success_at if previous else None
+            )
         else:
             result = GamingNewsSource(
                 id=publisher.id,

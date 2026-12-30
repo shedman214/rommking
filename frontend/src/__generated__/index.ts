@@ -168,6 +168,8 @@ export type { FirmwareSchema } from './models/FirmwareSchema';
 export type { ForceReleaseResponse } from './models/ForceReleaseResponse';
 export type { FrontendDict } from './models/FrontendDict';
 export type { GameRequestIn } from './models/GameRequestIn';
+export type { GamingNewsArticle } from './models/GamingNewsArticle';
+export type { GamingNewsSource } from './models/GamingNewsSource';
 export type { GenericTaskMeta } from './models/GenericTaskMeta';
 export type { GenericTaskStatusResponse } from './models/GenericTaskStatusResponse';
 export type { GogAgeRating } from './models/GogAgeRating';

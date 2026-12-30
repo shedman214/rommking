@@ -100,7 +100,11 @@ function dateLabel(timestamp: string) {
     </div>
 
     <div v-if="sources.length" class="r-press__grid">
-      <section v-for="source in sources" :key="source.id" class="r-press__source">
+      <section
+        v-for="source in sources"
+        :key="source.id"
+        class="r-press__source"
+      >
         <header class="r-press__source-head">
           <h2>
             <a :href="source.website" target="_blank" rel="noopener noreferrer">
@@ -113,14 +117,23 @@ function dateLabel(timestamp: string) {
           </p>
         </header>
         <p v-if="source.stale" class="r-press__notice">
-          {{ t(source.articles.length ? "magazine.stale" : "magazine.unavailable") }}
+          {{
+            t(
+              source.articles.length
+                ? "magazine.stale"
+                : "magazine.unavailable",
+            )
+          }}
         </p>
         <p v-else-if="!source.articles.length">{{ t("magazine.empty") }}</p>
         <ul v-if="source.articles.length" class="r-press__headlines">
           <li v-for="article in source.articles" :key="article.url">
             <a :href="article.url" target="_blank" rel="noopener noreferrer">
               <span>{{ article.title }}</span>
-              <time v-if="article.published_at" :datetime="article.published_at">
+              <time
+                v-if="article.published_at"
+                :datetime="article.published_at"
+              >
                 {{ dateLabel(article.published_at) }}
               </time>
             </a>

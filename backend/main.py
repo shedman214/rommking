@@ -41,6 +41,7 @@ from endpoints.bezels import router as bezels_router
 from endpoints.checklists import router as checklists_router
 from endpoints.client_tokens import router as client_tokens_router
 from endpoints.collections import router as collections_router
+from endpoints.compatibility import router as compatibility_router
 from endpoints.configs import router as configs_router
 from endpoints.device import router as device_router
 from endpoints.device.auth import router as device_auth_router
@@ -48,13 +49,12 @@ from endpoints.duplicates import router as duplicates_router
 from endpoints.error_handlers import add_error_handlers
 from endpoints.export import router as export_router
 from endpoints.feeds import router as feeds_router
-from endpoints.gaming_news import router as gaming_news_router
 from endpoints.firmware import router as firmware_router
 from endpoints.game_requests import router as game_requests_router
+from endpoints.gaming_news import router as gaming_news_router
 from endpoints.heartbeat import router as heartbeat_router
 from endpoints.lan_hint import router as lan_hint_router
 from endpoints.level_select import router as level_select_router
-from endpoints.compatibility import router as compatibility_router
 from endpoints.library_health import router as library_health_router
 from endpoints.logs import router as logs_router
 from endpoints.memory_cards import router as memory_cards_router

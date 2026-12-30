@@ -206,10 +206,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <ul class="r-guide__list">
         <li>
           <b>The Arcade Press</b>: tap Magazine between Home and Platforms for
-          gaming headlines from Game Informer, IGN, PC Gamer and RetroAchievements.
-          News is checked automatically about every five minutes and links to the
-          original publishers. The RANews magazine link opens its latest issue.
-          If a feed is unavailable, the page labels its cached headlines.
+          gaming headlines from Game Informer, IGN, PC Gamer and
+          RetroAchievements. News is checked automatically about every five
+          minutes and links to the original publishers. The RANews magazine link
+          opens its latest issue. If a feed is unavailable, the page labels its
+          cached headlines.
         </li>
         <li>
           <b>Gamer profile</b>: tap your picture (top right) ›

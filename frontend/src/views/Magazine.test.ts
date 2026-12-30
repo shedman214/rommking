@@ -34,13 +34,19 @@ describe("Arcade Press", () => {
     const wrapper = shallowMount(Magazine);
     await flushPromises();
     expect(wrapper.text()).toContain(source.articles[0].title);
-    expect(wrapper.get(".r-press__magazine-link").attributes("href")).toBe(source.website);
-    expect(wrapper.get(".r-press__issue").attributes("rel")).toBe("noopener noreferrer");
+    expect(wrapper.get(".r-press__magazine-link").attributes("href")).toBe(
+      source.website,
+    );
+    expect(wrapper.get(".r-press__issue").attributes("rel")).toBe(
+      "noopener noreferrer",
+    );
     wrapper.unmount();
   });
 
   it("preserves cached headlines and labels a stale publisher", async () => {
-    vi.mocked(gamingNewsApi.getNews).mockResolvedValue([{ ...source, stale: true }]);
+    vi.mocked(gamingNewsApi.getNews).mockResolvedValue([
+      { ...source, stale: true },
+    ]);
     const wrapper = shallowMount(Magazine);
     await flushPromises();
     expect(wrapper.text()).toContain("magazine.stale");
@@ -48,11 +54,30 @@ describe("Arcade Press", () => {
     wrapper.unmount();
   });
 
+  it("checks again automatically while the page is visible", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    vi.spyOn(document, "hidden", "get").mockReturnValue(false);
+    const getNews = vi.mocked(gamingNewsApi.getNews);
+    getNews.mockResolvedValue([source]);
+    const wrapper = shallowMount(Magazine);
+    try {
+      await flushPromises();
+      expect(getNews).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(getNews).toHaveBeenCalledTimes(2);
+    } finally {
+      wrapper.unmount();
+      vi.useRealTimers();
+    }
+  });
+
   it("displays a failure without hiding the official magazine link", async () => {
     vi.mocked(gamingNewsApi.getNews).mockRejectedValue(new Error("offline"));
     const wrapper = shallowMount(Magazine);
     await flushPromises();
-    expect(wrapper.get('[role="alert"]').text()).toContain("magazine.load-error");
+    expect(wrapper.get('[role="alert"]').text()).toContain(
+      "magazine.load-error",
+    );
     expect(wrapper.get(".r-press__magazine-link").exists()).toBe(true);
     wrapper.unmount();
   });
