@@ -1,4 +1,4 @@
-"""rommking: Achievement Hunt Planner — your next RetroAchievements hunt.
+"""rommking: Achievement Hunt Planner: your next RetroAchievements hunt.
 
 One read of what the caller has started (their synced RetroAchievements
 progress, matched to library games they can see) and of the library games
@@ -127,7 +127,7 @@ def _plan(
 
     started: dict[int, HuntGame] = {}
     if progress:
-        rows = session.execute(base.where(Rom.ra_id.in_(sorted(progress))))
+        rows = session.execute(base.where(Rom.ra_id.in_(sorted(progress)))).all()
         for rom, platform, want in rows:
             if rom.ra_id is None or rom.ra_id in started:
                 continue

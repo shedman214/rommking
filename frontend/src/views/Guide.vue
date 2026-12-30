@@ -225,8 +225,7 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <li>
           <b>Achievement Hunt Planner</b>: find games to master, sets you
           started and left, and sets you have not started yet, then pin your
-          next hunts. See
-          <a href="#hunt-planner">Achievement Hunt Planner</a>.
+          next hunts. See <a href="#hunt-planner">Achievement Hunt Planner</a>.
         </li>
         <li>
           <b>Launch links &amp; NFC tags</b>: start a game in one tap from a
@@ -877,9 +876,7 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           Choose <b>Beat</b> or <b>Master</b> as the goal. Your hunts follow you
           to every device.
         </li>
-        <li>
-          <b>Pick for me</b> suggests one game. Tap it again for another.
-        </li>
+        <li><b>Pick for me</b> suggests one game. Tap it again for another.</li>
         <li>
           Progress comes from your RetroAchievements profile. Add your
           RetroAchievements username in your <b>Profile</b> first; progress

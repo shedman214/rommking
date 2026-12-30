@@ -1,4 +1,4 @@
-// rommking: Achievement Hunt Planner — started and unstarted RetroAchievements sets.
+// rommking: Achievement Hunt Planner: started and unstarted RetroAchievements sets.
 import type { HuntPlanner } from "@/__generated__";
 import api from "@/services/api";
 

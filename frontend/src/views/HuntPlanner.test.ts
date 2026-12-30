@@ -68,7 +68,10 @@ function planner(over: Partial<Planner> = {}): Planner {
 }
 
 const Segmented = defineComponent({
-  props: { items: { type: Array, default: () => [] }, modelValue: String },
+  props: {
+    items: { type: Array, default: () => [] },
+    modelValue: { type: String, default: "" },
+  },
   emits: ["update:modelValue"],
   setup(props, { emit }) {
     return () =>

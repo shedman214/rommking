@@ -205,7 +205,9 @@ function progressText(game: HuntGame): string {
     earned: game.earned,
     total: game.achievements,
   });
-  return left == null ? base : `${base} · ${t("hunt.points-left", { n: left }, left)}`;
+  return left == null
+    ? base
+    : `${base} · ${t("hunt.points-left", { n: left }, left)}`;
 }
 function emptyHint(): string {
   if (list.value === "new") return t("hunt.empty-new");
@@ -301,7 +303,11 @@ function emptyHint(): string {
             {{
               pick.earned
                 ? progressText(pick)
-                : t("hunt.achievements", { n: pick.achievements }, pick.achievements)
+                : t(
+                    "hunt.achievements",
+                    { n: pick.achievements },
+                    pick.achievements,
+                  )
             }}
           </span>
           <div class="r-hunt__actions">
@@ -478,7 +484,13 @@ function emptyHint(): string {
                 <span class="r-hunt__muted">{{ progressText(game) }}</span>
               </template>
               <span v-else class="r-hunt__muted">
-                {{ t("hunt.achievements", { n: game.achievements }, game.achievements) }}
+                {{
+                  t(
+                    "hunt.achievements",
+                    { n: game.achievements },
+                    game.achievements,
+                  )
+                }}
               </span>
             </div>
             <RButton
@@ -731,26 +743,25 @@ function emptyHint(): string {
   justify-content: center;
   margin-top: 16px;
 }
-@media (max-width: 600px) {
-  .r-hunt {
-    padding: 16px 12px 96px;
-  }
-  .r-hunt__head h1 {
-    font-size: 1.5rem;
-  }
-  .r-hunt__stats {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .r-hunt__rows,
-  .r-hunt__goals {
-    grid-template-columns: 1fr;
-  }
-  .r-hunt__platform {
-    width: 100%;
-  }
-  .r-hunt__pick-cover {
-    width: 72px;
-    height: 96px;
-  }
+/* Phones. */
+html[data-bp~="xs"] .r-hunt {
+  padding: 16px 12px 96px;
+}
+html[data-bp~="xs"] .r-hunt__head h1 {
+  font-size: 1.5rem;
+}
+html[data-bp~="xs"] .r-hunt__stats {
+  grid-template-columns: repeat(2, 1fr);
+}
+html[data-bp~="xs"] .r-hunt__rows,
+html[data-bp~="xs"] .r-hunt__goals {
+  grid-template-columns: 1fr;
+}
+html[data-bp~="xs"] .r-hunt__platform {
+  width: 100%;
+}
+html[data-bp~="xs"] .r-hunt__pick-cover {
+  width: 72px;
+  height: 96px;
 }
 </style>

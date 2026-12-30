@@ -1,4 +1,4 @@
-// rommking: Achievement Hunt Planner — sorting, goals and the "pick for me".
+// rommking: Achievement Hunt Planner: sorting, goals and the "pick for me".
 import type { HuntGame } from "@/__generated__";
 
 export type HuntTarget = "beat" | "master";

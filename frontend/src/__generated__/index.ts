@@ -195,6 +195,8 @@ export type { HiddenEntitiesSchema } from './models/HiddenEntitiesSchema';
 export type { HiddenEntityCreate } from './models/HiddenEntityCreate';
 export type { HiddenEntitySchema } from './models/HiddenEntitySchema';
 export type { HTTPValidationError } from './models/HTTPValidationError';
+export type { HuntGame } from './models/HuntGame';
+export type { HuntPlanner } from './models/HuntPlanner';
 export type { IGDBAgeRating } from './models/IGDBAgeRating';
 export type { IGDBMetadataMultiplayerMode } from './models/IGDBMetadataMultiplayerMode';
 export type { IGDBMetadataPlatform } from './models/IGDBMetadataPlatform';

@@ -55,9 +55,9 @@ describe("huntPlanner", () => {
     const far = game({ rom_id: 1, earned: 2, award: "beaten-softcore" });
     const near = game({ rom_id: 2, earned: 8, award: "beaten-hardcore" });
     const plain = game({ rom_id: 3, earned: 9 });
-    expect(beatenNotMastered([far, plain, near]).map((g) => g.rom_id)).toEqual(
-      [2, 1],
-    );
+    expect(beatenNotMastered([far, plain, near]).map((g) => g.rom_id)).toEqual([
+      2, 1,
+    ]);
   });
 
   it("lists the oldest last unlock first as gone cold", () => {
