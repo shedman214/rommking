@@ -21,6 +21,7 @@ describe("routeFor", () => {
       "/netplay/x",
       "/api/heartbeat/live",
       "/api/roms/12/cheat-codes",
+      "/api/roms/12/cheat-catalog",
       "/api/streaming/sessions",
       "/api/tasks/status",
       "/api/auth/refresh",

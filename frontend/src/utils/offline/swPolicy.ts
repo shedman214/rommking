@@ -47,7 +47,7 @@ const PASS_THROUGH_PREFIXES = [
 
 // The container healthcheck, and endpoints whose answer is only true now.
 const API_NEVER_CACHED = [
-  /^\/api\/roms\/\d+\/cheat-codes\/?$/,
+  /^\/api\/roms\/\d+\/(?:cheat-codes|cheat-catalog)\/?$/,
   /^\/api\/heartbeat\/live$/,
   /^\/api\/heartbeat\/metadata\//,
   /^\/api\/streaming\//,

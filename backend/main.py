@@ -68,6 +68,7 @@ from endpoints.ra_players import router as ra_players_router
 from endpoints.recommendations import router as recommendations_router
 from endpoints.rom_cover import router as rom_cover_router
 from endpoints.roms import router as rom_router
+from endpoints.roms.cheat_catalog import router as cheat_catalog_router
 from endpoints.roms.cheat_codes import router as cheat_codes_router
 from endpoints.saves import router as saves_router
 from endpoints.screenshots import router as screenshots_router
@@ -287,6 +288,7 @@ app.include_router(device_auth_router, prefix="/api")
 app.include_router(play_sessions_router, prefix="/api")
 app.include_router(platform_router, prefix="/api")
 app.include_router(rom_router, prefix="/api")
+app.include_router(cheat_catalog_router, prefix="/api")
 app.include_router(cheat_codes_router, prefix="/api")
 app.include_router(recommendations_router, prefix="/api")
 app.include_router(music_router, prefix="/api")
