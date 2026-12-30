@@ -302,6 +302,24 @@ class ActivityHandler:
                 continue
         return entries
 
+    async def get_active_for_user(self, user_id: int) -> list[ActivityEntry]:
+        """rommking: one user's active sessions (one per device), for presence."""
+        pattern = f"{self.KEY_PREFIX}{user_id}:*"
+        keys = [key async for key in async_cache.scan_iter(match=pattern)]
+        if not keys:
+            return []
+        entries: list[ActivityEntry] = []
+        for raw in await async_cache.mget(keys):
+            if not raw:
+                continue
+            try:
+                entry = json.loads(raw)
+            except ValueError:
+                continue
+            if entry.get("user_id") == user_id:
+                entries.append(entry)
+        return entries
+
     async def get_active_for_rom(self, rom_id: int) -> list[ActivityEntry]:
         """Get all active play sessions for a specific ROM."""
         rom_key = self._rom_index_key(rom_id)

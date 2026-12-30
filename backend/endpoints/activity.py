@@ -4,12 +4,16 @@ from fastapi import HTTPException, Query, Request, status
 from pydantic import Field
 
 from decorators.auth import protected_route
-from endpoints.responses.activity import ActivityEntrySchema
+from endpoints.responses.activity import (
+    ActivityEntrySchema,
+    PresenceAchievementsSchema,
+    PresenceSchema,
+)
 from endpoints.responses.base import BaseModel
 from handler.activity_handler import ActivityEntry, activity_handler
 from handler.auth.constants import Scope
 from handler.auth.dependencies import get_permissions
-from handler.database import db_device_handler, db_rom_handler
+from handler.database import db_device_handler, db_rom_handler, db_user_handler
 from models.device import DEVICE_ID_MAX_LENGTH
 from utils.auth import require_device, require_token_device
 from utils.router import APIRouter, RomIdPath
@@ -54,6 +58,50 @@ async def get_all_activity(request: Request) -> list[ActivityEntrySchema]:
     """Return every currently active play session across all users."""
     entries = await activity_handler.get_all_active()
     return _visible_activity(request, entries)
+
+
+def _ra_progress(user_id: int, ra_id: int | None) -> tuple[
+    PresenceAchievementsSchema | None, str
+]:
+    if not ra_id:
+        return None, ""
+    user = db_user_handler.get_user(user_id)
+    results = ((user.ra_progression if user else None) or {}).get("results") or []
+    for game in results:
+        if game.get("rom_ra_id") == ra_id:
+            achievements = None
+            if game.get("max_possible"):
+                achievements = PresenceAchievementsSchema(
+                    earned=int(game.get("num_awarded") or 0),
+                    earned_hardcore=int(game.get("num_awarded_hardcore") or 0),
+                    total=int(game["max_possible"]),
+                )
+            return achievements, str(game.get("icon_url") or "")
+    return None, ""
+
+
+@protected_route(router.get, "/me/presence", [Scope.ROMS_USER_READ])
+async def get_my_presence(request: Request) -> PresenceSchema:
+    """rommking: what the caller is playing right now, for the Discord Rich
+    Presence companion. Only the caller's own, newest session."""
+    entries = await activity_handler.get_active_for_user(request.user.id)
+    entries = [e for e in entries if not _is_hidden(request, e["rom_id"])]
+    if not entries:
+        return PresenceSchema(playing=False)
+    entry = max(entries, key=lambda e: e.get("started_at") or "")
+    rom = db_rom_handler.get_rom(id=entry["rom_id"])
+    achievements, icon = _ra_progress(request.user.id, rom.ra_id if rom else None)
+    return PresenceSchema(
+        playing=True,
+        rom_id=entry["rom_id"],
+        rom_name=entry["rom_name"],
+        platform_name=entry["platform_name"],
+        platform_slug=entry["platform_slug"],
+        started_at=entry["started_at"],
+        streaming=entry.get("device_type") == "streaming",
+        game_icon_url=icon if icon.startswith("https://") else "",
+        achievements=achievements,
+    )
 
 
 @protected_route(router.get, "/rom/{rom_id}", [Scope.ROMS_USER_READ])

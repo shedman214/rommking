@@ -117,6 +117,12 @@ const SECTIONS: Section[] = [
     title: "Memories",
     blurb: "Your screenshots in one place",
   },
+  {
+    id: "discord",
+    emoji: "💬",
+    title: "Discord status",
+    blurb: "Show your game on Discord",
+  },
   { id: "music", emoji: "🎵", title: "Theme music", blurb: "Game page music" },
   {
     id: "phone",
@@ -216,6 +222,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       </p>
       <h3>December 2026</h3>
       <ul class="r-guide__list">
+        <li>
+          <b>Discord status</b>: a small, optional helper for your computer
+          shows the game you play on RomKing in your Discord status, with play
+          time and achievement progress. See
+          <a href="#discord">Discord status</a>.
+        </li>
         <li>
           <b>Memories</b>: every screenshot you take, from every game, in one
           place. Press 📸 at the top left while you stream to save the moment,
@@ -1484,6 +1496,70 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           Your pictures are private. Press <b>Share with the community</b> on
           one to let other players see it, and <b>Make private</b> to take it
           back. Games hidden from someone stay hidden in Memories too.
+        </li>
+      </ul>
+    </section>
+
+    <section id="discord" class="r-guide__section">
+      <header class="r-guide__section-head">
+        <h2><span aria-hidden="true">💬</span> Discord status</h2>
+        <a href="#contents" class="r-guide__back">↑ Contents</a>
+      </header>
+      <p>
+        Discord can show "Playing Metal Gear Solid" under your name, with how
+        long you've played and your achievement progress. It is off unless you
+        set it up, and only you decide what it shows.
+      </p>
+      <p>
+        A web page can't change your Discord status, so a small helper runs on
+        the computer where the Discord app is open. It reads only what
+        <b>you</b> are playing on RomKing, and it never asks for your Discord
+        password or login. Phones and tablets can't do this.
+      </p>
+      <h3 id="discord-setup">Set it up</h3>
+      <ol class="r-guide__steps">
+        <li>
+          In RomKing, open Settings › <b>Client API Tokens</b> and make a token
+          with only the <b>roms.user.read</b> permission. Copy it.
+        </li>
+        <li>
+          Download the helper:
+          <a href="/rommking-tools/romking-discord.ps1" download>Windows</a>
+          or
+          <a href="/rommking-tools/romking-discord.py" download
+            >Mac and Linux</a
+          >
+          (needs Python 3).
+        </li>
+        <li>
+          Start it with your RomKing address and the token. On Windows:
+          <code
+            >powershell -ExecutionPolicy Bypass -File romking-discord.ps1
+            -Server https://your-romking -Token your-token</code
+          >. On Mac or Linux:
+          <code
+            >python3 romking-discord.py --server https://your-romking --token
+            your-token</code
+          >.
+        </li>
+        <li>
+          Play a game. Your Discord status updates within about 15 seconds, and
+          clears when you stop or close the helper.
+        </li>
+      </ol>
+      <h3 id="discord-privacy">Privacy</h3>
+      <ul class="r-guide__list">
+        <li>
+          Add <b>-HideGame</b> (Windows) or <b>--hide-game</b> (Mac, Linux) to
+          show only "Playing on RomKing".
+        </li>
+        <li>
+          Add <b>-HideAchievements</b> or <b>--hide-achievements</b> to leave
+          out your RetroAchievements progress.
+        </li>
+        <li>
+          Games hidden from you never show. To stop for good, close the helper
+          and delete its token in Client API Tokens.
         </li>
       </ul>
     </section>

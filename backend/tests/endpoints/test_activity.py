@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from tests.auth_helpers import hide, user_headers
 from tests.factories import make_device_token
 
-from handler.database import db_device_handler
+from handler.database import db_device_handler, db_rom_handler, db_user_handler
 from handler.socket_handler import DEVICES_NAMESPACE, socket_handler
 from models.device import Device
 from models.permission import PermEntity
@@ -390,3 +390,90 @@ class TestListing:
         response = client.get("/api/activity", headers=user_headers(viewer_user, []))
 
         assert response.status_code == status.HTTP_403_FORBIDDEN
+
+
+class TestMyPresence:
+    """rommking: GET /api/activity/me/presence, for Discord Rich Presence."""
+
+    def test_nothing_playing(self, client: TestClient, admin_user: User):
+        response = client.get(
+            "/api/activity/me/presence", headers=user_headers(admin_user)
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["playing"] is False
+
+    def test_reports_own_game_with_achievement_progress(
+        self,
+        client: TestClient,
+        admin_user: User,
+        editor_user: User,
+        rom: Rom,
+        emit: AsyncMock,
+    ):
+        db_rom_handler.update_rom(rom.id, {"ra_id": 4242})
+        db_user_handler.update_user(
+            admin_user.id,
+            {
+                "ra_progression": {
+                    "total": 1,
+                    "results": [
+                        {
+                            "rom_ra_id": 4242,
+                            "max_possible": 30,
+                            "num_awarded": 12,
+                            "num_awarded_hardcore": 5,
+                            "icon_url": "https://media.retroachievements.org/x.png",
+                            "earned_achievements": [],
+                        }
+                    ],
+                }
+            },
+        )
+        _device(admin_user, "deck")
+        assert _heartbeat(client, admin_user, "deck", rom.id).status_code == 200
+
+        mine = client.get("/api/activity/me/presence", headers=user_headers(admin_user))
+        theirs = client.get(
+            "/api/activity/me/presence", headers=user_headers(editor_user)
+        )
+
+        body = mine.json()
+        assert body["playing"] is True
+        assert body["rom_id"] == rom.id
+        assert body["rom_name"]
+        assert body["started_at"]
+        assert body["game_icon_url"] == "https://media.retroachievements.org/x.png"
+        assert body["achievements"] == {
+            "earned": 12,
+            "earned_hardcore": 5,
+            "total": 30,
+        }
+        assert theirs.json()["playing"] is False
+
+    def test_hidden_game_is_not_reported(
+        self,
+        client: TestClient,
+        viewer_user: User,
+        rom: Rom,
+        emit: AsyncMock,
+    ):
+        _device(viewer_user, "deck")
+        assert _heartbeat(client, viewer_user, "deck", rom.id).status_code == 200
+        hide(PermEntity.ROMS, rom.id, user_id=viewer_user.id)
+
+        response = client.get(
+            "/api/activity/me/presence", headers=user_headers(viewer_user)
+        )
+
+        assert response.json() == {
+            "playing": False,
+            "rom_id": None,
+            "rom_name": "",
+            "platform_name": "",
+            "platform_slug": "",
+            "started_at": "",
+            "streaming": False,
+            "game_icon_url": "",
+            "achievements": None,
+        }
