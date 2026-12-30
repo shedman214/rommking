@@ -38,7 +38,7 @@
 //   * `#overlay` slot renders content on top of the cover for badges
 //     that aren't part of the default gallery overlay (e.g. metadata
 //     provider logos in the match-flow source picker).
-import { computed, provide, ref } from "vue";
+import { computed, inject, provide, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import GameActionButton from "@/components/GameActions/GameActionButton.vue";
@@ -54,6 +54,7 @@ import { useCoverArt } from "@/composables/useCoverArt";
 import { useGallerySelectionInput } from "@/composables/useGallerySelectionInput";
 import { GAME_ACTIONS_KEY, useGameActions } from "@/composables/useGameActions";
 import { useViewTransition } from "@/composables/useViewTransition";
+import { WANT_TO_PLAY_KEY } from "@/composables/useWantToPlay";
 import RCheckbox from "@/lib/forms/RCheckbox/RCheckbox.vue";
 import RButton from "@/lib/primitives/RButton/RButton.vue";
 import RTooltip from "@/lib/structural/RTooltip/RTooltip.vue";
@@ -177,6 +178,14 @@ const coverRef = ref<InstanceType<typeof GameCover> | null>(null);
 const isSynthetic = computed(() => !props.rom.id);
 
 const { t } = useI18n();
+const wantToPlay = inject(WANT_TO_PLAY_KEY, null);
+const showWantToPlay = computed(
+  () => !props.selectable && wantToPlay?.canToggle(props.rom),
+);
+const wished = computed(() => props.rom.rom_user?.wishlist === true);
+const wishLabel = computed(() =>
+  t(wished.value ? "rom.wishlist-yes" : "rom.wishlist-no"),
+);
 const title = computed(() => props.rom.name || props.rom.fs_name_no_ext);
 const platformShort = computed(
   () => props.rom.platform_custom_name || props.rom.platform_display_name,
@@ -444,6 +453,20 @@ function onCardKeydown(e: KeyboardEvent) {
         <div v-if="ratingLabel" class="r-gc__rating">★ {{ ratingLabel }}</div>
 
         <RButton
+          v-if="showWantToPlay"
+          :icon="wished ? 'mdi-bookmark-check' : 'mdi-bookmark-plus-outline'"
+          size="x-small"
+          variant="translucent"
+          class="r-gc__want-to-play"
+          :class="{ 'r-gc__want-to-play--saved': wished }"
+          :active="wished"
+          :aria-label="wishLabel"
+          :tooltip="wishLabel"
+          :disabled="wantToPlay?.isPending(rom.id)"
+          @click.stop.prevent="wantToPlay?.toggle(rom)"
+        />
+
+        <RButton
           v-if="showPlatformIcon"
           icon
           size="x-small"
@@ -651,6 +674,53 @@ function onCardKeydown(e: KeyboardEvent) {
   display: flex;
   justify-content: space-around;
   align-items: center;
+}
+
+/* Home bookmark: reveal independently of neighbouring cards. */
+.r-gc__want-to-play {
+  position: absolute !important;
+  top: 7px;
+  left: 7px;
+  z-index: 4;
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border-radius: var(--r-radius-sm) !important;
+  background: color-mix(
+    in srgb,
+    var(--r-color-overlay-scrim-strong) 75%,
+    transparent
+  ) !important;
+  color: var(--r-color-overlay-fg) !important;
+  --r-button-icon-size: 17px;
+  opacity: 0 !important;
+  pointer-events: none;
+  transition: opacity var(--r-motion-fast) var(--r-motion-ease-out);
+}
+.r-gc__want-to-play--saved {
+  background: color-mix(
+    in srgb,
+    var(--r-color-brand-primary-solid) 65%,
+    transparent
+  ) !important;
+}
+html:not([data-input="pad"]) .r-gc:hover .r-gc__want-to-play,
+html:not([data-input="mouse"]) .r-gc:focus-within .r-gc__want-to-play,
+.r-gc--focused .r-gc__want-to-play,
+html[data-input="touch"] .r-gc__want-to-play {
+  opacity: 1 !important;
+  pointer-events: auto;
+}
+html[data-bp~="sm-and-down"] .r-gc__want-to-play {
+  top: 0;
+  left: 0;
+  width: var(--r-touch-target) !important;
+  height: var(--r-touch-target) !important;
+  padding: 9px !important;
+  border-radius: calc(var(--r-radius-sm) + 9px) !important;
+  background-clip: content-box !important;
 }
 
 /* Top-right always-visible platform icon. Sits on the cover (outside the
