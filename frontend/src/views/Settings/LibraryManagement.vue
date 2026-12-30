@@ -64,7 +64,9 @@ const tabs = computed<RTabNavItem[]>(() => [
   },
   {
     id: "health",
-    label: t(permissions.isAdmin ? "settings.doctor-title" : "settings.health-tab"),
+    label: t(
+      permissions.isAdmin ? "settings.doctor-title" : "settings.health-tab",
+    ),
     icon: "mdi-heart-pulse",
   },
 ]);

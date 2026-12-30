@@ -65,10 +65,8 @@ function refresh() {
 }
 
 function countLabel(count: number | null): string | number {
-  return (
-    count ??
-    t(checking.value ? "common.loading" : "settings.doctor-unavailable")
-  );
+  if (count !== null) return count;
+  return t(checking.value ? "common.loading" : "settings.doctor-unavailable");
 }
 
 onMounted(load);
@@ -137,7 +135,9 @@ onMounted(load);
     </div>
     <p class="r-doctor__hint">{{ t("settings.doctor-firmware-hint") }}</p>
     <div v-if="expanded && failures?.length" class="r-doctor__failures">
-      <p class="r-doctor__hint">{{ t("settings.health-launch-failures-hint") }}</p>
+      <p class="r-doctor__hint">
+        {{ t("settings.health-launch-failures-hint") }}
+      </p>
       <ul>
         <li v-for="game in failures" :key="game.rom_id">
           <RouterLink :to="{ name: ROUTES.ROM, params: { rom: game.rom_id } }">

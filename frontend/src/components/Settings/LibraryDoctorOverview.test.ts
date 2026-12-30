@@ -33,9 +33,8 @@ function mountOverview() {
 
 describe("LibraryDoctorOverview", () => {
   beforeEach(() => {
-    getDuplicateGroups.mockReset().mockResolvedValue({
-      data: [[1, 2], [3, 4]],
-    });
+    const groups = [[1, 2], [3, 4]];
+    getDuplicateGroups.mockReset().mockResolvedValue({ data: groups });
     getFirmware.mockReset().mockResolvedValue({ data: [{ id: 1 }] });
     get.mockReset().mockResolvedValue({
       data: [
@@ -61,21 +60,17 @@ describe("LibraryDoctorOverview", () => {
     expect(wrapper.get('[data-test="missing-firmware"] strong').text()).toBe(
       "1",
     );
-    expect(wrapper.get('[data-test="launch-failures"] strong').text()).toBe(
-      "1",
-    );
-    expect(
-      wrapper.findAllComponents(RouterLinkStub).map((link) => link.props("to")),
-    ).toEqual([
+    expect(wrapper.get('[data-test="launch-failures"] strong').text()).toBe("1");
+    const links = wrapper.findAllComponents(RouterLinkStub);
+    expect(links.map((link) => link.props("to"))).toEqual([
       { name: "library-management", query: { tab: "duplicates" } },
       { name: "library-management", query: { tab: "missing-firmware" } },
     ]);
     await wrapper.get('[data-test="launch-failures"]').trigger("click");
     expect(wrapper.text()).toContain("Example game");
     expect(wrapper.text()).toContain("Launch failed");
-    expect(
-      wrapper.findAllComponents(RouterLinkStub).at(-1)?.props("to"),
-    ).toEqual({ name: "rom", params: { rom: 9 } });
+    const gameLink = wrapper.findAllComponents(RouterLinkStub).at(-1);
+    expect(gameLink?.props("to")).toEqual({ name: "rom", params: { rom: 9 } });
     expect(post).not.toHaveBeenCalled();
   });
 
