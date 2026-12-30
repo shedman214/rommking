@@ -10,8 +10,8 @@ from sqlalchemy.sql import Delete, Select, Update
 from decorators.database import INJECTED_SESSION, begin_session
 from handler.auth.rom_visibility import RomVisibilityFilter
 from models.assets import Save, Screenshot, State
-from models.rom import Rom
 from models.base import with_file_name_parts
+from models.rom import Rom
 
 from .base_handler import DBBaseHandler
 

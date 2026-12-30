@@ -167,7 +167,10 @@ def _memory(screenshot: Screenshot) -> MemorySchema:
     rom = screenshot.rom
     return MemorySchema.model_validate(
         {
-            **{field: getattr(screenshot, field) for field in ScreenshotSchema.model_fields},
+            **{
+                field: getattr(screenshot, field)
+                for field in ScreenshotSchema.model_fields
+            },
             "username": screenshot.user.username,
             "user_avatar_path": screenshot.user.avatar_path,
             "user_updated_at": screenshot.user.updated_at,
