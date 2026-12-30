@@ -31,9 +31,15 @@ function mountOverview() {
   });
 }
 
+function count(wrapper: ReturnType<typeof mountOverview>, id: string) {
+  return wrapper.get(`[data-test="${id}"] strong`).text();
+}
+
 describe("LibraryDoctorOverview", () => {
   beforeEach(() => {
-    const groups = [[1, 2], [3, 4]];
+    const first = [1, 2];
+    const second = [3, 4];
+    const groups = [first, second];
     getDuplicateGroups.mockReset().mockResolvedValue({ data: groups });
     getFirmware.mockReset().mockResolvedValue({ data: [{ id: 1 }] });
     get.mockReset().mockResolvedValue({
@@ -56,11 +62,9 @@ describe("LibraryDoctorOverview", () => {
     await flushPromises();
     expect(getFirmware).toHaveBeenCalledWith({ missing: true });
     expect(get).toHaveBeenCalledWith("/compatibility/launch-failures");
-    expect(wrapper.get('[data-test="duplicates"] strong').text()).toBe("2");
-    expect(wrapper.get('[data-test="missing-firmware"] strong').text()).toBe(
-      "1",
-    );
-    expect(wrapper.get('[data-test="launch-failures"] strong').text()).toBe("1");
+    expect(count(wrapper, "duplicates")).toBe("2");
+    expect(count(wrapper, "missing-firmware")).toBe("1");
+    expect(count(wrapper, "launch-failures")).toBe("1");
     const links = wrapper.findAllComponents(RouterLinkStub);
     expect(links.map((link) => link.props("to"))).toEqual([
       { name: "library-management", query: { tab: "duplicates" } },
@@ -81,18 +85,11 @@ describe("LibraryDoctorOverview", () => {
     const wrapper = mountOverview();
     await flushPromises();
 
-    expect(wrapper.get('[data-test="duplicates"] strong').text()).toBe(
-      "settings.doctor-unavailable",
-    );
-    expect(wrapper.get('[data-test="missing-firmware"] strong').text()).toBe(
-      "0",
-    );
-    expect(wrapper.get('[data-test="launch-failures"] strong').text()).toBe(
-      "settings.doctor-unavailable",
-    );
-    expect(
-      wrapper.get('[data-test="launch-failures"]').attributes("disabled"),
-    ).toBeDefined();
+    expect(count(wrapper, "duplicates")).toBe("settings.doctor-unavailable");
+    expect(count(wrapper, "missing-firmware")).toBe("0");
+    expect(count(wrapper, "launch-failures")).toBe("settings.doctor-unavailable");
+    const launch = wrapper.get('[data-test="launch-failures"]');
+    expect(launch.attributes("disabled")).toBeDefined();
   });
 
   it("refreshes the checks and requests a refresh of the main health data", async () => {
@@ -106,7 +103,7 @@ describe("LibraryDoctorOverview", () => {
     expect(getDuplicateGroups).toHaveBeenCalledTimes(2);
     expect(getFirmware).toHaveBeenCalledTimes(2);
     expect(get).toHaveBeenCalledTimes(2);
-    expect(wrapper.get('[data-test="duplicates"] strong').text()).toBe("0");
+    expect(count(wrapper, "duplicates")).toBe("0");
     expect(post).not.toHaveBeenCalled();
   });
 });
