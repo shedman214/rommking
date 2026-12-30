@@ -1,17 +1,26 @@
 """rommking: Achievement Hunt Planner (GET /api/achievements/hunt-planner)."""
 
+from datetime import timedelta
 from typing import Any
 
+import pytest
 from fastapi import status
 from tests.auth_helpers import bearer, hide
 from tests.factories import make_rom
 
+from endpoints import hunt_planner
 from handler.database import db_rom_handler, db_user_handler
 from models.permission import PermEntity
 from models.platform import Platform
 from models.user import User
 
 URL = "/api/achievements/hunt-planner"
+
+
+@pytest.fixture(autouse=True)
+def _fresh_count_cache():
+    # Each test rebuilds the database, so ids and timestamps can repeat.
+    hunt_planner._count_cache["key"] = None
 
 
 def _set(points: list[int]) -> dict[str, Any]:
@@ -136,3 +145,20 @@ def test_hidden_and_missing_games_are_left_out(
 
 def test_requires_sign_in(client):
     assert client.get(URL).status_code == status.HTTP_401_UNAUTHORIZED
+
+
+def test_counts_refresh_when_a_set_changes(
+    client, access_token: str, platform: Platform
+):
+    rom = make_rom(platform, "Sonic", ra_id=1, ra_metadata=_set([5]))
+    first = client.get(URL, headers=bearer(access_token)).json()
+    assert first["not_started"][0]["achievements"] == 1
+
+    # As a later rescan would: MariaDB timestamps are whole seconds.
+    later = rom.updated_at + timedelta(minutes=1)
+    db_rom_handler.update_rom(
+        rom.id, {"ra_metadata": _set([5, 5, 5]), "updated_at": later}
+    )
+    second = client.get(URL, headers=bearer(access_token)).json()
+
+    assert second["not_started"][0]["achievements"] == 3

@@ -6,11 +6,12 @@ with an achievement set they have not started yet. Goals are kept in the
 caller's UI settings, so nothing here writes.
 """
 
+import time
 from typing import Any
 
 from fastapi import Request
 from pydantic import BaseModel
-from sqlalchemy import select, true
+from sqlalchemy import func, select, true
 from sqlalchemy.orm import Session
 
 from config import FRONTEND_RESOURCES_PATH
@@ -104,6 +105,36 @@ def _last_unlock(game: dict[str, Any]) -> str | None:
     return max(found) if found else None
 
 
+# The key is (games with a set, their latest update); see _achievement_counts.
+_count_cache: dict[str, Any] = {"key": None, "at": 0.0, "counts": {}}
+# Timestamps are whole seconds on MariaDB, so recount now and then anyway.
+COUNT_CACHE_SECONDS = 15 * 60
+
+
+def _achievement_counts(session: Session) -> dict[int, int]:
+    """Achievements per library game with a RetroAchievements set.
+
+    Counting inside ra_metadata reads every set (seconds on a big library), so
+    the result is kept until a game with a set is added, removed or updated,
+    or for COUNT_CACHE_SECONDS at most.
+    """
+    has_set = Rom.ra_id.is_not(None)
+    key = tuple(
+        session.execute(
+            select(func.count(Rom.id), func.max(Rom.updated_at)).where(has_set)
+        ).one()
+    )
+    now = time.monotonic()
+    if key != _count_cache["key"] or now - _count_cache["at"] > COUNT_CACHE_SECONDS:
+        count = json_object_array_length(Rom.ra_metadata, "achievements")
+        rows = session.execute(select(Rom.id, count).where(has_set, count > 0)).all()
+        _count_cache["counts"] = {rom_id: int(n) for rom_id, n in rows}
+        _count_cache["key"] = key
+        _count_cache["at"] = now
+    counts: dict[int, int] = _count_cache["counts"]
+    return counts
+
+
 @begin_session
 def _plan(
     user_id: int,
@@ -151,8 +182,7 @@ def _plan(
                 want_to_play=bool(want),
             )
 
-    # Only the counted columns: ra_metadata is far too large to load per game.
-    count = json_object_array_length(Rom.ra_metadata, "achievements")
+    counts = _achievement_counts(session)
     candidates = session.execute(
         select(
             Rom.id,
@@ -164,14 +194,12 @@ def _plan(
             Platform.name,
             Platform.slug,
             backlogged.scalar_subquery(),
-            count,
         )
         .join(Platform, Platform.id == Rom.platform_id)
         .where(
             Rom.ra_id.is_not(None),
             Rom.ra_id.not_in(sorted(progress)) if progress else true(),
             Rom.missing_from_fs.is_(False),
-            count > 0,
             *visibility.clauses(),
         )
         .order_by(Rom.id)
@@ -179,8 +207,9 @@ def _plan(
     seen: set[int] = set(started)
     not_started: list[HuntGame] = []
     for row in candidates:
-        rom_id, name, fs_name, cover, ra_id, custom, pname, slug, want, total = row
-        if ra_id is None or ra_id in seen:
+        rom_id, name, fs_name, cover, ra_id, custom, pname, slug, want = row
+        total = counts.get(rom_id, 0)
+        if ra_id is None or ra_id in seen or total <= 0:
             continue
         seen.add(ra_id)
         not_started.append(
@@ -191,7 +220,7 @@ def _plan(
                 platform_slug=slug,
                 cover=f"{FRONTEND_RESOURCES_PATH}/{cover}" if cover else None,
                 ra_id=ra_id,
-                achievements=int(total or 0),
+                achievements=total,
                 earned=0,
                 earned_hardcore=0,
                 points_total=None,
