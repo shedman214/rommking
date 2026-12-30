@@ -92,6 +92,8 @@ export type { ChannelAttachPayload } from './models/ChannelAttachPayload';
 export type { ChannelCreatePayload } from './models/ChannelCreatePayload';
 export type { ChannelSchema } from './models/ChannelSchema';
 export type { ChannelUpdatePayload } from './models/ChannelUpdatePayload';
+export type { CheatCodePayload } from './models/CheatCodePayload';
+export type { CheatCodeSchema } from './models/CheatCodeSchema';
 export type { ChecklistIn } from './models/ChecklistIn';
 export type { ChecklistOut } from './models/ChecklistOut';
 export type { ClaimStreamingSessionRequest } from './models/ClaimStreamingSessionRequest';

@@ -534,8 +534,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         Open Cheat Vault on any game page to keep your own code reference,
         including its category, format and game version. Acknowledge the warning
         before viewing, adding, editing, copying or favoriting codes. Entries
-        are private to your account in this browser and are not synchronized to
-        other devices.
+        are private to your account and saved on the server, so they follow you
+        across devices.
       </p>
       <p>
         This is a reference library, not a cheat-enabled launch mode. RomKing

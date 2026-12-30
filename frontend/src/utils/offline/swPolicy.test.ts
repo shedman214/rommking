@@ -20,6 +20,7 @@ describe("routeFor", () => {
       "/ws/socket.io/?EIO=4",
       "/netplay/x",
       "/api/heartbeat/live",
+      "/api/roms/12/cheat-codes",
       "/api/streaming/sessions",
       "/api/tasks/status",
       "/api/auth/refresh",

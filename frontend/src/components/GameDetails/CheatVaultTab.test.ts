@@ -1,32 +1,48 @@
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { reactive, ref } from "vue";
+import type { CheatCodePayload, CheatCodeSchema } from "@/__generated__";
+import storeAuth from "@/stores/auth";
 import CheatVaultTab from "./CheatVaultTab.vue";
 
 vi.mock("vue-i18n");
-const { copy, confirm } = vi.hoisted(() => ({
-  copy: vi.fn().mockResolvedValue(true),
-  confirm: vi.fn().mockResolvedValue(true),
-}));
-const auth = reactive({ user: { id: 1 } });
-const vault = ref({});
-vi.mock("@/stores/auth", () => ({ default: () => auth }));
-vi.mock("@/composables/useUserLocalStorage", async () => {
-  const actual = await vi.importActual<
-    typeof import("@/composables/useUserLocalStorage")
-  >("@/composables/useUserLocalStorage");
-  return {
-    ...actual,
-    useUserLocalStorage: (key: string, initial: unknown) =>
-      key === "cheat-vault" ? vault : actual.useUserLocalStorage(key, initial),
-  };
+const { copy, confirm, list, create, update, remove, error } = vi.hoisted(
+  () => ({
+    copy: vi.fn().mockResolvedValue(true),
+    confirm: vi.fn().mockResolvedValue(true),
+    list: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    remove: vi.fn(),
+    error: vi.fn(),
+  }),
+);
+vi.mock("@/stores/auth", async () => {
+  const { reactive } = await import("vue");
+  const auth = reactive({ user: { id: 1, oauth_scopes: ["roms.user.write"] } });
+  return { default: () => auth };
 });
+vi.mock("@/services/api/cheatCodes", () => ({
+  default: { list, create, update, remove },
+}));
 vi.mock("@/composables/useClipboard", () => ({
   useClipboard: () => ({ copy }),
 }));
 vi.mock("@/composables/useConfirm", () => ({
   useConfirm: () => confirm,
 }));
+vi.mock("@/composables/useSnackbar", () => ({
+  useSnackbar: () => ({ error }),
+}));
+
+const auth = storeAuth();
+const entry: CheatCodeSchema = {
+  id: 1,
+  title: "Extra lives",
+  category: "Lives",
+  version: "US",
+  code: "EXAMPLE-CODE",
+  favorite: false,
+};
 
 function open() {
   return mount(CheatVaultTab, { props: { romId: 23 } });
@@ -34,25 +50,30 @@ function open() {
 
 describe("CheatVaultTab", () => {
   beforeEach(() => {
-    vault.value = {
-      "23": [
-        {
-          id: "a",
-          title: "Extra lives",
-          category: "Lives",
-          version: "US",
-          code: "EXAMPLE-CODE",
-          favorite: false,
-        },
-      ],
-    };
-    auth.user.id = 1;
+    auth.user!.id = 1;
+    list.mockImplementation(async (romId: number) => ({
+      data: romId === 23 ? [entry] : [],
+    }));
+    create.mockImplementation(
+      async (_romId: number, data: CheatCodePayload) => ({
+        data: { ...data, id: 2 },
+      }),
+    );
+    update.mockImplementation(
+      async (_romId: number, id: number, data: CheatCodePayload) => ({
+        data: { ...data, id },
+      }),
+    );
+    remove.mockResolvedValue({});
   });
 
-  it("requires acknowledgment again after switching games", async () => {
+  it("does not fetch until the disclosure is acknowledged", async () => {
     const wrapper = open();
+    expect(list).not.toHaveBeenCalled();
     expect(wrapper.text()).not.toContain("EXAMPLE-CODE");
     await wrapper.get('input[type="checkbox"]').setValue(true);
+    await flushPromises();
+    expect(list).toHaveBeenCalledWith(23);
     expect(wrapper.text()).toContain("EXAMPLE-CODE");
     await wrapper.setProps({ romId: 24 });
     expect(wrapper.text()).not.toContain("EXAMPLE-CODE");
@@ -66,15 +87,34 @@ describe("CheatVaultTab", () => {
   it("closes the vault when the account changes", async () => {
     const wrapper = open();
     await wrapper.get('input[type="checkbox"]').setValue(true);
-    auth.user.id = 2;
+    await flushPromises();
+    auth.user!.id = 2;
     await wrapper.vm.$nextTick();
     expect(wrapper.text()).not.toContain("EXAMPLE-CODE");
     wrapper.unmount();
   });
 
-  it("keeps new references with their game", async () => {
+  it("ignores a response from before the account changed", async () => {
+    let resolve!: (value: { data: CheatCodeSchema[] }) => void;
+    list.mockImplementationOnce(
+      () =>
+        new Promise((done) => {
+          resolve = done;
+        }),
+    );
     const wrapper = open();
     await wrapper.get('input[type="checkbox"]').setValue(true);
+    auth.user!.id = 2;
+    resolve({ data: [entry] });
+    await flushPromises();
+    expect(wrapper.text()).not.toContain("EXAMPLE-CODE");
+    wrapper.unmount();
+  });
+
+  it("stores new references on the server for the current game", async () => {
+    const wrapper = open();
+    await wrapper.get('input[type="checkbox"]').setValue(true);
+    await flushPromises();
     const button = (label: string) =>
       wrapper.findAll("button").find((item) => item.text() === label)!;
     await button("common.add").trigger("click");
@@ -85,21 +125,39 @@ describe("CheatVaultTab", () => {
     await fields[2]!.setValue("EU");
     await wrapper.get("textarea").setValue("EXAMPLE-SECOND");
     await button("common.save").trigger("click");
+    await flushPromises();
+    expect(create).toHaveBeenCalledWith(23, {
+      title: "Stage select",
+      category: "Unlockables",
+      version: "EU",
+      code: "EXAMPLE-SECOND",
+      favorite: false,
+    });
     expect(wrapper.text()).toContain("EXAMPLE-SECOND");
     await wrapper.setProps({ romId: 24 });
     await wrapper.get('input[type="checkbox"]').setValue(true);
+    await flushPromises();
     expect(wrapper.text()).not.toContain("EXAMPLE-SECOND");
     wrapper.unmount();
   });
 
-  it("copies text and toggles a favorite", async () => {
+  it("copies text and updates a favorite on the server", async () => {
     const wrapper = open();
     await wrapper.get('input[type="checkbox"]').setValue(true);
+    await flushPromises();
     await wrapper.get('[aria-label="rom.cheat-copy"]').trigger("click");
     expect(copy).toHaveBeenCalledWith("EXAMPLE-CODE");
     await wrapper.get('[aria-label="rom.favorite"]').trigger("click");
+    await flushPromises();
     const favorite = wrapper.get('[aria-label="rom.remove-favorite"]');
     expect(favorite.attributes("aria-pressed")).toBe("true");
+    expect(update).toHaveBeenCalledWith(23, 1, {
+      title: "Extra lives",
+      category: "Lives",
+      version: "US",
+      code: "EXAMPLE-CODE",
+      favorite: true,
+    });
     wrapper.unmount();
   });
 });

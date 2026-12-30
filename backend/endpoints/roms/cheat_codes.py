@@ -3,7 +3,7 @@ from typing import Annotated
 
 from fastapi import HTTPException
 from fastapi import Path as PathVar
-from fastapi import Request, status
+from fastapi import Request, Response, status
 
 from decorators.auth import protected_route
 from endpoints.responses.cheat_code import CheatCodePayload, CheatCodeSchema
@@ -14,7 +14,7 @@ from handler.database.cheat_codes_handler import db_cheat_codes_handler
 from models.cheat_code import CHEAT_CODES_PER_ROM
 from utils.router import APIRouter, RomIdPath
 
-router = APIRouter()
+router = APIRouter(prefix="/roms", tags=["roms"])
 
 NOT_FOUND = "Cheat code not found"
 CodeId = Annotated[int, PathVar(ge=1, description="Cheat code ID.")]
@@ -31,9 +31,12 @@ async def _visible(request: Request, rom_id: int) -> None:
     [Scope.ROMS_READ],
     responses={404: {"description": "No visible ROM has this ID."}},
 )
-async def list_cheat_codes(request: Request, id: RomIdPath) -> list[CheatCodeSchema]:
+async def list_cheat_codes(
+    request: Request, id: RomIdPath, response: Response
+) -> list[CheatCodeSchema]:
     """List the caller's private cheat references for a game."""
     await _visible(request, id)
+    response.headers["Cache-Control"] = "no-store"
     codes = await asyncio.to_thread(
         db_cheat_codes_handler.list_codes,
         request.user.id,

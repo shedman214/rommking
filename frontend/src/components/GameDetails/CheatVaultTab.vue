@@ -1,38 +1,64 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import type { CheatCodePayload, CheatCodeSchema } from "@/__generated__";
 import { useClipboard } from "@/composables/useClipboard";
 import { useConfirm } from "@/composables/useConfirm";
-import { useUserLocalStorage } from "@/composables/useUserLocalStorage";
+import { useSnackbar } from "@/composables/useSnackbar";
 import { RButton, RCheckbox, RIcon, RTextField } from "@/lib";
+import cheatCodes from "@/services/api/cheatCodes";
 import storeAuth from "@/stores/auth";
-import { uuidv7 } from "@/utils/uuid";
 
-interface CheatEntry {
-  id: string;
-  title: string;
-  code: string;
-  category: string;
-  version: string;
-  favorite: boolean;
-}
+type CheatEntry = Required<CheatCodeSchema>;
+type CheatDraft = Required<CheatCodePayload> & { id: number | null };
 
 const props = defineProps<{ romId: number }>();
 const { t } = useI18n();
 const auth = storeAuth();
 const confirm = useConfirm();
 const clipboard = useClipboard();
-const vault = useUserLocalStorage<Record<string, CheatEntry[]>>(
-  "cheat-vault",
-  {},
-  { writeDefaults: false },
-);
+const snackbar = useSnackbar();
 const acknowledged = ref(false);
 const favoritesOnly = ref(false);
 const query = ref("");
-const draft = ref<CheatEntry | null>(null);
-const entries = computed(() => vault.value[String(props.romId)] ?? []);
+const entries = ref<CheatEntry[]>([]);
+const draft = ref<CheatDraft | null>(null);
+const loading = ref(false);
+const failed = ref(false);
+const busy = ref(false);
 const unlocked = computed(() => acknowledged.value && auth.user?.id != null);
+const canWrite = computed(
+  () => auth.user?.oauth_scopes?.includes("roms.user.write") ?? false,
+);
+let generation = 0;
+
+function normalize(entry: CheatCodeSchema): CheatEntry {
+  return {
+    ...entry,
+    category: entry.category ?? "",
+    version: entry.version ?? "",
+    favorite: entry.favorite ?? false,
+  };
+}
+
+function isCurrent(token: number) {
+  return generation === token && unlocked.value;
+}
+
+async function load() {
+  if (!unlocked.value || loading.value) return;
+  const token = generation;
+  loading.value = true;
+  failed.value = false;
+  try {
+    const { data } = await cheatCodes.list(props.romId);
+    if (isCurrent(token)) entries.value = data.map(normalize);
+  } catch {
+    if (isCurrent(token)) failed.value = true;
+  } finally {
+    if (isCurrent(token)) loading.value = false;
+  }
+}
 
 watch(
   [() => props.romId, () => auth.user?.id],
@@ -40,10 +66,24 @@ watch(
     acknowledged.value = false;
     favoritesOnly.value = false;
     query.value = "";
-    draft.value = null;
   },
   { flush: "sync" },
 );
+
+watch(
+  unlocked,
+  (allowed) => {
+    generation++;
+    entries.value = [];
+    draft.value = null;
+    busy.value = false;
+    loading.value = false;
+    failed.value = false;
+    if (allowed) void load();
+  },
+  { flush: "sync" },
+);
+onBeforeUnmount(() => generation++);
 
 const visibleEntries = computed(() => {
   const search = query.value.trim().toLocaleLowerCase();
@@ -63,14 +103,9 @@ const visibleEntries = computed(() => {
     );
 });
 
-function write(next: CheatEntry[]) {
-  if (!unlocked.value) return;
-  vault.value = { ...vault.value, [String(props.romId)]: next };
-}
-
 function add() {
   draft.value = {
-    id: "",
+    id: null,
     title: "",
     code: "",
     category: "",
@@ -79,41 +114,93 @@ function add() {
   };
 }
 
-function save() {
-  const value = draft.value;
-  if (!unlocked.value || !value?.title.trim() || !value.code.trim()) return;
-  const entry = {
-    ...value,
-    id: value.id || uuidv7(),
+function payload(value: CheatDraft): CheatCodePayload {
+  return {
     title: value.title.trim(),
     code: value.code.trim(),
     category: value.category.trim(),
     version: value.version.trim(),
+    favorite: value.favorite,
   };
-  write([...entries.value.filter((item) => item.id !== entry.id), entry]);
-  draft.value = null;
 }
 
-function toggleFavorite(entry: CheatEntry) {
-  write(
-    entries.value.map((item) =>
-      item.id === entry.id ? { ...item, favorite: !item.favorite } : item,
-    ),
-  );
+function replace(entry: CheatCodeSchema) {
+  entries.value = [
+    ...entries.value.filter((item) => item.id !== entry.id),
+    normalize(entry),
+  ];
+}
+
+async function save() {
+  const value = draft.value;
+  if (
+    !unlocked.value ||
+    !canWrite.value ||
+    busy.value ||
+    !value?.title.trim() ||
+    !value.code.trim()
+  )
+    return;
+  const token = generation;
+  const romId = props.romId;
+  busy.value = true;
+  try {
+    const { data } =
+      value.id === null
+        ? await cheatCodes.create(romId, payload(value))
+        : await cheatCodes.update(romId, value.id, payload(value));
+    if (isCurrent(token)) {
+      replace(data);
+      draft.value = null;
+    }
+  } catch {
+    if (isCurrent(token)) snackbar.error(t("common.unknown-error"));
+  } finally {
+    if (isCurrent(token)) busy.value = false;
+  }
+}
+
+async function toggleFavorite(entry: CheatEntry) {
+  if (!unlocked.value || !canWrite.value || busy.value) return;
+  const token = generation;
+  busy.value = true;
+  try {
+    const { data } = await cheatCodes.update(
+      props.romId,
+      entry.id,
+      payload({ ...entry, favorite: !entry.favorite }),
+    );
+    if (isCurrent(token)) replace(data);
+  } catch {
+    if (isCurrent(token)) snackbar.error(t("common.unknown-error"));
+  } finally {
+    if (isCurrent(token)) busy.value = false;
+  }
 }
 
 async function remove(entry: CheatEntry) {
+  if (!unlocked.value || !canWrite.value || busy.value) return;
+  const token = generation;
   const romId = props.romId;
-  const userId = auth.user?.id;
   const ok = await confirm({
     title: t("common.delete"),
     body: entry.title,
     confirmText: t("common.delete"),
     tone: "danger",
   });
-  if (!ok || props.romId !== romId || auth.user?.id !== userId) return;
-  write(entries.value.filter((item) => item.id !== entry.id));
-  if (draft.value?.id === entry.id) draft.value = null;
+  if (!ok || !isCurrent(token) || busy.value || !canWrite.value) return;
+  busy.value = true;
+  try {
+    await cheatCodes.remove(romId, entry.id);
+    if (isCurrent(token)) {
+      entries.value = entries.value.filter((item) => item.id !== entry.id);
+      if (draft.value?.id === entry.id) draft.value = null;
+    }
+  } catch {
+    if (isCurrent(token)) snackbar.error(t("common.unknown-error"));
+  } finally {
+    if (isCurrent(token)) busy.value = false;
+  }
 }
 </script>
 
@@ -139,6 +226,10 @@ async function remove(entry: CheatEntry) {
 
     <template v-if="unlocked">
       <p class="r-cheat-vault__storage">{{ t("rom.cheat-storage") }}</p>
+      <p v-if="loading" role="status">{{ t("common.loading-ellipsis") }}</p>
+      <RButton v-else-if="failed" variant="outlined" @click="load">
+        {{ t("common.try-again") }}
+      </RButton>
       <div class="r-cheat-vault__toolbar">
         <RTextField
           v-model="query"
@@ -157,7 +248,7 @@ async function remove(entry: CheatEntry) {
         <RButton
           color="primary"
           prepend-icon="mdi-plus"
-          :disabled="draft !== null"
+          :disabled="draft !== null || busy || loading || failed || !canWrite"
           @click="add"
         >
           {{ t("common.add") }}
@@ -188,12 +279,13 @@ async function remove(entry: CheatEntry) {
           mono
         />
         <div class="r-cheat-vault__actions">
-          <RButton variant="text" @click="draft = null">
+          <RButton variant="text" :disabled="busy" @click="draft = null">
             {{ t("common.cancel") }}
           </RButton>
           <RButton
             color="primary"
-            :disabled="!draft.title.trim() || !draft.code.trim()"
+            :loading="busy"
+            :disabled="!draft.title.trim() || !draft.code.trim() || !canWrite"
             @click="save"
           >
             {{ t("common.save") }}
@@ -201,7 +293,10 @@ async function remove(entry: CheatEntry) {
         </div>
       </div>
 
-      <p v-if="!visibleEntries.length" class="r-cheat-vault__storage">
+      <p
+        v-if="!loading && !failed && !visibleEntries.length"
+        class="r-cheat-vault__storage"
+      >
         {{ t("rom.cheat-empty") }}
       </p>
       <article
@@ -223,6 +318,7 @@ async function remove(entry: CheatEntry) {
               t(entry.favorite ? 'rom.remove-favorite' : 'rom.favorite')
             "
             variant="text"
+            :disabled="busy || !canWrite || draft !== null"
             @click="toggleFavorite(entry)"
           />
         </div>
@@ -238,7 +334,7 @@ async function remove(entry: CheatEntry) {
           <RButton
             icon="mdi-pencil-outline"
             :aria-label="t('common.edit')"
-            :disabled="draft !== null"
+            :disabled="draft !== null || busy || !canWrite"
             variant="text"
             @click="draft = { ...entry }"
           />
@@ -246,6 +342,7 @@ async function remove(entry: CheatEntry) {
             icon="mdi-delete-outline"
             :aria-label="t('common.delete')"
             variant="text"
+            :disabled="busy || !canWrite"
             @click="remove(entry)"
           />
         </div>

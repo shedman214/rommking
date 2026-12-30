@@ -26,7 +26,9 @@ def test_private_cheats_persist_and_are_scoped_to_owner_and_game(
     assert created.status_code == 200
     entry = created.json()
     item = f"{url}/{entry['id']}"
-    assert client.get(url, headers=owner).json() == [entry]
+    listed = client.get(url, headers=owner)
+    assert listed.json() == [entry]
+    assert listed.headers["cache-control"] == "no-store"
     assert client.get(url, headers=other).json() == []
 
     changed = PAYLOAD | {"favorite": True, "code": "NEW-CODE"}
