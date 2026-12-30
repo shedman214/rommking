@@ -295,7 +295,7 @@ function emptyHint(): string {
           <RProgressLinear
             v-if="pick.earned"
             :model-value="percent(pick)"
-            height="6"
+            :height="6"
             rounded
             :aria-label="progressText(pick)"
           />
@@ -368,7 +368,7 @@ function emptyHint(): string {
                 </router-link>
                 <RProgressLinear
                   :model-value="percent(game)"
-                  height="6"
+                  :height="6"
                   rounded
                   :color="goalReached(goal, game) ? 'success' : 'primary'"
                   :aria-label="progressText(game)"
@@ -422,13 +422,16 @@ function emptyHint(): string {
 
       <section class="r-hunt__section" :aria-label="t('hunt.lists-title')">
         <div class="r-hunt__list-head">
-          <RSegmentedControl
-            :model-value="list"
-            :items="listItems"
-            variant="tab"
-            :aria-label="t('hunt.lists-title')"
-            @update:model-value="selectList"
-          />
+          <!-- Four labelled tabs do not fit a phone: the row scrolls instead. -->
+          <div class="r-hunt__tabs">
+            <RSegmentedControl
+              :model-value="list"
+              :items="listItems"
+              variant="tab"
+              :aria-label="t('hunt.lists-title')"
+              @update:model-value="selectList"
+            />
+          </div>
           <RSelect
             v-model="platform"
             class="r-hunt__platform"
@@ -477,7 +480,7 @@ function emptyHint(): string {
               <template v-if="game.earned">
                 <RProgressLinear
                   :model-value="percent(game)"
-                  height="4"
+                  :height="4"
                   rounded
                   :aria-label="progressText(game)"
                 />
@@ -722,6 +725,11 @@ function emptyHint(): string {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+.r-hunt__tabs {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 .r-hunt__platform {
   width: 220px;
