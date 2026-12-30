@@ -57,7 +57,7 @@ describe("LibraryDoctorOverview", () => {
     post.mockReset();
   });
 
-  it("shows exact duplicate groups, missing firmware and recorded failures", async () => {
+  it("shows duplicate, firmware and launch counts", async () => {
     const wrapper = mountOverview();
     await flushPromises();
     expect(getFirmware).toHaveBeenCalledWith({ missing: true });
@@ -78,21 +78,22 @@ describe("LibraryDoctorOverview", () => {
     expect(post).not.toHaveBeenCalled();
   });
 
-  it("does not present a failed check as zero or hide successful checks", async () => {
+  it("distinguishes failed checks from confirmed zero", async () => {
     getDuplicateGroups.mockRejectedValue(new Error("Offline"));
     get.mockRejectedValue(new Error("Forbidden"));
     getFirmware.mockResolvedValue({ data: [] });
     const wrapper = mountOverview();
     await flushPromises();
 
-    expect(count(wrapper, "duplicates")).toBe("settings.doctor-unavailable");
+    const unavailable = "settings.doctor-unavailable";
+    expect(count(wrapper, "duplicates")).toBe(unavailable);
     expect(count(wrapper, "missing-firmware")).toBe("0");
-    expect(count(wrapper, "launch-failures")).toBe("settings.doctor-unavailable");
+    expect(count(wrapper, "launch-failures")).toBe(unavailable);
     const launch = wrapper.get('[data-test="launch-failures"]');
     expect(launch.attributes("disabled")).toBeDefined();
   });
 
-  it("refreshes the checks and requests a refresh of the main health data", async () => {
+  it("refreshes checks and main health data", async () => {
     const wrapper = mountOverview();
     await flushPromises();
     getDuplicateGroups.mockResolvedValue({ data: [] });
