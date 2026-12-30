@@ -150,7 +150,9 @@ export function factsForWeek(
   const shuffle = (list: FunFact[]) => {
     for (let i = list.length - 1; i > 0; i--) {
       const j = Math.floor(rand() * (i + 1));
-      [list[i], list[j]] = [list[j], list[i]];
+      const a = list[i];
+      const b = list[j];
+      if (a && b) [list[i], list[j]] = [b, a];
     }
     return list;
   };

@@ -1,9 +1,9 @@
 import { flushPromises, shallowMount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Platform } from "@/stores/platforms";
 import gamingNewsApi from "@/services/api/gamingNews";
 import storePlatforms from "@/stores/platforms";
+import { platformFixture } from "@/utils/platform.fixtures";
 import Magazine from "./Magazine.vue";
 
 vi.mock("vue-i18n");
@@ -34,9 +34,13 @@ beforeEach(() => {
 });
 
 function holdPlatforms(...slugs: string[]) {
-  storePlatforms().allPlatforms = slugs.map(
-    (slug, id) =>
-      ({ id, slug, display_name: slug.toUpperCase(), rom_count: 5 }) as Platform,
+  storePlatforms().allPlatforms = slugs.map((slug, id) =>
+    platformFixture({
+      id,
+      slug,
+      display_name: slug.toUpperCase(),
+      rom_count: 5,
+    }),
   );
 }
 
@@ -160,6 +164,7 @@ describe("Arcade Press", () => {
     expect(wrapper.text()).toContain("magazine.facts-title");
     for (const fact of facts) {
       const [article, video] = fact.findAll("a");
+      if (!article || !video) throw new Error("fact links missing");
       expect(article.attributes("href")).toMatch(
         /^https:\/\/en\.wikipedia\.org\/wiki\//,
       );

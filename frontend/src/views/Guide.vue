@@ -64,6 +64,12 @@ const SECTIONS: Section[] = [
     blurb: "Play, stream quality, exit",
   },
   {
+    id: "requirements",
+    emoji: "💻",
+    title: "System requirements",
+    blurb: "What your device needs",
+  },
+  {
     id: "controls",
     emoji: "🎮",
     title: "Controls",
@@ -204,6 +210,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       </p>
       <h3>December 2026</h3>
       <ul class="r-guide__list">
+        <li>
+          <b>System requirements</b>: a new Guide section explains what your
+          phone, tablet or computer needs for streamed and in-browser games. See
+          <a href="#requirements">System requirements</a>.
+        </li>
         <li>
           <b>Did you know?</b>: Magazine now shows three fun facts, under the RANews cover,
           about consoles and games in your library. They change every Monday,
@@ -912,6 +923,57 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           Stream setup: your saves, quality, and <b>Multiplayer mode</b>.
         </figcaption>
       </figure>
+    </section>
+
+    <section id="requirements" class="r-guide__section">
+      <header class="r-guide__section-head">
+        <h2><span aria-hidden="true">💻</span> System requirements</h2>
+        <a href="#contents" class="r-guide__back">↑ Contents</a>
+      </header>
+      <p>
+        Streamed games run on the RomKing server, so your device only shows the
+        picture and sends your buttons. You do not need a gaming PC. What
+        matters most is a steady connection.
+      </p>
+      <h3 id="requirements-stream">Streamed games (all consoles)</h3>
+      <ul class="r-guide__list">
+        <li>
+          <b>Minimum:</b> any phone, tablet or computer with an up-to-date
+          Chrome, Edge, Firefox or Safari; 10 Mbps internet and Wi-Fi with a
+          good signal. Pick <i>Smooth</i> quality.
+        </li>
+        <li>
+          <b>Recommended:</b> 25 Mbps or faster, a wired connection or 5 GHz
+          Wi-Fi close to the router, and a controller (USB or Bluetooth). Pick
+          <i>Auto</i> or <i>Sharp</i>.
+        </li>
+        <li>
+          <b>Avoid:</b> busy public Wi-Fi, VPNs and mobile data with a weak
+          signal. They cause stutter and lag no matter how fast your device is.
+        </li>
+      </ul>
+      <h3 id="requirements-browser">Games that play in the browser</h3>
+      <p>
+        Older consoles (NES, SNES, Game Boy, Genesis and similar) can run on
+        your own device instead, which works with no stream at all.
+      </p>
+      <ul class="r-guide__list">
+        <li>
+          <b>Minimum:</b> a phone or tablet from 2019 or newer, or a computer
+          with a dual-core processor and 4 GB of memory.
+        </li>
+        <li>
+          <b>Recommended:</b> a phone or tablet from 2021 or newer, or a
+          computer with a quad-core processor and 8 GB of memory. Nintendo 64,
+          PlayStation and Nintendo DS games need the most power, so stream them
+          on older devices.
+        </li>
+      </ul>
+      <h3 id="requirements-later">Coming later</h3>
+      <p>
+        PlayStation 4 and Xbox 360 games are in the library but are switched
+        off for now. They need a server upgrade before they can play smoothly.
+      </p>
     </section>
 
     <section id="controls" class="r-guide__section">
