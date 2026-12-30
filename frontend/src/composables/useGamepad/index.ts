@@ -17,6 +17,7 @@
 //   Back / Select (8)              → same as B
 //   Start (9)                      → open user menu
 //   LB (4) / RB (5)                → AppNav section prev / next (cyclic)
+//   LT / RT and right stick up/down → previous / next page of content
 //
 // Action buttons (A/B/Back/Start/LB/RB) fire once per press (no repeat),
 // so a held face button doesn't shotgun actions. Synthetic-key buttons
@@ -57,6 +58,7 @@ const ACTIONS_DISABLED_PATHS = new Set<string>(["/controller-debug"]);
 
 const INITIAL_DELAY_MS = 350;
 const REPEAT_MS = 120;
+const PAGE_REPEAT_MS = 250;
 export const AXIS_THRESHOLD = 0.5;
 // Outlasts anything a game itself binds to Select+Start.
 export const EXIT_CHORD_HOLD_MS = 1500;
@@ -115,6 +117,10 @@ const ARROWS = {
 } satisfies Record<string, Binding>;
 
 const ESCAPE: Binding = { key: "Escape", code: "Escape" };
+const PAGE_KEYS = {
+  up: { key: "PageUp", code: "PageUp" },
+  down: { key: "PageDown", code: "PageDown" },
+};
 
 // Standard gamepad button index → synthetic keyboard event. Only the
 // navigational keys live here (arrows); face buttons and bumpers get
@@ -164,10 +170,16 @@ function dispatchKey(binding: Binding): boolean {
 }
 
 type ButtonState = { pressed: boolean; nextRepeatAt: number };
+type AxisState = { direction: -1 | 0 | 1; nextAt: number };
 type PadState = {
   buttons: Record<number, ButtonState>;
-  axisNextAt: { x: number; y: number };
+  axes: Record<"x" | "y" | "page", AxisState>;
+  pageLocked: boolean;
 };
+
+function freshAxis(): AxisState {
+  return { direction: 0, nextAt: 0 };
+}
 
 let installed = false;
 
@@ -178,6 +190,7 @@ export function useGamepad() {
   const route = useRoute();
 
   const playingStore = storePlaying();
+  const { gamepadNavigation } = useUISettings();
 
   function cycleSection(step: -1 | 1) {
     const current = navDestinationAt(route.path);
@@ -196,8 +209,18 @@ export function useGamepad() {
   // A is polled before the D-pad, so wait for that poll's arrows to queue
   // their render, then for the render, before reading the active option.
   function activateFocused() {
+    const from = route.path;
     queueMicrotask(() => {
-      void nextTick(() => padActivationTarget(document.activeElement)?.click());
+      void nextTick(() => {
+        if (
+          route.path !== from ||
+          gamepadNavigation.value === false ||
+          !document.hasFocus() ||
+          (playingStore.playing && !hasOpenEscapable())
+        )
+          return;
+        padActivationTarget(document.activeElement)?.click();
+      });
     });
   }
 
@@ -217,6 +240,24 @@ export function useGamepad() {
     if (!dispatchKey(ESCAPE)) router.back();
   }
 
+  // Grid handlers claim PageUp/PageDown. On ordinary pages, scroll the nearest
+  // scrollable region instead, without relying on synthetic browser defaults.
+  function pageMove(direction: -1 | 1) {
+    if (dispatchKey(direction < 0 ? PAGE_KEYS.up : PAGE_KEYS.down)) return;
+    let node = document.activeElement?.parentElement;
+    while (node && node !== document.body) {
+      if (
+        /^(auto|scroll)$/.test(getComputedStyle(node).overflowY) &&
+        node.scrollHeight > node.clientHeight
+      ) {
+        node.scrollBy({ top: direction * node.clientHeight * 0.85 });
+        return;
+      }
+      node = node.parentElement;
+    }
+    window.scrollBy({ top: direction * window.innerHeight * 0.85 });
+  }
+
   // Button-index → zero-argument action. Unlike BUTTON_MAP these don't
   // fire a repeat while held; one press = one action.
   const BUTTON_ACTIONS: Record<number, () => void> = {
@@ -224,15 +265,14 @@ export function useGamepad() {
     1: goBack, //                   B / Circle: Escape, else history back
     4: () => cycleSection(-1), //   LB / L1: previous AppNav section
     5: () => cycleSection(1), //    RB / R1: next AppNav section
+    6: () => pageMove(-1), //       LT / L2: previous page
+    7: () => pageMove(1), //        RT / R2: next page
     8: goBack, //                   Back / Share: same as B
     9: openUserMenu, //             Start / Options: open user menu
   };
 
-  // Buttons that stay live when an escapable overlay is open over a
-  // running game (the player's exit dialog): A activates, B and Back
-  // close. Everything else (LB/RB section cycling, Start user menu,
-  // per-view CustomEvent bindings) stays muted so a stray press cannot
-  // drive the app chrome behind the modal.
+  // Only activation and dismissal actions stay live under an open overlay.
+  // Arrows still navigate the active overlay, not the app chrome behind it.
   const OVERLAY_SAFE_BUTTONS = new Set([0, 1, 8]);
 
   function install() {
@@ -241,7 +281,6 @@ export function useGamepad() {
     installed = true;
 
     const states: Record<string, PadState> = {};
-    const { gamepadNavigation } = useUISettings();
     const { setModality } = useInputModality();
     let chordHeldSince: number | null = null;
     // Cleared only on release, so a chord still held after its dialog is
@@ -278,9 +317,8 @@ export function useGamepad() {
       const away = !document.hasFocus() || gamepadNavigation.value === false;
       const gameOwnsInput =
         away || (playingStore.playing && !hasOpenEscapable());
-      // In that overlay-over-game state only OVERLAY_SAFE_BUTTONS (and
-      // the dpad/stick synthetic arrows) translate.
-      const overlayOverGame = playingStore.playing && !gameOwnsInput;
+      // An open overlay owns action buttons even outside a game.
+      const overlayOpen = hasOpenEscapable();
       // On the controller-test screen the built-in actions are muted so
       // every button can be pressed and inspected without side effects.
       const actionsDisabled = ACTIONS_DISABLED_PATHS.has(route.path);
@@ -293,19 +331,32 @@ export function useGamepad() {
         const key = `${pad.index}:${pad.id}`;
         const st = (states[key] ||= {
           buttons: {},
-          axisNextAt: { x: 0, y: 0 },
+          axes: { x: freshAxis(), y: freshAxis(), page: freshAxis() },
+          pageLocked: false,
         });
 
         // Left stick → ArrowKey equivalents.
         const x = pad.axes[0] ?? 0;
         const y = pad.axes[1] ?? 0;
-        tickAxis(st, "x", x, t, (dir) => {
+        tickAxis(st.axes.x, x, t, REPEAT_MS, (dir) => {
           onAnyInput();
-          if (!gameOwnsInput) dispatchKey(dir < 0 ? ARROWS.left : ARROWS.right);
+          if (!gameOwnsInput && !actionsDisabled)
+            dispatchKey(dir < 0 ? ARROWS.left : ARROWS.right);
         });
-        tickAxis(st, "y", y, t, (dir) => {
+        tickAxis(st.axes.y, y, t, REPEAT_MS, (dir) => {
           onAnyInput();
-          if (!gameOwnsInput) dispatchKey(dir < 0 ? ARROWS.up : ARROWS.down);
+          if (!gameOwnsInput && !actionsDisabled)
+            dispatchKey(dir < 0 ? ARROWS.up : ARROWS.down);
+        });
+
+        // Standard right-stick vertical motion pages through long libraries.
+        const pageAxis = pad.mapping === "standard" ? (pad.axes[3] ?? 0) : 0;
+        const canPage = !gameOwnsInput && !overlayOpen && !actionsDisabled;
+        if (Math.abs(pageAxis) < AXIS_THRESHOLD) st.pageLocked = false;
+        else if (!canPage) st.pageLocked = true;
+        tickAxis(st.axes.page, pageAxis, t, PAGE_REPEAT_MS, (dir) => {
+          onAnyInput();
+          if (canPage && !st.pageLocked) pageMove(dir);
         });
 
         // Buttons. Three tracks, evaluated in order:
@@ -327,10 +378,15 @@ export function useGamepad() {
               // Before dispatching, so handlers focus with the pad's ring.
               onAnyInput();
               if (!gameOwnsInput) {
-                const suppressed =
-                  overlayOverGame && !OVERLAY_SAFE_BUTTONS.has(i);
-                if (binding) dispatchKey(binding);
-                else if (!actionsDisabled && !suppressed) action?.();
+                const suppressed = overlayOpen && !OVERLAY_SAFE_BUTTONS.has(i);
+                const pageTrigger = i === PAD_BUTTON.lt || i === PAD_BUTTON.rt;
+                if (binding && !actionsDisabled) dispatchKey(binding);
+                else if (
+                  !actionsDisabled &&
+                  !suppressed &&
+                  (!pageTrigger || pad.mapping === "standard")
+                )
+                  action?.();
                 // Fire the CustomEvent on every press edge so views can
                 // bind to buttons we don't otherwise reserve.
                 if (!suppressed) {
@@ -343,7 +399,12 @@ export function useGamepad() {
               }
               prev.pressed = true;
               prev.nextRepeatAt = t + INITIAL_DELAY_MS;
-            } else if (!gameOwnsInput && binding && t >= prev.nextRepeatAt) {
+            } else if (
+              !gameOwnsInput &&
+              !actionsDisabled &&
+              binding &&
+              t >= prev.nextRepeatAt
+            ) {
               // Only synthetic-key bindings repeat while held.
               dispatchKey(binding);
               prev.nextRepeatAt = t + REPEAT_MS;
@@ -381,22 +442,24 @@ export function useGamepad() {
 }
 
 function tickAxis(
-  st: PadState,
-  axis: "x" | "y",
+  state: AxisState,
   value: number,
   now: number,
+  repeatMs: number,
   fire: (direction: -1 | 1) => void,
 ) {
   if (Math.abs(value) < AXIS_THRESHOLD) {
-    st.axisNextAt[axis] = 0;
+    state.direction = 0;
+    state.nextAt = 0;
     return;
   }
   const dir = value < 0 ? -1 : 1;
-  if (st.axisNextAt[axis] === 0) {
+  if (state.direction !== dir) {
+    state.direction = dir;
     fire(dir);
-    st.axisNextAt[axis] = now + INITIAL_DELAY_MS;
-  } else if (now >= st.axisNextAt[axis]) {
+    state.nextAt = now + INITIAL_DELAY_MS;
+  } else if (now >= state.nextAt) {
     fire(dir);
-    st.axisNextAt[axis] = now + REPEAT_MS;
+    state.nextAt = now + repeatMs;
   }
 }

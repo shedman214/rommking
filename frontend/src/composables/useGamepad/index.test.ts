@@ -111,6 +111,17 @@ describe("useGamepad", () => {
     expect(keys).toEqual(["ArrowRight"]);
   });
 
+  it("moves immediately when the stick reverses without passing neutral", () => {
+    const now = vi.spyOn(performance, "now").mockReturnValue(0);
+    let pad = padWithStick(PUSHED, 0);
+    installOnMouse(() => [pad]);
+    step();
+    now.mockReturnValue(30);
+    pad = padWithStick(-PUSHED, 0);
+    step();
+    expect(keys).toEqual(["ArrowRight", "ArrowLeft"]);
+  });
+
   it("reads stick motion as pad input, not as the keypress it synthesises", () => {
     installOnMouse(padWithStick(0, -PUSHED));
 
@@ -208,6 +219,90 @@ describe("useGamepad", () => {
       step();
 
       expect(router.push).toHaveBeenCalledWith("/");
+    });
+  });
+
+  describe("page navigation", () => {
+    let scroll: ReturnType<typeof vi.spyOn>;
+
+    beforeEach(() => {
+      scroll = vi.spyOn(window, "scrollBy").mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      scroll.mockRestore();
+      route.path = "/platforms";
+    });
+
+    it("lets grids claim trigger-based page moves", () => {
+      const claim = (event: KeyboardEvent) => {
+        if (event.key === "PageDown") event.preventDefault();
+      };
+      window.addEventListener("keydown", claim);
+      try {
+        installOnMouse(padHolding(PAD_BUTTON.rt));
+        step();
+        expect(keys).toEqual(["PageDown"]);
+        expect(scroll).not.toHaveBeenCalled();
+      } finally {
+        window.removeEventListener("keydown", claim);
+      }
+    });
+
+    it("scrolls ordinary pages with the right stick", () => {
+      installOnMouse(gamepadFixture({ axes: [0, 0, 0, -PUSHED] }));
+      step();
+      expect(keys).toEqual(["PageUp"]);
+      expect(scroll).toHaveBeenCalledWith({
+        top: -window.innerHeight * 0.85,
+      });
+    });
+
+    it("does not page while the game owns the pad", () => {
+      installOnMouse(padHolding(PAD_BUTTON.rt));
+      storePlaying().setPlaying(true);
+      step();
+      expect(keys).toEqual([]);
+      expect(scroll).not.toHaveBeenCalled();
+    });
+
+    it("requires the right stick to return to neutral after gameplay", () => {
+      const now = vi.spyOn(performance, "now").mockReturnValue(0);
+      let pad = gamepadFixture({ axes: [0, 0, 0, PUSHED] });
+      installOnMouse(() => [pad]);
+      storePlaying().setPlaying(true);
+      step();
+      storePlaying().setPlaying(false);
+      now.mockReturnValue(1000);
+      step();
+      expect(keys).toEqual([]);
+      pad = gamepadFixture({ axes: [0, 0, 0, 0] });
+      step();
+      pad = gamepadFixture({ axes: [0, 0, 0, PUSHED] });
+      step();
+      expect(keys).toEqual(["PageDown"]);
+    });
+
+    it("does not navigate behind a modal with triggers or bumpers", () => {
+      const dialog = { close: () => {}, persistent: true };
+      pushEscapable(dialog);
+      try {
+        installOnMouse(padHolding(PAD_BUTTON.rt, PAD_BUTTON.rb));
+        step();
+        expect(keys).toEqual([]);
+        expect(scroll).not.toHaveBeenCalled();
+        expect(router.push).not.toHaveBeenCalled();
+      } finally {
+        popEscapable(dialog);
+      }
+    });
+
+    it("leaves the controller test screen alone", () => {
+      route.path = "/controller-debug";
+      installOnMouse(padHolding(PAD_BUTTON.rt, PAD_BUTTON["dpad-down"]));
+      step();
+      expect(keys).toEqual([]);
+      expect(scroll).not.toHaveBeenCalled();
     });
   });
 
