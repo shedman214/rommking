@@ -29,9 +29,12 @@ def test_catalog_requires_exact_file_and_admin_review(
         "format": "other",
         "source": "Original reference",
     }
-    assert client.post(
-        url, json=payload | {"file_sha1": "b" * 40}, headers=editor
-    ).status_code == 409
+    assert (
+        client.post(
+            url, json=payload | {"file_sha1": "b" * 40}, headers=editor
+        ).status_code
+        == 409
+    )
     created = client.post(url, json=payload, headers=editor)
     assert created.status_code == 200
     record = created.json()
@@ -40,18 +43,20 @@ def test_catalog_requires_exact_file_and_admin_review(
     assert client.get(url, headers=viewer).json()["entries"] == []
     assert client.get(url, headers=editor).json()["entries"] == [record]
     assert client.get(url, headers=admin).json()["entries"] == [record]
-    assert client.put(
-        review, json={"status": "approved"}, headers=editor
-    ).status_code == 403
+    assert (
+        client.put(review, json={"status": "approved"}, headers=editor).status_code
+        == 403
+    )
     approved = client.put(review, json={"status": "approved"}, headers=admin)
     assert approved.status_code == 200
     assert approved.json()["status"] == "approved"
     visible = client.get(url, headers=viewer)
     assert visible.json()["entries"] == [approved.json()]
     assert visible.headers["cache-control"] == "no-store"
-    assert client.put(
-        review, json={"status": "rejected"}, headers=admin
-    ).status_code == 200
+    assert (
+        client.put(review, json={"status": "rejected"}, headers=admin).status_code
+        == 200
+    )
     assert client.get(url, headers=viewer).json()["entries"] == []
     hide(PermEntity.ROMS, rom.id, user_id=editor_user.id)
     editor = user_headers(editor_user)

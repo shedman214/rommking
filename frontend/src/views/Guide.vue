@@ -223,6 +223,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Shared Cheat Vault</b>: submit attributed codes for exact scanned
+          game files. Administrators review them before sharing. See
+          <a href="#cheat-vault">Cheat Vault</a> for the fair-play disclosure.
+        </li>
+        <li>
           <b>Choose the Cinema order</b>: open <b>Order</b> above the banner to
           show games at random, by release date (oldest or newest first),
           recently added, recently played, A to Z or top rated, from your whole
@@ -536,6 +541,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         before viewing, adding, editing, copying or favoriting codes. Entries
         are private to your account and saved on the server, so they follow you
         across devices.
+      </p>
+      <p>
+        Shared catalog submissions require an exact scanned game-file SHA-1,
+        code format and source. Administrators can approve or reject submissions;
+        only approved references are visible to other players. Approval is not
+        proof a code works. Codes are never applied automatically.
       </p>
       <p>
         This is a reference library, not a cheat-enabled launch mode. RomKing

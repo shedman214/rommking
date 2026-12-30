@@ -8,6 +8,7 @@ import { useSnackbar } from "@/composables/useSnackbar";
 import { RButton, RCheckbox, RIcon, RTextField } from "@/lib";
 import cheatCodes from "@/services/api/cheatCodes";
 import storeAuth from "@/stores/auth";
+import CheatCatalogPanel from "./CheatCatalogPanel.vue";
 
 type CheatEntry = Required<CheatCodeSchema>;
 type CheatDraft = Required<CheatCodePayload> & { id: number | null };
@@ -347,6 +348,7 @@ async function remove(entry: CheatEntry) {
           />
         </div>
       </article>
+      <CheatCatalogPanel :key="`${romId}:${auth.user?.id}`" :rom-id="romId" />
     </template>
   </section>
 </template>

@@ -5,6 +5,9 @@ import storeAuth from "@/stores/auth";
 import CheatVaultTab from "./CheatVaultTab.vue";
 
 vi.mock("vue-i18n");
+vi.mock("./CheatCatalogPanel.vue", () => ({
+  default: { template: '<div data-testid="cheat-catalog" />' },
+}));
 const { copy, confirm, list, create, update, remove, error } = vi.hoisted(
   () => ({
     copy: vi.fn().mockResolvedValue(true),
@@ -67,10 +70,12 @@ describe("CheatVaultTab", () => {
   it("does not fetch until the disclosure is acknowledged", async () => {
     const wrapper = open();
     expect(list).not.toHaveBeenCalled();
+    expect(wrapper.find('[data-testid="cheat-catalog"]').exists()).toBe(false);
     expect(wrapper.text()).not.toContain("EXAMPLE-CODE");
     await wrapper.get('input[type="checkbox"]').setValue(true);
     await flushPromises();
     expect(list).toHaveBeenCalledWith(23);
+    expect(wrapper.find('[data-testid="cheat-catalog"]').exists()).toBe(true);
     expect(wrapper.text()).toContain("EXAMPLE-CODE");
     await wrapper.setProps({ romId: 24 });
     expect(wrapper.text()).not.toContain("EXAMPLE-CODE");
