@@ -19,6 +19,7 @@ import romApi from "@/services/api/rom";
 import storeHeartbeat from "@/stores/heartbeat";
 import type { DetailedRom, SimpleRom } from "@/stores/roms";
 import type { Events } from "@/types/emitter";
+import { toBrowserLocale } from "@/utils";
 import {
   artQuality,
   type ArtKind,
@@ -236,7 +237,7 @@ watch(
 );
 
 function savedLabel(entry: CoverHistoryEntrySchema) {
-  return new Date(entry.saved_at).toLocaleString(locale.value, {
+  return new Date(entry.saved_at).toLocaleString(toBrowserLocale(locale.value), {
     dateStyle: "medium",
     timeStyle: "short",
   });
