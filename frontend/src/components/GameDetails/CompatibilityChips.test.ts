@@ -50,7 +50,9 @@ describe("CompatibilityChips", () => {
     const wrapper = mount(CompatibilityChips, { props: { rom } });
     await flushPromises();
 
-    expect(get).toHaveBeenCalledWith("/roms/7/compatibility");
+    expect(get).toHaveBeenCalledWith("/roms/7/compatibility", {
+      signal: expect.any(AbortSignal),
+    });
     const texts = wrapper.findAll(".r-compat > *").map((c) => c.text());
     expect(texts).toEqual([
       `rom.compat-launch-failed-n:${JSON.stringify({ n: 3 })}`,

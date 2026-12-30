@@ -25,8 +25,11 @@ import {
   isRuffleEmulationSupported,
 } from "@/utils";
 
+export type BrowserFormatIssue = "js-dos" | "PICO-8" | "EasyRPG" | "Parchment";
+
 export function useCanPlay(getRom: () => SimpleRom | null | undefined): {
   canPlay: ComputedRef<boolean>;
+  browserFormatIssue: ComputedRef<BrowserFormatIssue | null>;
   canPlayEJS: ComputedRef<boolean>;
   canPlayJsDos: ComputedRef<boolean>;
   canPlayPico8: ComputedRef<boolean>;
@@ -77,6 +80,23 @@ export function useCanPlay(getRom: () => SimpleRom | null | undefined): {
     () => onParchmentPlatform.value && hasParchmentStory(getRom()),
   );
 
+  const browserFormatIssue = computed<BrowserFormatIssue | null>(() => {
+    if (
+      canPlayEJS.value ||
+      canPlayRuffle.value ||
+      canPlayJsDos.value ||
+      canPlayPico8.value ||
+      canPlayEasyRpg.value ||
+      canPlayParchment.value
+    )
+      return null;
+    if (onJsDosPlatform.value) return "js-dos";
+    if (onPico8Platform.value) return "PICO-8";
+    if (onEasyRpgPlatform.value) return "EasyRPG";
+    if (onParchmentPlatform.value) return "Parchment";
+    return null;
+  });
+
   // The broker is handed the ROM file, so a physical game or one missing
   // from the filesystem has nothing to stream any more than it has to boot.
   // Reaching the stream is enough to join one; starting one takes a grant.
@@ -108,6 +128,7 @@ export function useCanPlay(getRom: () => SimpleRom | null | undefined): {
 
   return {
     canPlay,
+    browserFormatIssue,
     canPlayEJS,
     canPlayJsDos,
     canPlayPico8,

@@ -223,6 +223,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Play readiness</b>: check the button above Play for missing game
+          files, firmware, browser format support, current streaming slots,
+          recorded RetroAchievements matches and the last streamed launch.
+          A check is advisory only, not a guarantee that a game will run.
+        </li>
+        <li>
           <b>Retro UI sounds</b>: choose a sound pack in Quick Controls or User
           interface. Set its volume or turn it off. Effects never play during
           gameplay.

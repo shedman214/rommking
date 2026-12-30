@@ -59,6 +59,7 @@ function mountHeader(logoPath: string | null) {
     global: {
       stubs: {
         GameActions: true,
+        GameReadinessPreflight: true,
         PrevNextNav: true,
         VersionSwitcher: true,
         MainSiblingToggle: true,
