@@ -61,6 +61,12 @@ class ScreenshotSchema(BaseAsset):
     is_gallery: bool = False
     """True for a screenshot shown in the gallery, and false for a thumbnail captured with a save or state."""
     is_public: bool = False
+    is_favorite: bool = False
+    """True when the owner starred it in Memories."""
+    memory_kind: str | None = None
+    """How it was made: "moment" (the stream's capture button), "achievement" (taken as an achievement unlocked), or null for an upload."""
+    memory_note: str | None = None
+    """The unlocked achievement's title, for an achievement memory."""
 
 
 class UserScreenshotSchema(ScreenshotSchema):
@@ -71,6 +77,22 @@ class UserScreenshotSchema(ScreenshotSchema):
     # Author identity for rendering an avatar next to community screenshots.
     user_avatar_path: str = ""
     user_updated_at: UTCDatetime | None = None
+
+
+class MemorySchema(UserScreenshotSchema):
+    """rommking: a screenshot in Memories, with the game it belongs to."""
+
+    rom_name: str
+    platform_id: int
+    platform_name: str
+    platform_slug: str
+
+
+class MemoryPageSchema(BaseModel):
+    """One page of Memories and how many match in all."""
+
+    items: list[MemorySchema]
+    total: int
 
 
 class ManagedAsset(BaseModel):

@@ -42,6 +42,8 @@ export const ROUTES = {
   COLLECTIONS_INDEX: "collections-index",
   MISSING_FROM_LIBRARY: "missing-from-library",
   WRAPPED: "wrapped",
+  // rommking: every screenshot you took, across the library.
+  MEMORIES: "memories",
   GAMER_PROFILE: "gamer-profile",
   MISSING_GAMES: "missing-games",
   // rommking: the illustrated user guide.

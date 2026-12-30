@@ -1,5 +1,6 @@
 from collections.abc import Collection, Sequence
-from typing import Any
+from datetime import datetime
+from typing import Any, Literal
 
 import pydash
 from sqlalchemy import case, delete, func, or_, select, update
@@ -7,7 +8,9 @@ from sqlalchemy.orm import Session
 from sqlalchemy.sql import Delete, Select, Update
 
 from decorators.database import INJECTED_SESSION, begin_session
+from handler.auth.rom_visibility import RomVisibilityFilter
 from models.assets import Save, Screenshot, State
+from models.rom import Rom
 from models.base import with_file_name_parts
 
 from .base_handler import DBBaseHandler
@@ -185,6 +188,59 @@ class DBScreenshotsHandler(DBBaseHandler):
 
         query = query.order_by(Screenshot.created_at.desc())
         return session.scalars(query).all()
+
+    @begin_session
+    def get_memories(
+        self,
+        *,
+        user_id: int,
+        visibility: RomVisibilityFilter,
+        scope: Literal["mine", "community"] = "mine",
+        platform_id: int | None = None,
+        rom_id: int | None = None,
+        favorites_only: bool = False,
+        kind: str | None = None,
+        since: datetime | None = None,
+        until: datetime | None = None,
+        limit: int = 60,
+        offset: int = 0,
+        session: Session = INJECTED_SESSION,
+    ) -> tuple[Sequence[Screenshot], int]:
+        """rommking: Memories. Gallery screenshots across the whole library,
+        newest first, with the total that match. "mine" is the caller's own
+        (private and shared); "community" is other users' shared ones. Hidden
+        ROMs stay hidden, and save/state thumbnails are never included."""
+        query = (
+            select(Screenshot)
+            .join(Rom, Screenshot.rom_id == Rom.id)
+            .where(Screenshot.is_gallery, *visibility.clauses())
+        )
+        if scope == "mine":
+            query = query.where(Screenshot.user_id == user_id)
+        else:
+            query = query.where(Screenshot.user_id != user_id, Screenshot.is_public)
+        if platform_id is not None:
+            query = query.where(Rom.platform_id == platform_id)
+        if rom_id is not None:
+            query = query.where(Screenshot.rom_id == rom_id)
+        if favorites_only:
+            query = query.where(Screenshot.is_favorite)
+        if kind is not None:
+            query = query.where(Screenshot.memory_kind == kind)
+        if since is not None:
+            query = query.where(Screenshot.created_at >= since)
+        if until is not None:
+            query = query.where(Screenshot.created_at < until)
+
+        total = session.scalar(
+            select(func.count()).select_from(query.order_by(None).subquery())
+        )
+        rows = session.scalars(
+            query.order_by(Screenshot.created_at.desc(), Screenshot.id.desc())
+            .limit(limit)
+            .offset(offset)
+        ).all()
+        return rows, int(total or 0)
 
     @begin_session
     def update_screenshot(

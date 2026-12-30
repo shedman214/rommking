@@ -111,6 +111,12 @@ const SECTIONS: Section[] = [
     title: "Borders & CRT look",
     blurb: "Frames and old-TV look",
   },
+  {
+    id: "memories",
+    emoji: "📸",
+    title: "Memories",
+    blurb: "Your screenshots in one place",
+  },
   { id: "music", emoji: "🎵", title: "Theme music", blurb: "Game page music" },
   {
     id: "phone",
@@ -210,6 +216,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       </p>
       <h3>December 2026</h3>
       <ul class="r-guide__list">
+        <li>
+          <b>Memories</b>: every screenshot you take, from every game, in one
+          place. Press 📸 at the top left while you stream to save the moment,
+          or let RomKing take a picture each time you unlock an achievement.
+          Open it from your avatar menu. See <a href="#memories">Memories</a>.
+        </li>
         <li>
           <b>Quick Control Center</b>: press the sliders in the top bar or open
           Quick Controls from your avatar menu. Change the theme, home layout,
@@ -1424,6 +1436,56 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           <b>Previous covers</b>: the last five covers you replace are kept.
           Press <b>Restore</b> to bring one back; the cover it replaces is kept
           too.
+        </li>
+      </ul>
+    </section>
+
+    <section id="memories" class="r-guide__section">
+      <header class="r-guide__section-head">
+        <h2><span aria-hidden="true">📸</span> Memories</h2>
+        <a href="#contents" class="r-guide__back">↑ Contents</a>
+      </header>
+      <p>
+        Memories keeps every screenshot you take, from every game, on one page.
+        Open it from your avatar menu (top right), then <b>Memories</b>.
+      </p>
+      <h3 id="memories-take">Take a picture</h3>
+      <ul class="r-guide__list">
+        <li>
+          While a game streams, press <b>📸</b> in the row of buttons at the top
+          left. RomKing saves what is on screen and says
+          <b>Saved to Memories</b>. Players and watchers can both do this.
+        </li>
+        <li>
+          To keep your best moments without trying, open Memories and tick
+          <b>Save a picture when I unlock an achievement</b>. Each unlock in a
+          streamed game then saves a picture with the achievement's name. This
+          is set per device and is off until you turn it on.
+        </li>
+        <li>
+          Screenshots you add on a game's <b>Media</b> tab show here too.
+        </li>
+      </ul>
+      <h3 id="memories-browse">Find and share them</h3>
+      <ul class="r-guide__list">
+        <li>
+          <b>Mine</b> shows your own pictures. <b>Community</b> shows the ones
+          other players shared.
+        </li>
+        <li>
+          Filter by platform, by type (stream captures or achievement moments),
+          by date, or tick <b>Favorites only</b>. Press a game's name on a
+          picture to open the game, or <b>Only this game</b> in the viewer.
+        </li>
+        <li>
+          Press a picture to see it full screen. Use the arrows, the arrow keys
+          or a swipe to move between pictures. <b>Star</b> marks a favourite,
+          <b>Download</b> saves a copy.
+        </li>
+        <li>
+          Your pictures are private. Press <b>Share with the community</b> on
+          one to let other players see it, and <b>Make private</b> to take it
+          back. Games hidden from someone stay hidden in Memories too.
         </li>
       </ul>
     </section>

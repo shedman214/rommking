@@ -227,6 +227,12 @@ async function onLogout() {
         @click="open = false"
       />
       <RMenuItem
+        :to="{ name: ROUTES.MEMORIES }"
+        icon="mdi-image-multiple-outline"
+        :label="t('memories.title')"
+        @click="open = false"
+      />
+      <RMenuItem
         :to="{ name: ROUTES.OFFLINE_GAMES }"
         icon="mdi-cloud-download-outline"
         :label="t('offline.title')"

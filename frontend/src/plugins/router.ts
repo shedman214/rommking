@@ -419,6 +419,12 @@ const routes = [
         component: routeComponent(ROUTES.WRAPPED),
       },
       {
+        path: "memories",
+        name: ROUTES.MEMORIES,
+        meta: { title: "memories.title" },
+        component: routeComponent(ROUTES.MEMORIES),
+      },
+      {
         path: ":pathMatch(.*)*",
         name: ROUTES.NOT_FOUND,
         component: notFoundComponent,

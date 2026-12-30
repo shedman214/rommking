@@ -216,6 +216,8 @@ export type { MemoryCardImportRequired } from './models/MemoryCardImportRequired
 export type { MemoryCardSchema } from './models/MemoryCardSchema';
 export type { MemoryCardSummarySchema } from './models/MemoryCardSummarySchema';
 export type { MemoryCardVersionSchema } from './models/MemoryCardVersionSchema';
+export type { MemoryPageSchema } from './models/MemoryPageSchema';
+export type { MemorySchema } from './models/MemorySchema';
 export type { MergeResult } from './models/MergeResult';
 export type { MetadataCoverageItem } from './models/MetadataCoverageItem';
 export type { MetadataCredentials } from './models/MetadataCredentials';

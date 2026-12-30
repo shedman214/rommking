@@ -38,6 +38,8 @@ const emit = defineEmits<{
   achievementsRequest: [];
   /** rommking: the room saw RetroArch unlock an achievement. */
   achievementUnlocked: [{ id: number; title: string }];
+  /** rommking: the room took a picture of the game for Memories. */
+  memoryCaptured: [{ image: Blob; kind: "moment" | "achievement"; note: string }];
 }>();
 
 // rommking: Esc twice opens the exit dialog on desktop. A single Esc still
@@ -221,6 +223,29 @@ function onFrameAnnounce(event: MessageEvent): void {
       id: Number(data.id) || 0,
       title: typeof data.title === "string" ? data.title : "",
     });
+    return;
+  }
+  const memory = event.data as {
+    type?: string;
+    image?: unknown;
+    kind?: unknown;
+    note?: unknown;
+  } | null;
+  if (memory?.type === "rommking:memory") {
+    // Only a real image, and nothing huge: a 4K PNG is well under 32 MB.
+    const image = memory.image;
+    if (
+      image instanceof Blob &&
+      image.size > 0 &&
+      image.size < 32 * 1024 * 1024 &&
+      /^image\/(png|jpeg|webp)$/.test(image.type)
+    ) {
+      emit("memoryCaptured", {
+        image,
+        kind: memory.kind === "achievement" ? "achievement" : "moment",
+        note: typeof memory.note === "string" ? memory.note.slice(0, 255) : "",
+      });
+    }
     return;
   }
   if ((event.data as { type?: string } | null)?.type !== "roomReady") return;

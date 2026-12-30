@@ -35,6 +35,18 @@ export type UserScreenshotSchema = {
      */
     is_gallery?: boolean;
     is_public?: boolean;
+    /**
+     * True when the owner starred it in Memories.
+     */
+    is_favorite?: boolean;
+    /**
+     * How it was made: "moment" (the stream's capture button), "achievement" (taken as an achievement unlocked), or null for an upload.
+     */
+    memory_kind?: (string | null);
+    /**
+     * The unlocked achievement's title, for an achievement memory.
+     */
+    memory_note?: (string | null);
     username: string;
     user_avatar_path?: string;
     user_updated_at?: (string | null);

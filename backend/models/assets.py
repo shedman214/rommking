@@ -140,6 +140,11 @@ class ChannelContent(RomAsset):
     )
 
 
+MEMORY_KIND_MAX_LENGTH = 16
+MEMORY_NOTE_MAX_LENGTH = 255
+MEMORY_KINDS = ("moment", "achievement")
+
+
 class Screenshot(RomAsset):
     __tablename__ = "screenshots"
     __table_args__ = (
@@ -158,6 +163,17 @@ class Screenshot(RomAsset):
     # defaults, only the gallery upload endpoint sets `is_gallery=True`.
     is_gallery: Mapped[bool] = mapped_column(default=False)
     is_public: Mapped[bool] = mapped_column(default=False)
+    # rommking: Memories. A favourite is starred by its owner; `memory_kind` says
+    # how a gallery screenshot was made ("moment" from the stream's capture
+    # button, "achievement" when it was taken as an achievement unlocked) and
+    # `memory_note` holds that achievement's title.
+    is_favorite: Mapped[bool] = mapped_column(default=False)
+    memory_kind: Mapped[str | None] = mapped_column(
+        String(length=MEMORY_KIND_MAX_LENGTH), default=None
+    )
+    memory_note: Mapped[str | None] = mapped_column(
+        String(length=MEMORY_NOTE_MAX_LENGTH), default=None
+    )
     # The content row a thumbnail belongs to; both null on a gallery screenshot.
     save_id: Mapped[int | None] = mapped_column(
         ForeignKey("saves.id", ondelete="CASCADE"), default=None

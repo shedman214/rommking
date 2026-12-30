@@ -14,7 +14,12 @@
 //
 // The running state is a fixed stage hosting the Selkies iframe with an
 // auto-hiding control bar (volume, save/load state, fullscreen, exit).
-import { useDebounceFn, useEventListener, useIntervalFn } from "@vueuse/core";
+import {
+  useDebounceFn,
+  useEventListener,
+  useIntervalFn,
+  useLocalStorage,
+} from "@vueuse/core";
 import { isAxiosError } from "axios";
 import {
   computed,
@@ -114,6 +119,7 @@ import type { SegmentedControlItem } from "@/lib/primitives/RSegmentedControl/ty
 import { ROUTES } from "@/plugins/router";
 import { skipTransitionTo } from "@/plugins/transition";
 import romApi from "@/services/api/rom";
+import screenshotApi from "@/services/api/screenshot";
 import storeAuth from "@/stores/auth";
 import storeGalleryRoms from "@/stores/galleryRoms";
 import storeHeartbeat from "@/stores/heartbeat";
@@ -128,6 +134,8 @@ import {
   streamHasPlaylist,
   streamSwapDiscFiles,
 } from "@/utils/playerDisc";
+import { errorMessage as describeError } from "@/utils/errorMessage";
+import { ACHIEVEMENT_SHOTS_KEY } from "@/utils/memories";
 import { stateSlotNumber } from "@/utils/stateSlotLabel";
 
 type PlayerState = "idle" | "loading" | "playing" | "error" | "exited";
@@ -1435,9 +1443,51 @@ function duckStream(ms: number): void {
   }, ms + 250);
 }
 
-async function onAchievementUnlocked(): Promise<void> {
+async function onAchievementUnlocked(award?: {
+  id: number;
+  title: string;
+}): Promise<void> {
+  if (achievementShots.value) {
+    // A moment later, so RetroArch's own unlock banner is in the picture.
+    window.setTimeout(() => {
+      stage.value?.postToStream({
+        type: "rommking:capture",
+        kind: "achievement",
+        note: award?.title ?? "",
+      });
+    }, 900);
+  }
   const ms = await playUnlock();
   if (ms !== null && achievementSoundDuck.value) duckStream(ms);
+}
+
+// rommking: Memories. The room's camera button (or an achievement, when the
+// player opted in on the Memories page) sends us a picture of the game; it is
+// saved as a private gallery screenshot of this game.
+const achievementShots = useLocalStorage(ACHIEVEMENT_SHOTS_KEY, false);
+async function onMemoryCaptured(memory: {
+  image: Blob;
+  kind: "moment" | "achievement";
+  note: string;
+}): Promise<void> {
+  const romId = rom.value?.id;
+  if (!romId) return;
+  try {
+    await screenshotApi.uploadMemory({
+      romId,
+      image: memory.image,
+      kind: memory.kind,
+      note: memory.note,
+    });
+    snackbar.success(
+      memory.kind === "achievement"
+        ? t("play.memory-saved-achievement")
+        : t("play.memory-saved"),
+      { timeout: 2500 },
+    );
+  } catch (e) {
+    snackbar.error(t("play.memory-failed", { error: describeError(e) }));
+  }
 }
 
 onBeforeUnmount(() => {
@@ -3211,6 +3261,7 @@ onBeforeUnmount(() => {
       @exit-request="openExitDialog"
       @achievements-request="openAchievements"
       @achievement-unlocked="onAchievementUnlocked"
+      @memory-captured="onMemoryCaptured"
     >
       <template #bar="{ isFullscreen, toggleFullscreen }">
         <span class="r-stream__bar-title">{{ title }}</span>

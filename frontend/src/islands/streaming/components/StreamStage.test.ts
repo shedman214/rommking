@@ -225,4 +225,32 @@ describe("StreamStage double Esc", () => {
     ]);
     wrapper.unmount();
   });
+  it("passes on pictures for Memories from the room, and only real images", () => {
+    const wrapper = mount(StreamStage, {
+      props: { src: "http://box:3010/room", frameTitle: "Stream" },
+      global: { stubs: { teleport: true } },
+      attachTo: document.body,
+    });
+    const room = (wrapper.find("iframe").element as HTMLIFrameElement)
+      .contentWindow;
+    const send = (source: Window | null, data: Record<string, unknown>) =>
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          data: { type: "rommking:memory", ...data },
+          source,
+        }),
+      );
+    const png = new Blob(["x"], { type: "image/png" });
+    send(window, { image: png, kind: "moment" });
+    send(room, { image: "not a blob", kind: "moment" });
+    send(room, { image: new Blob(["x"], { type: "text/html" }) });
+    expect(wrapper.emitted("memoryCaptured")).toBeUndefined();
+    send(room, { image: png, kind: "achievement", note: "Boss down" });
+    send(room, { image: png, kind: "anything" });
+    expect(wrapper.emitted("memoryCaptured")).toEqual([
+      [{ image: png, kind: "achievement", note: "Boss down" }],
+      [{ image: png, kind: "moment", note: "" }],
+    ]);
+    wrapper.unmount();
+  });
 });

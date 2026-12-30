@@ -1,15 +1,17 @@
-from typing import Annotated
+from datetime import date, datetime, time, timedelta, timezone
+from typing import Annotated, Literal
 
-from fastapi import Body, File, HTTPException
+from fastapi import Body, File, Form, HTTPException, Query
 from fastapi import Path as PathVar
 from fastapi import Request, UploadFile, status
 from fastapi.responses import FileResponse, Response
 
 from decorators.auth import protected_route
-from endpoints.responses.assets import ScreenshotSchema
+from endpoints.responses.assets import MemoryPageSchema, MemorySchema, ScreenshotSchema
 from handler.auth.constants import Scope
 from handler.auth.dependencies import (
     assert_rom_visible,
+    get_rom_visibility_filter,
     owned_rom_asset_or_404,
     visible_rom_or_404,
 )
@@ -20,6 +22,7 @@ from handler.scan_handler import scan_screenshot
 from logger.formatter import BLUE
 from logger.formatter import highlight as hl
 from logger.logger import log
+from models.assets import MEMORY_KINDS, MEMORY_NOTE_MAX_LENGTH, Screenshot
 from utils.media_types import (
     SCREENSHOT_UPLOAD_EXTENSIONS,
     is_allowed_screenshot_upload,
@@ -33,6 +36,18 @@ router = APIRouter(
 )
 
 SCREENSHOT_FILE_UPLOAD = File(..., description="Screenshot file to upload.")
+MEMORY_KIND_FORM = Form(
+    None,
+    description=(
+        'rommking: how the picture was made, for Memories: "moment" (the'
+        ' stream\'s capture button) or "achievement" (taken as an achievement'
+        " unlocked). Leave out for an ordinary upload."
+    ),
+)
+MEMORY_NOTE_FORM = Form(
+    None,
+    description="rommking: the unlocked achievement's title, for an achievement memory.",
+)
 
 
 @protected_route(
@@ -58,6 +73,8 @@ async def add_screenshot(
     request: Request,
     rom_id: RomIdQuery,
     screenshotFile: UploadFile = SCREENSHOT_FILE_UPLOAD,
+    memory_kind: str | None = MEMORY_KIND_FORM,
+    memory_note: str | None = MEMORY_NOTE_FORM,
 ) -> ScreenshotSchema:
     """Upload a per-user gallery screenshot for a ROM.
 
@@ -66,6 +83,15 @@ async def add_screenshot(
     stays private until the owner shares it.
     """
     check_asset_upload_size(screenshotFile, "Screenshot file")
+    if memory_kind is not None and memory_kind not in MEMORY_KINDS:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"memory_kind must be one of: {', '.join(MEMORY_KINDS)}",
+        )
+    memory = {
+        "memory_kind": memory_kind,
+        "memory_note": (memory_note or "").strip()[:MEMORY_NOTE_MAX_LENGTH] or None,
+    }
 
     rom = visible_rom_or_404(request, db_rom_handler.get_rom(id=rom_id), rom_id)
 
@@ -121,17 +147,108 @@ async def add_screenshot(
                 "file_size_bytes": scanned_screenshot.file_size_bytes,
                 "is_gallery": True,
                 "missing_from_fs": False,
+                **(memory if memory_kind else {}),
             },
         )
     else:
         scanned_screenshot.rom_id = rom.id
         scanned_screenshot.user_id = current_user.id
         scanned_screenshot.is_gallery = True
+        scanned_screenshot.memory_kind = memory["memory_kind"]
+        scanned_screenshot.memory_note = memory["memory_note"]
         db_screenshot = db_screenshot_handler.add_screenshot(
             screenshot=scanned_screenshot
         )
 
     return ScreenshotSchema.model_validate(db_screenshot)
+
+
+def _memory(screenshot: Screenshot) -> MemorySchema:
+    rom = screenshot.rom
+    return MemorySchema.model_validate(
+        {
+            **{field: getattr(screenshot, field) for field in ScreenshotSchema.model_fields},
+            "username": screenshot.user.username,
+            "user_avatar_path": screenshot.user.avatar_path,
+            "user_updated_at": screenshot.user.updated_at,
+            "rom_name": rom.name or rom.fs_name,
+            "platform_id": rom.platform_id,
+            "platform_name": rom.platform_display_name,
+            "platform_slug": rom.platform_slug,
+        }
+    )
+
+
+def _day_start(day: date) -> datetime:
+    return datetime.combine(day, time.min, tzinfo=timezone.utc)
+
+
+@protected_route(router.get, "/memories", [Scope.ASSETS_READ])
+def get_memories(
+    request: Request,
+    scope: Annotated[
+        Literal["mine", "community"],
+        Query(description="Your own screenshots, or other players' shared ones."),
+    ] = "mine",
+    platform_id: Annotated[
+        int | None, Query(description="Only this platform.", ge=1)
+    ] = None,
+    rom_id: Annotated[int | None, Query(description="Only this game.", ge=1)] = None,
+    favorites: Annotated[
+        bool, Query(description="Only the ones you starred (your own only).")
+    ] = False,
+    kind: Annotated[
+        Literal["moment", "achievement"] | None,
+        Query(description="Only stream captures, or only achievement moments."),
+    ] = None,
+    since: Annotated[
+        date | None, Query(description="Taken on or after this day (UTC).")
+    ] = None,
+    until: Annotated[
+        date | None, Query(description="Taken on or before this day (UTC).")
+    ] = None,
+    limit: Annotated[int, Query(description="Page size.", ge=1, le=120)] = 60,
+    offset: Annotated[int, Query(description="Items to skip.", ge=0)] = 0,
+) -> MemoryPageSchema:
+    """rommking: Memories. Gallery screenshots across every game the caller can
+    see, newest first. Save and state thumbnails are not included."""
+    rows, total = db_screenshot_handler.get_memories(
+        user_id=request.user.id,
+        visibility=get_rom_visibility_filter(request),
+        scope=scope,
+        platform_id=platform_id,
+        rom_id=rom_id,
+        favorites_only=favorites and scope == "mine",
+        kind=kind,
+        since=_day_start(since) if since else None,
+        until=_day_start(until) + timedelta(days=1) if until else None,
+        limit=limit,
+        offset=offset,
+    )
+    return MemoryPageSchema(items=[_memory(s) for s in rows], total=total)
+
+
+@protected_route(
+    router.put,
+    "/{id}/favorite",
+    [Scope.ASSETS_WRITE],
+    responses={
+        status.HTTP_404_NOT_FOUND: {
+            "description": "The caller has no screenshot with this ID that it can see."
+        }
+    },
+)
+def favorite_screenshot(
+    request: Request,
+    id: Annotated[int, PathVar(description="The ID of the screenshot.", ge=1)],
+    is_favorite: Annotated[bool, Body(embed=True)],
+) -> ScreenshotSchema:
+    """rommking: star or unstar one of your own screenshots in Memories."""
+    owned_rom_asset_or_404(
+        request, db_screenshot_handler.get_screenshot_by_id(id), "Screenshot not found"
+    )
+    updated = db_screenshot_handler.update_screenshot(id, {"is_favorite": is_favorite})
+    return ScreenshotSchema.model_validate(updated)
 
 
 @protected_route(
