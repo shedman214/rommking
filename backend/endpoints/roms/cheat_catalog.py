@@ -147,7 +147,15 @@ async def review_cheat_catalog(
     return _schema(entry)
 
 
-@protected_route(router.post, "/{id}/cheat-catalog/import", [Scope.ROMS_USER_WRITE])
+@protected_route(
+    router.post,
+    "/{id}/cheat-catalog/import",
+    [Scope.ROMS_USER_WRITE],
+    responses={
+        404: {"description": "No visible ROM has this ID."},
+        409: {"description": "No matching hashed game file, or the catalog is full."},
+    },
+)
 async def import_cheat_catalog(
     request: Request, id: RomIdPath, payload: CheatCatalogImportPayload
 ) -> CheatCatalogImportResult:
