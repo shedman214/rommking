@@ -80,6 +80,13 @@ vi.mock("@/islands/streaming/components/LiveSessionCard.vue", () => ({
   default: defineComponent({ template: "<div data-test='live' />" }),
 }));
 
+vi.mock("@/components/Home/HomeCinema.vue", () => ({
+  default: defineComponent({
+    props: { roms: { type: Array, required: true } },
+    template: '<div data-test="home-cinema">{{ roms.length }}</div>',
+  }),
+}));
+
 vi.mock("@/components/Home/Widgets/WidgetBar.vue", () => ({
   default: defineComponent({ template: "<div />" }),
 }));
@@ -261,6 +268,7 @@ describe("Home", () => {
 
     expect(getLibraryInfo).not.toHaveBeenCalled();
     expect(wrapper.text()).not.toContain("home.empty-headline");
+    expect(wrapper.get('[data-test="home-cinema"]').text()).toBe("1");
   });
 
   it("fetches the filesystem hint once the library is confirmed empty", async () => {

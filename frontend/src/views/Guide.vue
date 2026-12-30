@@ -205,6 +205,9 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Cinema Mode</b>: choose it on Home for large featured game art.
+        </li>
+        <li>
           <b>New in the library</b>: <b>Newer Super Mario Bros. Wii</b> (a whole
           new Mario adventure), <b>Mario Kart: Double Dash!! Plus</b>,
           <b>Chrono Trigger+</b>, <b>Final Fantasy IV Ultima</b>,
