@@ -1,4 +1,5 @@
 import asyncio
+import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
@@ -16,7 +17,8 @@ from utils.context import ctx_httpx_client
 CACHE_SECONDS = 300
 RETRY_SECONDS = 60
 MAX_STALE_SECONDS = 86_400
-MAX_FEED_BYTES = 2_000_000
+# PC Gamer's feed carries full article bodies and runs to ~6 MB.
+MAX_FEED_BYTES = 10_000_000
 MAX_ARTICLES = 12
 FEED_TIMEOUT = 8
 
@@ -29,6 +31,9 @@ class Publisher:
     feed: str
     hosts: frozenset[str]
     feed_hosts: frozenset[str] = frozenset()
+    # The newest article matching this is kept even past MAX_ARTICLES, so a
+    # monthly issue (RANews) stays reachable after a busy news week.
+    keep_latest: re.Pattern[str] | None = None
 
     def allows(self, url: str, *, feed: bool = False) -> bool:
         try:
@@ -59,6 +64,7 @@ PUBLISHERS = (
                 "news.retroachievements.org",
             }
         ),
+        keep_latest=re.compile(r"\bRANews\b", re.IGNORECASE),
     ),
     Publisher(
         "game-informer",
@@ -137,11 +143,19 @@ def parse_feed(xml: bytes, publisher: Publisher) -> list[GamingNewsArticle]:
                 _text(entry, "pubDate", "published", "updated", "date")
             ),
         )
-    return sorted(
+    ordered = sorted(
         articles.values(),
         key=lambda article: article.published_at or datetime.min.replace(tzinfo=UTC),
         reverse=True,
-    )[:MAX_ARTICLES]
+    )
+    latest = ordered[:MAX_ARTICLES]
+    if publisher.keep_latest:
+        pinned = next(
+            (a for a in ordered if publisher.keep_latest.search(a.title)), None
+        )
+        if pinned and pinned not in latest:
+            latest.append(pinned)
+    return latest
 
 
 async def fetch_feed(publisher: Publisher) -> list[GamingNewsArticle]:

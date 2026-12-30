@@ -5,6 +5,7 @@ from defusedxml.common import DefusedXmlException
 
 from handler.gaming_news import (
     CACHE_SECONDS,
+    MAX_ARTICLES,
     PUBLISHERS,
     GamingNewsCache,
     parse_feed,
@@ -33,6 +34,27 @@ def test_atom_links_and_dtd_rejection():
     assert parse_feed(feed, PUBLISHERS[2])[0].title == "New story"
     with pytest.raises(DefusedXmlException):
         parse_feed(b'<!DOCTYPE rss [<!ENTITY x "boom">]><rss>&x;</rss>', PUBLISHERS[0])
+
+
+def test_latest_ranews_issue_survives_the_article_cap():
+    items = "".join(
+        f"<item><title>News {day}</title>"
+        f"<link>https://retroachievements.org/news/{day}</link>"
+        f"<pubDate>{day:02d} Dec 2026 10:00:00 GMT</pubDate></item>"
+        for day in range(10, 10 + MAX_ARTICLES + 4)
+    )
+    issues = (
+        "<item><title>October 2026 RANews</title>"
+        "<link>https://news.retroachievements.org/oct</link>"
+        "<pubDate>01 Nov 2026 10:00:00 GMT</pubDate></item>"
+        "<item><title>November 2026 RANews</title>"
+        "<link>https://news.retroachievements.org/nov</link>"
+        "<pubDate>01 Dec 2026 10:00:00 GMT</pubDate></item>"
+    )
+    feed = f"<rss><channel>{items}{issues}</channel></rss>".encode()
+    articles = parse_feed(feed, PUBLISHERS[0])
+    assert len(articles) == MAX_ARTICLES + 1
+    assert articles[-1].title == "November 2026 RANews"
 
 
 @pytest.mark.asyncio
