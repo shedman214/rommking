@@ -39,4 +39,18 @@ describe("ActivityCalendar", () => {
     expect(w.classes()).toContain("r-cal--month");
     expect(w.text()).toContain("29");
   });
+
+  it("opens a wide year strip scrolled to the end of a past year", async () => {
+    const w = mount(ActivityCalendar, {
+      props: { year: 2020, month: 0, daily: [], label },
+      attachTo: document.body,
+    });
+    const grid = w.find(".r-cal__grid").element as HTMLElement;
+    Object.defineProperty(grid, "scrollWidth", { value: 800 });
+    Object.defineProperty(grid, "clientWidth", { value: 300 });
+    Object.defineProperty(grid, "scrollLeft", { value: 0, writable: true });
+    await w.vm.showRecent();
+    expect(grid.scrollLeft).toBe(800);
+    w.unmount();
+  });
 });

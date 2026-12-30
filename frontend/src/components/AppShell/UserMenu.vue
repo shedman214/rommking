@@ -197,6 +197,12 @@ async function onLogout() {
         @click="open = false"
       />
       <RMenuItem
+        :to="{ name: ROUTES.GAMER_PROFILE }"
+        icon="mdi-card-account-details-star-outline"
+        :label="t('profile.menu')"
+        @click="open = false"
+      />
+      <RMenuItem
         :to="{ name: ROUTES.WRAPPED }"
         icon="mdi-chart-bar"
         :label="t('wrapped.menu')"

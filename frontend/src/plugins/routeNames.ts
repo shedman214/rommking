@@ -41,6 +41,7 @@ export const ROUTES = {
   COLLECTIONS_INDEX: "collections-index",
   MISSING_FROM_LIBRARY: "missing-from-library",
   WRAPPED: "wrapped",
+  GAMER_PROFILE: "gamer-profile",
   MISSING_GAMES: "missing-games",
   // rommking: the illustrated user guide.
   GUIDE: "guide",

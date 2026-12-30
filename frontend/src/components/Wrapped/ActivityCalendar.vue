@@ -3,7 +3,9 @@
 // month, shaded by how long you played that day. A year is a week-per-column
 // strip (scrolls sideways on phones); a month is a normal Monday-first grid
 // with the day numbers. Days are UTC, the same as the rest of Wrapped.
-import { computed } from "vue";
+// When the year strip is wider than the screen it opens scrolled to today
+// (or to December for a past year), so recent days are in view.
+import { computed, nextTick, onMounted, useTemplateRef, watch } from "vue";
 
 const props = defineProps<{
   year: number;
@@ -56,15 +58,31 @@ const cells = computed<Cell[]>(() => {
   return out;
 });
 
-defineExpose({ cells });
+const grid = useTemplateRef<HTMLElement>("grid");
+const todayKey = new Date().toISOString().slice(0, 10);
+
+async function showRecent() {
+  await nextTick();
+  const el = grid.value;
+  if (!el || props.month || el.scrollWidth <= el.clientWidth) return;
+  const today = el.querySelector<HTMLElement>(`[data-day="${todayKey}"]`);
+  el.scrollLeft = today
+    ? today.offsetLeft - el.clientWidth + today.offsetWidth * 4
+    : el.scrollWidth;
+}
+onMounted(showRecent);
+watch(() => [props.year, props.month], showRecent);
+
+defineExpose({ cells, showRecent });
 </script>
 
 <template>
   <div class="r-cal" :class="month ? 'r-cal--month' : 'r-cal--year'">
-    <div class="r-cal__grid">
+    <div ref="grid" class="r-cal__grid">
       <span
         v-for="c in cells"
         :key="c.key"
+        :data-day="c.pad ? undefined : c.key"
         class="r-cal__day"
         :class="[`r-cal__day--l${c.level}`, { 'r-cal__day--pad': c.pad }]"
         :title="c.title || undefined"

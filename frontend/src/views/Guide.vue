@@ -205,6 +205,14 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Gamer profile</b>: tap your picture (top right) › <b>Gamer profile</b>
+          for your level, hours, favourite game and console, top genres,
+          recently played, beaten and 100% games and your rarest achievements.
+          <b>Stats</b> is now in the top menu on computers and big tablets (on
+          phones it stays in your picture menu), and the activity calendar
+          opens on today. See <a href="#find">Finding games</a>.
+        </li>
+        <li>
           <b>Stats center</b>: tap <b>Total time gaming</b> in Library stats (or
           Playtime wrapped in your menu) for an <b>activity calendar</b>, the
           <b>time of day</b> you play, your <b>average session</b> and your
@@ -760,8 +768,21 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           charts for the day of the week, the month and the time of day. The
           <b>activity calendar</b> has one square per day, darker the longer you
           played; hold or hover a square for that day's time. On a phone the
-          year calendar scrolls sideways. Only your own play counts, and days
-          follow UTC.
+          year calendar scrolls sideways and opens on today. Only your own play
+          counts, and days follow UTC. Open it from <b>Stats</b> in the top menu,
+          or on a phone from your picture › <b>Playtime wrapped</b>.
+        </li>
+        <li>
+          <b>Gamer profile</b>: your picture › <b>Gamer profile</b>. The banner
+          shows your name, when you joined, your RetroAchievements name and
+          points, and your <b>level</b> (10 XP per achievement, 100 XP per
+          level). Below are your hours, games played, beaten and 100% games
+          (from the status you set on each game), achievements and mastered
+          games, then your <b>favourite game</b> and <b>console</b> (most time
+          played), <b>top genres</b>, your lists (playing, backlog, wishlist,
+          on disc), <b>recently played</b> and your <b>rarest achievements</b>
+          (the smallest share of that game's players). Only you see it, and
+          games hidden from you are left out.
         </li>
         <li>
           <b>24-hour clock</b>: prefer 19:56 to 7:56 PM (military time)? Turn on

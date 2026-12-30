@@ -78,6 +78,7 @@ from endpoints.tasks import router as tasks_router
 from endpoints.transferpak import router as transferpak_router
 from endpoints.user import router as user_router
 from endpoints.wrapped import router as wrapped_router
+from endpoints.profile import router as profile_router
 from handler.activity_handler import activity_handler
 from handler.auth.constants import SESSION_COOKIE_NAME
 from handler.auth.hybrid_auth import HybridAuthBackend
@@ -316,6 +317,7 @@ app.include_router(transferpak_router, prefix="/api")
 app.include_router(duplicates_router, prefix="/api")
 app.include_router(checklists_router, prefix="/api")
 app.include_router(wrapped_router, prefix="/api")
+app.include_router(profile_router, prefix="/api")
 app.include_router(library_health_router, prefix="/api")
 app.include_router(compatibility_router, prefix="/api")
 app.include_router(game_requests_router, prefix="/api")

@@ -407,6 +407,12 @@ const routes = [
         component: routeComponent(ROUTES.WRAPPED),
       },
       {
+        path: "profile",
+        name: ROUTES.GAMER_PROFILE,
+        meta: { title: "profile.title" },
+        component: routeComponent(ROUTES.GAMER_PROFILE),
+      },
+      {
         path: ":pathMatch(.*)*",
         name: ROUTES.NOT_FOUND,
         component: notFoundComponent,

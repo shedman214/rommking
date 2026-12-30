@@ -16,6 +16,7 @@
   "longest-session": "最长单次游玩",
   "menu": "游玩时长回顾",
   "month": "月份",
+  "nav": "统计",
   "not-played": "未游玩",
   "session-count": "{n} session | {n} sessions",
   "sessions": "游玩次数",
