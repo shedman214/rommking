@@ -154,15 +154,13 @@ const platformNames = computed(
     ),
 );
 const funFacts = computed(() =>
-  factsForWeek(
-    FUN_FACTS,
-    new Set(platformNames.value.keys()),
-    today.value,
-  ).map((fact) => ({
-    ...fact,
-    platformName: platformNames.value.get(fact.platform) ?? fact.platform,
-    videoUrl: `https://www.youtube.com/results?search_query=${encodeURIComponent(fact.video)}`,
-  })),
+  factsForWeek(FUN_FACTS, new Set(platformNames.value.keys()), today.value).map(
+    (fact) => ({
+      ...fact,
+      platformName: platformNames.value.get(fact.platform) ?? fact.platform,
+      videoUrl: `https://www.youtube.com/results?search_query=${encodeURIComponent(fact.video)}`,
+    }),
+  ),
 );
 
 function dateLabel(timestamp: string) {

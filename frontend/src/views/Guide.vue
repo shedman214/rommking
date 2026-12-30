@@ -216,9 +216,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           <a href="#requirements">System requirements</a>.
         </li>
         <li>
-          <b>Did you know?</b>: Magazine now shows three fun facts, under the RANews cover,
-          about consoles and games in your library. They change every Monday,
-          and each one has a Read more article and a Watch link for videos.
+          <b>Did you know?</b>: Magazine now shows three fun facts, under the
+          RANews cover, about consoles and games in your library. They change
+          every Monday, and each one has a Read more article and a Watch link
+          for videos.
         </li>
         <li>
           <b>Collection appearance</b>: open any collection and select the
@@ -971,8 +972,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       </ul>
       <h3 id="requirements-later">Coming later</h3>
       <p>
-        PlayStation 4 and Xbox 360 games are in the library but are switched
-        off for now. They need a server upgrade before they can play smoothly.
+        PlayStation 4 and Xbox 360 games are in the library but are switched off
+        for now. They need a server upgrade before they can play smoothly.
       </p>
     </section>
 
