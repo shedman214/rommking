@@ -67,6 +67,8 @@
   "leaderboard-title": "RetroAchievements leaderboard",
   "leaderboard-total": "All time",
   "leaderboard-week": "This week",
+  "layout-cinema": "Cinema Mode",
+  "layout-classic": "Classic Arcade",
   "live-session-host": "Hosted by {user}",
   "live-session-host-unknown": "Hosted by another player",
   "live-session-live": "Live",

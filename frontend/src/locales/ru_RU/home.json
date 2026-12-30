@@ -67,6 +67,8 @@
   "leaderboard-title": "Рейтинг RetroAchievements",
   "leaderboard-total": "За всё время",
   "leaderboard-week": "На этой неделе",
+  "layout-cinema": "Режим кино",
+  "layout-classic": "Классическая аркада",
   "live-session-host": "Хост: {user}",
   "live-session-host-unknown": "Хост: другой игрок",
   "live-session-live": "В эфире",

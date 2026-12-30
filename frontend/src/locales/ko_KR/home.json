@@ -67,6 +67,8 @@
   "leaderboard-title": "RetroAchievements 순위표",
   "leaderboard-total": "역대",
   "leaderboard-week": "이번 주",
+  "layout-cinema": "시네마 모드",
+  "layout-classic": "클래식 아케이드",
   "live-session-host": "호스트: {user}",
   "live-session-host-unknown": "호스트: 다른 플레이어",
   "live-session-live": "라이브",

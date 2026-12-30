@@ -67,6 +67,8 @@
   "leaderboard-title": "Classement RetroAchievements",
   "leaderboard-total": "Depuis toujours",
   "leaderboard-week": "Cette semaine",
+  "layout-cinema": "Mode cinéma",
+  "layout-classic": "Arcade classique",
   "live-session-host": "Hébergé par {user}",
   "live-session-host-unknown": "Hébergé par un autre joueur",
   "live-session-live": "En direct",

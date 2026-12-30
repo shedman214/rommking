@@ -67,6 +67,8 @@
   "leaderboard-title": "RetroAchievements ランキング",
   "leaderboard-total": "歴代",
   "leaderboard-week": "今週",
+  "layout-cinema": "シネマモード",
+  "layout-classic": "クラシックアーケード",
   "live-session-host": "ホスト: {user}",
   "live-session-host-unknown": "ホスト: 他のプレイヤー",
   "live-session-live": "ライブ",

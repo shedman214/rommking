@@ -16,6 +16,7 @@ import type {
 } from "@/__generated__";
 import CollectionTile from "@/components/Collections/CollectionTile.vue";
 import { GameCard, GameCardSkeleton } from "@/components/GameCard";
+import HomeCinema from "@/components/Home/HomeCinema.vue";
 import WidgetBar from "@/components/Home/Widgets/WidgetBar.vue";
 import PlatformTile from "@/components/Platforms/PlatformTile.vue";
 import CardRow from "@/components/shared/CardRow.vue";
@@ -225,6 +226,21 @@ provide(
 );
 const fetchingRecommendations = ref(false);
 
+const cinemaRoms = computed(() => {
+  const candidates = [
+    ...(showContinuePlaying.value ? continueSorted.value : []),
+    ...(showRecommendations.value
+      ? recommendedRoms.value.map((item) => item.rom)
+      : []),
+    ...(showRecentRoms.value ? recentRoms.value : []),
+  ];
+  const unique = new Map<number, SimpleRom>();
+  for (const rom of candidates) {
+    if (!unique.has(rom.id)) unique.set(rom.id, rom);
+  }
+  return Array.from(unique.values()).slice(0, 15);
+});
+
 async function loadRecommendations() {
   fetchingRecommendations.value = true;
   try {
@@ -288,7 +304,9 @@ watch(
 );
 
 const gridRoot = ref<HTMLElement | null>(null);
-useGridNav(gridRoot);
+useGridNav(gridRoot, {
+  rowSelector: ".card-row__track, .r-home-cinema__nav",
+});
 
 // Flips once every initial request has settled: before a fetch starts, an
 // empty store can't tell an empty library from one that hasn't loaded yet.
@@ -510,6 +528,7 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
         <!-- Widget bar: random pick, library snapshot, future RA widgets.
              Hidden when the master toggle is off; the bar itself also
              drops out when every individual widget is disabled. -->
+        <HomeCinema v-if="cinemaRoms.length" :roms="cinemaRoms" />
         <WidgetBar v-if="showHomeWidgets" />
 
         <!-- Live now: multiplayer streams open to a second player -->
