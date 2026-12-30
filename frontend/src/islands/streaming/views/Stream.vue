@@ -14,12 +14,7 @@
 //
 // The running state is a fixed stage hosting the Selkies iframe with an
 // auto-hiding control bar (volume, save/load state, fullscreen, exit).
-import {
-  useDebounceFn,
-  useEventListener,
-  useIntervalFn,
-  useLocalStorage,
-} from "@vueuse/core";
+import { useDebounceFn, useEventListener, useIntervalFn } from "@vueuse/core";
 import { isAxiosError } from "axios";
 import {
   computed,
@@ -126,6 +121,8 @@ import storeHeartbeat from "@/stores/heartbeat";
 import storeRoms, { type DetailedRom, type SimpleRom } from "@/stores/roms";
 import { emulatorKey } from "@/utils/assets";
 import { withClock } from "@/utils/clock";
+import { errorMessage as describeError } from "@/utils/errorMessage";
+import { ACHIEVEMENT_SHOTS_KEY } from "@/utils/memories";
 import {
   ALL_DISCS,
   bootDiscId,
@@ -134,8 +131,6 @@ import {
   streamHasPlaylist,
   streamSwapDiscFiles,
 } from "@/utils/playerDisc";
-import { errorMessage as describeError } from "@/utils/errorMessage";
-import { ACHIEVEMENT_SHOTS_KEY } from "@/utils/memories";
 import { stateSlotNumber } from "@/utils/stateSlotLabel";
 
 type PlayerState = "idle" | "loading" | "playing" | "error" | "exited";
@@ -1464,7 +1459,7 @@ async function onAchievementUnlocked(award?: {
 // rommking: Memories. The room's camera button (or an achievement, when the
 // player opted in on the Memories page) sends us a picture of the game; it is
 // saved as a private gallery screenshot of this game.
-const achievementShots = useLocalStorage(ACHIEVEMENT_SHOTS_KEY, false);
+const achievementShots = useUserLocalStorage(ACHIEVEMENT_SHOTS_KEY, false);
 async function onMemoryCaptured(memory: {
   image: Blob;
   kind: "moment" | "achievement";

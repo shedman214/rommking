@@ -6,13 +6,13 @@
 // date range. A picture opens full screen with star, share and download.
 // Save and state thumbnails never show here: the API only returns gallery
 // screenshots, and hidden games stay hidden.
-import { useLocalStorage } from "@vueuse/core";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import type { MemorySchema } from "@/__generated__";
 import { usePageTitle } from "@/composables/usePageTitle";
 import { useSnackbar } from "@/composables/useSnackbar";
+import { useUserLocalStorage } from "@/composables/useUserLocalStorage";
 import {
   RButton,
   RCarousel,
@@ -59,7 +59,7 @@ const total = ref(0);
 const loading = ref(false);
 const error = ref("");
 
-const achievementShots = useLocalStorage(ACHIEVEMENT_SHOTS_KEY, false);
+const achievementShots = useUserLocalStorage(ACHIEVEMENT_SHOTS_KEY, false);
 
 const scopeItems = computed<SegmentedControlItem<MemoryScope>[]>(() => [
   { id: "mine", label: t("memories.mine"), icon: "mdi-account-outline" },
@@ -220,9 +220,7 @@ async function toggleShared(memory: MemorySchema) {
   <div class="r-mem">
     <header class="r-mem__head">
       <div>
-        <h1>
-          <span aria-hidden="true">📸 </span>{{ t("memories.title") }}
-        </h1>
+        <h1><span aria-hidden="true">📸 </span>{{ t("memories.title") }}</h1>
         <p class="r-mem__sub">{{ t("memories.subtitle") }}</p>
       </div>
       <RSegmentedControl
@@ -301,7 +299,9 @@ async function toggleShared(memory: MemorySchema) {
         :label="t('memories.achievement-shots')"
         hide-details
       />
-      <span class="r-mem__hint">{{ t("memories.achievement-shots-hint") }}</span>
+      <span class="r-mem__hint">{{
+        t("memories.achievement-shots-hint")
+      }}</span>
     </p>
 
     <p v-if="error" class="r-mem__error" role="alert">{{ error }}</p>
@@ -390,11 +390,15 @@ async function toggleShared(memory: MemorySchema) {
                 v-if="isMine"
                 size="small"
                 variant="translucent"
-                :prepend-icon="item.is_favorite ? 'mdi-star' : 'mdi-star-outline'"
+                :prepend-icon="
+                  item.is_favorite ? 'mdi-star' : 'mdi-star-outline'
+                "
                 :aria-pressed="item.is_favorite ? 'true' : 'false'"
                 @click="toggleFavorite(item)"
               >
-                {{ item.is_favorite ? t("memories.unstar") : t("memories.star") }}
+                {{
+                  item.is_favorite ? t("memories.unstar") : t("memories.star")
+                }}
               </RButton>
               <RButton
                 v-if="isMine"
@@ -405,7 +409,9 @@ async function toggleShared(memory: MemorySchema) {
                 "
                 @click="toggleShared(item)"
               >
-                {{ item.is_public ? t("memories.unshare") : t("memories.share") }}
+                {{
+                  item.is_public ? t("memories.unshare") : t("memories.share")
+                }}
               </RButton>
               <RButton
                 size="small"
@@ -581,16 +587,14 @@ async function toggleShared(memory: MemorySchema) {
   gap: 8px;
   margin-top: 4px;
 }
-@media (max-width: 600px) {
-  .r-mem {
-    padding: 16px 12px 40px;
-  }
-  .r-mem__filters {
-    grid-template-columns: 1fr 1fr;
-  }
-  .r-mem__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
+html[data-bp~="xs"] .r-mem {
+  padding: 16px 12px 40px;
+}
+html[data-bp~="xs"] .r-mem__filters {
+  grid-template-columns: 1fr 1fr;
+}
+html[data-bp~="xs"] .r-mem__grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 </style>

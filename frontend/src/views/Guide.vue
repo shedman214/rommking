@@ -1462,9 +1462,7 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           streamed game then saves a picture with the achievement's name. This
           is set per device and is off until you turn it on.
         </li>
-        <li>
-          Screenshots you add on a game's <b>Media</b> tab show here too.
-        </li>
+        <li>Screenshots you add on a game's <b>Media</b> tab show here too.</li>
       </ul>
       <h3 id="memories-browse">Find and share them</h3>
       <ul class="r-guide__list">

@@ -39,7 +39,9 @@ const emit = defineEmits<{
   /** rommking: the room saw RetroArch unlock an achievement. */
   achievementUnlocked: [{ id: number; title: string }];
   /** rommking: the room took a picture of the game for Memories. */
-  memoryCaptured: [{ image: Blob; kind: "moment" | "achievement"; note: string }];
+  memoryCaptured: [
+    { image: Blob; kind: "moment" | "achievement"; note: string },
+  ];
 }>();
 
 // rommking: Esc twice opens the exit dialog on desktop. A single Esc still

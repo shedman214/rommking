@@ -45,6 +45,7 @@ export const PAGES: Record<RouteName, PageDef> = {
   [ROUTES.MISSING_FROM_LIBRARY]: { open: "/missing" },
   [ROUTES.MISSING_GAMES]: { open: "/missing-games" },
   [ROUTES.WRAPPED]: { open: "/wrapped" },
+  [ROUTES.MEMORIES]: { open: "/memories" },
   [ROUTES.GAMER_PROFILE]: { open: "/gamer-profile" },
   [ROUTES.ROM]: { open: clickThroughToFirstRom },
   [ROUTES.SCAN]: { open: "/scan" },

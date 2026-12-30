@@ -46,6 +46,7 @@ export type { Body_delete_memory_cards_api_memory_cards_delete_post } from './mo
 export type { Body_delete_roms_api_roms_delete_post } from './models/Body_delete_roms_api_roms_delete_post';
 export type { Body_delete_saves_api_saves_delete_post } from './models/Body_delete_saves_api_saves_delete_post';
 export type { Body_delete_states_api_states_delete_post } from './models/Body_delete_states_api_states_delete_post';
+export type { Body_favorite_screenshot_api_screenshots__id__favorite_put } from './models/Body_favorite_screenshot_api_screenshots__id__favorite_put';
 export type { Body_merge_duplicate_api_roms__id__merge_into__target_id__post } from './models/Body_merge_duplicate_api_roms__id__merge_into__target_id__post';
 export type { Body_merge_save_into_container_api_saves__id__content_post } from './models/Body_merge_save_into_container_api_saves__id__content_post';
 export type { Body_patch_rom_api_roms__file_id__patch_post } from './models/Body_patch_rom_api_roms__file_id__patch_post';
