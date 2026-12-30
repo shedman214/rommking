@@ -5,6 +5,9 @@ import { romFixture } from "@/utils/rom.fixtures";
 import HomeCinema from "./HomeCinema.vue";
 
 vi.mock("vue-i18n");
+vi.mock("@/lib", () => ({
+  RButton: { template: "<button><slot /></button>" },
+}));
 vi.mock("@/plugins/router", () => ({ ROUTES: { ROM: "rom" } }));
 vi.mock("@/components/shared/GameCover.vue", () => ({
   default: { template: "<div />" },
