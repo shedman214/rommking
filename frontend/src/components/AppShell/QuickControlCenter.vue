@@ -35,8 +35,7 @@ const layout = computed(() =>
 const quality = useStreamQuality();
 const canBrowse = computed(
   () =>
-    auth.scopes.includes("roms.read") ||
-    auth.scopes.includes("roms.user.read"),
+    auth.scopes.includes("roms.read") || auth.scopes.includes("roms.user.read"),
 );
 const canEditAccount = computed(() => auth.scopes.includes("me.write"));
 const stations = computed(() => {
@@ -56,6 +55,9 @@ const stations = computed(() => {
   });
 });
 
+const muteLabel = computed(() =>
+  t(player.muted ? "rom.volume-unmute" : "rom.volume-mute"),
+);
 const volume = computed({
   get: () => Math.round(player.volume * 100),
   set: (value: number) => player.setVolume(value / 100),
@@ -116,9 +118,7 @@ const modes = ["softcore", "hardcore"] as const;
             <RButton
               :icon="player.muted ? 'mdi-volume-off' : 'mdi-volume-high'"
               variant="text"
-              :aria-label="
-                t(player.muted ? 'rom.volume-unmute' : 'rom.volume-mute')
-              "
+              :aria-label="muteLabel"
               :aria-pressed="player.muted"
               @click="player.toggleMute()"
             />

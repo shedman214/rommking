@@ -209,8 +209,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           Quick Controls from your avatar menu. Change the theme, home layout,
           reduced motion, soundtrack volume, controller navigation, next-stream
           quality and linked RetroAchievements mode. See available streaming
-          stations without starting or stopping a game. Game volume stays in
-          the player.
+          stations without starting or stopping a game. Game volume stays in the
+          player.
         </li>
         <li>
           <b>Collection appearance</b>: open any collection and select the
