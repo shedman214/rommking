@@ -401,6 +401,12 @@ const routes = [
         component: routeComponent(ROUTES.OFFLINE_GAMES),
       },
       {
+        path: "gamer-profile",
+        name: ROUTES.GAMER_PROFILE,
+        meta: { title: "home.gamer-profile-title" },
+        component: routeComponent(ROUTES.GAMER_PROFILE),
+      },
+      {
         path: "wrapped",
         name: ROUTES.WRAPPED,
         meta: { title: "wrapped.title" },

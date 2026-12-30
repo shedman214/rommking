@@ -71,6 +71,9 @@ const canSeeChangelog = useCan("platform.edit");
 const canSeeProfile = computed(
   () => !!user.value?.id && scopes.value.includes("me.write"),
 );
+const canSeeGamerProfile = computed(
+  () => scopes.value.includes("roms.read") || scopes.value.includes("roms.user.read"),
+);
 const canScan = useCan("library.scan");
 const canUpload = computed(() => scopes.value.includes("roms.write"));
 const canSeeLibraryMgmt = computed(() =>
@@ -194,6 +197,13 @@ async function onLogout() {
         :to="{ name: ROUTES.USER_PROFILE, params: { user: user?.id } }"
         icon="mdi-account-outline"
         :label="t('common.profile')"
+        @click="open = false"
+      />
+      <RMenuItem
+        v-if="canSeeGamerProfile"
+        :to="{ name: ROUTES.GAMER_PROFILE }"
+        icon="mdi-gamepad-variant-outline"
+        :label="t('home.gamer-profile-title')"
         @click="open = false"
       />
       <RMenuItem

@@ -754,14 +754,20 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           minutes. Tap it to open your <b>Stats center</b>.
         </li>
         <li>
+          <b>Gamer profile</b>: open your account menu to see your private
+          dashboard with Ascension goals, synced RetroAchievements totals,
+          recent visible unlocks, and the current year’s playtime and top games.
+          Your profile is only for you, even when achievement sharing is off.
+        </li>
+        <li>
           <b>Stats center</b> (Playtime wrapped): pick a year or a month to see
           hours played, games, sessions, days played, best and current streak,
           average and longest session, your most played games and consoles, and
           charts for the day of the week, the month and the time of day. The
           <b>activity calendar</b> has one square per day, darker the longer you
           played; hold or hover a square for that day's time. On a phone the
-          year calendar scrolls sideways. Only your own play counts, and days
-          follow UTC.
+          year calendar scrolls sideways and starts at today's date in the
+          current year. Only your own play counts, and days follow UTC.
         </li>
         <li>
           <b>24-hour clock</b>: prefer 19:56 to 7:56 PM (military time)? Turn on

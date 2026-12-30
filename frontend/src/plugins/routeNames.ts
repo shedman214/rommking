@@ -41,6 +41,7 @@ export const ROUTES = {
   COLLECTIONS_INDEX: "collections-index",
   MISSING_FROM_LIBRARY: "missing-from-library",
   WRAPPED: "wrapped",
+  GAMER_PROFILE: "gamer-profile",
   MISSING_GAMES: "missing-games",
   // rommking: the illustrated user guide.
   GUIDE: "guide",
@@ -53,6 +54,7 @@ export type RouteName = (typeof ROUTES)[keyof typeof ROUTES];
 
 /** Scopes that open a route; the router sends a user with none of them to the 404 page. */
 export const ROUTE_SCOPES: Partial<Record<RouteName, readonly string[]>> = {
+  [ROUTES.GAMER_PROFILE]: ["roms.read", "roms.user.read"],
   [ROUTES.CLIENT_API_TOKENS]: ["me.write"],
   [ROUTES.DEVICES]: ["devices.read"],
   [ROUTES.SCAN]: ["platforms.write", "tasks.run"],
