@@ -16,3 +16,26 @@ export function resolveHomeLayout(
     (legacyCinema ? "cinema" : "classic")
   );
 }
+
+export const HOME_LAYOUT_OPTIONS = [
+  {
+    id: "classic",
+    icon: "mdi-view-dashboard-outline",
+    label: "home.layout-classic",
+  },
+  {
+    id: "cinema",
+    icon: "mdi-movie-open-outline",
+    label: "home.layout-cinema",
+  },
+  {
+    id: "cover-flow",
+    icon: "mdi-view-carousel-outline",
+    label: "home.layout-cover-flow",
+  },
+  {
+    id: "handheld",
+    icon: "mdi-gamepad-variant-outline",
+    label: "home.layout-handheld",
+  },
+] as const;

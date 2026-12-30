@@ -7,7 +7,11 @@ import { useUserLocalStorage } from "@/composables/useUserLocalStorage";
 import { RButton } from "@/lib";
 import { ROUTES } from "@/plugins/router";
 import type { SimpleRom } from "@/stores/roms";
-import { resolveHomeLayout, type HomeLayout } from "./homeLayout";
+import {
+  HOME_LAYOUT_OPTIONS,
+  resolveHomeLayout,
+  type HomeLayout,
+} from "./homeLayout";
 
 const props = defineProps<{ roms: readonly SimpleRom[] }>();
 const emit = defineEmits<{ layout: [HomeLayout] }>();
@@ -19,28 +23,6 @@ const layout = computed(() =>
 );
 watch(layout, (value) => emit("layout", value), { immediate: true });
 
-const layoutOptions = [
-  {
-    id: "classic",
-    icon: "mdi-view-dashboard-outline",
-    label: "home.layout-classic",
-  },
-  {
-    id: "cinema",
-    icon: "mdi-movie-open-outline",
-    label: "home.layout-cinema",
-  },
-  {
-    id: "cover-flow",
-    icon: "mdi-view-carousel-outline",
-    label: "home.layout-cover-flow",
-  },
-  {
-    id: "handheld",
-    icon: "mdi-gamepad-variant-outline",
-    label: "home.layout-handheld",
-  },
-] as const;
 const index = ref(0);
 const featured = computed(() => props.roms[index.value] ?? null);
 const backdrop = computed(
@@ -96,7 +78,7 @@ function step(delta: number) {
   <section class="r-home-cinema">
     <div class="r-home-cinema__nav r-home-cinema__toolbar">
       <RButton
-        v-for="option in layoutOptions"
+        v-for="option in HOME_LAYOUT_OPTIONS"
         :key="option.id"
         :prepend-icon="option.icon"
         variant="text"

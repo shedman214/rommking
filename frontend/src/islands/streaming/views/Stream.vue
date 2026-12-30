@@ -93,6 +93,11 @@ import {
   useStreamingStore,
 } from "@/islands/streaming/store";
 import {
+  STREAM_QUALITY_BITRATE,
+  type StreamQuality,
+  useStreamQuality,
+} from "@/islands/streaming/streamQuality";
+import {
   RAlert,
   RButton,
   RCard,
@@ -793,16 +798,7 @@ const STATE_LAYOUTS = [
 // rommking: stream quality. Auto leaves the encoder's congestion control in
 // charge; Smooth caps the bitrate (phones on mobile data, busy Wi-Fi); Sharp
 // raises it (wired PC at home). Sent to the stream page once it is up.
-type StreamQuality = "auto" | "smooth" | "sharp";
-const STREAM_QUALITY_BITRATE: Record<StreamQuality, number | null> = {
-  auto: null,
-  smooth: 3000,
-  sharp: 14000,
-};
-const streamQuality = useUserLocalStorage<StreamQuality>(
-  "romm:v2:stream:quality",
-  "auto",
-);
+const streamQuality = useStreamQuality();
 const streamQualityItems: { id: StreamQuality; label: string; hint: string }[] =
   [
     { id: "auto", label: "Auto", hint: "Adjusts itself" },

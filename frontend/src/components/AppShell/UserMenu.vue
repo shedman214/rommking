@@ -43,6 +43,7 @@ import { clearOfflineApiAnswers } from "@/utils/offline/serviceWorker";
 import { userAvatarUrl } from "@/utils/userAvatar";
 
 defineOptions({ inheritAttrs: false });
+const emit = defineEmits<{ "quick-controls": [] }>();
 
 const { t } = useI18n();
 const router = useRouter();
@@ -90,6 +91,11 @@ const canSeeConversionSettings = computed(
 const canSeeApiTokens = computed(() => scopes.value.includes("me.write"));
 const canSeeDevices = computed(() => scopes.value.includes("devices.read"));
 const canSeeAdmin = computed(() => scopes.value.includes("users.write"));
+
+function showQuickControls() {
+  open.value = false;
+  emit("quick-controls");
+}
 
 function showAbout() {
   open.value = false;
@@ -225,6 +231,11 @@ async function onLogout() {
         icon="mdi-cloud-download-outline"
         :label="t('offline.title')"
         @click="open = false"
+      />
+      <RMenuItem
+        icon="mdi-tune-variant"
+        :label="t('settings.quick-controls')"
+        @click="showQuickControls"
       />
       <RMenuItem
         :to="{ name: ROUTES.USER_INTERFACE }"
