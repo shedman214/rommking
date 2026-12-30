@@ -59,7 +59,9 @@ describe("HomeCinema", () => {
     await wrapper.findAll("button")[1]!.trigger("click");
     expect(savedLayout.value).toBe("cinema");
     expect(wrapper.get("h2").text()).toBe("First");
-    expect(wrapper.get("img").attributes("src")).toBe("/hero.jpg");
+    expect(wrapper.get("img").attributes("src")).toBe(
+      "/assets/romm/resources/roms/0/1/fanart/fanart.webp",
+    );
 
     await wrapper.findAll("button")[0]!.trigger("click");
     expect(savedLayout.value).toBe("classic");
@@ -72,7 +74,10 @@ describe("HomeCinema", () => {
 
     await wrapper.findAll("button")[5]!.trigger("click");
     expect(wrapper.get("h2").text()).toBe("Second");
-    expect(wrapper.find("img").exists()).toBe(false);
+    // No provider art or screenshot: only the page banner is tried.
+    expect(wrapper.get("img").attributes("src")).toBe(
+      "/assets/romm/resources/roms/0/2/fanart/fanart.webp",
+    );
 
     await wrapper.findAll("button")[5]!.trigger("click");
     expect(wrapper.get("h2").text()).toBe("First");
