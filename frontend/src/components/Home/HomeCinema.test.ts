@@ -19,7 +19,11 @@ function mountCinema() {
   return mount(HomeCinema, {
     props: {
       roms: [
-        romFixture({ id: 1, name: "First", media_urls: { fanart: "/hero.jpg" } }),
+        romFixture({
+          id: 1,
+          name: "First",
+          media_urls: { fanart: "/hero.jpg" },
+        }),
         romFixture({ id: 2, name: "Second" }),
       ],
     },
@@ -39,7 +43,7 @@ describe("HomeCinema", () => {
     cinema.value = false;
   });
 
-  it("defaults to Classic and lets the user switch back from Cinema", async () => {
+  it("switches from Classic to Cinema and back", async () => {
     const wrapper = mountCinema();
     expect(wrapper.find(".r-home-cinema__hero").exists()).toBe(false);
 

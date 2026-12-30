@@ -205,10 +205,7 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
-          <b>Cinema Mode</b>: choose it on Home to see large featured game art
-          above your usual rows. Browse featured games using the arrows and
-          open a game to play. Switch back to Classic Arcade at any time.
-          Your choice is saved for this device and account.
+          <b>Cinema Mode</b>: choose it on Home for large featured game art.
         </li>
         <li>
           <b>New in the library</b>: <b>Newer Super Mario Bros. Wii</b> (a whole
