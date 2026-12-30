@@ -77,8 +77,9 @@ export function useWantToPlay(
       auth.user?.id !== userId ||
       !canToggle(rom) ||
       isPending(rom.id)
-    )
+    ) {
       return false;
+    }
     const before = ru.wishlist === true;
     if (before === next) return true;
     pending.set(rom.id, userId);

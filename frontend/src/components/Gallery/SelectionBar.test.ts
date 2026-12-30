@@ -293,9 +293,8 @@ describe("SelectionBar bulk favorite", () => {
 
 describe("SelectionBar bulk Want to play", () => {
   beforeEach(() => {
-    storeAuth().setCurrentUser(
-      userFixture({ oauth_scopes: ["roms.user.write"] }),
-    );
+    const user = userFixture({ oauth_scopes: ["roms.user.write"] });
+    storeAuth().setCurrentUser(user);
     getSmartCollections.mockResolvedValue({ data: [] });
     updateUserRomProps.mockResolvedValue({ data: romUserFixture() });
   });
@@ -307,7 +306,7 @@ describe("SelectionBar bulk Want to play", () => {
     });
   }
 
-  it("adds mixed selections and then removes the entire selection", async () => {
+  it("adds a mixed selection and then removes all", async () => {
     select(wishedRom(1, true), wishedRom(2, false));
     const wrapper = mountBar();
 
@@ -319,9 +318,8 @@ describe("SelectionBar bulk Want to play", () => {
       data: { wishlist: true },
     });
     expect(getSmartCollections).toHaveBeenCalledOnce();
-    expect(
-      wrapper.get('[aria-label="rom.wishlist-yes"]').attributes("aria-pressed"),
-    ).toBe("true");
+    const filled = wrapper.get('[aria-label="rom.wishlist-yes"]');
+    expect(filled.attributes("aria-pressed")).toBe("true");
     expect(storeGallerySelection().count).toBe(2);
 
     await wrapper.get('[aria-label="rom.wishlist-yes"]').trigger("click");
@@ -336,9 +334,8 @@ describe("SelectionBar bulk Want to play", () => {
       data: { wishlist: false },
     });
     expect(getSmartCollections).toHaveBeenCalledTimes(2);
-    expect(
-      wrapper.get('[aria-label="rom.wishlist-no"]').attributes("aria-pressed"),
-    ).toBe("false");
+    const empty = wrapper.get('[aria-label="rom.wishlist-no"]');
+    expect(empty.attributes("aria-pressed")).toBe("false");
   });
 
   it("keeps successful changes and rolls back a failed game", async () => {
@@ -348,9 +345,8 @@ describe("SelectionBar bulk Want to play", () => {
     await wrapper.get('[aria-label="rom.wishlist-no"]').trigger("click");
     await flushPromises();
 
-    expect(
-      storeGallerySelection().roms.map((r) => r.rom_user?.wishlist),
-    ).toEqual([false, true]);
+    const selected = storeGallerySelection().roms;
+    expect(selected.map((r) => r.rom_user?.wishlist)).toEqual([false, true]);
     expect(getSmartCollections).toHaveBeenCalledOnce();
     expect(snackbarWarning).toHaveBeenCalledWith(
       'gallery.selection-status-partial:{"n":1,"total":2}',
@@ -360,9 +356,8 @@ describe("SelectionBar bulk Want to play", () => {
   it("does not offer a write to a read-only user", () => {
     storeAuth().setCurrentUser(userFixture());
     select(wishedRom(1, false));
-    expect(
-      mountBar().find('[aria-label="rom.wishlist-no"]').exists(),
-    ).toBe(false);
+    const bookmark = mountBar().find('[aria-label="rom.wishlist-no"]');
+    expect(bookmark.exists()).toBe(false);
   });
 });
 
