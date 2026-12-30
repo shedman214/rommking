@@ -1,4 +1,9 @@
-export const UI_SOUND_THEMES = ["off", "arcade", "console", "handheld"] as const;
+export const UI_SOUND_THEMES = [
+  "off",
+  "arcade",
+  "console",
+  "handheld",
+] as const;
 export type UiSoundTheme = (typeof UI_SOUND_THEMES)[number];
 export type UiSoundAction = "focus" | "activate" | "back";
 
@@ -9,7 +14,10 @@ type Tone = {
   duration: number;
 };
 
-const PACKS: Record<Exclude<UiSoundTheme, "off">, Record<UiSoundAction, Tone>> = {
+const PACKS: Record<
+  Exclude<UiSoundTheme, "off">,
+  Record<UiSoundAction, Tone>
+> = {
   arcade: {
     focus: { wave: "square", start: 440, end: 350, duration: 0.035 },
     activate: { wave: "square", start: 560, end: 810, duration: 0.075 },

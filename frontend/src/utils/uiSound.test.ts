@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   createUiSoundPlayer,
   resolveUiSoundTheme,
@@ -7,7 +7,6 @@ import {
   uiSoundTone,
 } from "./uiSound";
 
-afterEach(() => vi.unstubAllGlobals());
 
 describe("UI sound effects", () => {
   it("defaults to silence and rejects unknown preferences", () => {
@@ -52,14 +51,11 @@ describe("UI sound effects", () => {
       createOscillator,
       close,
     };
-    vi.stubGlobal(
-      "AudioContext",
-      class {
-        constructor() {
-          return context;
-        }
-      },
-    );
+    vi.stubGlobal("AudioContext", class {
+      constructor() {
+        return context;
+      }
+    });
     const player = createUiSoundPlayer();
     let allowed = true;
     const pending = player.play("arcade", "focus", "25", () => allowed);
