@@ -205,6 +205,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Bulk Want to play</b>: select several games in Search, Platforms or
+          Collections and press the bookmark in the selection bar to add them
+          all to Want to play, or remove them all in one go.
+        </li>
+        <li>
           <b>The Arcade Press goes retro</b>: Magazine now looks like a classic
           game magazine, with story pictures, a big cover story, a scrolling
           breaking-news ticker, a RANews cover and NEW! stickers on fresh
