@@ -63,9 +63,9 @@ describe("CheatCatalogImportPanel", () => {
 
   it("rejects a manifest for a different game file", async () => {
     const wrapper = await open();
-    await wrapper.get("textarea").setValue(
-      JSON.stringify({ ...manifest, file_sha1: "b".repeat(40) }),
-    );
+    await wrapper
+      .get("textarea")
+      .setValue(JSON.stringify({ ...manifest, file_sha1: "b".repeat(40) }));
     expect(wrapper.text()).toContain("rom.cheat-import-mismatch");
     expect(wrapper.find('input[type="checkbox"]').exists()).toBe(false);
     expect(importBatch).not.toHaveBeenCalled();

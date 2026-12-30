@@ -572,7 +572,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         creator attribution, and entries. Each entry needs a title, code and
         format. Duplicate codes are skipped and imports await review.
       </p>
-      <pre v-pre class="r-guide__cheat-manifest">{
+      <pre v-pre class="r-guide__cheat-manifest">
+{
   "file_sha1": "0123456789012345678901234567890123456789",
   "license": "CC-BY-SA-4.0",
   "source": "Creator name and source URL, with any changes noted",
