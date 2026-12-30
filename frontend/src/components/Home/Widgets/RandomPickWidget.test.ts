@@ -1,16 +1,19 @@
 /* eslint-disable vue/one-component-per-file */
 import { flushPromises, mount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent } from "vue";
 import type { SimpleRom } from "@/stores/roms";
 import { romFixture } from "@/utils/rom.fixtures";
 import RandomPickWidget from "./RandomPickWidget.vue";
 
-const { getRandomRom, snackbarError, poll } = vi.hoisted(() => ({
-  getRandomRom: vi.fn(),
-  snackbarError: vi.fn(),
-  poll: vi.fn(),
-}));
+const { getRandomRom, getRoulettePick, snackbarError, poll } = vi.hoisted(
+  () => ({
+    getRandomRom: vi.fn(),
+    getRoulettePick: vi.fn(),
+    snackbarError: vi.fn(),
+    poll: vi.fn(),
+  }),
+);
 
 vi.mock("vue-i18n");
 
@@ -19,7 +22,11 @@ vi.mock("@/plugins/router", () => ({
 }));
 
 vi.mock("@/services/api/rom", () => ({
-  default: { getRandomRom },
+  default: { getRandomRom, getRoulettePick, getRomFilters: vi.fn() },
+}));
+
+vi.mock("@/stores/platforms", () => ({
+  default: () => ({ filledPlatforms: [{ id: 3, display_name: "SNES" }] }),
 }));
 
 vi.mock("@/composables/useVisiblePoll", () => ({ useVisiblePoll: poll }));
@@ -33,9 +40,21 @@ vi.mock("@/lib", () => ({
     props: { disabled: { type: Boolean, default: false } },
     emits: ["click"],
     template:
-      '<button class="reroll" :disabled="disabled" @click="$emit(\'click\')" />',
+      '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
   }),
   RChip: defineComponent({ template: "<span><slot /></span>" }),
+  RDivider: defineComponent({ template: "<hr />" }),
+  RIcon: defineComponent({ template: "<i />" }),
+  RMenu: defineComponent({
+    template: "<div><slot name='activator' :props='{}' /><slot /></div>",
+  }),
+  RMenuItem: defineComponent({
+    props: { label: { type: String, default: "" } },
+    emits: ["click"],
+    template:
+      '<button class="menu-item" @click="$emit(\'click\')">{{ label }}</button>',
+  }),
+  RSelect: defineComponent({ template: "<select />" }),
 }));
 
 vi.mock("@/components/shared/CachedPlatformIcon.vue", () => ({
@@ -71,6 +90,10 @@ function mountWidget(weekly = false) {
     global: { stubs: { RouterLink: { template: "<a><slot /></a>" } } },
   });
 }
+
+beforeEach(() => {
+  localStorage.clear();
+});
 
 describe("RandomPickWidget", () => {
   it("resolves a pick with a single request", async () => {
@@ -112,7 +135,7 @@ describe("RandomPickWidget", () => {
     await flushPromises();
 
     getRandomRom.mockRejectedValue(new Error("boom"));
-    await wrapper.get("button.reroll").trigger("click");
+    await wrapper.get("button.r-widget-pick__reroll").trigger("click");
     await flushPromises();
 
     expect(getRandomRom).toHaveBeenCalledTimes(2);
@@ -120,6 +143,109 @@ describe("RandomPickWidget", () => {
     // showing the game it already had and reports through the snackbar.
     expect(wrapper.text()).toContain("Chrono Trigger");
     expect(snackbarError).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Smart Game Roulette", () => {
+  it("keeps the plain random pick by default", async () => {
+    getRandomRom.mockResolvedValue({ data: rom() });
+    const wrapper = mountWidget();
+    await flushPromises();
+
+    expect(getRandomRom).toHaveBeenCalledTimes(1);
+    expect(getRoulettePick).not.toHaveBeenCalled();
+    expect(wrapper.find(".r-widget-pick__reason").exists()).toBe(false);
+  });
+
+  it("spins the chosen pool and shows why the game was picked", async () => {
+    getRandomRom.mockResolvedValue({ data: rom() });
+    getRoulettePick.mockResolvedValue({
+      data: { rom: rom({ id: 7, name: "Mother 3" }), pool: "want_to_play" },
+    });
+    const wrapper = mountWidget();
+    await flushPromises();
+
+    const item = wrapper
+      .findAll("button.menu-item")
+      .find((b) => b.text() === "home.widget-roulette-mode-want-to-play");
+    await item!.trigger("click");
+    await flushPromises();
+
+    expect(getRoulettePick).toHaveBeenCalledWith(
+      expect.objectContaining({ mode: "want_to_play", excludeRomId: 42 }),
+    );
+    expect(wrapper.text()).toContain("Mother 3");
+    expect(wrapper.get(".r-widget-pick__reason").text()).toBe(
+      "home.widget-roulette-reason-want-to-play",
+    );
+    expect(localStorage.getItem("home.roulette.mode")).toBe("want_to_play");
+  });
+
+  it("remembers the mode and rerolls past the game on screen", async () => {
+    localStorage.setItem("home.roulette.mode", "coop");
+    getRoulettePick.mockResolvedValue({
+      data: { rom: rom(), pool: "coop" },
+    });
+    const wrapper = mountWidget();
+    await flushPromises();
+    expect(getRandomRom).not.toHaveBeenCalled();
+    expect(getRoulettePick).toHaveBeenLastCalledWith(
+      expect.objectContaining({ mode: "coop", excludeRomId: null }),
+    );
+
+    await wrapper.get("button.r-widget-pick__reroll").trigger("click");
+    await flushPromises();
+    expect(getRoulettePick).toHaveBeenLastCalledWith(
+      expect.objectContaining({ mode: "coop", excludeRomId: 42 }),
+    );
+  });
+
+  it("turns a time limit on plain random into a smart spin", async () => {
+    getRandomRom.mockResolvedValue({ data: rom() });
+    getRoulettePick.mockResolvedValue({ data: { rom: rom(), pool: "random" } });
+    const wrapper = mountWidget();
+    await flushPromises();
+
+    const shortest = wrapper
+      .findAll("button")
+      .find((b) => b.text() === 'home.widget-roulette-time-hours:{"n":2}');
+    await shortest!.trigger("click");
+    await flushPromises();
+
+    expect(getRoulettePick).toHaveBeenLastCalledWith(
+      expect.objectContaining({ mode: "smart", maxHours: 2 }),
+    );
+    expect(wrapper.text()).toContain("home.widget-roulette-time-note");
+  });
+
+  it("explains an empty spin", async () => {
+    localStorage.setItem("home.roulette.mode", "unfinished");
+    getRoulettePick.mockResolvedValue({ data: { rom: null, pool: null } });
+    const wrapper = mountWidget();
+    await flushPromises();
+    expect(wrapper.text()).toContain("home.widget-roulette-empty");
+  });
+
+  it("uses the seed game and genre in the reason", async () => {
+    localStorage.setItem("home.roulette.mode", "smart");
+    getRoulettePick.mockResolvedValue({
+      data: { rom: rom(), pool: "for_you", seed_rom_name: "Earthbound" },
+    });
+    const wrapper = mountWidget();
+    await flushPromises();
+    expect(wrapper.get(".r-widget-pick__reason").text()).toBe(
+      'home.widget-roulette-reason-for-you-seed:{"name":"Earthbound"}',
+    );
+  });
+
+  it("never changes the Game of the Week", async () => {
+    localStorage.setItem("home.roulette.mode", "smart");
+    getRandomRom.mockResolvedValue({ data: rom() });
+    const wrapper = mountWidget(true);
+    await flushPromises();
+    expect(getRandomRom).toHaveBeenCalledExactlyOnceWith({ weekly: true });
+    expect(getRoulettePick).not.toHaveBeenCalled();
+    wrapper.unmount();
   });
 });
 
@@ -131,7 +257,7 @@ describe("Game of the Week", () => {
 
     expect(getRandomRom).toHaveBeenCalledExactlyOnceWith({ weekly: true });
     expect(wrapper.text()).toContain("Chrono Trigger");
-    expect(wrapper.find("button.reroll").exists()).toBe(false);
+    expect(wrapper.find("button.r-widget-pick__reroll").exists()).toBe(false);
     wrapper.unmount();
   });
 
@@ -141,7 +267,7 @@ describe("Game of the Week", () => {
     await flushPromises();
 
     expect(wrapper.text()).toContain("home.widget-game-of-week-empty");
-    expect(wrapper.find("button.reroll").exists()).toBe(false);
+    expect(wrapper.find("button.r-widget-pick__reroll").exists()).toBe(false);
     wrapper.unmount();
   });
 

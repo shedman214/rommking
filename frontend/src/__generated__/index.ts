@@ -340,6 +340,7 @@ export type { RomUserData } from './models/RomUserData';
 export type { RomUserSchema } from './models/RomUserSchema';
 export type { RomUserStatus } from './models/RomUserStatus';
 export type { RoomsResponse } from './models/RoomsResponse';
+export type { RoulettePickSchema } from './models/RoulettePickSchema';
 export type { SaveAndExitRequest } from './models/SaveAndExitRequest';
 export type { SaveAndExitResponse } from './models/SaveAndExitResponse';
 export type { SaveFormat } from './models/SaveFormat';

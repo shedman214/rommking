@@ -112,11 +112,11 @@ const dashboardRows = computed(() => [
   { id: "recent", label: t("home.recently-added") },
   { id: "platforms", label: t("common.platforms") },
   { id: "collections", label: t("common.collections") },
+  { id: "smart-collections", label: t("common.smart-collections") },
   ...smartPreviewCollections.value.map((collection) => ({
     id: `preview:${collection.id}`,
     label: collection.name,
   })),
-  { id: "smart-collections", label: t("common.smart-collections") },
   { id: "virtual-collections", label: t("common.virtual-collections") },
 ]);
 const orderedRows = computed(() =>

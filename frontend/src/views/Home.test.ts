@@ -29,20 +29,23 @@ vi.mock("vue-i18n", () => ({
   }),
 }));
 
-const { getLibraryInfo, getRecommendedRoms } = vi.hoisted(() => ({
+const { getLibraryInfo, getRecommendedRoms, getRoms } = vi.hoisted(() => ({
   getLibraryInfo: vi.fn(),
   getRecommendedRoms: vi.fn(),
+  getRoms: vi.fn(),
 }));
 
 vi.mock("@/services/api/setup", () => ({
   default: { getLibraryInfo },
 }));
 
-// Only the feed request is stubbed; the limit constants come from the real
-// module so these tests assert against the numbers the view actually reads.
+// Stub the row requests while retaining the real request limits.
 vi.mock("@/services/api/rom", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/services/api/rom")>();
-  return { ...actual, default: { ...actual.default, getRecommendedRoms } };
+  return {
+    ...actual,
+    default: { ...actual.default, getRecommendedRoms, getRoms },
+  };
 });
 
 vi.mock("@/lib", () => ({
@@ -110,6 +113,8 @@ vi.mock("@/composables/useGridNav", () => ({
   useGridNav: vi.fn(),
 }));
 
+const showSmartCollections = ref(false);
+
 vi.mock("@/composables/useUISettings", () => ({
   useUISettings: () => ({
     showHomeWidgets: ref(true),
@@ -118,7 +123,7 @@ vi.mock("@/composables/useUISettings", () => ({
     showRecommendations: ref(true),
     showPlatforms: ref(true),
     showCollections: ref(true),
-    showSmartCollections: ref(false),
+    showSmartCollections,
     showVirtualCollections: ref(false),
     virtualCollectionType: ref("collection"),
   }),
@@ -261,6 +266,9 @@ describe("Home", () => {
     getLibraryInfo.mockResolvedValue({
       data: { library_ready: true, existing_platforms: [] },
     });
+    showSmartCollections.value = false;
+    getRoms.mockReset();
+    getRoms.mockResolvedValue({ data: { items: [], total: 0 } });
     getRecommendedRoms.mockReset();
     getRecommendedRoms.mockResolvedValue({ data: [] });
   });
@@ -294,6 +302,32 @@ describe("Home", () => {
     expect(wrapper.find(".r-home--handheld").exists()).toBe(true);
     expect(wrapper.findAll('[data-card-size="sm"]').length).toBeGreaterThan(0);
     expect(wrapper.find('[data-card-size="md"]').exists()).toBe(false);
+  });
+
+  it("keeps Collections immediately above Smart collections", async () => {
+    const { collections } = stubHomeFetches(true);
+    showSmartCollections.value = true;
+    collections.setSmartCollection([
+      {
+        ...collectionFixture({ id: 2, name: "Finish what you started" }),
+        filter_criteria: {},
+        filter_summary: "",
+      },
+    ]);
+    getRoms.mockResolvedValue({ data: { items: [rom(3)], total: 1 } });
+
+    const wrapper = mountHome();
+    await flushPromises();
+
+    const headings = wrapper.findAll("section h2").map((h) => h.text());
+    const index = headings.indexOf("common.collections");
+    expect(index).toBeGreaterThanOrEqual(0);
+    expect(headings.slice(index, index + 3)).toEqual([
+      "common.collections",
+      "common.smart-collections",
+      "Finish what you started",
+    ]);
+    wrapper.unmount();
   });
 
   it("moves actual dashboard rows without changing visibility", async () => {

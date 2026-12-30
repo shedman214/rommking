@@ -1,15 +1,30 @@
 <script setup lang="ts">
 // Both random and weekly picks use the protected server-side sampler.
-import { computed, nextTick, onMounted, ref } from "vue";
+// rommking: the plain pick doubles as the Smart Game Roulette. A tune menu
+// picks the pool (Want to play, unfinished, co-op...) plus time, genre and
+// platform; the server says which pool a game came from and the card shows
+// that reason. "Anything" keeps the ordinary uniform pick.
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import type { ComponentPublicInstance } from "vue";
 import { useI18n } from "vue-i18n";
 import CachedPlatformIcon from "@/components/shared/CachedPlatformIcon.vue";
 import GameCover from "@/components/shared/GameCover.vue";
 import { useSnackbar } from "@/composables/useSnackbar";
+import { useUserLocalStorage } from "@/composables/useUserLocalStorage";
 import { useVisiblePoll } from "@/composables/useVisiblePoll";
-import { RButton, RChip } from "@/lib";
+import {
+  RButton,
+  RChip,
+  RDivider,
+  RIcon,
+  RMenu,
+  RMenuItem,
+  RSelect,
+} from "@/lib";
 import { ROUTES } from "@/plugins/router";
 import romApi from "@/services/api/rom";
+import type { RouletteMode, RoulettePool } from "@/services/api/rom";
+import storePlatforms from "@/stores/platforms";
 import type { SimpleRom } from "@/stores/roms";
 import { focusFromInput } from "@/utils/autofocus";
 import { releaseYear } from "@/utils/time";
@@ -33,7 +48,56 @@ const DICE_FACES = [
   "mdi-dice-6-outline",
 ];
 
+type PickMode = "random" | RouletteMode;
+
+const MODES: readonly { id: PickMode; icon: string }[] = [
+  { id: "random", icon: "mdi-dice-multiple-outline" },
+  { id: "smart", icon: "mdi-auto-fix" },
+  { id: "want_to_play", icon: "mdi-bookmark-outline" },
+  { id: "unfinished", icon: "mdi-progress-clock" },
+  { id: "never_played", icon: "mdi-new-box" },
+  { id: "achievements", icon: "mdi-trophy-outline" },
+  { id: "coop", icon: "mdi-account-multiple-outline" },
+  { id: "for_you", icon: "mdi-star-shooting-outline" },
+];
+
+const TIME_OPTIONS = [2, 5, 10, 20] as const;
+
+const REASON_ICONS: Record<RoulettePool, string> = {
+  want_to_play: "mdi-bookmark-outline",
+  unfinished: "mdi-progress-clock",
+  never_played: "mdi-new-box",
+  achievements: "mdi-trophy-outline",
+  coop: "mdi-account-multiple-outline",
+  for_you: "mdi-star-shooting-outline",
+  genre: "mdi-heart-outline",
+  random: "mdi-clover-outline",
+};
+
+// Per user and device, like the other Home widget choices.
+const mode = useUserLocalStorage<PickMode>("home.roulette.mode", "random");
+const maxHours = useUserLocalStorage<number | null>(
+  "home.roulette.maxHours",
+  null,
+  {
+    serializer: {
+      read: (v) => (v === "" || v === "null" ? null : Number(v) || null),
+      write: (v) => (v === null ? "null" : String(v)),
+    },
+  },
+);
+const genre = useUserLocalStorage<string>("home.roulette.genre", "");
+const platformId = useUserLocalStorage<number>("home.roulette.platformId", 0);
+
+const platformsStore = storePlatforms();
+const menuOpen = ref(false);
+const genreOptions = ref<string[]>([]);
+let genresLoaded = false;
+
 const pick = ref<SimpleRom | null>(null);
+const pool = ref<RoulettePool | null>(null);
+const reasonGenre = ref<string | null>(null);
+const seedName = ref<string | null>(null);
 const loading = ref(false);
 const failed = ref(false);
 const diceFace = ref(DICE_FACES[Math.floor(Math.random() * DICE_FACES.length)]);
@@ -58,15 +122,70 @@ const pickReleaseYear = computed(() =>
 
 const region = computed(() => pick.value?.regions?.[0] ?? null);
 
-const placeholder = computed(() =>
-  failed.value
-    ? t("home.widget-random-pick-error")
-    : t(
-        props.weekly
-          ? "home.widget-game-of-week-empty"
-          : "home.widget-random-pick-empty",
-      ),
+const isRoulette = computed(() => !props.weekly && mode.value !== "random");
+
+const hasFilters = computed(
+  () => maxHours.value !== null || !!genre.value || !!platformId.value,
 );
+
+const placeholder = computed(() => {
+  if (failed.value) return t("home.widget-random-pick-error");
+  if (props.weekly) return t("home.widget-game-of-week-empty");
+  if (isRoulette.value || hasFilters.value)
+    return t("home.widget-roulette-empty");
+  return t("home.widget-random-pick-empty");
+});
+
+const reason = computed(() => {
+  if (!isRoulette.value || !pool.value) return null;
+  if (pool.value === "for_you" && seedName.value) {
+    return t("home.widget-roulette-reason-for-you-seed", {
+      name: seedName.value,
+    });
+  }
+  if (pool.value === "genre" && reasonGenre.value) {
+    return t("home.widget-roulette-reason-genre", { genre: reasonGenre.value });
+  }
+  return t(`home.widget-roulette-reason-${pool.value.replaceAll("_", "-")}`);
+});
+
+const reasonIcon = computed(() =>
+  pool.value ? REASON_ICONS[pool.value] : "mdi-clover-outline",
+);
+
+const platformOptions = computed(() => [
+  { title: t("home.widget-roulette-any"), value: 0 },
+  ...platformsStore.filledPlatforms.map((p) => ({
+    title: p.display_name,
+    value: p.id,
+  })),
+]);
+
+const genreItems = computed(() => [
+  { title: t("home.widget-roulette-any"), value: "" },
+  ...genreOptions.value.map((g) => ({ title: g, value: g })),
+]);
+
+function modeLabel(id: PickMode): string {
+  return t(`home.widget-roulette-mode-${id.replaceAll("_", "-")}`);
+}
+
+async function loadGenres() {
+  if (genresLoaded) return;
+  genresLoaded = true;
+  try {
+    const { data } = await romApi.getRomFilters();
+    genreOptions.value = [...(data.genres ?? [])].sort((a, b) =>
+      a.localeCompare(b),
+    );
+  } catch {
+    genresLoaded = false;
+  }
+}
+
+watch(menuOpen, (open) => {
+  if (open) void loadGenres();
+});
 
 function rollDiceFace() {
   const others = DICE_FACES.filter((face) => face !== diceFace.value);
@@ -82,11 +201,27 @@ async function reroll({ notify }: { notify: boolean }) {
   loading.value = true;
   try {
     // `null` means the library holds no roms.
-    const { data } = props.weekly
-      ? await romApi.getRandomRom({ weekly: true })
-      : await romApi.getRandomRom();
-    if (props.weekly) lastWeek = requestedWeek;
-    pick.value = data;
+    if (props.weekly) {
+      const { data } = await romApi.getRandomRom({ weekly: true });
+      lastWeek = requestedWeek;
+      pick.value = data;
+    } else if (!isRoulette.value && !hasFilters.value) {
+      const { data } = await romApi.getRandomRom();
+      pick.value = data;
+      pool.value = null;
+    } else {
+      const { data } = await romApi.getRoulettePick({
+        mode: mode.value === "random" ? "smart" : mode.value,
+        platformIds: platformId.value ? [platformId.value] : null,
+        genres: genre.value ? [genre.value] : null,
+        maxHours: maxHours.value,
+        excludeRomId: pick.value?.id ?? null,
+      });
+      pick.value = data.rom;
+      pool.value = data.pool;
+      reasonGenre.value = data.genre ?? null;
+      seedName.value = data.seed_rom_name ?? null;
+    }
     failed.value = false;
   } catch {
     // A failed weekly refresh must not display the previous week’s pick.
@@ -103,6 +238,29 @@ async function reroll({ notify }: { notify: boolean }) {
 }
 
 function onReroll() {
+  void reroll({ notify: true });
+}
+
+function chooseMode(id: PickMode) {
+  mode.value = id;
+  menuOpen.value = false;
+  void reroll({ notify: true });
+}
+
+function chooseTime(hours: number | null) {
+  maxHours.value = hours;
+  if (mode.value === "random") mode.value = "smart";
+  void reroll({ notify: true });
+}
+
+function onGenre(value: string | null) {
+  genre.value = value ?? "";
+  if (genre.value && mode.value === "random") mode.value = "smart";
+  void reroll({ notify: true });
+}
+
+function onPlatform(value: number | null) {
+  platformId.value = value ?? 0;
   void reroll({ notify: true });
 }
 
@@ -127,6 +285,94 @@ useVisiblePoll(
     :loading="loading"
   >
     <template v-if="!weekly" #action>
+      <RMenu
+        v-model="menuOpen"
+        location="bottom end"
+        :offset="6"
+        width="280px"
+        max-height="min(70vh, 560px)"
+        :close-on-content-click="false"
+        sheet-on-mobile
+      >
+        <template #activator="{ props: menuProps }">
+          <RButton
+            v-bind="menuProps"
+            variant="text"
+            size="small"
+            icon="mdi-tune-variant"
+            class="r-widget-pick__tune"
+            :class="{ 'r-widget-pick__tune--on': isRoulette || hasFilters }"
+            :tooltip="t('home.widget-roulette-options')"
+            :aria-label="t('home.widget-roulette-options')"
+          />
+        </template>
+        <div class="r-roulette-menu">
+          <div class="r-roulette-menu__label">
+            {{ t("home.widget-roulette-pick-from") }}
+          </div>
+          <RMenuItem
+            v-for="m in MODES"
+            :key="m.id"
+            :icon="mode === m.id ? 'mdi-check' : m.icon"
+            :label="modeLabel(m.id)"
+            :aria-pressed="mode === m.id"
+            :class="{ 'r-roulette-menu__item--on': mode === m.id }"
+            @click="chooseMode(m.id)"
+          />
+          <RDivider />
+          <div class="r-roulette-menu__label">
+            {{ t("home.widget-roulette-time") }}
+          </div>
+          <div class="r-roulette-menu__chips" role="group">
+            <RButton
+              size="x-small"
+              :variant="maxHours === null ? 'flat' : 'outlined'"
+              :aria-pressed="maxHours === null"
+              @click="chooseTime(null)"
+            >
+              {{ t("home.widget-roulette-time-any") }}
+            </RButton>
+            <RButton
+              v-for="h in TIME_OPTIONS"
+              :key="h"
+              size="x-small"
+              :variant="maxHours === h ? 'flat' : 'outlined'"
+              :aria-pressed="maxHours === h"
+              @click="chooseTime(h)"
+            >
+              {{ t("home.widget-roulette-time-hours", { n: h }) }}
+            </RButton>
+          </div>
+          <p v-if="maxHours !== null" class="r-roulette-menu__note">
+            {{ t("home.widget-roulette-time-note") }}
+          </p>
+          <RDivider />
+          <div class="r-roulette-menu__fields">
+            <RSelect
+              :model-value="genre"
+              :items="genreItems"
+              item-title="title"
+              item-value="value"
+              :label="t('home.widget-roulette-genre')"
+              density="compact"
+              hide-details
+              searchable
+              @update:model-value="onGenre"
+            />
+            <RSelect
+              :model-value="platformId"
+              :items="platformOptions"
+              item-title="title"
+              item-value="value"
+              :label="t('home.widget-roulette-platform')"
+              density="compact"
+              hide-details
+              searchable
+              @update:model-value="onPlatform"
+            />
+          </div>
+        </div>
+      </RMenu>
       <RButton
         ref="rerollBtn"
         variant="text"
@@ -165,6 +411,10 @@ useVisiblePoll(
         </div>
         <!-- Year + region disambiguate the pick when a library holds
              several variations of the same title. -->
+        <div v-if="reason" class="r-widget-pick__reason">
+          <RIcon :icon="reasonIcon" size="13" aria-hidden="true" />
+          <span>{{ reason }}</span>
+        </div>
         <div v-if="pickReleaseYear || region" class="r-widget-pick__meta">
           <span v-if="pickReleaseYear">{{ pickReleaseYear }}</span>
           <RChip v-if="region" size="x-small" variant="translucent">
@@ -260,6 +510,66 @@ html:not([data-input="pad"]) .r-widget-pick__body:hover .r-widget-pick__name,
 /* The die reads as a die only above the button's default glyph size. */
 .r-widget-pick__reroll :deep(.r-button__icon) {
   font-size: 19px;
+}
+
+.r-widget-pick__reason {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--r-color-brand-primary);
+}
+
+.r-widget-pick__reason span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.r-widget-pick__tune--on {
+  color: var(--r-color-brand-primary);
+}
+
+.r-roulette-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 0;
+}
+
+.r-roulette-menu__label {
+  padding: 6px 14px 2px;
+  font-size: 11px;
+  font-weight: var(--r-font-weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--r-color-fg-muted);
+}
+
+.r-roulette-menu__item--on {
+  color: var(--r-color-brand-primary);
+}
+
+.r-roulette-menu__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 14px;
+}
+
+.r-roulette-menu__note {
+  margin: 0;
+  padding: 2px 14px 4px;
+  font-size: 11px;
+  color: var(--r-color-fg-faint);
+}
+
+.r-roulette-menu__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px 14px 6px;
 }
 
 .r-widget-pick__empty {
