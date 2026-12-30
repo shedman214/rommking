@@ -1,30 +1,63 @@
-// useThemeMode: reactive `isLight` / `isDark` driven by the same source
-// of truth RomM.vue uses for the global theme: the `settings.theme`
-// localStorage key (`"auto" | "dark" | "light"`) combined with the
-// system `prefers-color-scheme: dark` media query when `"auto"`.
-//
-// Consumers that need to know whether the current UI is on a light or
-// dark surface (md-editor, PDF viewer, …) read from here instead of
-// reaching into any specific theming framework's runtime.
-//
-// Module-level singleton refs: every consumer shares the same
-// localStorage and media-query listeners.
-import { usePreferredDark } from "@vueuse/core";
-import { computed, type ComputedRef } from "vue";
+// Shared theme state for the root and theme-aware components.
+import {
+  useEventListener,
+  useIntervalFn,
+  usePreferredDark,
+} from "@vueuse/core";
+import { computed, ref, watch, type ComputedRef } from "vue";
 import { useUserLocalStorage } from "@/composables/useUserLocalStorage";
+import {
+  resolveDarkTheme,
+  THEME_DAY_START,
+  THEME_NIGHT_START,
+  type ThemeMode,
+} from "./schedule";
 
-const themeSetting = useUserLocalStorage<"auto" | "dark" | "light">(
-  "settings.theme",
-  "dark",
+const themeSetting = useUserLocalStorage<ThemeMode>("settings.theme", "dark");
+const dayStart = useUserLocalStorage(
+  THEME_DAY_START.key,
+  THEME_DAY_START.default,
+);
+const nightStart = useUserLocalStorage(
+  THEME_NIGHT_START.key,
+  THEME_NIGHT_START.default,
 );
 const systemPrefersDark = usePreferredDark();
+const now = ref(new Date());
 
-const isDark = computed(() => {
-  if (themeSetting.value === "dark") return true;
-  if (themeSetting.value === "light") return false;
-  return systemPrefersDark.value;
+function updateClock() {
+  if (themeSetting.value === "schedule") now.value = new Date();
+}
+const { pause, resume } = useIntervalFn(updateClock, 15_000, {
+  immediate: false,
 });
 
+watch(
+  [themeSetting, dayStart, nightStart],
+  ([mode]) => {
+    if (mode === "schedule") {
+      updateClock();
+      resume();
+    } else {
+      pause();
+    }
+  },
+  { immediate: true },
+);
+useEventListener("focus", updateClock);
+if (typeof document !== "undefined") {
+  useEventListener(document, "visibilitychange", updateClock);
+}
+
+const isDark = computed(() =>
+  resolveDarkTheme(
+    themeSetting.value,
+    systemPrefersDark.value,
+    now.value,
+    dayStart.value,
+    nightStart.value,
+  ),
+);
 const isLight = computed(() => !isDark.value);
 
 export function useThemeMode(): {

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { GameCard } from "@/components/GameCard";
 import GameCover from "@/components/shared/GameCover.vue";
+import PlatformIcon from "@/components/shared/PlatformIcon.vue";
 import { useUserLocalStorage } from "@/composables/useUserLocalStorage";
 import { RButton, RSelect } from "@/lib";
 import { ROUTES } from "@/plugins/router";
@@ -58,6 +59,13 @@ watch(
   },
   { immediate: true },
 );
+// rommking: the console's own logo (from ScreenScraper, saved per platform
+// folder in the resources), with the console icon when there is none.
+function platformLogo(fsSlug: string): string {
+  return `${FRONTEND_RESOURCES_PATH}/platform-logos/${encodeURIComponent(fsSlug)}.png`;
+}
+const failedLogos = reactive(new Set<string>());
+
 const index = ref(0);
 const shownRoms = computed(() => orderedRoms.value ?? props.roms);
 watch(
@@ -286,7 +294,27 @@ onBeforeUnmount(() => {
         </template>
         <div class="r-home-cinema__shade" />
         <div class="r-home-cinema__copy">
-          <span>{{ featured.platform_display_name }}</span>
+          <span class="r-home-cinema__platform">
+            {{ featured.platform_display_name }}
+            <span
+              v-if="!failedLogos.has(featured.platform_fs_slug)"
+              class="r-home-cinema__platform-logo"
+            >
+              <img
+                :src="platformLogo(featured.platform_fs_slug)"
+                alt=""
+                @error="failedLogos.add(featured.platform_fs_slug)"
+              />
+            </span>
+            <PlatformIcon
+              v-else
+              class="r-home-cinema__platform-icon"
+              :slug="featured.platform_slug"
+              :fs-slug="featured.platform_fs_slug"
+              size="1.4em"
+              :show-tooltip="false"
+            />
+          </span>
           <h2>{{ featured.name || featured.fs_name }}</h2>
           <span class="r-home-cinema__details">{{ t("common.details") }}</span>
         </div>
@@ -451,6 +479,37 @@ html[data-bp~="xs"] .r-home-cinema__picker {
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+/* rommking: the console's icon right after its name, as tall as the text. */
+.r-home-cinema__platform {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+}
+
+/* A light backing so dark logos (PlayStation, Nintendo DS) stay readable. */
+.r-home-cinema__platform-logo {
+  display: inline-flex;
+  align-items: center;
+  height: 1.7em;
+  padding: 0.2em 0.5em;
+  border-radius: var(--r-radius-sm);
+  background: color-mix(in srgb, var(--r-color-overlay-fg) 88%, transparent);
+  box-shadow: 0 1px 4px var(--r-color-overlay-scrim-soft);
+}
+
+.r-home-cinema__platform-logo img {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: 9em;
+  object-fit: contain;
+}
+
+.r-home-cinema__platform-icon {
+  flex: none;
+  filter: drop-shadow(0 1px 2px var(--r-color-overlay-scrim-strong));
 }
 
 .r-home-cinema__copy h2 {

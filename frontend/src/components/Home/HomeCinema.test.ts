@@ -16,6 +16,12 @@ vi.mock("@/components/GameCard", () => ({
 vi.mock("@/components/shared/GameCover.vue", () => ({
   default: { template: "<div />" },
 }));
+vi.mock("@/components/shared/PlatformIcon.vue", () => ({
+  default: {
+    props: ["slug", "size"],
+    template: "<i class='platform-icon' :data-slug='slug' :data-size='size' />",
+  },
+}));
 
 const cinema = ref(false);
 const savedLayout = ref("");
@@ -87,6 +93,18 @@ describe("HomeCinema", () => {
     order.value = "mix";
     await flushPromises();
     expect(wrapper.get("h2").text()).toBe("First");
+  });
+
+  it("shows the console's logo next to its name, or its icon", async () => {
+    cinema.value = true;
+    const wrapper = mountCinema();
+    const logo = wrapper.get(".r-home-cinema__platform-logo img");
+    expect(logo.attributes("src")).toMatch(/\/platform-logos\/.*\.png$/);
+    expect(wrapper.find(".platform-icon").exists()).toBe(false);
+
+    await logo.trigger("error");
+    const icon = wrapper.get(".r-home-cinema__platform .platform-icon");
+    expect(icon.attributes("data-size")).toBe("1.4em");
   });
 
   it("keeps the home pick when the library can't be read", async () => {
@@ -189,7 +207,7 @@ describe("HomeCinema", () => {
     await backdrop().trigger("error");
     expect(backdrop().attributes("src")).toBe("/hero.jpg");
     await backdrop().trigger("error");
-    expect(wrapper.find("img").exists()).toBe(false);
+    expect(backdrop().exists()).toBe(false);
     expect(wrapper.get("h2").text()).toBe("First");
   });
 });

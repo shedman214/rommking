@@ -147,7 +147,9 @@ async function review(
     <RButton v-else-if="failed" variant="outlined" @click="load">
       {{ t("common.try-again") }}
     </RButton>
-    <p v-else-if="!catalog.files.length">{{ t("rom.cheat-catalog-no-file") }}</p>
+    <p v-else-if="!catalog.files.length">
+      {{ t("rom.cheat-catalog-no-file") }}
+    </p>
     <template v-else>
       <RButton
         v-if="canWrite && !draft"
@@ -164,7 +166,11 @@ async function review(
           :items="fileItems"
           :label="t('rom.cheat-catalog-file')"
         />
-        <RTextField v-model="title" :label="t('common.name')" :maxlength="120" />
+        <RTextField
+          v-model="title"
+          :label="t('common.name')"
+          :maxlength="120"
+        />
         <RTextField
           v-model="category"
           :label="t('rom.cheat-category')"

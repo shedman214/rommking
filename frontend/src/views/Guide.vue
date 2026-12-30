@@ -223,6 +223,26 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Cheat Vault</b>: save private codes or submit shared references for
+          an exact game file. Read the fair play warning in
+          <a href="#cheat-vault">Cheat Vault</a>.
+        </li>
+        <li>
+          <b>✨ Glow around streamed games</b>: press Glow at the top left of a
+          stream to fill the black bars with the game's own colours. See
+          <a href="#glow">Glow around the game</a>.
+        </li>
+        <li>
+          <b>Console logos in Cinema Mode</b>: the banner now shows each game's
+          console logo (Nintendo 3DS, PlayStation 2 and more) next to its name.
+        </li>
+        <li>
+          <b>Scheduled theme</b>: choose Scheduled in Quick Controls or User
+          interface to switch between light and dark automatically. Set the
+          times in User interface. The default is light from 07:00 to 19:00 on
+          your device's local clock. Manual and system modes still work.
+        </li>
+        <li>
           <b>Choose the Cinema order</b>: open <b>Order</b> above the banner to
           show games at random, by release date (oldest or newest first),
           recently added, recently played, A to Z or top rated, from your whole
@@ -245,6 +265,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           place. Press 📸 at the top left while you stream to save the moment,
           or let RomKing take a picture each time you unlock an achievement.
           Open it from your avatar menu. See <a href="#memories">Memories</a>.
+        </li>
+        <li>
+          <b>Game artwork accent</b>: turn this on in Quick Controls or User
+          interface to pick a color from the game's cover when you open its
+          page. The regular accent returns when you leave. This optional setting
+          is saved for your account on this device.
         </li>
         <li>
           <b>Quick Control Center</b>: press the sliders in the top bar or open
@@ -531,30 +557,19 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       </header>
       <h3 id="cheat-vault">Cheat Vault</h3>
       <p>
-        Open Cheat Vault on any game page to keep your own code reference,
-        including its category, format and game version. Acknowledge the warning
-        before viewing, adding, editing, copying or favoriting codes. Entries
-        are private to your account and saved on the server, so they follow you
+        Save private cheat references on any game page. Acknowledge the fair play
+        warning before opening the vault. Your codes and favorites follow you
         across devices.
       </p>
       <p>
-        Shared catalog submissions require an exact scanned game-file SHA-1,
-        code format and source. Administrators can approve or reject submissions;
-        only approved references are visible to other players. Approval is not
-        proof a code works. Codes are never applied automatically.
+        Submit shared references with an exact scanned game-file SHA-1, code
+        format and source. Administrators review submissions before sharing.
+        Approval does not guarantee a code works.
       </p>
       <p>
-        This is a reference library, not a cheat-enabled launch mode. RomKing
-        does not apply the codes, disable achievements or isolate saves. Turn
-        achievement tracking off in the emulator before using cheats, use a
-        separate save, and never use cheats to earn achievements unfairly. See
-        the
-        <a
-          href="https://docs.retroachievements.org/guidelines/users/global-leaderboard-and-achievement-hunting-rules"
-          target="_blank"
-          rel="noopener noreferrer"
-          >RetroAchievements fair play rules</a
-        >.
+        RomKing never applies codes, disables achievements or isolates saves.
+        Disable achievements in the emulator and use a separate save before
+        using cheats. Never use cheats to earn achievements unfairly.
       </p>
       <h3 id="why-ra">Why use it?</h3>
       <ul class="r-guide__list">
@@ -1432,8 +1447,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <ul class="r-guide__list">
         <li>
           Cinema Mode shows one game at a time on a big banner, with the same
-          wide background picture its game page uses. Press the banner to open
-          the game.
+          wide background picture its game page uses and its console's logo next
+          to the console name. Press the banner to open the game.
         </li>
         <li>
           The banner moves on to the next game <b>every 10 seconds</b>. Use the
@@ -1533,6 +1548,26 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <li>
           On phones and tablets the browser player plays without a border, so it
           never covers the on-screen buttons.
+        </li>
+      </ul>
+      <h3 id="glow">✨ Glow around the game</h3>
+      <p>
+        When a streamed game does not fill your screen, the black bars at the
+        sides (or top and bottom) can glow with the game's own colours instead,
+        like a TV with lights behind it. The glow follows the game as it plays.
+      </p>
+      <ul class="r-guide__list">
+        <li>
+          Press <b>✨ Glow</b> at the top left of the stream. Press it again to
+          turn it off.
+        </li>
+        <li>
+          It is remembered for that game on this device, so it comes back by
+          itself next time.
+        </li>
+        <li>
+          It only changes what your screen shows: other players and watchers
+          choose for themselves. A border, when one is on, takes its place.
         </li>
       </ul>
       <h3 id="artwork-studio">Artwork Studio (editors)</h3>

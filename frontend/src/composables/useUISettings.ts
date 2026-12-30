@@ -2,6 +2,10 @@ import type { RemovableRef } from "@vueuse/core";
 import { storeToRefs } from "pinia";
 import { effectScope, watch, ref } from "vue";
 import type { UserSchema } from "@/__generated__";
+import {
+  THEME_DAY_START,
+  THEME_NIGHT_START,
+} from "@/composables/useThemeMode/schedule";
 import { useUserLocalStorage } from "@/composables/useUserLocalStorage";
 import userApi from "@/services/api/user";
 import storeAuth from "@/stores/auth";
@@ -16,6 +20,8 @@ export const UI_SETTINGS_KEYS = {
 
   // Theme
   theme: { key: "settings.theme", default: "auto" },
+  themeDayStart: THEME_DAY_START,
+  themeNightStart: THEME_NIGHT_START,
   // "#rrggbb", or an empty string for the default palette.
   themeAccent: { key: "settings.themeAccent", default: "" },
 
