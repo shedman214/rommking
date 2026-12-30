@@ -80,6 +80,13 @@ vi.mock("@/islands/streaming/components/LiveSessionCard.vue", () => ({
   default: defineComponent({ template: "<div data-test='live' />" }),
 }));
 
+vi.mock("@/components/Home/HomeRowOrder.vue", () => ({
+  default: defineComponent({
+    emits: ["update:modelValue"],
+    template: `<button data-test="reorder" @click="$emit('update:modelValue', ['platforms', 'recent'])" />`,
+  }),
+}));
+
 vi.mock("@/components/Home/HomeCinema.vue", () => ({
   default: defineComponent({
     props: { roms: { type: Array, required: true } },
@@ -245,6 +252,7 @@ function findRow(wrapper: ReturnType<typeof mountHome>, title: string) {
 
 describe("Home", () => {
   beforeEach(() => {
+    localStorage.removeItem("settings.homeRowOrder");
     getLibraryInfo.mockReset();
     getLibraryInfo.mockResolvedValue({
       data: { library_ready: true, existing_platforms: [] },
@@ -269,6 +277,21 @@ describe("Home", () => {
     expect(getLibraryInfo).not.toHaveBeenCalled();
     expect(wrapper.text()).not.toContain("home.empty-headline");
     expect(wrapper.get('[data-test="home-cinema"]').text()).toBe("1");
+  });
+
+  it("moves actual dashboard rows without changing visibility", async () => {
+    stubHomeFetches(true);
+    const wrapper = mountHome();
+    await flushPromises();
+
+    const headings = () => wrapper.findAll("section h2").map((h) => h.text());
+    expect(headings()[0]).toContain("home.recently-added");
+    await wrapper.get('[data-test="reorder"]').trigger("click");
+    expect(headings()[0]).toBe("common.platforms");
+    expect(headings()[1]).toContain("home.recently-added");
+    expect(headings()).not.toContain("home.live-sessions");
+    wrapper.unmount();
+    localStorage.removeItem("settings.homeRowOrder");
   });
 
   it("fetches the filesystem hint once the library is confirmed empty", async () => {

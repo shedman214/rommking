@@ -17,6 +17,8 @@ import type {
 import CollectionTile from "@/components/Collections/CollectionTile.vue";
 import { GameCard, GameCardSkeleton } from "@/components/GameCard";
 import HomeCinema from "@/components/Home/HomeCinema.vue";
+import HomeRowOrder from "@/components/Home/HomeRowOrder.vue";
+import { orderHomeRows } from "@/components/Home/homeRowOrder";
 import WidgetBar from "@/components/Home/Widgets/WidgetBar.vue";
 import PlatformTile from "@/components/Platforms/PlatformTile.vue";
 import CardRow from "@/components/shared/CardRow.vue";
@@ -24,6 +26,7 @@ import RecommendationReason from "@/components/shared/RecommendationReason.vue";
 import { useGridNav } from "@/composables/useGridNav";
 import { useLoadingPhase } from "@/composables/useLoadingPhase";
 import { useUISettings } from "@/composables/useUISettings";
+import { useUserLocalStorage } from "@/composables/useUserLocalStorage";
 import { useVisiblePoll } from "@/composables/useVisiblePoll";
 import {
   isRomUserForAccount,
@@ -94,6 +97,40 @@ const smartPreviewCollections = computed(() =>
     : [],
 );
 const smartPreviewRoms = ref<Record<number, SimpleRom[]>>({});
+
+const savedRowOrder = useUserLocalStorage<string[]>(
+  "settings.homeRowOrder",
+  [],
+);
+const dashboardRows = computed(() => [
+  { id: "widgets", label: t("settings.home-widgets") },
+  { id: "live", label: t("home.live-sessions") },
+  { id: "continue", label: t("home.continue-playing") },
+  { id: "save-point", label: t("home.save-point") },
+  { id: "recommended", label: t("recommendations.for-you") },
+  { id: "recent", label: t("home.recently-added") },
+  { id: "platforms", label: t("common.platforms") },
+  { id: "collections", label: t("common.collections") },
+  ...smartPreviewCollections.value.map((collection) => ({
+    id: `preview:${collection.id}`,
+    label: collection.name,
+  })),
+  { id: "smart-collections", label: t("common.smart-collections") },
+  { id: "virtual-collections", label: t("common.virtual-collections") },
+]);
+const orderedRows = computed(() =>
+  orderHomeRows(savedRowOrder.value, dashboardRows.value),
+);
+const previewByRow = computed(
+  () =>
+    new Map(
+      smartPreviewCollections.value.map((collection) => [
+        `preview:${collection.id}`,
+        collection,
+      ]),
+    ),
+);
+
 
 watch(
   smartPreviewCollections,
@@ -529,326 +566,325 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
              Hidden when the master toggle is off; the bar itself also
              drops out when every individual widget is disabled. -->
         <HomeCinema v-if="cinemaRoms.length" :roms="cinemaRoms" />
-        <WidgetBar v-if="showHomeWidgets" />
-
-        <!-- Live now: multiplayer streams open to a second player -->
-        <CardRow
-          v-if="liveSessions.length"
-          :title="t('home.live-sessions')"
-          :count="liveSessions.length"
-        >
-          <template #icon>
-            <RIcon icon="mdi-access-point" size="20" />
+        <HomeRowOrder v-model="savedRowOrder" :rows="dashboardRows" />
+        <template v-for="row in orderedRows" :key="row.id">
+          <template v-if="row.id === 'widgets'">
+            <WidgetBar v-if="showHomeWidgets" />
           </template>
-          <LiveSessionCard
-            v-for="(session, i) in liveSessions"
-            :key="`live-${session.container}`"
-            class="r-card-fade"
-            :style="{ '--card-fade-i': i }"
-            :session="session"
-          />
-        </CardRow>
-
-        <!-- Continue playing -->
-        <CardRow
-          v-if="
-            showContinuePlaying && (continueSorted.length || fetchingContinue)
-          "
-          :title="t('home.continue-playing')"
-          :count="knownCount(fetchingContinue, continueSorted)"
-        >
-          <template #icon>
-            <RIcon icon="mdi-play" size="20" />
-          </template>
-          <template v-if="fetchingContinue && !continueSorted.length">
-            <GameCardSkeleton
-              v-for="n in RECENT_PLAYED_ROMS_LIMIT"
-              :key="`cs-${n}`"
-            />
-          </template>
-          <template v-else>
-            <div
-              v-for="(rom, i) in continueSorted"
-              :key="`cont-${rom.id}`"
-              class="r-home__rec"
+          <template v-else-if="row.id === 'live'">
+            <!-- Live now: multiplayer streams open to a second player -->
+            <CardRow
+              v-if="liveSessions.length"
+              :title="t('home.live-sessions')"
+              :count="liveSessions.length"
             >
-              <GameCard
+              <template #icon>
+                <RIcon icon="mdi-access-point" size="20" />
+              </template>
+              <LiveSessionCard
+                v-for="(session, i) in liveSessions"
+                :key="`live-${session.container}`"
                 class="r-card-fade"
                 :style="{ '--card-fade-i': i }"
-                :rom="rom"
-                :cover-src="rom.screenshot_path"
-                cover-pip
-                offer-resume
+                :session="session"
               />
-              <span v-if="playedAgo(rom)" class="r-home__played">
-                <RIcon
-                  v-if="collectionsStore.isFavorite(rom)"
-                  icon="mdi-heart"
-                  size="11"
-                  aria-label="Favourite"
+            </CardRow>
+          </template>
+          <template v-else-if="row.id === 'continue'">
+            <!-- Continue playing -->
+            <CardRow
+              v-if="
+                showContinuePlaying && (continueSorted.length || fetchingContinue)
+              "
+              :title="t('home.continue-playing')"
+              :count="knownCount(fetchingContinue, continueSorted)"
+            >
+              <template #icon>
+                <RIcon icon="mdi-play" size="20" />
+              </template>
+              <template v-if="fetchingContinue && !continueSorted.length">
+                <GameCardSkeleton
+                  v-for="n in RECENT_PLAYED_ROMS_LIMIT"
+                  :key="`cs-${n}`"
                 />
-                {{ playedAgo(rom) }}
-              </span>
-            </div>
+              </template>
+              <template v-else>
+                <div
+                  v-for="(rom, i) in continueSorted"
+                  :key="`cont-${rom.id}`"
+                  class="r-home__rec"
+                >
+                  <GameCard
+                    class="r-card-fade"
+                    :style="{ '--card-fade-i': i }"
+                    :rom="rom"
+                    :cover-src="rom.screenshot_path"
+                    cover-pip
+                    offer-resume
+                  />
+                  <span v-if="playedAgo(rom)" class="r-home__played">
+                    <RIcon
+                      v-if="collectionsStore.isFavorite(rom)"
+                      icon="mdi-heart"
+                      size="11"
+                      aria-label="Favourite"
+                    />
+                    {{ playedAgo(rom) }}
+                  </span>
+                </div>
+              </template>
+            </CardRow>
           </template>
-        </CardRow>
-
-        <!-- rommking: Back to the save point (older, unfinished games) -->
-        <CardRow
-          v-if="showSavePoint && savePointRoms.length"
-          :title="t('home.save-point')"
-          :count="savePointRoms.length"
-        >
-          <template #icon>
-            <RIcon icon="mdi-content-save-move-outline" size="20" />
-          </template>
-          <div
-            v-for="(rom, i) in savePointRoms"
-            :key="`save-${rom.id}`"
-            class="r-home__rec"
-          >
-            <GameCard
-              class="r-card-fade"
-              :style="{ '--card-fade-i': i }"
-              :rom="rom"
-              :cover-src="rom.screenshot_path"
-              cover-pip
-              offer-resume
-            />
-            <span v-if="playedAgo(rom)" class="r-home__played">
-              {{ playedAgo(rom) }}
-            </span>
-          </div>
-        </CardRow>
-
-        <!-- Recommended for you -->
-        <CardRow
-          v-if="
-            showRecommendations &&
-            (recommendedRoms.length || fetchingRecommendations)
-          "
-          :title="t('recommendations.for-you')"
-          :count="knownCount(fetchingRecommendations, recommendedRoms)"
-        >
-          <template #icon>
-            <RIcon icon="mdi-lightbulb-on-outline" size="20" />
-          </template>
-          <template v-if="fetchingRecommendations && !recommendedRoms.length">
-            <div
-              v-for="n in RECOMMENDED_ROMS_LIMIT"
-              :key="`fys-${n}`"
-              class="r-home__rec"
+          <template v-else-if="row.id === 'save-point'">
+            <!-- rommking: Back to the save point (older, unfinished games) -->
+            <CardRow
+              v-if="showSavePoint && savePointRoms.length"
+              :title="t('home.save-point')"
+              :count="savePointRoms.length"
             >
-              <GameCardSkeleton />
-              <span class="r-home__rec-caption">
-                <RSkeletonBlock width="60%" :height="10" />
-              </span>
-            </div>
+              <template #icon>
+                <RIcon icon="mdi-content-save-move-outline" size="20" />
+              </template>
+              <div
+                v-for="(rom, i) in savePointRoms"
+                :key="`save-${rom.id}`"
+                class="r-home__rec"
+              >
+                <GameCard
+                  class="r-card-fade"
+                  :style="{ '--card-fade-i': i }"
+                  :rom="rom"
+                  :cover-src="rom.screenshot_path"
+                  cover-pip
+                  offer-resume
+                />
+                <span v-if="playedAgo(rom)" class="r-home__played">
+                  {{ playedAgo(rom) }}
+                </span>
+              </div>
+            </CardRow>
           </template>
-          <template v-else>
-            <div
-              v-for="(item, i) in recommendedRoms"
-              :key="`fy-${item.rom.id}`"
-              class="r-home__rec"
+          <template v-else-if="row.id === 'recommended'">
+            <!-- Recommended for you -->
+            <CardRow
+              v-if="
+                showRecommendations &&
+                (recommendedRoms.length || fetchingRecommendations)
+              "
+              :title="t('recommendations.for-you')"
+              :count="knownCount(fetchingRecommendations, recommendedRoms)"
             >
-              <GameCard
+              <template #icon>
+                <RIcon icon="mdi-lightbulb-on-outline" size="20" />
+              </template>
+              <template v-if="fetchingRecommendations && !recommendedRoms.length">
+                <div
+                  v-for="n in RECOMMENDED_ROMS_LIMIT"
+                  :key="`fys-${n}`"
+                  class="r-home__rec"
+                >
+                  <GameCardSkeleton />
+                  <span class="r-home__rec-caption">
+                    <RSkeletonBlock width="60%" :height="10" />
+                  </span>
+                </div>
+              </template>
+              <template v-else>
+                <div
+                  v-for="(item, i) in recommendedRoms"
+                  :key="`fy-${item.rom.id}`"
+                  class="r-home__rec"
+                >
+                  <GameCard
+                    class="r-card-fade"
+                    :style="{ '--card-fade-i': i }"
+                    :rom="item.rom"
+                  />
+                  <RecommendationReason
+                    :reasons="item.reasons"
+                    :seed-rom-name="item.seed_rom_name"
+                  />
+                </div>
+              </template>
+            </CardRow>
+          </template>
+          <template v-else-if="row.id === 'recent'">
+            <!-- Recently added -->
+            <CardRow
+              v-if="showRecentRoms"
+              :title="recentTitle"
+              :count="knownCount(fetchingRecent, recentRoms)"
+            >
+              <template #icon>
+                <RIcon icon="mdi-shimmer" size="20" />
+              </template>
+              <template v-if="fetchingRecent && !recentRoms.length">
+                <GameCardSkeleton v-for="n in RECENT_ROMS_LIMIT" :key="`rs-${n}`" />
+              </template>
+              <div v-else-if="!recentRoms.length" class="r-home__empty">
+                {{ t("home.no-games-yet") }}
+              </div>
+              <template v-else>
+                <GameCard
+                  v-for="(rom, i) in recentRoms"
+                  :key="`rec-${rom.id}`"
+                  class="r-card-fade"
+                  :style="{ '--card-fade-i': i }"
+                  :rom="rom"
+                />
+              </template>
+            </CardRow>
+          </template>
+          <template v-else-if="row.id === 'platforms'">
+            <!-- Platforms -->
+            <CardRow
+              v-if="showPlatforms"
+              :title="t('common.platforms')"
+              :count="knownCount(fetchingPlatforms, filledPlatforms)"
+              gap="16px"
+            >
+              <template #icon>
+                <RIcon icon="mdi-controller" size="20" />
+              </template>
+              <template v-if="fetchingPlatforms && !filledPlatforms.length">
+                <RSkeletonBlock
+                  v-for="n in 8"
+                  :key="`ps-${n}`"
+                  width="150px"
+                  height="140px"
+                  rounded="card"
+                />
+              </template>
+              <PlatformTile
+                v-for="(p, i) in filledPlatforms"
+                v-else
+                :id="p.id"
+                :key="`plat-${p.id}`"
                 class="r-card-fade"
                 :style="{ '--card-fade-i': i }"
-                :rom="item.rom"
+                :slug="p.slug"
+                :fs-slug="p.fs_slug"
+                :display-name="p.display_name"
+                :rom-count="p.rom_count"
+                variant="row"
               />
-              <RecommendationReason
-                :reasons="item.reasons"
-                :seed-rom-name="item.seed_rom_name"
+            </CardRow>
+          </template>
+          <template v-else-if="row.id === 'collections'">
+            <!-- Collections -->
+            <CardRow
+              v-if="
+                showCollections && (allCollections.length || fetchingCollections)
+              "
+              :title="t('common.collections')"
+              :count="knownCount(fetchingCollections, allCollections)"
+              gap="16px"
+            >
+              <template #icon>
+                <RIcon icon="mdi-bookmark-outline" size="20" />
+              </template>
+              <CollectionTile
+                v-for="(c, i) in allCollections"
+                :id="c.id"
+                :key="`coll-${c.id}`"
+                class="r-card-fade"
+                :style="{ '--card-fade-i': i }"
+                :to="`/collection/${c.id}`"
+                :name="c.name"
+                :rom-count="c.rom_count"
+                :covers="collectionCoverList(c)"
+                :is-public="c.is_public ?? false"
+                variant="row"
               />
-            </div>
+            </CardRow>
           </template>
-        </CardRow>
-
-        <!-- Recently added -->
-        <CardRow
-          v-if="showRecentRoms"
-          :title="recentTitle"
-          :count="knownCount(fetchingRecent, recentRoms)"
-        >
-          <template #icon>
-            <RIcon icon="mdi-shimmer" size="20" />
-          </template>
-          <template v-if="fetchingRecent && !recentRoms.length">
-            <GameCardSkeleton v-for="n in RECENT_ROMS_LIMIT" :key="`rs-${n}`" />
-          </template>
-          <div v-else-if="!recentRoms.length" class="r-home__empty">
-            {{ t("home.no-games-yet") }}
-          </div>
-          <template v-else>
-            <GameCard
-              v-for="(rom, i) in recentRoms"
-              :key="`rec-${rom.id}`"
-              class="r-card-fade"
-              :style="{ '--card-fade-i': i }"
-              :rom="rom"
-            />
-          </template>
-        </CardRow>
-
-        <!-- Favorites -->
-        <!-- <CardRow
-        v-if="favoriteRoms.length"
-        title="Favorites"
-        :count="favoriteRoms.length"
-      >
-        <template #icon>
-          <RIcon icon="mdi-heart" size="20" />
-        </template>
-        <GameCard
-          v-for="rom in favoriteRoms"
-          :key="`fav-${rom.id}`"
-          :rom="rom"
-        />
-      </CardRow> -->
-
-        <!-- Platforms -->
-        <CardRow
-          v-if="showPlatforms"
-          :title="t('common.platforms')"
-          :count="knownCount(fetchingPlatforms, filledPlatforms)"
-          gap="16px"
-        >
-          <template #icon>
-            <RIcon icon="mdi-controller" size="20" />
-          </template>
-          <template v-if="fetchingPlatforms && !filledPlatforms.length">
-            <RSkeletonBlock
-              v-for="n in 8"
-              :key="`ps-${n}`"
-              width="150px"
-              height="140px"
-              rounded="card"
-            />
-          </template>
-          <PlatformTile
-            v-for="(p, i) in filledPlatforms"
-            v-else
-            :id="p.id"
-            :key="`plat-${p.id}`"
-            class="r-card-fade"
-            :style="{ '--card-fade-i': i }"
-            :slug="p.slug"
-            :fs-slug="p.fs_slug"
-            :display-name="p.display_name"
-            :rom-count="p.rom_count"
-            variant="row"
-          />
-        </CardRow>
-
-        <!-- Collections -->
-        <CardRow
-          v-if="
-            showCollections && (allCollections.length || fetchingCollections)
-          "
-          :title="t('common.collections')"
-          :count="knownCount(fetchingCollections, allCollections)"
-          gap="16px"
-        >
-          <template #icon>
-            <RIcon icon="mdi-bookmark-outline" size="20" />
-          </template>
-          <CollectionTile
-            v-for="(c, i) in allCollections"
-            :id="c.id"
-            :key="`coll-${c.id}`"
-            class="r-card-fade"
-            :style="{ '--card-fade-i': i }"
-            :to="`/collection/${c.id}`"
-            :name="c.name"
-            :rom-count="c.rom_count"
-            :covers="collectionCoverList(c)"
-            :is-public="c.is_public ?? false"
-            variant="row"
-          />
-        </CardRow>
-
-        <template
-          v-for="collection in smartPreviewCollections"
-          :key="collection.id"
-        >
-          <CardRow
-            v-if="smartPreviewRoms[collection.id]?.length"
-            :title="collection.name"
-            :count="smartPreviewRoms[collection.id]?.length"
-          >
-            <template #icon>
-              <RIcon icon="mdi-flash" size="20" />
+          <template v-else-if="previewByRow.has(row.id)">
+            <template
+              v-for="collection in [previewByRow.get(row.id)]"
+              :key="row.id"
+            >
+              <CardRow
+                v-if="collection && smartPreviewRoms[collection.id]?.length"
+                :title="collection.name"
+                :count="smartPreviewRoms[collection.id]?.length"
+              >
+                <template #icon>
+                  <RIcon icon="mdi-flash" size="20" />
+                </template>
+                <template #title>
+                  <RouterLink :to="`/collection/smart/${collection.id}`">
+                    {{ collection.name }}
+                    <RIcon icon="mdi-chevron-right" size="16" />
+                  </RouterLink>
+                </template>
+                <GameCard
+                  v-for="rom in smartPreviewRoms[collection.id]"
+                  :key="rom.id"
+                  :rom="rom"
+                />
+              </CardRow>
             </template>
-            <template #title>
-              <RouterLink :to="`/collection/smart/${collection.id}`">
-                {{ collection.name }}
-                <RIcon icon="mdi-chevron-right" size="16" />
-              </RouterLink>
-            </template>
-            <GameCard
-              v-for="rom in smartPreviewRoms[collection.id]"
-              :key="rom.id"
-              :rom="rom"
-            />
-          </CardRow>
+          </template>
+          <template v-else-if="row.id === 'smart-collections'">
+            <!-- Smart collections -->
+            <CardRow
+              v-if="
+                showSmartCollections &&
+                (smartCollections.length || fetchingSmartCollections)
+              "
+              :title="t('common.smart-collections')"
+              :count="knownCount(fetchingSmartCollections, smartCollections)"
+              gap="16px"
+            >
+              <template #icon>
+                <RIcon icon="mdi-flash" size="20" />
+              </template>
+              <CollectionTile
+                v-for="(c, i) in smartCollections"
+                :id="c.id"
+                :key="`smart-${c.id}`"
+                class="r-card-fade"
+                :style="{ '--card-fade-i': i }"
+                :to="`/collection/smart/${c.id}`"
+                :name="c.name"
+                :rom-count="c.rom_count"
+                :covers="collectionCoverList(c)"
+                kind="smart"
+                :is-public="c.is_public ?? false"
+                variant="row"
+              />
+            </CardRow>
+          </template>
+          <template v-else-if="row.id === 'virtual-collections'">
+            <!-- Virtual (autogenerated) collections -->
+            <CardRow
+              v-if="
+                showVirtualCollections &&
+                (virtualCollections.length || fetchingVirtualCollections)
+              "
+              :title="t('common.virtual-collections')"
+              :count="knownCount(fetchingVirtualCollections, virtualCollections)"
+              gap="16px"
+            >
+              <template #icon>
+                <RIcon icon="mdi-bookmark-box" size="20" />
+              </template>
+              <CollectionTile
+                v-for="(c, i) in virtualCollections"
+                :id="c.id"
+                :key="`virtual-${c.id}`"
+                class="r-card-fade"
+                :style="{ '--card-fade-i': i }"
+                :to="`/collection/virtual/${c.id}`"
+                :name="c.name"
+                :rom-count="c.rom_count"
+                :covers="collectionCoverList(c)"
+                kind="virtual"
+                variant="row"
+              />
+            </CardRow>
+          </template>
         </template>
-
-        <!-- Smart collections -->
-        <CardRow
-          v-if="
-            showSmartCollections &&
-            (smartCollections.length || fetchingSmartCollections)
-          "
-          :title="t('common.smart-collections')"
-          :count="knownCount(fetchingSmartCollections, smartCollections)"
-          gap="16px"
-        >
-          <template #icon>
-            <RIcon icon="mdi-flash" size="20" />
-          </template>
-          <CollectionTile
-            v-for="(c, i) in smartCollections"
-            :id="c.id"
-            :key="`smart-${c.id}`"
-            class="r-card-fade"
-            :style="{ '--card-fade-i': i }"
-            :to="`/collection/smart/${c.id}`"
-            :name="c.name"
-            :rom-count="c.rom_count"
-            :covers="collectionCoverList(c)"
-            kind="smart"
-            :is-public="c.is_public ?? false"
-            variant="row"
-          />
-        </CardRow>
-
-        <!-- Virtual (autogenerated) collections -->
-        <CardRow
-          v-if="
-            showVirtualCollections &&
-            (virtualCollections.length || fetchingVirtualCollections)
-          "
-          :title="t('common.virtual-collections')"
-          :count="knownCount(fetchingVirtualCollections, virtualCollections)"
-          gap="16px"
-        >
-          <template #icon>
-            <RIcon icon="mdi-bookmark-box" size="20" />
-          </template>
-          <CollectionTile
-            v-for="(c, i) in virtualCollections"
-            :id="c.id"
-            :key="`virtual-${c.id}`"
-            class="r-card-fade"
-            :style="{ '--card-fade-i': i }"
-            :to="`/collection/virtual/${c.id}`"
-            :name="c.name"
-            :rom-count="c.rom_count"
-            :covers="collectionCoverList(c)"
-            kind="virtual"
-            variant="row"
-          />
-        </CardRow>
       </template>
     </div>
   </div>

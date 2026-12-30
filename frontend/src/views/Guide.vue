@@ -205,6 +205,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Reorder home rows</b>: personalize your Home dashboard using the
+          reorder button. Drag a row or use its up and down buttons. Changes
+          save on this device for your account, and Reset to default restores
+          the original order. Hidden rows stay hidden.
+        </li>
+        <li>
           <b>Cinema Mode</b>: choose it on Home for large featured game art.
         </li>
         <li>
