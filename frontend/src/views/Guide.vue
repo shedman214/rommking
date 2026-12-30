@@ -207,9 +207,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <li>
           <b>Gamer profile</b>: tap your picture (top right) ›
           <b>Gamer profile</b> for your achievements, level, points and this
-          year's play. <b>Stats</b> is now in the top menu on wide screens
-          (on phones, tablets and laptops it stays in your picture menu), and the activity
-          calendar opens on today. See <a href="#find">Finding games</a>.
+          year's play. <b>Stats</b> is now in the top menu on wide screens (on
+          phones, tablets and laptops it stays in your picture menu), and the
+          activity calendar opens on today. See
+          <a href="#find">Finding games</a>.
         </li>
         <li>
           <b>Stats center</b>: tap <b>Total time gaming</b> in Library stats (or
