@@ -553,7 +553,7 @@ const CINEMA_SORT: Record<
   played: ["last_played", "desc"],
 };
 
-function cinemaPage(params: Record<string, unknown>) {
+function cinemaPage(params: Record<string, unknown>, signal?: AbortSignal) {
   return api.get<GetRomsResponse>("/roms", {
     params: {
       matched: true,
@@ -561,26 +561,35 @@ function cinemaPage(params: Record<string, unknown>) {
       with_rom_id_index: false,
       ...params,
     },
+    ...(signal ? { signal } : {}),
   });
 }
 
 /** Games for the Cinema banner in the chosen order, from the whole library. */
 async function getCinemaRoms(
   order: Exclude<CinemaOrder, "mix">,
+  signal?: AbortSignal,
 ): Promise<SimpleRom[]> {
   if (order === "random") {
-    const { data: first } = await cinemaPage({ limit: 1, with_total: true });
+    const { data: first } = await cinemaPage(
+      { limit: 1, with_total: true },
+      signal,
+    );
+    signal?.throwIfAborted();
     const total = first.total ?? 0;
     const offset = Math.floor(
       Math.random() * Math.max(total - CINEMA_ROMS_LIMIT, 0),
     );
-    const { data } = await cinemaPage({
-      limit: CINEMA_ROMS_LIMIT,
-      offset,
-      order_by: "id",
-      order_dir: "asc",
-      with_total: false,
-    });
+    const { data } = await cinemaPage(
+      {
+        limit: CINEMA_ROMS_LIMIT,
+        offset,
+        order_by: "id",
+        order_dir: "asc",
+        with_total: false,
+      },
+      signal,
+    );
     const items = [...data.items];
     for (let i = items.length - 1; i > 0; i -= 1) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -589,13 +598,16 @@ async function getCinemaRoms(
     return items;
   }
   const [orderBy, orderDir] = CINEMA_SORT[order];
-  const { data } = await cinemaPage({
-    limit: CINEMA_ROMS_LIMIT,
-    order_by: orderBy,
-    order_dir: orderDir,
-    with_total: false,
-    ...(order === "played" ? { last_played: true } : {}),
-  });
+  const { data } = await cinemaPage(
+    {
+      limit: CINEMA_ROMS_LIMIT,
+      order_by: orderBy,
+      order_dir: orderDir,
+      with_total: false,
+      ...(order === "played" ? { last_played: true } : {}),
+    },
+    signal,
+  );
   return data.items;
 }
 

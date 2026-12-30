@@ -1522,9 +1522,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         </li>
         <li>
           It waits while your mouse is over the banner or you have selected it,
-          and while RomKing is in a hidden tab.
+          while offscreen, and while RomKing is in a hidden tab.
         </li>
       </ul>
+      <p>Game covers in rows fade in without the blur effect.</p>
+      <p>Classic Arcade and Handheld skip extra Cinema library requests.</p>
       <h3 id="home-layouts-order">Pick the order</h3>
       <p>
         Open <b>Order</b> above the banner to choose which games it shows. Your

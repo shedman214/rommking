@@ -70,6 +70,41 @@ describe("CardRow overflow", () => {
     wrapper.unmount();
   });
 
+  it("batches scroll events into one frame and cancels pending work", async () => {
+    let frame: FrameRequestCallback | undefined;
+    const raf = vi.fn((callback: FrameRequestCallback) => {
+      frame = callback;
+      return 42;
+    });
+    const cancel = vi.fn();
+    vi.stubGlobal("requestAnimationFrame", raf);
+    vi.stubGlobal("cancelAnimationFrame", cancel);
+    const { wrapper } = render();
+    await nextTick();
+    const track = wrapper.get(".card-row__track").element;
+    overflow(track, 900);
+    frame?.(0);
+    await nextTick();
+    raf.mockClear();
+
+    Object.defineProperty(track, "scrollLeft", {
+      value: 600,
+      configurable: true,
+    });
+    for (let i = 0; i < 5; i += 1) {
+      track.dispatchEvent(new Event("scroll"));
+    }
+    expect(raf).toHaveBeenCalledTimes(1);
+    frame?.(16);
+    await nextTick();
+    expect(wrapper.find(".card-row__arrow--left").exists()).toBe(true);
+    expect(wrapper.find(".card-row__arrow--right").exists()).toBe(false);
+
+    track.dispatchEvent(new Event("scroll"));
+    wrapper.unmount();
+    expect(cancel).toHaveBeenCalledWith(42);
+  });
+
   it("stops observing on unmount", async () => {
     const { wrapper } = render();
     await nextTick();
