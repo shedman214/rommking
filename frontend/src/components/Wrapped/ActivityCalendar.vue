@@ -3,7 +3,8 @@
 // month, shaded by how long you played that day. A year is a week-per-column
 // strip (scrolls sideways on phones); a month is a normal Monday-first grid
 // with the day numbers. Days are UTC, the same as the rest of Wrapped.
-import { computed } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
+import { useBreakpoint } from "@/composables/useBreakpoint";
 
 const props = defineProps<{
   year: number;
@@ -21,6 +22,28 @@ interface Cell {
   title: string;
   pad: boolean;
 }
+
+const grid = ref<HTMLElement | null>(null);
+const { xs } = useBreakpoint();
+
+function scrollToToday() {
+  const el = grid.value;
+  if (!el || !xs.value || props.month) return;
+
+  const today = new Date().toISOString().slice(0, 10);
+  const cell = el.querySelector<HTMLElement>(`[data-date="${today}"]`);
+  if (!cell) {
+    el.scrollLeft = 0;
+    return;
+  }
+  // Scroll only the calendar, not the page; physical offsets also work in RTL.
+  const viewport = el.getBoundingClientRect();
+  const day = cell.getBoundingClientRect();
+  el.scrollLeft += day.left + day.width / 2 - (viewport.left + viewport.width / 2);
+}
+
+onMounted(scrollToToday);
+watch([() => props.year, () => props.month, xs], scrollToToday, { flush: "post" });
 
 const byDate = computed(() => new Map(props.daily.map((d) => [d.date, d.ms])));
 const max = computed(() => Math.max(0, ...props.daily.map((d) => d.ms)));
@@ -61,10 +84,11 @@ defineExpose({ cells });
 
 <template>
   <div class="r-cal" :class="month ? 'r-cal--month' : 'r-cal--year'">
-    <div class="r-cal__grid">
+    <div ref="grid" class="r-cal__grid">
       <span
         v-for="c in cells"
         :key="c.key"
+        :data-date="c.pad ? undefined : c.key"
         class="r-cal__day"
         :class="[`r-cal__day--l${c.level}`, { 'r-cal__day--pad': c.pad }]"
         :title="c.title || undefined"
