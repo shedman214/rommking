@@ -6,6 +6,7 @@ import { storeToRefs } from "pinia";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import ArtworkMediaFolder from "@/components/GameDetails/ArtworkMediaFolder.vue";
+import ArtworkStudioDialog from "@/components/GameDetails/ArtworkStudioDialog.vue";
 import MediaShelf, {
   type MediaShelfItem,
 } from "@/components/GameDetails/MediaShelf.vue";
@@ -55,6 +56,11 @@ const artwork = computed(() => romArtworkItems(props.rom));
 const { scopes } = storeToRefs(storeAuth());
 const canEdit = computed(() => scopes.value.includes("roms.write"));
 const pageArtOpen = ref(false);
+const studioOpen = ref(false);
+function pageArtFromStudio() {
+  studioOpen.value = false;
+  pageArtOpen.value = true;
+}
 const { refetchRom } = useRomSync();
 const logoEntry = computed(() =>
   props.rom.resolved_artwork?.find((entry) => entry.slot === "logo"),
@@ -105,6 +111,14 @@ const folderActions = computed(() => {
     <div v-if="canEdit" class="r-art__toolbar">
       <RButton
         size="small"
+        variant="flat"
+        prepend-icon="mdi-palette-outline"
+        @click="studioOpen = true"
+      >
+        {{ t("rom.studio-title") }}
+      </RButton>
+      <RButton
+        size="small"
         variant="outlined"
         prepend-icon="mdi-image-edit-outline"
         @click="pageArtOpen = true"
@@ -112,6 +126,12 @@ const folderActions = computed(() => {
         {{ t("rom.page-art-edit") }}
       </RButton>
     </div>
+    <ArtworkStudioDialog
+      v-if="canEdit"
+      v-model="studioOpen"
+      :rom="rom"
+      @open-page-art="pageArtFromStudio"
+    />
     <PageArtDialog
       v-if="canEdit"
       v-model="pageArtOpen"
@@ -163,7 +183,9 @@ const folderActions = computed(() => {
 <style scoped>
 .r-art__toolbar {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  gap: 8px;
   margin-bottom: 10px;
 }
 .r-art {

@@ -28,6 +28,7 @@ import type {
   RomFiltersDict,
 } from "@/__generated__";
 import { type CustomLimitOffsetPage_SimpleRomSchema_ as GetRomsResponse } from "@/__generated__/models/CustomLimitOffsetPage_SimpleRomSchema_";
+import type { CoverHistoryEntrySchema } from "@/__generated__/models/CoverHistoryEntrySchema";
 import type { RoulettePickSchema } from "@/__generated__/models/RoulettePickSchema";
 import api from "@/services/api";
 import socket from "@/services/socket";
@@ -636,6 +637,17 @@ export type RoulettePool = NonNullable<RoulettePickSchema["pool"]>;
 export type RoulettePick = Omit<RoulettePickSchema, "rom"> & {
   rom: SimpleRom | null;
 };
+
+// rommking: Artwork Studio. The covers edits replaced, newest first.
+async function getCoverHistory({ romId }: { romId: number }) {
+  return api.get<CoverHistoryEntrySchema[]>(`/roms/${romId}/cover-history`);
+}
+
+async function restoreCover({ romId, name }: { romId: number; name: string }) {
+  return api.post<DetailedRomSchema>(
+    `/roms/${romId}/cover-history/${encodeURIComponent(name)}/restore`,
+  );
+}
 
 async function getRoulettePick({
   mode = "smart",
@@ -1323,6 +1335,8 @@ export default {
   getRomSimple,
   getRandomRom,
   getRoulettePick,
+  getCoverHistory,
+  restoreCover,
   getRomByMetadataProvider,
   getRomsByRaIds,
   downloadRom,

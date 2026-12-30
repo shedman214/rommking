@@ -211,6 +211,14 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Artwork Studio</b>: on a game's Media tab, open Artwork and press
+          Artwork Studio. It checks each picture's quality, lets you try a new
+          cover from your device, a search or a link and see it on a game card
+          and the game page before you use it, and keeps the last five covers
+          you replace so you can restore one. See
+          <a href="#artwork-studio">Artwork Studio</a>.
+        </li>
+        <li>
           <b>System requirements</b>: a new Guide section explains what your
           phone, tablet or computer needs for streamed and in-browser games. See
           <a href="#requirements">System requirements</a>.
@@ -1359,6 +1367,26 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <li>
           On phones and tablets the browser player plays without a border, so it
           never covers the on-screen buttons.
+        </li>
+      </ul>
+      <h3 id="artwork-studio">Artwork Studio (editors)</h3>
+      <ul class="r-guide__list">
+        <li>
+          On a game's page, open <b>Media</b> › <b>Artwork</b> and press
+          <b>Artwork Studio</b>. Each picture shows where it came from and a
+          quality check: <i>Sharp</i>, <i>Fine</i> or <i>Low resolution</i>,
+          and a note when its shape will not fit.
+        </li>
+        <li>
+          <b>Try a new cover</b>: upload one, search, or paste a link. You see
+          it on a game card and the game page first, and nothing changes until
+          you press <b>Use this cover</b>. Your cover is then kept when scans
+          run.
+        </li>
+        <li>
+          <b>Previous covers</b>: the last five covers you replace are kept.
+          Press <b>Restore</b> to bring one back; the cover it replaces is kept
+          too.
         </li>
       </ul>
     </section>
