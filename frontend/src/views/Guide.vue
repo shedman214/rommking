@@ -223,6 +223,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Scheduled theme</b>: choose Scheduled in Quick Controls or User
+          interface to switch between light and dark automatically. Set the
+          times in User interface. The default is light from 07:00 to 19:00
+          on your device's local clock. Manual and system modes still work.
+        </li>
+        <li>
           <b>Cinema banner rotates</b>: in Cinema Mode the big banner moves on
           to the next game every 10 seconds. Pick another time or turn it off
           with <b>Rotate banner</b> above the banner. See

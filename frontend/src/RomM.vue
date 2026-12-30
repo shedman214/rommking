@@ -1,14 +1,7 @@
 <script setup lang="ts">
-import {
-  computed,
-  defineAsyncComponent,
-  onMounted,
-  onUnmounted,
-  ref,
-  watch,
-  watchEffect,
-} from "vue";
+import { defineAsyncComponent, watch, watchEffect } from "vue";
 import { useBrowserLocale } from "@/composables/useBrowserLocale";
+import { useThemeMode } from "@/composables/useThemeMode";
 import { useUserLocalStorage } from "@/composables/useUserLocalStorage";
 import { applyThemeAccent } from "@/utils/themePalette";
 import { themedArt } from "@/utils/themedArt";
@@ -35,13 +28,7 @@ const GuideGate = defineAsyncComponent(
 
 useBrowserLocale();
 
-// Theme reads the raw localStorage ref: we stay off useUISettings here because
-// it imports the API layer and would trigger an API-client ↔ router circular-
-// import TDZ during bootstrap (RomM.vue is the first module main.ts loads).
-const themeSetting = useUserLocalStorage<"auto" | "dark" | "light">(
-  "settings.theme",
-  "dark",
-);
+const { isDark } = useThemeMode();
 
 // rommking: system icon on game covers (always / on hover / never), applied
 // as a data attribute on <html> so every card's CSS follows it for free.
@@ -57,33 +44,10 @@ watch(
   { immediate: true },
 );
 
-// Centralized theme resolution: the colour story is driven by tokens on the
-// .r-* classes below.
-const mediaMatch = window.matchMedia("(prefers-color-scheme: dark)");
-const systemPrefersDark = ref(mediaMatch.matches);
-
-function handleSystemThemeChange(event: MediaQueryListEvent) {
-  systemPrefersDark.value = event.matches;
-}
-
-onMounted(() => {
-  mediaMatch.addEventListener("change", handleSystemThemeChange);
-});
-
-onUnmounted(() => {
-  mediaMatch.removeEventListener("change", handleSystemThemeChange);
-});
-
-const prefersDark = computed(
-  () =>
-    themeSetting.value === "dark" ||
-    (themeSetting.value === "auto" && systemPrefersDark.value),
-);
-
 // Overlays (RDialog, RMenu, RTooltip) teleport outside the app root, so the
 // theme classes live on <html> for `var(--r-color-...)` to resolve there.
 watch(
-  prefersDark,
+  isDark,
   (dark) => {
     const root = document.documentElement;
     root.classList.add("r-app");

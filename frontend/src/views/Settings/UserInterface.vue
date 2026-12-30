@@ -3,7 +3,7 @@
 //
 // Sections:
 //   1. Language          (RSelect, prefix-label)
-//   2. Theme             (3-button compact picker + accent color)
+//   2. Theme             (mode picker + scheduled theme + accent color)
 //   3. Home              (toggle grid)
 //   4. Gallery           (toggle grid + boxart RSelect prefix-label +
 //                         advanced per-page boxart overrides)
@@ -19,6 +19,7 @@ import SettingsSection from "@/components/Settings/SettingsSection.vue";
 import SettingsSubsection from "@/components/Settings/SettingsSubsection.vue";
 import SettingsToggleRow from "@/components/Settings/SettingsToggleRow.vue";
 import ThemeAccentPicker from "@/components/Settings/ThemeAccentPicker.vue";
+import ThemeScheduleSettings from "@/components/Settings/ThemeScheduleSettings.vue";
 import DocsLink from "@/components/shared/DocsLink.vue";
 import LanguageSelector from "@/components/shared/LanguageSelector.vue";
 import { useAppLaunch } from "@/composables/useAppLaunch";
@@ -27,6 +28,7 @@ import { isBoxartStyle } from "@/composables/useCoverArt";
 import { useCrtMode } from "@/composables/useCrtMode";
 import { useDebugMode } from "@/composables/useDebugMode";
 import { useReducedMotion } from "@/composables/useReducedMotion";
+import type { ThemeMode } from "@/composables/useThemeMode/schedule";
 import { useUISettings } from "@/composables/useUISettings";
 import { RButton, RIcon, RSelect, RSegmentedControl } from "@/lib";
 import storeCollections from "@/stores/collections";
@@ -39,6 +41,8 @@ const collectionsStore = storeCollections();
 const {
   theme: selectedTheme,
   themeAccent,
+  themeDayStart,
+  themeNightStart,
   // Home
   showRecentRoms,
   showContinuePlaying,
@@ -90,8 +94,7 @@ const {
   confirmProtectedLaunch,
 } = useUISettings();
 
-type Theme = "dark" | "light" | "auto";
-const themeOptions: { value: Theme; label: string; icon: string }[] = [
+const themeOptions: { value: ThemeMode; label: string; icon: string }[] = [
   {
     value: "dark",
     label: t("settings.theme-dark"),
@@ -107,9 +110,14 @@ const themeOptions: { value: Theme; label: string; icon: string }[] = [
     label: t("settings.theme-auto"),
     icon: "mdi-theme-light-dark",
   },
+  {
+    value: "schedule",
+    label: t("settings.theme-schedule"),
+    icon: "mdi-clock-outline",
+  },
 ];
 
-function setTheme(value: Theme) {
+function setTheme(value: ThemeMode) {
   selectedTheme.value = value;
 }
 
@@ -310,6 +318,11 @@ function onVirtualCollectionTypeChange(value: unknown) {
           <span>{{ opt.label }}</span>
         </button>
       </div>
+      <ThemeScheduleSettings
+        v-if="selectedTheme === 'schedule'"
+        v-model:day="themeDayStart"
+        v-model:night="themeNightStart"
+      />
       <ThemeAccentPicker v-model="themeAccent" />
       <div
         class="r-ui__toggle-grid r-ui__toggle-grid--single r-ui__toggle-grid--bordered"
@@ -841,6 +854,7 @@ html[data-bp~="xs"] .r-ui__toggle-grid {
 /* Theme picker: 3 buttons in a flush row inside the section body. */
 .r-ui__theme-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   padding: 16px;
 }
