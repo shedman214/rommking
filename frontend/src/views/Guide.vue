@@ -1374,8 +1374,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <li>
           On a game's page, open <b>Media</b> › <b>Artwork</b> and press
           <b>Artwork Studio</b>. Each picture shows where it came from and a
-          quality check: <i>Sharp</i>, <i>Fine</i> or <i>Low resolution</i>,
-          and a note when its shape will not fit.
+          quality check: <i>Sharp</i>, <i>Fine</i> or <i>Low resolution</i>, and
+          a note when its shape will not fit.
         </li>
         <li>
           <b>Try a new cover</b>: upload one, search, or paste a link. You see

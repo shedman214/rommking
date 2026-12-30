@@ -1,7 +1,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import romApi from "@/services/api/rom";
 import type { RomArtworkSchema } from "@/__generated__";
+import romApi from "@/services/api/rom";
 import { detailedRomFixture } from "@/utils/rom.fixtures";
 import ArtworkStudioDialog from "./ArtworkStudioDialog.vue";
 
@@ -71,7 +71,13 @@ function mountStudio() {
   return mount(ArtworkStudioDialog, {
     props: { modelValue: true, rom },
     global: {
-      stubs: { RDialog, RButton, GameCard: true, RIcon: true, RTextField: true },
+      stubs: {
+        RDialog,
+        RButton,
+        GameCard: true,
+        RIcon: true,
+        RTextField: true,
+      },
       provide: { emitter: { emit: vi.fn(), on: vi.fn(), off: vi.fn() } },
     },
   });
@@ -80,7 +86,9 @@ function mountStudio() {
 beforeEach(() => {
   URL.createObjectURL = vi.fn(() => "blob:cover");
   URL.revokeObjectURL = vi.fn();
-  vi.mocked(romApi.getCoverHistory).mockResolvedValue({ data: [kept] } as never);
+  vi.mocked(romApi.getCoverHistory).mockResolvedValue({
+    data: [kept],
+  } as never);
 });
 
 describe("ArtworkStudioDialog", () => {
@@ -105,7 +113,10 @@ describe("ArtworkStudioDialog", () => {
 
     await entry.get("button").trigger("click");
     await flushPromises();
-    expect(romApi.restoreCover).toHaveBeenCalledWith({ romId: 7, name: kept.name });
+    expect(romApi.restoreCover).toHaveBeenCalledWith({
+      romId: 7,
+      name: kept.name,
+    });
     expect(applyRomWrite).toHaveBeenCalledWith(rom);
     expect(success).toHaveBeenCalled();
   });

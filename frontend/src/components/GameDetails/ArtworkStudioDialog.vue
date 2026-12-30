@@ -93,9 +93,7 @@ const slots = computed<Slot[]>(() => {
   return found;
 });
 
-const sizes = ref<Record<string, { width: number; height: number } | null>>(
-  {},
-);
+const sizes = ref<Record<string, { width: number; height: number } | null>>({});
 watch(
   () => [props.modelValue, slots.value.map((s) => s.url).join("|")] as const,
   ([open]) => {
@@ -120,9 +118,7 @@ const candidateFile = shallowRef<File | null>(null);
 const candidateUrl = ref("");
 const linkText = ref("");
 const fileUrl = useObjectUrl(candidateFile);
-const candidateSrc = computed(
-  () => fileUrl.value || candidateUrl.value || "",
-);
+const candidateSrc = computed(() => fileUrl.value || candidateUrl.value || "");
 const candidateSize = ref<{ width: number; height: number } | null>(null);
 const candidateQuality = computed(() =>
   candidateSize.value ? artQuality("cover", candidateSize.value) : null,
@@ -238,10 +234,13 @@ watch(
 );
 
 function savedLabel(entry: CoverHistoryEntrySchema) {
-  return new Date(entry.saved_at).toLocaleString(toBrowserLocale(locale.value), {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
+  return new Date(entry.saved_at).toLocaleString(
+    toBrowserLocale(locale.value),
+    {
+      dateStyle: "medium",
+      timeStyle: "short",
+    },
+  );
 }
 
 async function restore(entry: CoverHistoryEntrySchema) {
@@ -288,185 +287,193 @@ const QUALITY_ICON: Record<ArtQuality["level"], string> = {
     </template>
 
     <template #content>
-    <div class="r-studio">
-      <section class="r-studio__section" aria-labelledby="r-studio-current">
-        <h3 id="r-studio-current">
-          <RIcon icon="mdi-image-multiple-outline" size="18" />
-          {{ t("rom.studio-current") }}
-        </h3>
-        <p v-if="!slots.length" class="r-studio__hint">
-          {{ t("rom.studio-no-art") }}
-        </p>
-        <ul v-else class="r-studio__slots">
-          <li v-for="slot in slots" :key="slot.key" class="r-studio__slot">
-            <div
-              class="r-studio__thumb"
-              :class="`r-studio__thumb--${slot.kind}`"
-            >
-              <img :src="slot.url" alt="" loading="lazy" />
-            </div>
-            <p class="r-studio__slot-name">{{ slot.label }}</p>
-            <p class="r-studio__slot-source">{{ slot.source }}</p>
-            <p
-              v-if="qualityOf(slot)"
-              class="r-studio__quality"
-              :class="`r-studio__quality--${qualityOf(slot)!.level}`"
-            >
-              <RIcon :icon="QUALITY_ICON[qualityOf(slot)!.level]" size="16" />
-              {{
-                t(`rom.studio-quality-${qualityOf(slot)!.level}`, {
-                  size: `${qualityOf(slot)!.width} × ${qualityOf(slot)!.height}`,
-                })
-              }}
-              <template v-if="qualityOf(slot)!.oddShape">
-                · {{ t("rom.studio-quality-shape") }}
-              </template>
-            </p>
-          </li>
-        </ul>
-        <RButton
-          size="small"
-          variant="outlined"
-          prepend-icon="mdi-image-edit-outline"
-          @click="emit('open-page-art')"
-        >
-          {{ t("rom.studio-page-art") }}
-        </RButton>
-      </section>
-
-      <section class="r-studio__section" aria-labelledby="r-studio-try">
-        <h3 id="r-studio-try">
-          <RIcon icon="mdi-image-plus-outline" size="18" />
-          {{ t("rom.studio-try") }}
-        </h3>
-        <p class="r-studio__hint">{{ t("rom.studio-try-hint") }}</p>
-        <div class="r-studio__sources">
-          <RButton
-            variant="outlined"
-            prepend-icon="mdi-upload"
-            @click="fileInput?.click()"
-          >
-            {{ t("rom.studio-upload") }}
-          </RButton>
-          <input
-            ref="fileInput"
-            type="file"
-            accept="image/*"
-            class="r-studio__file"
-            :aria-label="t('rom.studio-upload')"
-            @change="pickFile"
-          />
-          <RButton
-            variant="outlined"
-            prepend-icon="mdi-image-search-outline"
-            :disabled="!canSearch"
-            @click="searchCovers"
-          >
-            {{ t("rom.studio-search") }}
-          </RButton>
-          <form class="r-studio__link" @submit.prevent="previewLink">
-            <RTextField
-              v-model="linkText"
-              :label="t('rom.studio-link')"
-              placeholder="https://"
-              density="compact"
-              hide-details
-            />
-            <RButton type="submit" variant="flat" :disabled="!linkText.trim()">
-              {{ t("rom.studio-preview") }}
-            </RButton>
-          </form>
-        </div>
-
-        <div v-if="candidateSrc" class="r-studio__preview">
-          <div class="r-studio__preview-card">
-            <p class="r-studio__preview-label">
-              {{ t("rom.studio-preview-card") }}
-            </p>
-            <GameCard
-              :rom="previewRom"
-              :cover-src="candidateSrc"
-              size="lg"
-              :show-title="false"
-              static
-              no-hover
-            />
-          </div>
-          <div class="r-studio__preview-page">
-            <p class="r-studio__preview-label">
-              {{ t("rom.studio-preview-page") }}
-            </p>
-            <div class="r-studio__hero">
-              <img
-                class="r-studio__hero-blur"
-                :src="candidateSrc"
-                alt=""
-                aria-hidden="true"
-              />
-              <img class="r-studio__hero-cover" :src="candidateSrc" alt="" />
-              <span class="r-studio__hero-title">{{ rom.name }}</span>
-            </div>
-            <p
-              v-if="candidateQuality"
-              class="r-studio__quality"
-              :class="`r-studio__quality--${candidateQuality.level}`"
-            >
-              <RIcon :icon="QUALITY_ICON[candidateQuality.level]" size="16" />
-              {{
-                t(`rom.studio-quality-${candidateQuality.level}`, {
-                  size: `${candidateQuality.width} × ${candidateQuality.height}`,
-                })
-              }}
-              <template v-if="candidateQuality.oddShape">
-                · {{ t("rom.studio-quality-shape") }}
-              </template>
-            </p>
-            <div class="r-studio__preview-actions">
-              <RButton
-                variant="flat"
-                prepend-icon="mdi-check"
-                :loading="busy"
-                @click="applyCandidate"
+      <div class="r-studio">
+        <section class="r-studio__section" aria-labelledby="r-studio-current">
+          <h3 id="r-studio-current">
+            <RIcon icon="mdi-image-multiple-outline" size="18" />
+            {{ t("rom.studio-current") }}
+          </h3>
+          <p v-if="!slots.length" class="r-studio__hint">
+            {{ t("rom.studio-no-art") }}
+          </p>
+          <ul v-else class="r-studio__slots">
+            <li v-for="slot in slots" :key="slot.key" class="r-studio__slot">
+              <div
+                class="r-studio__thumb"
+                :class="`r-studio__thumb--${slot.kind}`"
               >
-                {{ t("rom.studio-apply") }}
+                <img :src="slot.url" alt="" loading="lazy" />
+              </div>
+              <p class="r-studio__slot-name">{{ slot.label }}</p>
+              <p class="r-studio__slot-source">{{ slot.source }}</p>
+              <p
+                v-if="qualityOf(slot)"
+                class="r-studio__quality"
+                :class="`r-studio__quality--${qualityOf(slot)!.level}`"
+              >
+                <RIcon :icon="QUALITY_ICON[qualityOf(slot)!.level]" size="16" />
+                {{
+                  t(`rom.studio-quality-${qualityOf(slot)!.level}`, {
+                    size: `${qualityOf(slot)!.width} × ${qualityOf(slot)!.height}`,
+                  })
+                }}
+                <template v-if="qualityOf(slot)!.oddShape">
+                  · {{ t("rom.studio-quality-shape") }}
+                </template>
+              </p>
+            </li>
+          </ul>
+          <RButton
+            size="small"
+            variant="outlined"
+            prepend-icon="mdi-image-edit-outline"
+            @click="emit('open-page-art')"
+          >
+            {{ t("rom.studio-page-art") }}
+          </RButton>
+        </section>
+
+        <section class="r-studio__section" aria-labelledby="r-studio-try">
+          <h3 id="r-studio-try">
+            <RIcon icon="mdi-image-plus-outline" size="18" />
+            {{ t("rom.studio-try") }}
+          </h3>
+          <p class="r-studio__hint">{{ t("rom.studio-try-hint") }}</p>
+          <div class="r-studio__sources">
+            <RButton
+              variant="outlined"
+              prepend-icon="mdi-upload"
+              @click="fileInput?.click()"
+            >
+              {{ t("rom.studio-upload") }}
+            </RButton>
+            <input
+              ref="fileInput"
+              type="file"
+              accept="image/*"
+              class="r-studio__file"
+              :aria-label="t('rom.studio-upload')"
+              @change="pickFile"
+            />
+            <RButton
+              variant="outlined"
+              prepend-icon="mdi-image-search-outline"
+              :disabled="!canSearch"
+              @click="searchCovers"
+            >
+              {{ t("rom.studio-search") }}
+            </RButton>
+            <form class="r-studio__link" @submit.prevent="previewLink">
+              <RTextField
+                v-model="linkText"
+                :label="t('rom.studio-link')"
+                placeholder="https://"
+                density="compact"
+                hide-details
+              />
+              <RButton
+                type="submit"
+                variant="flat"
+                :disabled="!linkText.trim()"
+              >
+                {{ t("rom.studio-preview") }}
               </RButton>
-              <RButton variant="text" :disabled="busy" @click="clearCandidate">
-                {{ t("common.cancel") }}
-              </RButton>
+            </form>
+          </div>
+
+          <div v-if="candidateSrc" class="r-studio__preview">
+            <div class="r-studio__preview-card">
+              <p class="r-studio__preview-label">
+                {{ t("rom.studio-preview-card") }}
+              </p>
+              <GameCard
+                :rom="previewRom"
+                :cover-src="candidateSrc"
+                size="lg"
+                :show-title="false"
+                static
+                no-hover
+              />
+            </div>
+            <div class="r-studio__preview-page">
+              <p class="r-studio__preview-label">
+                {{ t("rom.studio-preview-page") }}
+              </p>
+              <div class="r-studio__hero">
+                <img
+                  class="r-studio__hero-blur"
+                  :src="candidateSrc"
+                  alt=""
+                  aria-hidden="true"
+                />
+                <img class="r-studio__hero-cover" :src="candidateSrc" alt="" />
+                <span class="r-studio__hero-title">{{ rom.name }}</span>
+              </div>
+              <p
+                v-if="candidateQuality"
+                class="r-studio__quality"
+                :class="`r-studio__quality--${candidateQuality.level}`"
+              >
+                <RIcon :icon="QUALITY_ICON[candidateQuality.level]" size="16" />
+                {{
+                  t(`rom.studio-quality-${candidateQuality.level}`, {
+                    size: `${candidateQuality.width} × ${candidateQuality.height}`,
+                  })
+                }}
+                <template v-if="candidateQuality.oddShape">
+                  · {{ t("rom.studio-quality-shape") }}
+                </template>
+              </p>
+              <div class="r-studio__preview-actions">
+                <RButton
+                  variant="flat"
+                  prepend-icon="mdi-check"
+                  :loading="busy"
+                  @click="applyCandidate"
+                >
+                  {{ t("rom.studio-apply") }}
+                </RButton>
+                <RButton
+                  variant="text"
+                  :disabled="busy"
+                  @click="clearCandidate"
+                >
+                  {{ t("common.cancel") }}
+                </RButton>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section class="r-studio__section" aria-labelledby="r-studio-history">
-        <h3 id="r-studio-history">
-          <RIcon icon="mdi-history" size="18" />
-          {{ t("rom.studio-history") }}
-        </h3>
-        <p v-if="historyLoaded && !history.length" class="r-studio__hint">
-          {{ t("rom.studio-history-empty") }}
-        </p>
-        <ul v-else class="r-studio__history">
-          <li
-            v-for="entry in history"
-            :key="entry.name"
-            class="r-studio__kept"
-          >
-            <img :src="entry.url" alt="" loading="lazy" />
-            <p class="r-studio__slot-source">{{ savedLabel(entry) }}</p>
-            <RButton
-              size="small"
-              variant="outlined"
-              prepend-icon="mdi-restore"
-              :disabled="busy"
-              @click="restore(entry)"
+        <section class="r-studio__section" aria-labelledby="r-studio-history">
+          <h3 id="r-studio-history">
+            <RIcon icon="mdi-history" size="18" />
+            {{ t("rom.studio-history") }}
+          </h3>
+          <p v-if="historyLoaded && !history.length" class="r-studio__hint">
+            {{ t("rom.studio-history-empty") }}
+          </p>
+          <ul v-else class="r-studio__history">
+            <li
+              v-for="entry in history"
+              :key="entry.name"
+              class="r-studio__kept"
             >
-              {{ t("rom.studio-restore") }}
-            </RButton>
-          </li>
-        </ul>
-      </section>
-    </div>
+              <img :src="entry.url" alt="" loading="lazy" />
+              <p class="r-studio__slot-source">{{ savedLabel(entry) }}</p>
+              <RButton
+                size="small"
+                variant="outlined"
+                prepend-icon="mdi-restore"
+                :disabled="busy"
+                @click="restore(entry)"
+              >
+                {{ t("rom.studio-restore") }}
+              </RButton>
+            </li>
+          </ul>
+        </section>
+      </div>
     </template>
   </RDialog>
 </template>
