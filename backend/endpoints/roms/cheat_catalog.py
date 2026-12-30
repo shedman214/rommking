@@ -84,9 +84,7 @@ async def list_cheat_catalog(
     [Scope.ROMS_USER_WRITE],
     responses={
         404: {"description": "No visible ROM has this ID."},
-        409: {
-            "description": "No matching hashed game file, or the catalog is full."
-        },
+        409: {"description": "No matching hashed game file, or the catalog is full."},
     },
 )
 async def submit_cheat_catalog(

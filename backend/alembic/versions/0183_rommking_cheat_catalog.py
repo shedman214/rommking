@@ -62,9 +62,7 @@ def upgrade() -> None:
     )
     if is_postgresql(op.get_bind()):
         for name, column in POSTGRESQL_FK_INDEXES:
-            op.create_index(
-                name, "cheat_catalog_entries", [column], if_not_exists=True
-            )
+            op.create_index(name, "cheat_catalog_entries", [column], if_not_exists=True)
 
 
 def downgrade() -> None:
