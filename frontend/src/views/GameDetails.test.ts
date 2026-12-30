@@ -85,6 +85,9 @@ vi.mock("@/composables/useBreakpoint", () => ({
 vi.mock("@/composables/useRightStickScroll", () => ({
   useRightStickScroll: vi.fn(),
 }));
+vi.mock("@/composables/useGameCompatibility", () => ({
+  provideGameCompatibility: vi.fn(),
+}));
 vi.mock("@/composables/useRomScanRefresh", () => ({
   useRomScanRefresh: vi.fn(),
 }));

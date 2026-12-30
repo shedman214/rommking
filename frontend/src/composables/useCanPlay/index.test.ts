@@ -117,6 +117,26 @@ describe("useCanPlay", () => {
     },
   );
 
+  it("reports a known format mismatch without changing launch gating", () => {
+    support.jsDos.mockReturnValue(true);
+    support.jsDosBundle.mockReturnValue(false);
+    const result = useCanPlay(() => playableRom());
+    expect(result.browserFormatIssue.value).toBe("js-dos");
+    expect(result.canPlayJsDos.value).toBe(false);
+    expect(result.canPlay.value).toBe(false);
+
+    support.jsDosBundle.mockReturnValue(true);
+    // Re-evaluate by using a new composable after changing the mocked engine.
+    expect(useCanPlay(() => playableRom()).browserFormatIssue.value).toBeNull();
+  });
+
+  it("does not infer a format problem for an account without browser access", () => {
+    support.jsDos.mockReturnValue(true);
+    support.jsDosBundle.mockReturnValue(false);
+    canPlayInBrowser.value = false;
+    expect(useCanPlay(() => playableRom()).browserFormatIssue.value).toBeNull();
+  });
+
   it("refuses every route when there is no rom", () => {
     support.ejs.mockReturnValue(true);
     support.jsDos.mockReturnValue(true);

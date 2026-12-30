@@ -13,6 +13,7 @@
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import GameActions from "@/components/GameActions/GameActions.vue";
+import GameReadinessPreflight from "@/components/GameDetails/GameReadinessPreflight.vue";
 import MainSiblingToggle from "@/components/GameDetails/MainSiblingToggle.vue";
 import PrevNextNav from "@/components/GameDetails/PrevNextNav.vue";
 import VersionSwitcher from "@/components/GameDetails/VersionSwitcher.vue";
@@ -208,6 +209,7 @@ function onLogoLoad(event: Event) {
       <MainSiblingToggle :rom="rom" />
     </div>
 
+    <GameReadinessPreflight :rom="rom" />
     <GameActions :rom="rom" />
   </div>
 </template>

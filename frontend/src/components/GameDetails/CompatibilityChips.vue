@@ -2,23 +2,15 @@
 // rommking: Compatibility Center chips on the game page.
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import type { CompatibilitySchema } from "@/__generated__";
 import { useCanPlay } from "@/composables/useCanPlay";
-import { useFetchState } from "@/composables/useFetchState";
+import { useGameCompatibility } from "@/composables/useGameCompatibility";
 import { RChip } from "@/lib";
-import api from "@/services/api";
 import type { DetailedRom } from "@/stores/roms";
 
 const props = defineProps<{ rom: DetailedRom }>();
 const { t } = useI18n();
 
-const { state: compat } = useFetchState<CompatibilitySchema | null>(
-  () =>
-    api
-      .get<CompatibilitySchema>(`/roms/${props.rom.id}/compatibility`)
-      .then(({ data }) => data),
-  null,
-);
+const { state: compat } = useGameCompatibility(() => props.rom.id);
 
 const {
   canPlayEJS,
