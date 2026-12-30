@@ -684,6 +684,8 @@
   "theme-accent-teal": "Camgöbeği",
   "theme-auto": "Otomatik",
   "theme-dark": "Koyu",
+  "theme-game-accent": "Oyun kapağı vurgu rengi",
+  "theme-game-accent-desc": "Oyun sayfasında kapağın renklerini kullanır. Sayfadan ayrıldığınızda normal vurgu renginiz geri gelir.",
   "theme-light": "Açık",
   "theme-music": "Tema müziğini çal",
   "theme-music-desc": "Mevcut olduğunda tema müziğini arka planda otomatik olarak çalar. Oyunun müzik albümündeki ana tema kullanılır; telefonlarda ilk dokunuşunuzdan sonra başlar.",

@@ -32,6 +32,7 @@ import HeroBackdrop from "@/components/shared/HeroBackdrop.vue";
 import { takeRecap } from "@/composables/useAchievementRecap";
 import { useBackgroundArt } from "@/composables/useBackgroundArt";
 import { useBreakpoint } from "@/composables/useBreakpoint";
+import { useGameAccent } from "@/composables/useGameAccent";
 import { useIsAlive } from "@/composables/useIsAlive";
 import { usePageTitle } from "@/composables/usePageTitle";
 import { useRightStickScroll } from "@/composables/useRightStickScroll";
@@ -225,6 +226,7 @@ const coverPath = computed(() => {
 
 const coverFallback = computed(() => currentRom.value?.url_cover ?? null);
 const resolvedCover = computed(() => coverPath.value ?? coverFallback.value);
+useGameAccent(resolvedCover);
 
 watch(
   resolvedCover,

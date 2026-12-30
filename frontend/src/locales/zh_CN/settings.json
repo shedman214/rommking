@@ -684,6 +684,8 @@
   "theme-accent-teal": "青色",
   "theme-auto": "自动",
   "theme-dark": "暗色",
+  "theme-game-accent": "游戏封面强调色",
+  "theme-game-accent-desc": "在游戏详情页使用封面的颜色。离开页面后恢复原来的强调色。",
   "theme-light": "亮色",
   "theme-music": "播放主题音乐",
   "theme-music-desc": "在可用时自动在后台播放主题音乐。使用游戏原声中的标题主题曲；在手机上，首次点击后开始播放。",

@@ -247,6 +247,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           Open it from your avatar menu. See <a href="#memories">Memories</a>.
         </li>
         <li>
+          <b>Game artwork accent</b>: turn this on in Quick Controls or User
+          interface to pick a color from the game's cover when you open its
+          page. The regular accent returns when you leave. This optional setting
+          is saved for your account on this device.
+        </li>
+        <li>
           <b>Quick Control Center</b>: press the sliders in the top bar or open
           Quick Controls from your avatar menu. Change the theme, home layout,
           reduced motion, soundtrack volume, controller navigation, next-stream

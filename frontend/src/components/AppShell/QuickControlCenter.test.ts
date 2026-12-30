@@ -27,6 +27,7 @@ const reducedMotion = ref(false);
 const savedLayout = ref("");
 const legacyCinema = ref(true);
 const quality = ref("auto");
+const gameAccentEnabled = ref(false);
 const auth = reactive({
   scopes: ["me.write", "roms.read"],
   user: { ra_login_stored: true },
@@ -58,6 +59,7 @@ vi.mock("@/composables/useReducedMotion", () => ({
 }));
 vi.mock("@/composables/useUserLocalStorage", () => ({
   useUserLocalStorage: (key: string) => {
+    if (key === "settings.gameArtworkAccent") return gameAccentEnabled;
     if (key === "settings.homeLayout") return savedLayout;
     if (key === "settings.homeCinema") return legacyCinema;
     return quality;
@@ -89,6 +91,7 @@ describe("QuickControlCenter", () => {
     theme.value = "auto";
     savedLayout.value = "";
     quality.value = "auto";
+    gameAccentEnabled.value = false;
     achievementMode.value = "softcore";
     reducedMotion.value = false;
     streaming.isEnabled = true;
@@ -107,11 +110,13 @@ describe("QuickControlCenter", () => {
     await click("settings.quick-quality-sharp");
     await click("settings.quick-hardcore");
     await click("settings.reduced-motion");
+    await click("settings.theme-game-accent");
     expect(theme.value).toBe("dark");
     expect(savedLayout.value).toBe("handheld");
     expect(quality.value).toBe("sharp");
     expect(achievementMode.value).toBe("hardcore");
     expect(reducedMotion.value).toBe(true);
+    expect(gameAccentEnabled.value).toBe(true);
     wrapper.unmount();
   });
 

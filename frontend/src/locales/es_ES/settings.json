@@ -684,6 +684,8 @@
   "theme-accent-teal": "Verde azulado",
   "theme-auto": "Auto",
   "theme-dark": "Oscuro",
+  "theme-game-accent": "Acento de la portada del juego",
+  "theme-game-accent-desc": "Usa colores de la portada en la página del juego. Tu acento habitual vuelve al salir.",
   "theme-light": "Claro",
   "theme-music": "Reproducir música temática",
   "theme-music-desc": "Reproduce automáticamente la música temática en segundo plano cuando esté disponible. Usa el tema principal de la banda sonora del juego; en los teléfonos empieza después de tu primer toque.",
