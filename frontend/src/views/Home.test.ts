@@ -58,7 +58,7 @@ vi.mock("@/components/Collections/CollectionTile.vue", () => ({
 
 vi.mock("@/components/GameCard", () => ({
   GameCard: defineComponent({
-    props: { size: String },
+    props: { size: { type: String, default: "md" } },
     template: '<div :data-card-size="size" />',
   }),
   GameCardSkeleton: defineComponent({
@@ -87,8 +87,7 @@ vi.mock("@/components/Home/HomeCinema.vue", () => ({
   default: defineComponent({
     props: { roms: { type: Array, required: true } },
     emits: ["layout"],
-    template:
-      '<button data-test="home-cinema" @click="$emit(\'layout\', \'handheld\')">{{ roms.length }}</button>',
+    template: `<button data-test="home-cinema" @click="$emit('layout', 'handheld')">{{ roms.length }}</button>`,
   }),
 }));
 
@@ -276,7 +275,7 @@ describe("Home", () => {
     expect(wrapper.get('[data-test="home-cinema"]').text()).toBe("1");
   });
 
-  it("switches every Home game shelf to smaller cards in Handheld", async () => {
+  it("uses smaller game cards in Handheld mode", async () => {
     stubHomeFetches(true);
     const wrapper = mountHome();
     await flushPromises();

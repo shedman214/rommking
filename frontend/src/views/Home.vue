@@ -228,9 +228,8 @@ provide(
 const fetchingRecommendations = ref(false);
 
 const homeLayout = ref<HomeLayout>("classic");
-const homeCardSize = computed(() =>
-  homeLayout.value === "handheld" ? "sm" : "md",
-);
+const isHandheld = computed(() => homeLayout.value === "handheld");
+const homeCardSize = computed(() => (isHandheld.value ? "sm" : "md"));
 const cinemaRoms = computed(() => {
   const candidates = [
     ...(showContinuePlaying.value ? continueSorted.value : []),
@@ -571,9 +570,9 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
           </template>
           <template v-if="fetchingContinue && !continueSorted.length">
             <GameCardSkeleton
-              :size="homeCardSize"
               v-for="n in RECENT_PLAYED_ROMS_LIMIT"
               :key="`cs-${n}`"
+              :size="homeCardSize"
             />
           </template>
           <template v-else>
@@ -698,9 +697,9 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
           </div>
           <template v-else>
             <GameCard
-              :size="homeCardSize"
               v-for="(rom, i) in recentRoms"
               :key="`rec-${rom.id}`"
+              :size="homeCardSize"
               class="r-card-fade"
               :style="{ '--card-fade-i': i }"
               :rom="rom"
@@ -804,9 +803,9 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
               </RouterLink>
             </template>
             <GameCard
-              :size="homeCardSize"
               v-for="rom in smartPreviewRoms[collection.id]"
               :key="rom.id"
+              :size="homeCardSize"
               :rom="rom"
             />
           </CardRow>
