@@ -201,19 +201,16 @@ onBeforeUnmount(() => {
         />
       </template>
     </div>
-    <div
-      v-if="layout === 'cinema' && featured"
-      class="r-home-cinema__nav"
-      @mouseenter="rotatePaused = true"
-      @mouseleave="rotatePaused = false"
-      @focusin="rotatePaused = true"
-      @focusout="rotatePaused = false"
-    >
+    <div v-if="layout === 'cinema' && featured" class="r-home-cinema__nav">
       <RouterLink
         :key="featured.id"
         :to="{ name: ROUTES.ROM, params: { rom: featured.id } }"
         class="r-home-cinema__hero"
         data-focus-key="home-cinema-featured"
+        @mouseenter="rotatePaused = true"
+        @mouseleave="rotatePaused = false"
+        @focusin="rotatePaused = true"
+        @focusout="rotatePaused = false"
       >
         <template v-if="backdrop">
           <img

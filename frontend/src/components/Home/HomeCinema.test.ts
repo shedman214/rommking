@@ -70,10 +70,10 @@ describe("HomeCinema", () => {
       await vi.advanceTimersByTimeAsync(1_000);
       expect(wrapper.get("h2").text()).toBe("Second");
 
-      await wrapper.get(".r-home-cinema__nav:not(.r-home-cinema__toolbar)").trigger("mouseenter");
+      await wrapper.get(".r-home-cinema__hero").trigger("mouseenter");
       await vi.advanceTimersByTimeAsync(30_000);
       expect(wrapper.get("h2").text()).toBe("Second");
-      await wrapper.get(".r-home-cinema__nav:not(.r-home-cinema__toolbar)").trigger("mouseleave");
+      await wrapper.get(".r-home-cinema__hero").trigger("mouseleave");
 
       rotate.value = 0;
       await vi.advanceTimersByTimeAsync(60_000);

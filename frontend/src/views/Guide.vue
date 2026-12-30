@@ -1384,7 +1384,9 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
 
     <section id="home-layouts" class="r-guide__section">
       <header class="r-guide__section-head">
-        <h2><span aria-hidden="true">🎬</span> Home screen &amp; Cinema Mode</h2>
+        <h2>
+          <span aria-hidden="true">🎬</span> Home screen &amp; Cinema Mode
+        </h2>
         <a href="#contents" class="r-guide__back">↑ Contents</a>
       </header>
       <p>
