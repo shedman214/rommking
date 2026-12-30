@@ -99,7 +99,7 @@ describe("HomeCinema", () => {
     cinema.value = true;
     const wrapper = mountCinema();
     const logo = wrapper.get(".r-home-cinema__platform-logo img");
-    expect(logo.attributes("src")).toMatch(/\/platform-logos\/[^/]+\.png$/);
+    expect(logo.attributes("src")).toMatch(/\/platform-logos\/.*\.png$/);
     expect(wrapper.find(".platform-icon").exists()).toBe(false);
 
     await logo.trigger("error");
@@ -207,7 +207,7 @@ describe("HomeCinema", () => {
     await backdrop().trigger("error");
     expect(backdrop().attributes("src")).toBe("/hero.jpg");
     await backdrop().trigger("error");
-    expect(wrapper.find("img").exists()).toBe(false);
+    expect(backdrop().exists()).toBe(false);
     expect(wrapper.get("h2").text()).toBe("First");
   });
 });

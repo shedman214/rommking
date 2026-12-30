@@ -1426,8 +1426,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <ul class="r-guide__list">
         <li>
           Cinema Mode shows one game at a time on a big banner, with the same
-          wide background picture its game page uses and its console's logo
-          next to the console name. Press the banner to open the game.
+          wide background picture its game page uses and its console's logo next
+          to the console name. Press the banner to open the game.
         </li>
         <li>
           The banner moves on to the next game <b>every 10 seconds</b>. Use the
