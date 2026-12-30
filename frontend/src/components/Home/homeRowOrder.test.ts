@@ -14,26 +14,16 @@ describe("home row order", () => {
   });
 
   it("ignores duplicates, invalid and removed rows and appends new rows", () => {
-    expect(
-      orderHomeRows(["platforms", "gone", "platforms", 1], rows),
-    ).toEqual([rows[1], rows[0], rows[2]]);
+    const saved = ["platforms", "gone", "platforms", 1];
+    expect(orderHomeRows(saved, rows)).toEqual([rows[1], rows[0], rows[2]]);
   });
 
   it("moves rows in both directions and ignores out-of-range moves", () => {
-    expect(moveHomeRow(rows, 0, 2)).toEqual([
-      "platforms",
-      "preview:1",
-      "recent",
-    ]);
-    expect(moveHomeRow(rows, 2, 0)).toEqual([
-      "preview:1",
-      "recent",
-      "platforms",
-    ]);
-    expect(moveHomeRow(rows, 0, -1)).toEqual([
-      "recent",
-      "platforms",
-      "preview:1",
-    ]);
+    const down = moveHomeRow(rows, 0, 2);
+    const up = moveHomeRow(rows, 2, 0);
+    const invalid = moveHomeRow(rows, 0, -1);
+    expect(down).toEqual(["platforms", "preview:1", "recent"]);
+    expect(up).toEqual(["preview:1", "recent", "platforms"]);
+    expect(invalid).toEqual(["recent", "platforms", "preview:1"]);
   });
 });

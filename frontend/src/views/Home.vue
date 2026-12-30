@@ -18,8 +18,8 @@ import CollectionTile from "@/components/Collections/CollectionTile.vue";
 import { GameCard, GameCardSkeleton } from "@/components/GameCard";
 import HomeCinema from "@/components/Home/HomeCinema.vue";
 import HomeRowOrder from "@/components/Home/HomeRowOrder.vue";
-import { orderHomeRows } from "@/components/Home/homeRowOrder";
 import WidgetBar from "@/components/Home/Widgets/WidgetBar.vue";
+import { orderHomeRows } from "@/components/Home/homeRowOrder";
 import PlatformTile from "@/components/Platforms/PlatformTile.vue";
 import CardRow from "@/components/shared/CardRow.vue";
 import RecommendationReason from "@/components/shared/RecommendationReason.vue";
@@ -130,7 +130,6 @@ const previewByRow = computed(
       ]),
     ),
 );
-
 
 watch(
   smartPreviewCollections,
@@ -594,7 +593,8 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
             <!-- Continue playing -->
             <CardRow
               v-if="
-                showContinuePlaying && (continueSorted.length || fetchingContinue)
+                showContinuePlaying &&
+                (continueSorted.length || fetchingContinue)
               "
               :title="t('home.continue-playing')"
               :count="knownCount(fetchingContinue, continueSorted)"
@@ -677,7 +677,9 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
               <template #icon>
                 <RIcon icon="mdi-lightbulb-on-outline" size="20" />
               </template>
-              <template v-if="fetchingRecommendations && !recommendedRoms.length">
+              <template
+                v-if="fetchingRecommendations && !recommendedRoms.length"
+              >
                 <div
                   v-for="n in RECOMMENDED_ROMS_LIMIT"
                   :key="`fys-${n}`"
@@ -719,7 +721,10 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
                 <RIcon icon="mdi-shimmer" size="20" />
               </template>
               <template v-if="fetchingRecent && !recentRoms.length">
-                <GameCardSkeleton v-for="n in RECENT_ROMS_LIMIT" :key="`rs-${n}`" />
+                <GameCardSkeleton
+                  v-for="n in RECENT_ROMS_LIMIT"
+                  :key="`rs-${n}`"
+                />
               </template>
               <div v-else-if="!recentRoms.length" class="r-home__empty">
                 {{ t("home.no-games-yet") }}
@@ -774,7 +779,8 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
             <!-- Collections -->
             <CardRow
               v-if="
-                showCollections && (allCollections.length || fetchingCollections)
+                showCollections &&
+                (allCollections.length || fetchingCollections)
               "
               :title="t('common.collections')"
               :count="knownCount(fetchingCollections, allCollections)"
@@ -863,7 +869,9 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
                 (virtualCollections.length || fetchingVirtualCollections)
               "
               :title="t('common.virtual-collections')"
-              :count="knownCount(fetchingVirtualCollections, virtualCollections)"
+              :count="
+                knownCount(fetchingVirtualCollections, virtualCollections)
+              "
               gap="16px"
             >
               <template #icon>
