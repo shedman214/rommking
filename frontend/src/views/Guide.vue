@@ -217,6 +217,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Better Cinema banners</b>: the big banner at the top of Cinema
+          Mode now uses each game's wide background picture, the same one its
+          game page shows, like Plex and Jellyfin. Small pictures stay sharp
+          instead of stretched, and the title is always easy to read.
+        </li>
+        <li>
           <b>Memories</b>: every screenshot you take, from every game, in one
           place. Press 📸 at the top left while you stream to save the moment,
           or let RomKing take a picture each time you unlock an achievement.
