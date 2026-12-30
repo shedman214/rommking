@@ -10,9 +10,11 @@ import type { DetailedRom } from "@/stores/roms";
 const props = defineProps<{ rom: DetailedRom }>();
 const { t } = useI18n();
 const open = ref(false);
-const { state: compat, loading, refresh } = useGameCompatibility(
-  () => props.rom.id,
-);
+const {
+  state: compat,
+  loading,
+  refresh,
+} = useGameCompatibility(() => props.rom.id);
 const play = useCanPlay(() => props.rom);
 const browser = computed(
   () =>
