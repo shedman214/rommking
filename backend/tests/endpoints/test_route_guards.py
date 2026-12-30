@@ -155,11 +155,12 @@ def _request(
         return client.request(
             method, url, headers=headers, data={"patch_file_id": str(file_id)}
         )
-    # One body that satisfies every required field (notes, cheat codes, the cheat
-    # catalog and its review and import); each route ignores the fields it lacks.
-    cheat = {"title": "x", "code": "x", "format": "gameshark"}
-    body = (
-        {
+    # Only a note has a required field; the other bodies ignore this one.
+    body = {"title": "x"} if method in {"POST", "PUT"} else None
+    # The cheat codes, catalog, review and import bodies share one superset.
+    if body is not None and "/cheat-" in url:
+        cheat = {"title": "x", "code": "x", "format": "gameshark"}
+        body = {
             **cheat,
             "file_id": file_id,
             "file_sha1": "0" * 40,
@@ -169,9 +170,6 @@ def _request(
             "attribution_confirmed": True,
             "entries": [cheat],
         }
-        if method in {"POST", "PUT"}
-        else None
-    )
     return client.request(
         method,
         url,
