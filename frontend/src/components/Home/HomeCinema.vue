@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { GameCard } from "@/components/GameCard";
 import GameCover from "@/components/shared/GameCover.vue";
 import { useUserLocalStorage } from "@/composables/useUserLocalStorage";
-import { RButton } from "@/lib";
+import { RButton, RSelect } from "@/lib";
 import { ROUTES } from "@/plugins/router";
 import type { SimpleRom } from "@/stores/roms";
 import { FRONTEND_RESOURCES_PATH } from "@/utils";
@@ -99,6 +99,63 @@ function step(delta: number) {
   const count = props.roms.length;
   if (count > 0) index.value = (index.value + delta + count) % count;
 }
+
+// rommking: the featured game moves on by itself, every 10 seconds unless
+// the player picks another pace or turns it off (0). It waits while the
+// banner is hovered or focused and while the tab is hidden, and a manual
+// step starts the wait again.
+const ROTATE_CHOICES = [0, 5, 10, 15, 30, 60, 120, 300, 600];
+const rotateSeconds = useUserLocalStorage("settings.homeCinemaRotate", 10);
+const rotateItems = computed(() =>
+  ROTATE_CHOICES.map((seconds) => ({
+    value: seconds,
+    title:
+      seconds === 0
+        ? t("home.cinema-rotate-off")
+        : seconds < 60
+          ? t("home.cinema-rotate-seconds", { n: seconds })
+          : t("home.cinema-rotate-minutes", { n: seconds / 60 }),
+  })),
+);
+const rotatePaused = ref(false);
+const pageHidden = ref(document.hidden);
+function onVisibility() {
+  pageHidden.value = document.hidden;
+}
+document.addEventListener("visibilitychange", onVisibility);
+let rotateTimer: ReturnType<typeof setTimeout> | null = null;
+function clearRotate() {
+  if (rotateTimer) clearTimeout(rotateTimer);
+  rotateTimer = null;
+}
+watch(
+  [
+    rotateSeconds,
+    rotatePaused,
+    pageHidden,
+    layout,
+    index,
+    () => props.roms.length,
+  ],
+  () => {
+    clearRotate();
+    const seconds = Number(rotateSeconds.value) || 0;
+    if (
+      seconds <= 0 ||
+      rotatePaused.value ||
+      pageHidden.value ||
+      (layout.value !== "cinema" && layout.value !== "cover-flow") ||
+      props.roms.length < 2
+    )
+      return;
+    rotateTimer = setTimeout(() => step(1), seconds * 1000);
+  },
+  { immediate: true },
+);
+onBeforeUnmount(() => {
+  clearRotate();
+  document.removeEventListener("visibilitychange", onVisibility);
+});
 </script>
 
 <template>
@@ -132,9 +189,26 @@ function step(delta: number) {
           :aria-label="t('home.widget-anniversaries-next')"
           @click="step(1)"
         />
+        <RSelect
+          v-model="rotateSeconds"
+          class="r-home-cinema__rotate"
+          :items="rotateItems"
+          :label="t('home.cinema-rotate')"
+          prepend-inner-icon="mdi-timer-outline"
+          variant="outlined"
+          density="compact"
+          hide-details
+        />
       </template>
     </div>
-    <div v-if="layout === 'cinema' && featured" class="r-home-cinema__nav">
+    <div
+      v-if="layout === 'cinema' && featured"
+      class="r-home-cinema__nav"
+      @mouseenter="rotatePaused = true"
+      @mouseleave="rotatePaused = false"
+      @focusin="rotatePaused = true"
+      @focusout="rotatePaused = false"
+    >
       <RouterLink
         :key="featured.id"
         :to="{ name: ROUTES.ROM, params: { rom: featured.id } }"
@@ -198,6 +272,17 @@ function step(delta: number) {
   display: flex;
   flex-direction: column;
   gap: var(--r-space-2);
+}
+
+.r-home-cinema__rotate {
+  margin-left: auto;
+  max-width: 200px;
+}
+
+html[data-bp~="xs"] .r-home-cinema__rotate {
+  margin-left: 0;
+  max-width: none;
+  flex-basis: 100%;
 }
 
 .r-home-cinema__toolbar {
@@ -319,9 +404,9 @@ function step(delta: number) {
   align-self: flex-start;
   padding: var(--r-space-2) var(--r-space-4);
   border-radius: var(--r-radius-md);
-  border: 1px solid var(--r-color-brand-primary);
-  color: var(--r-color-brand-on-primary);
-  background: var(--r-color-brand-primary);
+  border: 1px solid var(--r-color-overlay-fg);
+  color: var(--r-color-overlay-scrim-strong);
+  background: var(--r-color-overlay-fg);
   font-weight: 600;
   text-shadow: none;
 }

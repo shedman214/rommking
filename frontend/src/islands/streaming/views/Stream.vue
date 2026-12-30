@@ -2724,7 +2724,7 @@ function exitKeepPlaying(): void {
 // Both actions resolve before the dialog closes so their buttons can
 // show a busy spinner (save-and-exit blocks on the broker's save+kill).
 // Where to go once a slot picked from the exit dialog has saved: the
-// navigation that opened the dialog (phone back gesture, link), else the ROM.
+// navigation that opened the dialog (phone back gesture, link), or else the ROM.
 let exitLeave: (() => void) | null = null;
 
 async function exitSaveAndQuit(): Promise<void> {

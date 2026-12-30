@@ -7,6 +7,7 @@ import HomeCinema from "./HomeCinema.vue";
 vi.mock("vue-i18n");
 vi.mock("@/lib", () => ({
   RButton: { template: "<button><slot /></button>" },
+  RSelect: { template: "<div class='rotate-select' />" },
 }));
 vi.mock("@/plugins/router", () => ({ ROUTES: { ROM: "rom" } }));
 vi.mock("@/components/GameCard", () => ({
@@ -18,9 +19,14 @@ vi.mock("@/components/shared/GameCover.vue", () => ({
 
 const cinema = ref(false);
 const savedLayout = ref("");
+const rotate = ref(10);
 vi.mock("@/composables/useUserLocalStorage", () => ({
   useUserLocalStorage: (key: string) =>
-    key === "settings.homeLayout" ? savedLayout : cinema,
+    key === "settings.homeLayout"
+      ? savedLayout
+      : key === "settings.homeCinemaRotate"
+        ? rotate
+        : cinema,
 }));
 
 function mountCinema() {
@@ -50,6 +56,32 @@ describe("HomeCinema", () => {
   beforeEach(() => {
     cinema.value = false;
     savedLayout.value = "";
+    rotate.value = 10;
+  });
+
+  it("moves to the next game every 10 seconds unless turned off", async () => {
+    vi.useFakeTimers();
+    try {
+      cinema.value = true;
+      const wrapper = mountCinema();
+      expect(wrapper.get("h2").text()).toBe("First");
+      await vi.advanceTimersByTimeAsync(9_000);
+      expect(wrapper.get("h2").text()).toBe("First");
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(wrapper.get("h2").text()).toBe("Second");
+
+      await wrapper.get(".r-home-cinema__nav:not(.r-home-cinema__toolbar)").trigger("mouseenter");
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(wrapper.get("h2").text()).toBe("Second");
+      await wrapper.get(".r-home-cinema__nav:not(.r-home-cinema__toolbar)").trigger("mouseleave");
+
+      rotate.value = 0;
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(wrapper.get("h2").text()).toBe("Second");
+      wrapper.unmount();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("switches from Classic to Cinema and back", async () => {

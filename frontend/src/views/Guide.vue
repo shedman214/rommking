@@ -106,6 +106,12 @@ const SECTIONS: Section[] = [
     blurb: "Read while you play",
   },
   {
+    id: "home-layouts",
+    emoji: "🎬",
+    title: "Home screen & Cinema Mode",
+    blurb: "Layouts and the rotating banner",
+  },
+  {
     id: "look",
     emoji: "🖼️",
     title: "Borders & CRT look",
@@ -216,6 +222,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       </p>
       <h3>December 2026</h3>
       <ul class="r-guide__list">
+        <li>
+          <b>Cinema banner rotates</b>: in Cinema Mode the big banner moves on
+          to the next game every 10 seconds. Pick another time or turn it off
+          with <b>Rotate banner</b> above the banner. See
+          <a href="#home-layouts">Home screen &amp; Cinema Mode</a>.
+        </li>
         <li>
           <b>Better Cinema banners</b>: the big banner at the top of Cinema Mode
           now uses each game's wide background picture, the same one its game
@@ -1368,6 +1380,46 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           Pick a manual or strategy guide on the Manual tab.
         </figcaption>
       </figure>
+    </section>
+
+    <section id="home-layouts" class="r-guide__section">
+      <header class="r-guide__section-head">
+        <h2><span aria-hidden="true">🎬</span> Home screen &amp; Cinema Mode</h2>
+        <a href="#contents" class="r-guide__back">↑ Contents</a>
+      </header>
+      <p>
+        Pick how the top of your home screen looks with the buttons above it:
+        <b>Classic Arcade</b>, <b>Cinema Mode</b>, <b>Cover Flow</b> or
+        <b>Handheld Mode</b>. Your choice is saved for your account on this
+        device.
+      </p>
+      <h3 id="home-layouts-banner">The Cinema banner</h3>
+      <ul class="r-guide__list">
+        <li>
+          Cinema Mode shows one game at a time on a big banner, with the same
+          wide background picture its game page uses. Press the banner to open
+          the game.
+        </li>
+        <li>
+          The banner moves on to the next game <b>every 10 seconds</b>. Use the
+          arrows next to the layout buttons to go back or forward yourself.
+        </li>
+        <li>
+          To change the speed, open <b>Rotate banner</b> and pick a time from 5
+          seconds to 10 minutes. Pick <b>Off</b> to stop it moving. Your choice
+          is saved for your account on this device. Cover Flow uses the same
+          setting.
+        </li>
+        <li>
+          It waits while your mouse is over the banner or you have selected it,
+          and while RomKing is in a hidden tab.
+        </li>
+        <li>
+          No wide picture for a game? A screenshot is shown sharp on the right
+          instead. You can add your own background with
+          <a href="#artwork-studio">Artwork Studio</a> on the game's Media tab.
+        </li>
+      </ul>
     </section>
 
     <section id="look" class="r-guide__section">
