@@ -115,6 +115,12 @@ const routes = [
         component: routeComponent(ROUTES.HOME),
       },
       {
+        path: "magazine",
+        name: ROUTES.MAGAZINE,
+        meta: { title: "magazine.title" },
+        component: routeComponent(ROUTES.MAGAZINE),
+      },
+      {
         path: "search",
         name: ROUTES.SEARCH,
         meta: {

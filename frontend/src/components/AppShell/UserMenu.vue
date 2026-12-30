@@ -209,6 +209,12 @@ async function onLogout() {
         @click="open = false"
       />
       <RMenuItem
+        :to="{ name: ROUTES.GUIDE }"
+        icon="mdi-book-open-variant"
+        :label="t('common.guide')"
+        @click="open = false"
+      />
+      <RMenuItem
         :to="{ name: ROUTES.WRAPPED }"
         icon="mdi-chart-bar"
         :label="t('wrapped.menu')"

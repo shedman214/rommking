@@ -15,6 +15,7 @@ export const notFoundComponent: RouteViewLoader = () =>
 
 export const routeComponents: Partial<Record<RouteName, RouteViewLoader>> = {
   [ROUTES.HOME]: () => import("@/views/Home.vue"),
+  [ROUTES.MAGAZINE]: () => import("@/views/Magazine.vue"),
   [ROUTES.ACTIVITY]: () => import("@/views/Activity.vue"),
   [ROUTES.NOTIFICATIONS]: () => import("@/views/Notifications.vue"),
   // Wave 1: Auth flows

@@ -1,0 +1,13 @@
+{
+  "empty": "Chưa có tin tức.",
+  "latest-issue": "Số tạp chí mới nhất",
+  "load-error": "Không thể kiểm tra tin mới.",
+  "nav": "Tạp chí",
+  "open-magazine": "Đọc tạp chí",
+  "refresh": "Làm mới",
+  "stale": "Đang hiển thị tin đã lưu. Nhà xuất bản tạm thời không khả dụng.",
+  "subtitle": "Tin tức game, đánh giá và cập nhật cộng đồng retro.",
+  "title": "The Arcade Press",
+  "unavailable": "Nhà xuất bản tạm thời không khả dụng.",
+  "updated": "Đã kiểm tra {date}"
+}

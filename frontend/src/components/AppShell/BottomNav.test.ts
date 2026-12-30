@@ -98,18 +98,18 @@ describe("BottomNav", () => {
 
     expect(icons.flat().filter((c) => c.endsWith("-outline"))).toEqual([]);
     expect(icons[0]).toContain("mdi-home");
-    expect(icons[2]).toContain("mdi-bookmark");
+    expect(icons[3]).toContain("mdi-bookmark");
   });
 
   it("highlights a tapped tab before the route changes", async () => {
     const wrapper = mountNav();
     const tabs = wrapper.findAll(".r-segmented-control__btn");
+    expect(tabs[3]?.classes()).toContain("r-segmented-control__btn--active");
+
+    await tabs[2]?.trigger("click");
+
     expect(tabs[2]?.classes()).toContain("r-segmented-control__btn--active");
-
-    await tabs[1]?.trigger("click");
-
-    expect(tabs[1]?.classes()).toContain("r-segmented-control__btn--active");
-    expect(tabs[2]?.classes()).not.toContain(
+    expect(tabs[3]?.classes()).not.toContain(
       "r-segmented-control__btn--active",
     );
   });
@@ -121,28 +121,28 @@ describe("BottomNav", () => {
     expect(tabs.map((t) => t.attributes("aria-current"))).toEqual([
       undefined,
       undefined,
-      "page",
       undefined,
+      "page",
       undefined,
       undefined,
     ]);
 
-    await tabs[1]?.trigger("click");
+    await tabs[2]?.trigger("click");
 
-    expect(tabs[1]?.attributes("aria-current")).toBe("page");
-    expect(tabs[2]?.attributes("aria-current")).toBeUndefined();
+    expect(tabs[2]?.attributes("aria-current")).toBe("page");
+    expect(tabs[3]?.attributes("aria-current")).toBeUndefined();
   });
 
   it("hands the highlight back to the route once navigation settles", async () => {
     const wrapper = mountNav();
     const tabs = wrapper.findAll(".r-segmented-control__btn");
 
-    await tabs[1]?.trigger("click");
+    await tabs[2]?.trigger("click");
     hooks.before?.({ fullPath: "/platforms" });
     hooks.after?.({ fullPath: "/platforms" });
     await wrapper.vm.$nextTick();
 
-    expect(tabs[2]?.classes()).toContain("r-segmented-control__btn--active");
+    expect(tabs[3]?.classes()).toContain("r-segmented-control__btn--active");
   });
 
   it("skips the view transition before RouterLink navigates", async () => {
@@ -151,7 +151,7 @@ describe("BottomNav", () => {
     dropSupersededSkip({ fullPath: "/elsewhere" });
     skippedAtNavigation.length = 0;
 
-    await tabs[1]?.trigger("click");
+    await tabs[2]?.trigger("click");
 
     expect(skippedAtNavigation).toEqual([true]);
     dropSupersededSkip({ fullPath: "/elsewhere" });
@@ -161,22 +161,22 @@ describe("BottomNav", () => {
     const wrapper = mountNav();
     const tabs = wrapper.findAll(".r-segmented-control__btn");
 
-    await tabs[1]?.trigger("click", { ctrlKey: true });
-    await tabs[3]?.trigger("click", { metaKey: true });
+    await tabs[2]?.trigger("click", { ctrlKey: true });
+    await tabs[4]?.trigger("click", { metaKey: true });
 
-    expect(tabs[2]?.classes()).toContain("r-segmented-control__btn--active");
-    expect(tabs[1]?.attributes("aria-current")).toBeUndefined();
+    expect(tabs[3]?.classes()).toContain("r-segmented-control__btn--active");
+    expect(tabs[2]?.attributes("aria-current")).toBeUndefined();
   });
 
   it("follows a tap on the active tab made while another navigation is pending", async () => {
     const wrapper = mountNav();
     const tabs = wrapper.findAll(".r-segmented-control__btn");
 
-    await tabs[1]?.trigger("click");
     await tabs[2]?.trigger("click");
+    await tabs[3]?.trigger("click");
 
-    expect(tabs[2]?.classes()).toContain("r-segmented-control__btn--active");
-    expect(tabs[1]?.classes()).not.toContain(
+    expect(tabs[3]?.classes()).toContain("r-segmented-control__btn--active");
+    expect(tabs[2]?.classes()).not.toContain(
       "r-segmented-control__btn--active",
     );
   });
@@ -185,54 +185,54 @@ describe("BottomNav", () => {
     const wrapper = mountNav();
     const tabs = wrapper.findAll(".r-segmented-control__btn");
 
-    await tabs[1]?.trigger("click");
+    await tabs[2]?.trigger("click");
     hooks.before?.({ fullPath: "/platforms" });
-    await tabs[3]?.trigger("click");
+    await tabs[4]?.trigger("click");
     hooks.before?.({ fullPath: "/search" });
     hooks.after?.({ fullPath: "/platforms" });
     await wrapper.vm.$nextTick();
 
-    expect(tabs[3]?.classes()).toContain("r-segmented-control__btn--active");
+    expect(tabs[4]?.classes()).toContain("r-segmented-control__btn--active");
   });
 
   it("hands the highlight back when the latest navigation errors", async () => {
     const wrapper = mountNav();
     const tabs = wrapper.findAll(".r-segmented-control__btn");
 
-    await tabs[1]?.trigger("click");
+    await tabs[2]?.trigger("click");
     hooks.before?.({ fullPath: "/platforms" });
-    hooks.onError?.(new Error("chunk"), { fullPath: "/platforms" });
-    await wrapper.vm.$nextTick();
-
-    expect(tabs[2]?.classes()).toContain("r-segmented-control__btn--active");
-  });
-
-  it("ignores errors from a navigation a newer tap superseded", async () => {
-    const wrapper = mountNav();
-    const tabs = wrapper.findAll(".r-segmented-control__btn");
-
-    await tabs[1]?.trigger("click");
-    hooks.before?.({ fullPath: "/platforms" });
-    await tabs[3]?.trigger("click");
-    hooks.before?.({ fullPath: "/search" });
     hooks.onError?.(new Error("chunk"), { fullPath: "/platforms" });
     await wrapper.vm.$nextTick();
 
     expect(tabs[3]?.classes()).toContain("r-segmented-control__btn--active");
   });
 
+  it("ignores errors from a navigation a newer tap superseded", async () => {
+    const wrapper = mountNav();
+    const tabs = wrapper.findAll(".r-segmented-control__btn");
+
+    await tabs[2]?.trigger("click");
+    hooks.before?.({ fullPath: "/platforms" });
+    await tabs[4]?.trigger("click");
+    hooks.before?.({ fullPath: "/search" });
+    hooks.onError?.(new Error("chunk"), { fullPath: "/platforms" });
+    await wrapper.vm.$nextTick();
+
+    expect(tabs[4]?.classes()).toContain("r-segmented-control__btn--active");
+  });
+
   it("hands the highlight back when a navigation started outside the bar fails", async () => {
     const wrapper = mountNav();
     const tabs = wrapper.findAll(".r-segmented-control__btn");
 
-    await tabs[1]?.trigger("click");
+    await tabs[2]?.trigger("click");
     hooks.before?.({ fullPath: "/platforms" });
     hooks.before?.({ fullPath: "/rom/1" });
     hooks.after?.({ fullPath: "/platforms" });
     hooks.onError?.(new Error("chunk"), { fullPath: "/rom/1" });
     await wrapper.vm.$nextTick();
 
-    expect(tabs[2]?.classes()).toContain("r-segmented-control__btn--active");
+    expect(tabs[3]?.classes()).toContain("r-segmented-control__btn--active");
   });
 
   it("follows a tab tap that a running view transition sent to <html>", async () => {
@@ -241,20 +241,20 @@ describe("BottomNav", () => {
     const skipTransition = stubActiveViewTransition();
     pushed.length = 0;
 
-    tapRootOver(tabs[1]?.element);
+    tapRootOver(tabs[2]?.element);
     await wrapper.vm.$nextTick();
 
     expect(skipTransition).toHaveBeenCalledOnce();
     expect(pushed).toEqual(["/platforms"]);
     expect(isTransitionSkipped({ fullPath: "/platforms" })).toBe(true);
-    expect(tabs[1]?.classes()).toContain("r-segmented-control__btn--active");
+    expect(tabs[2]?.classes()).toContain("r-segmented-control__btn--active");
     dropSupersededSkip({ fullPath: "/elsewhere" });
     wrapper.unmount();
   });
 
   it("follows a touch retargeted to <html> without waiting for a click", async () => {
     const wrapper = mountNav();
-    const tab = wrapper.findAll("a")[1]!;
+    const tab = wrapper.findAll("a")[2]!;
     vi.spyOn(tab.element, "getBoundingClientRect").mockReturnValue(
       new DOMRect(100, 700, 80, 52),
     );
@@ -275,7 +275,7 @@ describe("BottomNav", () => {
   it("recovers retargeted touches when WebKit cannot expose its active transition", async () => {
     await stubStartViewTransition(Promise.resolve());
     const wrapper = mountNav();
-    const tab = wrapper.findAll("a")[1]!;
+    const tab = wrapper.findAll("a")[2]!;
     vi.spyOn(tab.element, "getBoundingClientRect").mockReturnValue(
       new DOMRect(100, 700, 80, 52),
     );
@@ -292,7 +292,7 @@ describe("BottomNav", () => {
     "leaves the touch alone after %s",
     (gesture) => {
       const wrapper = mountNav();
-      const tab = wrapper.findAll("a")[1]!;
+      const tab = wrapper.findAll("a")[2]!;
       vi.spyOn(tab.element, "getBoundingClientRect").mockReturnValue(
         new DOMRect(100, 700, 80, 52),
       );
@@ -332,7 +332,7 @@ describe("BottomNav", () => {
     pushed.length = 0;
 
     try {
-      tapRootOver(tabs[1]?.element);
+      tapRootOver(tabs[2]?.element);
     } finally {
       popEscapable(sheet);
     }

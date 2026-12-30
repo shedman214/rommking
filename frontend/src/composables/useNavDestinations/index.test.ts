@@ -4,6 +4,7 @@ import { navDestinationAt } from "./index";
 describe("navDestinationAt", () => {
   it.each([
     ["/", "home"],
+    ["/magazine", "magazine"],
     ["/platforms", "platforms"],
     ["/platforms/", "platforms"],
     ["/platform/12", "platforms"],

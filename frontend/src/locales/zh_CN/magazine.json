@@ -1,0 +1,13 @@
+{
+  "empty": "暂无新闻标题。",
+  "latest-issue": "最新一期杂志",
+  "load-error": "无法检查新标题。",
+  "nav": "杂志",
+  "open-magazine": "阅读杂志",
+  "refresh": "刷新",
+  "stale": "正在显示缓存的标题。发布方暂时不可用。",
+  "subtitle": "游戏新闻、评测和复古游戏社区动态。",
+  "title": "The Arcade Press",
+  "unavailable": "发布方暂时不可用。",
+  "updated": "检查于 {date}"
+}

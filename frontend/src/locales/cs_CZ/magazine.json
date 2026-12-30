@@ -1,0 +1,13 @@
+{
+  "empty": "Zatím žádné titulky.",
+  "latest-issue": "Nejnovější vydání časopisu",
+  "load-error": "Nepodařilo se zkontrolovat nové zprávy.",
+  "nav": "Časopis",
+  "open-magazine": "Číst časopis",
+  "refresh": "Obnovit",
+  "stale": "Zobrazují se uložené titulky. Vydavatel je dočasně nedostupný.",
+  "subtitle": "Herní novinky, recenze a zprávy retro komunity.",
+  "title": "The Arcade Press",
+  "unavailable": "Vydavatel je dočasně nedostupný.",
+  "updated": "Zkontrolováno {date}"
+}

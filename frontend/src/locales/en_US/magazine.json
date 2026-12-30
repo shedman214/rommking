@@ -1,0 +1,13 @@
+{
+  "empty": "No headlines yet.",
+  "latest-issue": "Latest magazine issue",
+  "load-error": "Could not check for new headlines.",
+  "nav": "Magazine",
+  "open-magazine": "Read the magazine",
+  "refresh": "Refresh",
+  "stale": "Showing cached headlines. The publisher is temporarily unavailable.",
+  "subtitle": "Gaming news, reviews and retro community updates.",
+  "title": "The Arcade Press",
+  "unavailable": "Publisher temporarily unavailable.",
+  "updated": "Checked {date}"
+}

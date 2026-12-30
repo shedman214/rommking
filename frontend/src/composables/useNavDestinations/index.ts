@@ -14,6 +14,7 @@ import { useRoute } from "vue-router";
 
 export type NavDestinationId =
   | "home"
+  | "magazine"
   | "platforms"
   | "collections"
   | "search"
@@ -33,6 +34,7 @@ export interface NavDestination {
 // Tab order and targets. useGamepad's LB/RB cycles through the same list.
 export const NAV_TARGETS: readonly { id: NavDestinationId; to: string }[] = [
   { id: "home", to: "/" },
+  { id: "magazine", to: "/magazine" },
   { id: "platforms", to: "/platforms" },
   { id: "collections", to: "/collections" },
   { id: "search", to: "/search" },
@@ -46,6 +48,7 @@ export const NAV_TARGETS: readonly { id: NavDestinationId; to: string }[] = [
 
 const NAV_META: Record<NavDestinationId, { labelKey: string; icon: string }> = {
   home: { labelKey: "common.home", icon: "mdi-home-outline" },
+  magazine: { labelKey: "magazine.nav", icon: "mdi-newspaper-variant-outline" },
   platforms: { labelKey: "common.platforms", icon: "mdi-controller" },
   // Same glyph GameCard uses for its "add to collection" action:
   // keeps the icon stable across every generic "Collections" surface.
@@ -58,11 +61,12 @@ const NAV_META: Record<NavDestinationId, { labelKey: string; icon: string }> = {
 
 /** Left out of the phone tab bar and the laptop-width top bar, which are
  * full; those screens reach them from the user menu instead. */
-export const PHONE_HIDDEN: readonly NavDestinationId[] = ["stats"];
+export const PHONE_HIDDEN: readonly NavDestinationId[] = ["stats", "guide"];
 
 /** Filled glyphs the bottom tab bar uses, as Apple's tab bar guidance prefers. */
 export const NAV_FILLED_ICONS: Partial<Record<NavDestinationId, string>> = {
   home: "mdi-home",
+  magazine: "mdi-newspaper-variant",
   collections: "mdi-bookmark",
 };
 
@@ -74,6 +78,7 @@ function isUnder(path: string, base: string): boolean {
 /** The destination `path` belongs to; gallery sub-routes count as their parent. */
 export function navDestinationAt(path: string): NavDestinationId | null {
   if (path === "/") return "home";
+  if (isUnder(path, "/magazine")) return "magazine";
   if (isUnder(path, "/platforms") || isUnder(path, "/platform")) {
     return "platforms";
   }

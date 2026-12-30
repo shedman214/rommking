@@ -48,6 +48,7 @@ from endpoints.duplicates import router as duplicates_router
 from endpoints.error_handlers import add_error_handlers
 from endpoints.export import router as export_router
 from endpoints.feeds import router as feeds_router
+from endpoints.gaming_news import router as gaming_news_router
 from endpoints.firmware import router as firmware_router
 from endpoints.game_requests import router as game_requests_router
 from endpoints.heartbeat import router as heartbeat_router
@@ -296,6 +297,7 @@ app.include_router(channels_router, prefix="/api")
 app.include_router(sync_router, prefix="/api")
 app.include_router(tasks_router, prefix="/api")
 app.include_router(feeds_router, prefix="/api")
+app.include_router(gaming_news_router, prefix="/api")
 app.include_router(configs_router, prefix="/api")
 app.include_router(stats_router, prefix="/api")
 app.include_router(logs_router, prefix="/api")

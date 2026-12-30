@@ -5,6 +5,7 @@ export const ROUTES = {
   REGISTER: "register",
   MAIN: "main",
   HOME: "home",
+  MAGAZINE: "magazine",
   SEARCH: "search",
   MUSIC: "music",
   PLATFORM: "platform",
@@ -55,6 +56,7 @@ export type RouteName = (typeof ROUTES)[keyof typeof ROUTES];
 /** Scopes that open a route; the router sends a user with none of them to the 404 page. */
 export const ROUTE_SCOPES: Partial<Record<RouteName, readonly string[]>> = {
   [ROUTES.GAMER_PROFILE]: ["roms.read", "roms.user.read"],
+  [ROUTES.MAGAZINE]: ["me.read"],
   [ROUTES.CLIENT_API_TOKENS]: ["me.write"],
   [ROUTES.DEVICES]: ["devices.read"],
   [ROUTES.SCAN]: ["platforms.write", "tasks.run"],

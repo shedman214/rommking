@@ -1,0 +1,13 @@
+{
+  "empty": "まだニュースはありません。",
+  "latest-issue": "最新号",
+  "load-error": "新着ニュースを確認できませんでした。",
+  "nav": "マガジン",
+  "open-magazine": "マガジンを読む",
+  "refresh": "更新",
+  "stale": "保存済みのニュースを表示しています。配信元は一時的に利用できません。",
+  "subtitle": "ゲームニュース、レビュー、レトロゲームコミュニティの最新情報。",
+  "title": "The Arcade Press",
+  "unavailable": "配信元は一時的に利用できません。",
+  "updated": "確認日時：{date}"
+}

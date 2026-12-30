@@ -1,0 +1,13 @@
+{
+  "empty": "Noch keine Schlagzeilen.",
+  "latest-issue": "Neueste Magazinausgabe",
+  "load-error": "Neue Schlagzeilen konnten nicht abgerufen werden.",
+  "nav": "Magazin",
+  "open-magazine": "Magazin lesen",
+  "refresh": "Aktualisieren",
+  "stale": "Gespeicherte Schlagzeilen werden angezeigt. Der Verlag ist vorübergehend nicht erreichbar.",
+  "subtitle": "Gaming-News, Tests und Neuigkeiten aus der Retro-Community.",
+  "title": "The Arcade Press",
+  "unavailable": "Verlag vorübergehend nicht erreichbar.",
+  "updated": "Geprüft am {date}"
+}

@@ -1,0 +1,13 @@
+{
+  "empty": "아직 뉴스가 없습니다.",
+  "latest-issue": "최신 잡지 호",
+  "load-error": "새 뉴스를 확인하지 못했습니다.",
+  "nav": "매거진",
+  "open-magazine": "잡지 읽기",
+  "refresh": "새로 고침",
+  "stale": "저장된 뉴스를 표시합니다. 발행처를 일시적으로 이용할 수 없습니다.",
+  "subtitle": "게임 뉴스, 리뷰 및 레트로 커뮤니티 소식.",
+  "title": "The Arcade Press",
+  "unavailable": "발행처를 일시적으로 이용할 수 없습니다.",
+  "updated": "확인: {date}"
+}

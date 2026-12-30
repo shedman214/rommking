@@ -1,0 +1,13 @@
+{
+  "empty": "Inga rubriker ännu.",
+  "latest-issue": "Senaste numret",
+  "load-error": "Kunde inte kontrollera nya rubriker.",
+  "nav": "Magasin",
+  "open-magazine": "Läs magasinet",
+  "refresh": "Uppdatera",
+  "stale": "Visar sparade rubriker. Utgivaren är tillfälligt otillgänglig.",
+  "subtitle": "Spelnyheter, recensioner och nytt från retrocommunityn.",
+  "title": "The Arcade Press",
+  "unavailable": "Utgivaren är tillfälligt otillgänglig.",
+  "updated": "Kontrollerat {date}"
+}

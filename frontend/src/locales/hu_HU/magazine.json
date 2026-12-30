@@ -1,0 +1,13 @@
+{
+  "empty": "Még nincsenek hírek.",
+  "latest-issue": "A magazin legújabb száma",
+  "load-error": "Nem sikerült ellenőrizni az új híreket.",
+  "nav": "Magazin",
+  "open-magazine": "Magazin olvasása",
+  "refresh": "Frissítés",
+  "stale": "Mentett hírek jelennek meg. A kiadó átmenetileg nem elérhető.",
+  "subtitle": "Játékhírek, tesztek és a retró közösség újdonságai.",
+  "title": "The Arcade Press",
+  "unavailable": "A kiadó átmenetileg nem elérhető.",
+  "updated": "Ellenőrizve: {date}"
+}

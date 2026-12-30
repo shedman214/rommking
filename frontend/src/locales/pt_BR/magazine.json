@@ -1,0 +1,13 @@
+{
+  "empty": "Ainda não há manchetes.",
+  "latest-issue": "Última edição da revista",
+  "load-error": "Não foi possível verificar novas manchetes.",
+  "nav": "Revista",
+  "open-magazine": "Ler a revista",
+  "refresh": "Atualizar",
+  "stale": "Exibindo manchetes salvas. A editora está temporariamente indisponível.",
+  "subtitle": "Notícias de jogos, análises e novidades da comunidade retrô.",
+  "title": "The Arcade Press",
+  "unavailable": "Editora temporariamente indisponível.",
+  "updated": "Verificado em {date}"
+}

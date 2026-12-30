@@ -1,0 +1,13 @@
+{
+  "empty": "目前沒有新聞標題。",
+  "latest-issue": "最新一期雜誌",
+  "load-error": "無法檢查新標題。",
+  "nav": "雜誌",
+  "open-magazine": "閱讀雜誌",
+  "refresh": "重新整理",
+  "stale": "正在顯示快取標題。發布者暫時無法使用。",
+  "subtitle": "遊戲新聞、評測與復古遊戲社群動態。",
+  "title": "The Arcade Press",
+  "unavailable": "發布者暫時無法使用。",
+  "updated": "檢查於 {date}"
+}

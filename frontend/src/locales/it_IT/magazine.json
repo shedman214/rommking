@@ -1,0 +1,13 @@
+{
+  "empty": "Nessuna notizia per ora.",
+  "latest-issue": "Ultimo numero della rivista",
+  "load-error": "Impossibile verificare le nuove notizie.",
+  "nav": "Rivista",
+  "open-magazine": "Leggi la rivista",
+  "refresh": "Aggiorna",
+  "stale": "Vengono mostrati i titoli salvati. L’editore non è temporaneamente disponibile.",
+  "subtitle": "Notizie sui videogiochi, recensioni e novità della comunità retro.",
+  "title": "The Arcade Press",
+  "unavailable": "Editore temporaneamente non disponibile.",
+  "updated": "Controllato il {date}"
+}

@@ -1,0 +1,13 @@
+{
+  "empty": "Încă nu există titluri.",
+  "latest-issue": "Ultimul număr al revistei",
+  "load-error": "Nu s-au putut verifica știrile noi.",
+  "nav": "Revistă",
+  "open-magazine": "Citește revista",
+  "refresh": "Actualizează",
+  "stale": "Se afișează titlurile salvate. Editorul este temporar indisponibil.",
+  "subtitle": "Știri despre jocuri, recenzii și noutăți din comunitatea retro.",
+  "title": "The Arcade Press",
+  "unavailable": "Editor temporar indisponibil.",
+  "updated": "Verificat la {date}"
+}

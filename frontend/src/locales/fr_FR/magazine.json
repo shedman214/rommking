@@ -1,0 +1,13 @@
+{
+  "empty": "Aucun titre pour le moment.",
+  "latest-issue": "Dernier numéro du magazine",
+  "load-error": "Impossible de vérifier les nouveaux titres.",
+  "nav": "Magazine",
+  "open-magazine": "Lire le magazine",
+  "refresh": "Actualiser",
+  "stale": "Les titres en cache sont affichés. L’éditeur est temporairement indisponible.",
+  "subtitle": "Actualités du jeu vidéo, tests et nouvelles de la communauté rétro.",
+  "title": "The Arcade Press",
+  "unavailable": "Éditeur temporairement indisponible.",
+  "updated": "Vérifié le {date}"
+}

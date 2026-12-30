@@ -1,0 +1,59 @@
+import { flushPromises, shallowMount } from "@vue/test-utils";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import gamingNewsApi from "@/services/api/gamingNews";
+import Magazine from "./Magazine.vue";
+
+vi.mock("vue-i18n");
+vi.mock("@/composables/usePageTitle", () => ({ usePageTitle: vi.fn() }));
+vi.mock("@/services/api/gamingNews", () => ({
+  default: { getNews: vi.fn() },
+}));
+
+const source = {
+  id: "retro",
+  name: "RetroAchievements",
+  website: "https://news.retroachievements.org/",
+  articles: [
+    {
+      title: "November 2026 RANews",
+      url: "https://retroachievements.org/forums/topic/38763",
+      published_at: null,
+    },
+  ],
+  fetched_at: null,
+  stale: false,
+};
+
+beforeEach(() => {
+  vi.mocked(gamingNewsApi.getNews).mockReset();
+});
+
+describe("Arcade Press", () => {
+  it("links to the current magazine and publisher announcements", async () => {
+    vi.mocked(gamingNewsApi.getNews).mockResolvedValue([source]);
+    const wrapper = shallowMount(Magazine);
+    await flushPromises();
+    expect(wrapper.text()).toContain(source.articles[0].title);
+    expect(wrapper.get(".r-press__magazine-link").attributes("href")).toBe(source.website);
+    expect(wrapper.get(".r-press__issue").attributes("rel")).toBe("noopener noreferrer");
+    wrapper.unmount();
+  });
+
+  it("preserves cached headlines and labels a stale publisher", async () => {
+    vi.mocked(gamingNewsApi.getNews).mockResolvedValue([{ ...source, stale: true }]);
+    const wrapper = shallowMount(Magazine);
+    await flushPromises();
+    expect(wrapper.text()).toContain("magazine.stale");
+    expect(wrapper.text()).toContain(source.articles[0].title);
+    wrapper.unmount();
+  });
+
+  it("displays a failure without hiding the official magazine link", async () => {
+    vi.mocked(gamingNewsApi.getNews).mockRejectedValue(new Error("offline"));
+    const wrapper = shallowMount(Magazine);
+    await flushPromises();
+    expect(wrapper.get('[role="alert"]').text()).toContain("magazine.load-error");
+    expect(wrapper.get(".r-press__magazine-link").exists()).toBe(true);
+    wrapper.unmount();
+  });
+});

@@ -1,0 +1,13 @@
+{
+  "empty": "Brak nagłówków.",
+  "latest-issue": "Najnowszy numer magazynu",
+  "load-error": "Nie udało się sprawdzić nowych wiadomości.",
+  "nav": "Magazyn",
+  "open-magazine": "Czytaj magazyn",
+  "refresh": "Odśwież",
+  "stale": "Wyświetlane są zapisane nagłówki. Wydawca jest chwilowo niedostępny.",
+  "subtitle": "Wiadomości, recenzje gier i aktualności społeczności retro.",
+  "title": "The Arcade Press",
+  "unavailable": "Wydawca chwilowo niedostępny.",
+  "updated": "Sprawdzono {date}"
+}

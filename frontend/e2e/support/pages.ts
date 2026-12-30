@@ -23,6 +23,7 @@ const VIEWER_OPENS: ReadonlySet<RouteName> = new Set([
   ROUTES.CLIENT_API_TOKENS,
   ROUTES.DEVICES,
   ROUTES.GAMER_PROFILE,
+  ROUTES.MAGAZINE,
 ]);
 
 export function isAdminOnly(name: RouteName): boolean {
@@ -33,6 +34,7 @@ export function isAdminOnly(name: RouteName): boolean {
 // until it is listed here or skipped with a reason.
 export const PAGES: Record<RouteName, PageDef> = {
   [ROUTES.HOME]: { open: "/" },
+  [ROUTES.MAGAZINE]: { open: "/magazine" },
   [ROUTES.PLATFORMS_INDEX]: { open: "/platforms" },
   [ROUTES.PLATFORM]: { open: gotoFirstPlatform },
   [ROUTES.COLLECTIONS_INDEX]: { open: "/collections" },
