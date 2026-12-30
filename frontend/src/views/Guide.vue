@@ -223,6 +223,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Achievement Hunt Planner</b>: open Gamer profile to find unfinished
+          sets, fresh sets and completed sets from your synced RetroAchievements
+          progress. Choose Hardcore or casual, and load more verified library
+          matches when you need them. Select a game to open its details.
+        </li>
+        <li>
           <b>Launch links &amp; NFC tags</b>: start a game in one tap from a
           bookmark, a home screen shortcut, a QR card or an NFC tag. See
           <a href="#launch-links">Launch links &amp; NFC tags</a>.
