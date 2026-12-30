@@ -6,6 +6,7 @@ import GameCover from "@/components/shared/GameCover.vue";
 import { useUserLocalStorage } from "@/composables/useUserLocalStorage";
 import { RButton, RSelect } from "@/lib";
 import { ROUTES } from "@/plugins/router";
+import romApi, { CINEMA_ORDERS, type CinemaOrder } from "@/services/api/rom";
 import type { SimpleRom } from "@/stores/roms";
 import { FRONTEND_RESOURCES_PATH } from "@/utils";
 import {
@@ -24,8 +25,46 @@ const layout = computed(() =>
 );
 watch(layout, (value) => emit("layout", value), { immediate: true });
 
+// rommking: which games the banner shows, and in what order. "mix" keeps
+// the home page's own pick; the others come from the whole library.
+const cinemaOrder = useUserLocalStorage<CinemaOrder>(
+  "settings.homeCinemaOrder",
+  "mix",
+);
+const orderItems = computed(() =>
+  CINEMA_ORDERS.map((order) => ({
+    value: order,
+    title: t(`home.cinema-order-${order}`),
+  })),
+);
+const orderedRoms = ref<readonly SimpleRom[] | null>(null);
+let orderRequest = 0;
+watch(
+  cinemaOrder,
+  async (order) => {
+    const request = ++orderRequest;
+    if (!CINEMA_ORDERS.includes(order) || order === "mix") {
+      orderedRoms.value = null;
+      return;
+    }
+    try {
+      const picked = await romApi.getCinemaRoms(order);
+      if (request === orderRequest)
+        orderedRoms.value = picked.length ? picked : null;
+    } catch {
+      // The home page's own pick stays up when the library can't be read.
+      if (request === orderRequest) orderedRoms.value = null;
+    }
+  },
+  { immediate: true },
+);
 const index = ref(0);
-const featured = computed(() => props.roms[index.value] ?? null);
+const shownRoms = computed(() => orderedRoms.value ?? props.roms);
+watch(
+  () => shownRoms.value.map((rom) => rom.id).join(","),
+  () => (index.value = 0),
+);
+const featured = computed(() => shownRoms.value[index.value] ?? null);
 // rommking: the wide banner the game page shows (fetched from SteamGridDB,
 // 1920 x 620) comes first, then any provider fanart, then a screenshot. A
 // missing file moves on to the next one.
@@ -61,7 +100,7 @@ function measureBackdrop(event: Event) {
     img.naturalWidth / Math.max(img.naturalHeight, 1) < 1.5;
 }
 watch(
-  () => props.roms.length,
+  () => shownRoms.value.length,
   (length) => {
     if (index.value >= length) index.value = 0;
   },
@@ -69,13 +108,13 @@ watch(
 
 const flowTrack = ref<HTMLElement | null>(null);
 const flowItems = computed(() => {
-  const count = props.roms.length;
+  const count = shownRoms.value.length;
   const size = Math.min(5, count);
   const first = index.value - Math.floor(size / 2);
   return Array.from({ length: size }, (_, offset) => {
     const position = (first + offset + count) % count;
     return {
-      rom: props.roms[position]!,
+      rom: shownRoms.value[position]!,
       side: offset - Math.floor(size / 2),
     };
   });
@@ -96,7 +135,7 @@ watch(
 );
 
 function step(delta: number) {
-  const count = props.roms.length;
+  const count = shownRoms.value.length;
   if (count > 0) index.value = (index.value + delta + count) % count;
 }
 
@@ -135,7 +174,7 @@ watch(
     pageHidden,
     layout,
     index,
-    () => props.roms.length,
+    () => shownRoms.value.length,
   ],
   () => {
     clearRotate();
@@ -145,7 +184,7 @@ watch(
       rotatePaused.value ||
       pageHidden.value ||
       (layout.value !== "cinema" && layout.value !== "cover-flow") ||
-      props.roms.length < 2
+      shownRoms.value.length < 2
     )
       return;
     rotateTimer = setTimeout(() => step(1), seconds * 1000);
@@ -174,7 +213,8 @@ onBeforeUnmount(() => {
       </RButton>
       <template
         v-if="
-          (layout === 'cinema' || layout === 'cover-flow') && roms.length > 1
+          (layout === 'cinema' || layout === 'cover-flow') &&
+          shownRoms.length > 1
         "
       >
         <RButton
@@ -189,9 +229,25 @@ onBeforeUnmount(() => {
           :aria-label="t('home.widget-anniversaries-next')"
           @click="step(1)"
         />
+      </template>
+      <div
+        v-if="layout === 'cinema' || layout === 'cover-flow'"
+        class="r-home-cinema__pickers"
+      >
         <RSelect
+          v-model="cinemaOrder"
+          class="r-home-cinema__picker"
+          :items="orderItems"
+          :label="t('home.cinema-order')"
+          prepend-inner-icon="mdi-sort"
+          variant="outlined"
+          density="compact"
+          hide-details
+        />
+        <RSelect
+          v-if="shownRoms.length > 1"
           v-model="rotateSeconds"
-          class="r-home-cinema__rotate"
+          class="r-home-cinema__picker"
           :items="rotateItems"
           :label="t('home.cinema-rotate')"
           prepend-inner-icon="mdi-timer-outline"
@@ -199,7 +255,7 @@ onBeforeUnmount(() => {
           density="compact"
           hide-details
         />
-      </template>
+      </div>
     </div>
     <div v-if="layout === 'cinema' && featured" class="r-home-cinema__nav">
       <RouterLink
@@ -271,15 +327,26 @@ onBeforeUnmount(() => {
   gap: var(--r-space-2);
 }
 
-.r-home-cinema__rotate {
+.r-home-cinema__pickers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--r-space-2);
   margin-left: auto;
-  max-width: 200px;
 }
 
-html[data-bp~="xs"] .r-home-cinema__rotate {
+.r-home-cinema__picker {
+  width: 210px;
+}
+
+html[data-bp~="xs"] .r-home-cinema__pickers {
   margin-left: 0;
-  max-width: none;
   flex-basis: 100%;
+}
+
+html[data-bp~="xs"] .r-home-cinema__picker {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
 }
 
 .r-home-cinema__toolbar {

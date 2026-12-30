@@ -1,4 +1,4 @@
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
 import { romFixture } from "@/utils/rom.fixtures";
@@ -20,13 +20,21 @@ vi.mock("@/components/shared/GameCover.vue", () => ({
 const cinema = ref(false);
 const savedLayout = ref("");
 const rotate = ref(10);
+const order = ref("mix");
+const { getCinemaRoms } = vi.hoisted(() => ({ getCinemaRoms: vi.fn() }));
+vi.mock("@/services/api/rom", () => ({
+  default: { getCinemaRoms },
+  CINEMA_ORDERS: ["mix", "random", "release-old"],
+}));
 vi.mock("@/composables/useUserLocalStorage", () => ({
   useUserLocalStorage: (key: string) =>
     key === "settings.homeLayout"
       ? savedLayout
       : key === "settings.homeCinemaRotate"
         ? rotate
-        : cinema,
+        : key === "settings.homeCinemaOrder"
+          ? order
+          : cinema,
 }));
 
 function mountCinema() {
@@ -57,6 +65,37 @@ describe("HomeCinema", () => {
     cinema.value = false;
     savedLayout.value = "";
     rotate.value = 10;
+    order.value = "mix";
+    getCinemaRoms.mockReset();
+  });
+
+  it("shows the whole library in the order the player picked", async () => {
+    cinema.value = true;
+    getCinemaRoms.mockResolvedValue([
+      romFixture({ id: 9, name: "Oldest" }),
+      romFixture({ id: 10, name: "Older" }),
+    ]);
+    const wrapper = mountCinema();
+    expect(wrapper.get("h2").text()).toBe("First");
+    expect(getCinemaRoms).not.toHaveBeenCalled();
+
+    order.value = "release-old";
+    await flushPromises();
+    expect(getCinemaRoms).toHaveBeenCalledWith("release-old");
+    expect(wrapper.get("h2").text()).toBe("Oldest");
+
+    order.value = "mix";
+    await flushPromises();
+    expect(wrapper.get("h2").text()).toBe("First");
+  });
+
+  it("keeps the home pick when the library can't be read", async () => {
+    cinema.value = true;
+    order.value = "random";
+    getCinemaRoms.mockRejectedValue(new Error("offline"));
+    const wrapper = mountCinema();
+    await flushPromises();
+    expect(wrapper.get("h2").text()).toBe("First");
   });
 
   it("moves to the next game every 10 seconds unless turned off", async () => {

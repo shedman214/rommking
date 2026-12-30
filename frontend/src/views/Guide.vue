@@ -223,6 +223,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Choose the Cinema order</b>: open <b>Order</b> above the banner to
+          show games at random, by release date (oldest or newest first),
+          recently added, recently played, A to Z or top rated, from your whole
+          library. See <a href="#home-layouts-order">Pick the order</a>.
+        </li>
+        <li>
           <b>Cinema banner rotates</b>: in Cinema Mode the big banner moves on
           to the next game every 10 seconds. Pick another time or turn it off
           with <b>Rotate banner</b> above the banner. See
@@ -1415,6 +1421,30 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <li>
           It waits while your mouse is over the banner or you have selected it,
           and while RomKing is in a hidden tab.
+        </li>
+      </ul>
+      <h3 id="home-layouts-order">Pick the order</h3>
+      <p>
+        Open <b>Order</b> above the banner to choose which games it shows. Your
+        choice is saved for your account on this device, and Cover Flow uses it
+        too.
+      </p>
+      <ul class="r-guide__list">
+        <li>
+          <b>Picked for you</b> (the start): games you are playing, picks for
+          you and new arrivals.
+        </li>
+        <li>
+          <b>Random</b>: a fresh mix from your whole library each time you open
+          the home screen.
+        </li>
+        <li>
+          <b>Release date, oldest first</b> or <b>newest first</b>: walk through
+          gaming history in order. Games with no known date come last.
+        </li>
+        <li>
+          <b>Recently added</b>, <b>Recently played</b>, <b>A to Z</b> and
+          <b>Top rated</b>.
         </li>
         <li>
           No wide picture for a game? A screenshot is shown sharp on the right

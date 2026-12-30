@@ -315,3 +315,54 @@ describe("getRoms rating range", () => {
     expect(params).not.toHaveProperty("average_rating_max");
   });
 });
+
+describe("getCinemaRoms", () => {
+  beforeEach(() => {
+    get.mockReset();
+  });
+
+  it("asks for the oldest release dates first", async () => {
+    get.mockResolvedValue({ data: { items: [{ id: 7 }], total: null } });
+
+    const roms = await romApi.getCinemaRoms("release-old");
+
+    expect(roms).toEqual([{ id: 7 }]);
+    expect(get).toHaveBeenCalledWith("/roms", {
+      params: expect.objectContaining({
+        order_by: "first_release_date",
+        order_dir: "asc",
+        matched: true,
+      }),
+    });
+  });
+
+  it("only asks for played games when sorting by last played", async () => {
+    get.mockResolvedValue({ data: { items: [], total: null } });
+
+    await romApi.getCinemaRoms("played");
+
+    expect(get.mock.calls[0]![1].params).toMatchObject({
+      order_by: "last_played",
+      last_played: true,
+    });
+  });
+
+  it("picks a random stretch of the library and shuffles it", async () => {
+    get
+      .mockResolvedValueOnce({ data: { items: [], total: 500 } })
+      .mockResolvedValueOnce({
+        data: { items: [{ id: 1 }, { id: 2 }, { id: 3 }], total: null },
+      });
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+
+    const roms = await romApi.getCinemaRoms("random");
+
+    expect(get.mock.calls[0]![1].params).toMatchObject({
+      limit: 1,
+      with_total: true,
+    });
+    expect(get.mock.calls[1]![1].params).toMatchObject({ offset: 235 });
+    expect(roms.map((rom) => rom.id).sort()).toEqual([1, 2, 3]);
+    vi.restoreAllMocks();
+  });
+});

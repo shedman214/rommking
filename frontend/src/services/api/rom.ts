@@ -518,6 +518,87 @@ async function getRecentRoms() {
   });
 }
 
+// rommking: the order the Cinema banner walks through. "mix" is the home
+// page's own pick (continue playing, picks for you, recently added) and is
+// not fetched here.
+export type CinemaOrder =
+  | "mix"
+  | "random"
+  | "added"
+  | "release-old"
+  | "release-new"
+  | "az"
+  | "rating"
+  | "played";
+export const CINEMA_ORDERS: readonly CinemaOrder[] = [
+  "mix",
+  "random",
+  "added",
+  "release-old",
+  "release-new",
+  "az",
+  "rating",
+  "played",
+];
+export const CINEMA_ROMS_LIMIT = 30;
+const CINEMA_SORT: Record<
+  Exclude<CinemaOrder, "mix" | "random">,
+  [string, "asc" | "desc"]
+> = {
+  added: ["id", "desc"],
+  "release-old": ["first_release_date", "asc"],
+  "release-new": ["first_release_date", "desc"],
+  az: ["name", "asc"],
+  rating: ["average_rating", "desc"],
+  played: ["last_played", "desc"],
+};
+
+function cinemaPage(params: Record<string, unknown>) {
+  return api.get<GetRomsResponse>("/roms", {
+    params: {
+      matched: true,
+      with_char_index: false,
+      with_rom_id_index: false,
+      ...params,
+    },
+  });
+}
+
+/** Games for the Cinema banner in the chosen order, from the whole library. */
+async function getCinemaRoms(
+  order: Exclude<CinemaOrder, "mix">,
+): Promise<SimpleRom[]> {
+  if (order === "random") {
+    const { data: first } = await cinemaPage({ limit: 1, with_total: true });
+    const total = first.total ?? 0;
+    const offset = Math.floor(
+      Math.random() * Math.max(total - CINEMA_ROMS_LIMIT, 0),
+    );
+    const { data } = await cinemaPage({
+      limit: CINEMA_ROMS_LIMIT,
+      offset,
+      order_by: "id",
+      order_dir: "asc",
+      with_total: false,
+    });
+    const items = [...data.items];
+    for (let i = items.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [items[i], items[j]] = [items[j]!, items[i]!];
+    }
+    return items;
+  }
+  const [orderBy, orderDir] = CINEMA_SORT[order];
+  const { data } = await cinemaPage({
+    limit: CINEMA_ROMS_LIMIT,
+    order_by: orderBy,
+    order_dir: orderDir,
+    with_total: false,
+    ...(order === "played" ? { last_played: true } : {}),
+  });
+  return data.items;
+}
+
 async function getRecentPlayedRoms() {
   return api.get<GetRomsResponse>("/roms", {
     params: {
@@ -1327,6 +1408,7 @@ async function getFilterValues({
 export default {
   uploadRoms,
   getRoms,
+  getCinemaRoms,
   getRecentRoms,
   getRecentPlayedRoms,
   getSimilarRoms,
