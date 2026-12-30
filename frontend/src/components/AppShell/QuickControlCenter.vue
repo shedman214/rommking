@@ -6,6 +6,7 @@ import {
   resolveHomeLayout,
 } from "@/components/Home/homeLayout";
 import SettingsToggleRow from "@/components/Settings/SettingsToggleRow.vue";
+import UiSoundSettings from "@/components/Settings/UiSoundSettings.vue";
 import { useGameAccentPreference } from "@/composables/useGameAccent";
 import { useReducedMotion } from "@/composables/useReducedMotion";
 import { useUISettings } from "@/composables/useUISettings";
@@ -143,6 +144,7 @@ const modes = ["softcore", "hardcore"] as const;
             :title="t('settings.theme-music')"
             :disabled="!canEditAccount"
           />
+          <UiSoundSettings :disabled="!canEditAccount" />
         </section>
 
         <section class="r-quick__section">

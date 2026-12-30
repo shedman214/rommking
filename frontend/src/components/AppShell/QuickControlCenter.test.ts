@@ -4,6 +4,9 @@ import { reactive, ref } from "vue";
 import QuickControlCenter from "./QuickControlCenter.vue";
 
 vi.mock("vue-i18n");
+vi.mock("@/components/Settings/UiSoundSettings.vue", () => ({
+  default: { template: "<div />" },
+}));
 vi.mock("@/lib", () => ({
   RButton: { template: "<button><slot /></button>" },
   RDialog: { template: "<div><slot name='content' /></div>" },

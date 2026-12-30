@@ -223,6 +223,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Retro UI sounds</b>: choose a sound pack in Quick Controls or User
+          interface. Set its volume or turn it off. Effects never play during
+          gameplay.
+        </li>
+        <li>
           <b>Cheat Vault</b>: save private codes or submit shared references for
           an exact game file. Read the fair play warning in
           <a href="#cheat-vault">Cheat Vault</a>.

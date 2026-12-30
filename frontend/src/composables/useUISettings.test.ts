@@ -41,6 +41,8 @@ describe("useUISettings", () => {
       similarGamesSource,
       ascensionWeeklyGoal,
       ascensionMonthlyGoal,
+      uiSoundTheme,
+      uiSoundVolume,
     } = useUISettings();
     expect(similarGamesSource.value).toBe("romm");
     await nextTick();
@@ -48,6 +50,8 @@ describe("useUISettings", () => {
     expect(theme.value).toBe("dark");
     expect(ascensionWeeklyGoal.value).toBe("10");
     expect(ascensionMonthlyGoal.value).toBe("25");
+    expect(uiSoundTheme.value).toBe("off");
+    expect(uiSoundVolume.value).toBe("25");
 
     authStore.setCurrentUser(null);
     await nextTick();
@@ -58,6 +62,8 @@ describe("useUISettings", () => {
         similarGamesSource: "igdb",
         ascensionWeeklyGoal: "20",
         ascensionMonthlyGoal: "100",
+        uiSoundTheme: "handheld",
+        uiSoundVolume: "50",
       }),
     );
     await nextTick();
@@ -67,6 +73,8 @@ describe("useUISettings", () => {
     expect(theme.value).toBe("light");
     expect(ascensionWeeklyGoal.value).toBe("20");
     expect(ascensionMonthlyGoal.value).toBe("100");
+    expect(uiSoundTheme.value).toBe("handheld");
+    expect(uiSoundVolume.value).toBe("50");
     expect(similarGamesSource.value).toBe("igdb");
     expect(localStorage.getItem("user:2:settings.similarGamesSource")).toBe(
       "igdb",
