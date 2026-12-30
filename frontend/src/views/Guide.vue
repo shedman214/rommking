@@ -205,6 +205,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>The Arcade Press goes retro</b>: Magazine now looks like a classic
+          game magazine, with story pictures, a big cover story, a scrolling
+          breaking-news ticker, a RANews cover and NEW! stickers on fresh
+          stories. It follows your light or dark theme.
+        </li>
+        <li>
           <b>The Arcade Press</b>: tap Magazine between Home and Platforms for
           gaming headlines from Game Informer, IGN, PC Gamer and
           RetroAchievements. News is checked automatically about every five
