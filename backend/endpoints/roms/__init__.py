@@ -238,6 +238,7 @@ from utils.zip_cache import (
     resolve_cached_zip,
 )
 
+from .cheat_codes import router as cheat_codes_router
 from .easyrpg import router as easyrpg_router
 from .files import router as files_router
 from .installs import router as installs_router
@@ -264,6 +265,7 @@ router.include_router(walkthrough_router)
 router.include_router(soundtrack_router)
 router.include_router(screenshot_router)
 router.include_router(notes_router)
+router.include_router(cheat_codes_router)
 router.include_router(patch_router)
 
 

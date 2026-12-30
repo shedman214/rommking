@@ -11,9 +11,16 @@ const { copy, confirm } = vi.hoisted(() => ({
 const auth = reactive({ user: { id: 1 } });
 const vault = ref({});
 vi.mock("@/stores/auth", () => ({ default: () => auth }));
-vi.mock("@/composables/useUserLocalStorage", () => ({
-  useUserLocalStorage: () => vault,
-}));
+vi.mock("@/composables/useUserLocalStorage", async () => {
+  const actual = await vi.importActual<
+    typeof import("@/composables/useUserLocalStorage")
+  >("@/composables/useUserLocalStorage");
+  return {
+    ...actual,
+    useUserLocalStorage: (key: string, initial: unknown) =>
+      key === "cheat-vault" ? vault : actual.useUserLocalStorage(key, initial),
+  };
+});
 vi.mock("@/composables/useClipboard", () => ({
   useClipboard: () => ({ copy }),
 }));
