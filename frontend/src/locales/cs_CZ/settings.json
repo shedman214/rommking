@@ -684,6 +684,8 @@
   "theme-accent-teal": "Modrozelená",
   "theme-auto": "Automatický",
   "theme-dark": "Tmavý",
+  "theme-game-accent": "Akcent podle obalu hry",
+  "theme-game-accent-desc": "Použije barvy z obalu na stránce hry. Po odchodu se vrátí běžný akcent.",
   "theme-light": "Světlý",
   "theme-music": "Přehrávat hudbu motivu",
   "theme-music-desc": "Automaticky přehrávat hudbu motivu na pozadí, pokud je k dispozici. Používá hlavní hudební téma hry z jejího soundtracku; na telefonech se spustí po prvním klepnutí.",

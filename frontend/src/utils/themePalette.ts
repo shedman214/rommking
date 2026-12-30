@@ -179,6 +179,9 @@ export function buildThemeVariables(accent: string): Record<string, string> {
 /** The accent on screen, a preview included. Empty for the default palette. */
 export const activeAccent = shallowRef("");
 
+/** A transient accent from the current game, never saved to user settings. */
+export const gameArtworkAccent = shallowRef("");
+
 /** Moves a brand color to the active accent's hue; as is for the default. */
 export function themeColor(color: string): string {
   if (!activeAccent.value) return color;

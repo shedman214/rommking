@@ -26,6 +26,7 @@ import { useBreakpoint } from "@/composables/useBreakpoint";
 import { isBoxartStyle } from "@/composables/useCoverArt";
 import { useCrtMode } from "@/composables/useCrtMode";
 import { useDebugMode } from "@/composables/useDebugMode";
+import { useGameAccentPreference } from "@/composables/useGameAccent";
 import { useReducedMotion } from "@/composables/useReducedMotion";
 import { useUISettings } from "@/composables/useUISettings";
 import { RButton, RIcon, RSelect, RSegmentedControl } from "@/lib";
@@ -126,6 +127,7 @@ function onCrtToggle(value: boolean) {
 // blur, cover blur-up, spins, transitions) for smoother rendering on low-power
 // devices. Per-device flag, defaults to the OS prefers-reduced-motion setting.
 const { enabled: reducedMotion } = useReducedMotion();
+const gameAccentEnabled = useGameAccentPreference();
 
 // Selects --------------------------------------------------------------
 // Phones/tablets get one Plex-style choice: Off, or a named volume level.
@@ -314,6 +316,11 @@ function onVirtualCollectionTypeChange(value: unknown) {
       <div
         class="r-ui__toggle-grid r-ui__toggle-grid--single r-ui__toggle-grid--bordered"
       >
+        <SettingsToggleRow
+          v-model="gameAccentEnabled"
+          :title="t('settings.theme-game-accent')"
+          :description="t('settings.theme-game-accent-desc')"
+        />
         <SettingsToggleRow
           :model-value="crtEnabled"
           :title="t('common.crt-mode')"

@@ -684,6 +684,8 @@
   "theme-accent-teal": "청록색",
   "theme-auto": "자동",
   "theme-dark": "다크",
+  "theme-game-accent": "게임 커버 기반 강조 색상",
+  "theme-game-accent-desc": "게임 상세 페이지에서 커버 색상을 사용합니다. 페이지를 나가면 기존 강조 색상으로 돌아갑니다.",
   "theme-light": "라이트",
   "theme-music": "테마 음악 재생",
   "theme-music-desc": "사용 가능한 경우 배경에서 테마 음악을 자동으로 재생합니다. 게임 사운드트랙의 타이틀 테마를 사용하며, 휴대폰에서는 처음 화면을 탭한 후에 시작됩니다.",

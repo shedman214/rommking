@@ -684,6 +684,8 @@
   "theme-accent-teal": "Bleu canard",
   "theme-auto": "Auto",
   "theme-dark": "Sombre",
+  "theme-game-accent": "Accent de la jaquette du jeu",
+  "theme-game-accent-desc": "Utilise les couleurs de la jaquette sur la fiche du jeu. Votre accent habituel revient lorsque vous quittez la fiche.",
   "theme-light": "Clair",
   "theme-music": "Lire la musique du thème",
   "theme-music-desc": "Lire automatiquement la musique du thème en arrière-plan lorsqu'elle est disponible. Utilise le thème musical du jeu issu de sa bande originale ; sur téléphone, la lecture démarre après votre premier toucher.",

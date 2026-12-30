@@ -684,6 +684,8 @@
   "theme-accent-teal": "Kékeszöld",
   "theme-auto": "Auto",
   "theme-dark": "Sötét",
+  "theme-game-accent": "Játékborító szerinti kiemelőszín",
+  "theme-game-accent-desc": "A játék adatlapján a borító színeit használja. Távozáskor visszaáll a szokásos kiemelőszín.",
   "theme-light": "Világos",
   "theme-music": "Témazene lejátszása",
   "theme-music-desc": "A témazene automatikusan, háttérben játszódik le, ha elérhető. A játék zenei számának főcímzenéjét használja; telefonon az első koppintás után indul.",

@@ -684,6 +684,8 @@
   "theme-accent-teal": "Verde-azulado",
   "theme-auto": "Automático",
   "theme-dark": "Escuro",
+  "theme-game-accent": "Cor de destaque da capa do jogo",
+  "theme-game-accent-desc": "Usa as cores da capa na página do jogo. Ao sair, sua cor de destaque habitual retorna.",
   "theme-light": "Claro",
   "theme-music": "Reproduzir música-tema",
   "theme-music-desc": "Reproduz automaticamente a música-tema em segundo plano, quando disponível. Usa o tema-título da trilha sonora do jogo; em celulares, começa após o seu primeiro toque.",

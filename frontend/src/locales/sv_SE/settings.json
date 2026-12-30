@@ -684,6 +684,8 @@
   "theme-accent-teal": "Blågrön",
   "theme-auto": "Automatiskt",
   "theme-dark": "Mörkt",
+  "theme-game-accent": "Accentfärg från spelomslag",
+  "theme-game-accent-desc": "Använder omslagets färger på spelsidan. Din vanliga accentfärg återställs när du lämnar sidan.",
   "theme-light": "Ljust",
   "theme-music": "Spela temamusik",
   "theme-music-desc": "Spela automatiskt temamusik i bakgrunden när den finns tillgänglig. Använder spelets titelmelodi från dess soundtrack; på telefoner startar den efter din första tryckning.",

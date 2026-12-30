@@ -10,7 +10,7 @@ import {
 } from "vue";
 import { useBrowserLocale } from "@/composables/useBrowserLocale";
 import { useUserLocalStorage } from "@/composables/useUserLocalStorage";
-import { applyThemeAccent } from "@/utils/themePalette";
+import { applyThemeAccent, gameArtworkAccent } from "@/utils/themePalette";
 import { themedArt } from "@/utils/themedArt";
 
 // Lazy-loaded: RomM.vue is the first module main.ts evaluates, and the banner
@@ -94,7 +94,9 @@ watch(
 );
 
 const themeAccent = useUserLocalStorage("settings.themeAccent", "");
-watch(themeAccent, applyThemeAccent, { immediate: true });
+watch(() => gameArtworkAccent.value || themeAccent.value, applyThemeAccent, {
+  immediate: true,
+});
 
 watchEffect(() => {
   const { backdrop, backdropStatic } = themedArt.value;

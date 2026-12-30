@@ -684,6 +684,8 @@
   "theme-accent-teal": "Morski",
   "theme-auto": "Automatyczny",
   "theme-dark": "Ciemny",
+  "theme-game-accent": "Akcent z okładki gry",
+  "theme-game-accent-desc": "Używa kolorów okładki na stronie gry. Po opuszczeniu strony wraca zwykły kolor akcentu.",
   "theme-light": "Jasny",
   "theme-music": "Odtwarzaj muzykę tematyczną",
   "theme-music-desc": "Automatycznie odtwarzaj muzykę tematyczną w tle, gdy jest dostępna. Używa głównego motywu gry z jej ścieżki dźwiękowej; na telefonach zaczyna się po pierwszym dotknięciu ekranu.",

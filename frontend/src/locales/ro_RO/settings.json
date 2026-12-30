@@ -684,6 +684,8 @@
   "theme-accent-teal": "Turcoaz",
   "theme-auto": "Automat",
   "theme-dark": "Întunecat",
+  "theme-game-accent": "Accent din coperta jocului",
+  "theme-game-accent-desc": "Folosește culorile copertei pe pagina jocului. Accentul obișnuit revine când părăsești pagina.",
   "theme-light": "Luminos",
   "theme-music": "Redă muzica temă",
   "theme-music-desc": "Redă automat muzica temă în fundal, atunci când este disponibilă. Folosește tema principală a jocului din coloana sonoră; pe telefoane pornește după prima atingere.",

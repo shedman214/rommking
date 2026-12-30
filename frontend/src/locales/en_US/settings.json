@@ -684,6 +684,8 @@
   "theme-accent-teal": "Teal",
   "theme-auto": "Auto",
   "theme-dark": "Dark",
+  "theme-game-accent": "Game artwork accent",
+  "theme-game-accent-desc": "Use colors from the game's cover on its detail page. Your regular accent returns when you leave.",
   "theme-light": "Light",
   "theme-music": "Play theme music",
   "theme-music-desc": "Automatically play theme music in the background when available. Uses the game's title theme from its soundtrack; on phones it starts after your first tap.",

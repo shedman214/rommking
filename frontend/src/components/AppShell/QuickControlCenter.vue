@@ -6,6 +6,7 @@ import {
   resolveHomeLayout,
 } from "@/components/Home/homeLayout";
 import SettingsToggleRow from "@/components/Settings/SettingsToggleRow.vue";
+import { useGameAccentPreference } from "@/composables/useGameAccent";
 import { useReducedMotion } from "@/composables/useReducedMotion";
 import { useUISettings } from "@/composables/useUISettings";
 import { useUserLocalStorage } from "@/composables/useUserLocalStorage";
@@ -27,6 +28,7 @@ const player = useSoundtrackPlayer();
 const { theme, gamepadNavigation, achievementMode, themeMusic } =
   useUISettings();
 const { enabled: reducedMotion } = useReducedMotion();
+const gameAccentEnabled = useGameAccentPreference();
 const savedLayout = useUserLocalStorage("settings.homeLayout", "");
 const legacyCinema = useUserLocalStorage("settings.homeCinema", false);
 const layout = computed(() =>
@@ -92,6 +94,10 @@ const modes = ["softcore", "hardcore"] as const;
               {{ t(`settings.theme-${item}`) }}
             </RButton>
           </div>
+          <SettingsToggleRow
+            v-model="gameAccentEnabled"
+            :title="t('settings.theme-game-accent')"
+          />
           <h3>{{ t("settings.quick-home-layout") }}</h3>
           <div class="r-quick__choices">
             <RButton

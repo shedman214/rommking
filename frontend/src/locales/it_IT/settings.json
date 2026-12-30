@@ -684,6 +684,8 @@
   "theme-accent-teal": "Verde acqua",
   "theme-auto": "Automatico",
   "theme-dark": "Scuro",
+  "theme-game-accent": "Colore accento dalla copertina",
+  "theme-game-accent-desc": "Usa i colori della copertina nella pagina del gioco. Uscendo, torna il colore accento abituale.",
   "theme-light": "Chiaro",
   "theme-music": "Riproduci musica del tema",
   "theme-music-desc": "Riproduce automaticamente la musica del tema in sottofondo, quando disponibile. Usa il tema principale della colonna sonora del gioco; sui telefoni parte dopo il primo tocco.",
