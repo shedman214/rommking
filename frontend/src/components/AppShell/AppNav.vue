@@ -19,7 +19,10 @@ import UserMenu from "@/components/AppShell/UserMenu.vue";
 import RommLogo from "@/components/shared/RommLogo.vue";
 import { useBreakpoint } from "@/composables/useBreakpoint";
 import { useInstalledApp } from "@/composables/useInstalledApp";
-import { useNavDestinations } from "@/composables/useNavDestinations";
+import {
+  PHONE_HIDDEN,
+  useNavDestinations,
+} from "@/composables/useNavDestinations";
 import { useNavGlass } from "@/composables/useNavGlass";
 import { useNavTitle } from "@/composables/useNavTitle";
 import ConvertingIndicator from "@/islands/conversion/components/ConvertingIndicator.vue";
@@ -30,10 +33,17 @@ defineOptions({ inheritAttrs: false });
 
 const { navEl, collapsedTitle } = useNavTitle();
 const { t } = useI18n();
-const { smAndDown } = useBreakpoint();
+const { smAndDown, mdAndDown } = useBreakpoint();
 
 // Primary destinations + active-tab logic shared with BottomNav.
-const { destinations: tabs, activeId: activeTab } = useNavDestinations();
+const { destinations: allTabs, activeId: activeTab } = useNavDestinations();
+// Laptop widths have no room for every tab beside the logo: the extra ones
+// (Stats) stay in the user menu there, as on phones.
+const tabs = computed(() =>
+  mdAndDown.value
+    ? allTabs.value.filter((d) => !PHONE_HIDDEN.includes(d.id))
+    : allTabs.value,
+);
 
 // At the top of the page the navbar is fully transparent so the page
 // bg / cover art reads cleanly. Once the user scrolls, a `::before`

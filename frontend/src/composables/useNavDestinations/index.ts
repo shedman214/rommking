@@ -56,8 +56,8 @@ const NAV_META: Record<NavDestinationId, { labelKey: string; icon: string }> = {
   guide: { labelKey: "common.guide", icon: "mdi-book-open-variant" },
 };
 
-/** Left out of the phone tab bar, which is full; phones reach them from the
- * user menu instead. */
+/** Left out of the phone tab bar and the laptop-width top bar, which are
+ * full; those screens reach them from the user menu instead. */
 export const PHONE_HIDDEN: readonly NavDestinationId[] = ["stats"];
 
 /** Filled glyphs the bottom tab bar uses, as Apple's tab bar guidance prefers. */

@@ -6,6 +6,7 @@ import AppNav from "./AppNav.vue";
 vi.mock("vue-i18n");
 
 vi.mock("@/composables/useNavDestinations", () => ({
+  PHONE_HIDDEN: ["stats"],
   useNavDestinations: () => ({
     destinations: computed(() => []),
     activeId: computed(() => "home"),
@@ -13,7 +14,7 @@ vi.mock("@/composables/useNavDestinations", () => ({
 }));
 
 vi.mock("@/composables/useBreakpoint", () => ({
-  useBreakpoint: () => ({ smAndDown: ref(false) }),
+  useBreakpoint: () => ({ smAndDown: ref(false), mdAndDown: ref(false) }),
 }));
 
 vi.mock("@/islands/conversion/components/ConvertingIndicator.vue", () => ({
