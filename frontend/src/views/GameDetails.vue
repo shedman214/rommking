@@ -13,6 +13,7 @@ import AchievementsTab, {
   type AchievementSource,
 } from "@/components/GameDetails/AchievementsTab.vue";
 import ArcadeTab from "@/components/GameDetails/ArcadeTab.vue";
+import CheatVaultTab from "@/components/GameDetails/CheatVaultTab.vue";
 import CoverColumn from "@/components/GameDetails/CoverColumn.vue";
 import ExactDuplicateNotice from "@/components/GameDetails/ExactDuplicateNotice.vue";
 import FilesTab from "@/components/GameDetails/FilesTab/FilesTab.vue";
@@ -434,6 +435,7 @@ const tabs = computed<RTabNavItem[]>(() => [
   { id: "files", label: t("rom.tab-files"), badge: filesCount.value },
   { id: "media", label: t("rom.media") },
   { id: "notes", label: t("rom.tab-notes") },
+  { id: "cheat-vault", label: t("rom.cheat-vault") },
   ...(achievementsTotal.value > 0
     ? [
         {
@@ -528,6 +530,10 @@ watch(
           <FilesTab v-if="activeTab === 'files'" :rom="currentRom" />
           <MediaTab v-if="activeTab === 'media'" :rom="currentRom" />
           <NotesTab v-if="activeTab === 'notes'" :rom="currentRom" />
+          <CheatVaultTab
+            v-if="activeTab === 'cheat-vault'"
+            :rom-id="currentRom.id"
+          />
           <AchievementsTab
             v-if="activeTab === 'achievements'"
             :sources="achievementSources"

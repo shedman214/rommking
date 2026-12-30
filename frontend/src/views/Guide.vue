@@ -529,6 +529,27 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <h2><span aria-hidden="true">🏆</span> RetroAchievements</h2>
         <a href="#contents" class="r-guide__back">↑ Contents</a>
       </header>
+      <h3 id="cheat-vault">Cheat Vault</h3>
+      <p>
+        Open Cheat Vault on any game page to keep your own code reference,
+        including its category, format and game version. Acknowledge the
+        warning before viewing, adding, editing, copying or favoriting codes.
+        Entries are private to your account in this browser and are not
+        synchronized to other devices.
+      </p>
+      <p>
+        This is a reference library, not a cheat-enabled launch mode. RomKing
+        does not apply the codes, disable achievements or isolate saves. Turn
+        achievement tracking off in the emulator before using cheats, use
+        a separate save, and never use cheats to earn achievements unfairly.
+        See the
+        <a
+          href="https://docs.retroachievements.org/guidelines/users/global-leaderboard-and-achievement-hunting-rules"
+          target="_blank"
+          rel="noopener noreferrer"
+          >RetroAchievements fair play rules</a
+        >.
+      </p>
       <h3 id="why-ra">Why use it?</h3>
       <ul class="r-guide__list">
         <li>

@@ -109,6 +109,7 @@ vi.mock("@/components/GameDetails/AchievementsTab.vue", () =>
   panel("achievements"),
 );
 vi.mock("@/components/GameDetails/ArcadeTab.vue", () => panel("arcade"));
+vi.mock("@/components/GameDetails/CheatVaultTab.vue", () => panel("cheat-vault"));
 vi.mock("@/components/GameDetails/CoverColumn.vue", () => panel("cover"));
 vi.mock("@/components/GameDetails/FilesTab/FilesTab.vue", () => panel("files"));
 vi.mock("@/components/GameDetails/GameHeader.vue", () => panel("header"));
@@ -223,6 +224,14 @@ describe("GameDetails save data badge", () => {
       .find((tab) => tab.text() === "save-data")
       ?.attributes("data-badge");
     expect(badge).toBe("3");
+  });
+});
+
+describe("GameDetails Cheat Vault tab", () => {
+  it("opens the reference vault from the game page", async () => {
+    const wrapper = await mountDetails(romWith(null), "cheat-vault");
+    expect(tabIds(wrapper)).toContain("cheat-vault");
+    expect(wrapper.find('[data-test="panel-cheat-vault"]').exists()).toBe(true);
   });
 });
 
