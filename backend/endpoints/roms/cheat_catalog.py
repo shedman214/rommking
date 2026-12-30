@@ -131,9 +131,7 @@ async def review_cheat_catalog(
     return _schema(entry)
 
 
-@protected_route(
-    router.post, "/{id}/cheat-catalog/import", [Scope.ROMS_USER_WRITE]
-)
+@protected_route(router.post, "/{id}/cheat-catalog/import", [Scope.ROMS_USER_WRITE])
 async def import_cheat_catalog(
     request: Request, id: RomIdPath, payload: CheatCatalogImportPayload
 ) -> CheatCatalogImportResult:

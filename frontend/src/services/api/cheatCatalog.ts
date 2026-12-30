@@ -1,5 +1,7 @@
 import type {
   CheatCatalogEntrySchema,
+  CheatCatalogImportPayload,
+  CheatCatalogImportResult,
   CheatCatalogPayload,
   CheatCatalogReview,
   CheatCatalogSchema,
@@ -13,6 +15,12 @@ export default {
   submit(romId: number, payload: CheatCatalogPayload) {
     return api.post<CheatCatalogEntrySchema>(
       `/roms/${romId}/cheat-catalog`,
+      payload,
+    );
+  },
+  importBatch(romId: number, payload: CheatCatalogImportPayload) {
+    return api.post<CheatCatalogImportResult>(
+      `/roms/${romId}/cheat-catalog/import`,
       payload,
     );
   },
