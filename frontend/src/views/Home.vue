@@ -17,8 +17,8 @@ import type {
 import CollectionTile from "@/components/Collections/CollectionTile.vue";
 import { GameCard, GameCardSkeleton } from "@/components/GameCard";
 import HomeCinema from "@/components/Home/HomeCinema.vue";
-import type { HomeLayout } from "@/components/Home/homeLayout";
 import WidgetBar from "@/components/Home/Widgets/WidgetBar.vue";
+import type { HomeLayout } from "@/components/Home/homeLayout";
 import PlatformTile from "@/components/Platforms/PlatformTile.vue";
 import CardRow from "@/components/shared/CardRow.vue";
 import RecommendationReason from "@/components/shared/RecommendationReason.vue";
@@ -308,7 +308,9 @@ watch(
 );
 
 const gridRoot = ref<HTMLElement | null>(null);
-useGridNav(gridRoot, { rowSelector: ".card-row__track, .r-home-cinema__nav" });
+useGridNav(gridRoot, {
+  rowSelector: ".card-row__track, .r-home-cinema__nav",
+});
 
 // Flips once every initial request has settled: before a fetch starts, an
 // empty store can't tell an empty library from one that hasn't loaded yet.
