@@ -1,4 +1,9 @@
 {
+  "appearance": "Samlingens utseende",
+  "appearance-folder": "Mapp",
+  "appearance-icon": "Ikon",
+  "appearance-local": "Sparas för ditt konto på den här enheten. Samlingens ursprungliga omslagsbild ändras inte.",
+  "appearance-mosaic": "Mosaik",
   "collection-deleted": "Samlingen ”{name}” togs bort",
   "cover": "Omslagsbild",
   "create-collection": "Skapa samling",

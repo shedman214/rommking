@@ -1,4 +1,9 @@
 {
+  "appearance": "Gyűjtemény megjelenése",
+  "appearance-folder": "Mappa",
+  "appearance-icon": "Ikon",
+  "appearance-local": "Ezen az eszközön a fiókodhoz mentve. A gyűjtemény eredeti borítója változatlan marad.",
+  "appearance-mosaic": "Mozaik",
   "collection-deleted": "A(z) „{name}” gyűjtemény törölve",
   "cover": "Borítókép",
   "create-collection": "Gyűjtemény létrehozása",

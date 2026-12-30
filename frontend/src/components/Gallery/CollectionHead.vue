@@ -13,11 +13,12 @@
 import { storeToRefs } from "pinia";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import CollectionAppearanceDialog from "@/components/Collections/CollectionAppearanceDialog.vue";
 import CollectionMosaic from "@/components/Collections/CollectionMosaic.vue";
 import InfoPanel from "@/components/Gallery/InfoPanel.vue";
+import DocsLink from "@/components/shared/DocsLink.vue";
 import HeroBackdrop from "@/components/shared/HeroBackdrop.vue";
 import PageArtDialog from "@/components/shared/PageArtDialog.vue";
-import DocsLink from "@/components/shared/DocsLink.vue";
 import Stat from "@/components/shared/Stat.vue";
 import { RButton, RTabNav } from "@/lib";
 import type { RTabNavItem } from "@/lib";
@@ -84,6 +85,7 @@ const canEditArt = computed(
   () => props.kind === "virtual" && scopes.value.includes("roms.write"),
 );
 const pageArtOpen = ref(false);
+const appearanceOpen = ref(false);
 const collectionsStore = storeCollections();
 function onArtChanged() {
   void collectionsStore.refreshVirtualCollection(String(props.collection.id));
@@ -105,7 +107,12 @@ function onArtChanged() {
               viewTransitionName: `coll-cover-${kind}-${collection.id}`,
             }"
           >
-            <CollectionMosaic :covers="covers" aspect-ratio="140 / 188" />
+            <CollectionMosaic
+              :covers="covers"
+              :collection-id="collection.id"
+              :collection-kind="kind"
+              aspect-ratio="140 / 188"
+            />
           </div>
         </template>
 
@@ -137,6 +144,15 @@ function onArtChanged() {
         </template>
 
         <template #actions>
+          <RButton
+            variant="outlined"
+            surface
+            icon="mdi-palette-outline"
+            rounded="circle"
+            :aria-label="t('collection.appearance')"
+            :tooltip="t('collection.appearance')"
+            @click="appearanceOpen = true"
+          />
           <RButton
             v-if="canEditArt"
             variant="outlined"
@@ -179,6 +195,14 @@ function onArtChanged() {
         @update:model-value="(v) => $emit('update:tab', v)"
       />
     </div>
+    <CollectionAppearanceDialog
+      v-if="appearanceOpen"
+      :key="`${kind}:${collection.id}`"
+      v-model="appearanceOpen"
+      :id="collection.id"
+      :kind="kind"
+      :covers="covers"
+    />
     <PageArtDialog
       v-if="canEditArt"
       v-model="pageArtOpen"

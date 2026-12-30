@@ -1,4 +1,9 @@
 {
+  "appearance": "Внешний вид коллекции",
+  "appearance-folder": "Папка",
+  "appearance-icon": "Значок",
+  "appearance-local": "Сохраняется для вашего аккаунта на этом устройстве. Исходная обложка коллекции не изменяется.",
+  "appearance-mosaic": "Мозаика",
   "collection-deleted": "Коллекция «{name}» удалена",
   "cover": "Обложка",
   "create-collection": "Создать коллекцию",

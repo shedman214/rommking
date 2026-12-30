@@ -1,4 +1,9 @@
 {
+  "appearance": "Koleksiyon görünümü",
+  "appearance-folder": "Klasör",
+  "appearance-icon": "Simge",
+  "appearance-local": "Bu cihazda hesabınıza kaydedilir. Koleksiyonun özgün kapak görseli değişmez.",
+  "appearance-mosaic": "Mozaik",
   "collection-deleted": "\"{name}\" koleksiyonu silindi",
   "cover": "Kapak tasarımı",
   "create-collection": "Koleksiyon oluştur",

@@ -20,11 +20,12 @@ import {
   useViewTransition,
 } from "@/composables/useViewTransition";
 import { RIcon, RTooltip } from "@/lib";
+import type { CollectionAppearanceKind } from "@/utils/collectionAppearance";
 import { COLLECTION_LIST_GRID_TEMPLATE } from "./collectionListColumns";
 
 defineOptions({ inheritAttrs: false });
 
-type Kind = "regular" | "virtual" | "smart";
+type Kind = CollectionAppearanceKind;
 
 interface Props {
   id: number | string;
@@ -103,7 +104,11 @@ function onRowClick(e: MouseEvent) {
     @animationend.self="endEntrance"
   >
     <div ref="coverEl" class="coll-list-row__thumb" :style="morphStyle">
-      <CollectionMosaic :covers="covers" />
+      <CollectionMosaic
+        :covers="covers"
+        :collection-id="id"
+        :collection-kind="kind"
+      />
       <PublicBadge v-if="isPublic" class="coll-list-row__public" />
     </div>
     <div class="r-list-compact__stack">
@@ -130,7 +135,11 @@ function onRowClick(e: MouseEvent) {
   >
     <div role="cell" class="coll-list-row__cell coll-list-row__title">
       <div ref="coverEl" class="coll-list-row__thumb" :style="morphStyle">
-        <CollectionMosaic :covers="covers" />
+        <CollectionMosaic
+          :covers="covers"
+          :collection-id="id"
+          :collection-kind="kind"
+        />
         <PublicBadge v-if="isPublic" class="coll-list-row__public" />
       </div>
       <div class="coll-list-row__meta">

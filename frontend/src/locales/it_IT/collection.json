@@ -1,4 +1,9 @@
 {
+  "appearance": "Aspetto della raccolta",
+  "appearance-folder": "Cartella",
+  "appearance-icon": "Icona",
+  "appearance-local": "Salvato per il tuo account su questo dispositivo. La copertina originale della raccolta resta invariata.",
+  "appearance-mosaic": "Mosaico",
   "collection-deleted": "Collezione \"{name}\" eliminata",
   "cover": "Copertina",
   "create-collection": "Crea collezione",

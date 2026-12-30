@@ -1,4 +1,9 @@
 {
+  "appearance": "收藏集外觀",
+  "appearance-folder": "資料夾",
+  "appearance-icon": "圖示",
+  "appearance-local": "儲存至此裝置上的帳戶。收藏集的原始封面不會變更。",
+  "appearance-mosaic": "拼貼",
   "collection-deleted": "已刪除收藏庫「{name}」",
   "cover": "封面圖片",
   "create-collection": "建立收藏庫",

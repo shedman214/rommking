@@ -1,4 +1,9 @@
 {
+  "appearance": "Apparence de la collection",
+  "appearance-folder": "Dossier",
+  "appearance-icon": "Icône",
+  "appearance-local": "Enregistré pour votre compte sur cet appareil. L’illustration originale de la collection reste inchangée.",
+  "appearance-mosaic": "Mosaïque",
   "collection-deleted": "Collection « {name} » supprimée",
   "cover": "Jaquette",
   "create-collection": "Créer une collection",

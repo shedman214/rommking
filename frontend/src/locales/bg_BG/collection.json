@@ -1,4 +1,9 @@
 {
+  "appearance": "Външен вид на колекцията",
+  "appearance-folder": "Папка",
+  "appearance-icon": "Икона",
+  "appearance-local": "Запазва се за вашия профил на това устройство. Оригиналната обложка не се променя.",
+  "appearance-mosaic": "Мозайка",
   "collection-deleted": "Колекцията „{name}“ е изтрита",
   "cover": "Изображение на корица",
   "create-collection": "Създай колекция",

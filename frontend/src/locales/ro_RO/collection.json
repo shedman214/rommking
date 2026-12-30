@@ -1,4 +1,9 @@
 {
+  "appearance": "Aspectul colecției",
+  "appearance-folder": "Dosar",
+  "appearance-icon": "Pictogramă",
+  "appearance-local": "Se salvează pentru contul tău pe acest dispozitiv. Coperta originală a colecției rămâne neschimbată.",
+  "appearance-mosaic": "Mozaic",
   "collection-deleted": "Colecția „{name}” a fost ștearsă",
   "cover": "Copertă",
   "create-collection": "Creează colecție",
