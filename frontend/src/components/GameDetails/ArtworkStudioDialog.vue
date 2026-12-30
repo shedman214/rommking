@@ -6,7 +6,7 @@
 // the quality checks and the restore list.
 import { useObjectUrl } from "@vueuse/core";
 import type { Emitter } from "mitt";
-import { computed, inject, ref, watch } from "vue";
+import { computed, inject, ref, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { CoverHistoryEntrySchema } from "@/__generated__";
 import GameCard from "@/components/GameCard/GameCard.vue";
@@ -115,7 +115,8 @@ function qualityOf(slot: Slot): ArtQuality | null {
 }
 
 // ---- trying a new cover ----
-const candidateFile = ref<File | null>(null);
+// Shallow: a File must reach the upload as itself, not as a reactive proxy.
+const candidateFile = shallowRef<File | null>(null);
 const candidateUrl = ref("");
 const linkText = ref("");
 const fileUrl = useObjectUrl(candidateFile);
