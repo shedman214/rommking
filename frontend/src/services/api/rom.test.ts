@@ -347,6 +347,30 @@ describe("getCinemaRoms", () => {
     });
   });
 
+  it("passes the same cancellation signal to both random requests", async () => {
+    const controller = new AbortController();
+    get.mockResolvedValue({ data: { items: [], total: 500 } });
+
+    await romApi.getCinemaRoms("random", controller.signal);
+
+    expect(get).toHaveBeenCalledTimes(2);
+    expect(get.mock.calls[0]![1].signal).toBe(controller.signal);
+    expect(get.mock.calls[1]![1].signal).toBe(controller.signal);
+  });
+
+  it("does not issue the second random request after cancellation", async () => {
+    const controller = new AbortController();
+    get.mockImplementationOnce(async () => {
+      controller.abort();
+      return { data: { items: [], total: 500 } };
+    });
+
+    await expect(
+      romApi.getCinemaRoms("random", controller.signal),
+    ).rejects.toMatchObject({ name: "AbortError" });
+    expect(get).toHaveBeenCalledTimes(1);
+  });
+
   it("picks a random stretch of the library and shuffles it", async () => {
     get
       .mockResolvedValueOnce({ data: { items: [], total: 500 } })

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useIntersectionObserver } from "@vueuse/core";
 import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { GameCard } from "@/components/GameCard";
@@ -39,22 +40,23 @@ const orderItems = computed(() =>
   })),
 );
 const orderedRoms = ref<readonly SimpleRom[] | null>(null);
-let orderRequest = 0;
+const cinematic = computed(
+  () => layout.value === "cinema" || layout.value === "cover-flow",
+);
 watch(
-  cinemaOrder,
-  async (order) => {
-    const request = ++orderRequest;
-    if (!CINEMA_ORDERS.includes(order) || order === "mix") {
-      orderedRoms.value = null;
-      return;
-    }
+  [cinematic, cinemaOrder],
+  async ([active, order], _previous, onCleanup) => {
+    orderedRoms.value = null;
+    if (!active || !CINEMA_ORDERS.includes(order) || order === "mix") return;
+    const controller = new AbortController();
+    onCleanup(() => controller.abort());
     try {
-      const picked = await romApi.getCinemaRoms(order);
-      if (request === orderRequest)
+      const picked = await romApi.getCinemaRoms(order, controller.signal);
+      if (!controller.signal.aborted)
         orderedRoms.value = picked.length ? picked : null;
     } catch {
       // The home page's own pick stays up when the library can't be read.
-      if (request === orderRequest) orderedRoms.value = null;
+      if (!controller.signal.aborted) orderedRoms.value = null;
     }
   },
   { immediate: true },
@@ -149,7 +151,7 @@ function step(delta: number) {
 
 // rommking: the featured game moves on by itself, every 10 seconds unless
 // the player picks another pace or turns it off (0). It waits while the
-// banner is hovered or focused and while the tab is hidden, and a manual
+// banner is hovered, focused, offscreen or in a hidden tab, and a manual
 // step starts the wait again.
 const ROTATE_CHOICES = [0, 5, 10, 15, 30, 60, 120, 300, 600];
 const rotateSeconds = useUserLocalStorage("settings.homeCinemaRotate", 10);
@@ -164,6 +166,11 @@ const rotateItems = computed(() =>
           : t("home.cinema-rotate-minutes", { n: seconds / 60 }),
   })),
 );
+const cinemaRoot = ref<HTMLElement | null>(null);
+const cinemaVisible = ref(true);
+useIntersectionObserver(cinemaRoot, ([entry]) => {
+  if (entry) cinemaVisible.value = entry.isIntersecting;
+});
 const rotatePaused = ref(false);
 const pageHidden = ref(document.hidden);
 function onVisibility() {
@@ -180,6 +187,7 @@ watch(
     rotateSeconds,
     rotatePaused,
     pageHidden,
+    cinemaVisible,
     layout,
     index,
     () => shownRoms.value.length,
@@ -191,7 +199,8 @@ watch(
       seconds <= 0 ||
       rotatePaused.value ||
       pageHidden.value ||
-      (layout.value !== "cinema" && layout.value !== "cover-flow") ||
+      !cinemaVisible.value ||
+      !cinematic.value ||
       shownRoms.value.length < 2
     )
       return;
@@ -206,7 +215,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="r-home-cinema">
+  <section ref="cinemaRoot" class="r-home-cinema">
     <div class="r-home-cinema__nav r-home-cinema__toolbar">
       <RButton
         v-for="option in HOME_LAYOUT_OPTIONS"

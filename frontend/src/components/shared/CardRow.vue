@@ -12,7 +12,7 @@
 // RIcon renders at drives the layout, and the title always stays
 // vertically centred with it (flex align-items:center on the head).
 import { useMutationObserver, useResizeObserver } from "@vueuse/core";
-import { computed, onMounted, ref, shallowRef } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { RButton, RTag } from "@/lib";
 
@@ -79,6 +79,17 @@ function updateScroll() {
   canRight.value = el.scrollLeft + el.clientWidth < el.scrollWidth - 8;
 }
 
+// Scroll events can arrive faster than paint, especially on touch devices.
+// Read track geometry at most once per animation frame during scrolling.
+let scrollFrame: number | null = null;
+function scheduleScrollUpdate() {
+  if (scrollFrame !== null) return;
+  scrollFrame = requestAnimationFrame(() => {
+    scrollFrame = null;
+    updateScroll();
+  });
+}
+
 function scrollBy(dir: -1 | 1) {
   const el = scrollEl.value;
   if (!el) return;
@@ -107,8 +118,11 @@ useMutationObserver(
 );
 
 onMounted(() => {
-  requestAnimationFrame(updateScroll);
+  scheduleScrollUpdate();
   collectObserved();
+});
+onBeforeUnmount(() => {
+  if (scrollFrame !== null) cancelAnimationFrame(scrollFrame);
 });
 </script>
 
@@ -158,7 +172,7 @@ onMounted(() => {
         ref="scrollEl"
         class="card-row__track r-scroll-hidden"
         :style="{ gap }"
-        @scroll="updateScroll"
+        @scroll.passive="scheduleScrollUpdate"
       >
         <slot />
       </div>

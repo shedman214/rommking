@@ -19,6 +19,19 @@ describe("GameCover hover", () => {
     animation.active = null;
   });
 
+  it("uses the lighter reveal only for thumbnail-sized covers", () => {
+    const thumbnail = mount(GameCover, {
+      props: { rom: null, title: "Hollow Knight", responsive: true },
+    });
+    const detail = mount(GameCover, {
+      props: { rom: null, title: "Hollow Knight" },
+    });
+    expect(thumbnail.classes()).toContain("game-cover--thumbnail");
+    expect(detail.classes()).not.toContain("game-cover--thumbnail");
+    thumbnail.unmount();
+    detail.unmount();
+  });
+
   it("animates while hovered when hoverMotion is set", async () => {
     const wrapper = mount(GameCover, {
       props: { rom: null, title: "Hollow Knight", hoverMotion: true },

@@ -1,9 +1,18 @@
-import { flushPromises, mount } from "@vue/test-utils";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ref } from "vue";
+import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { nextTick, ref } from "vue";
 import { romFixture } from "@/utils/rom.fixtures";
 import HomeCinema from "./HomeCinema.vue";
 
+enableAutoUnmount(afterEach);
+
+const { observeVisibility } = vi.hoisted(() => ({
+  observeVisibility: vi.fn(),
+}));
+vi.mock("@vueuse/core", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@vueuse/core")>()),
+  useIntersectionObserver: observeVisibility,
+}));
 vi.mock("vue-i18n");
 vi.mock("@/lib", () => ({
   RButton: { template: "<button><slot /></button>" },
@@ -73,6 +82,7 @@ describe("HomeCinema", () => {
     rotate.value = 10;
     order.value = "mix";
     getCinemaRoms.mockReset();
+    observeVisibility.mockClear();
   });
 
   it("shows the whole library in the order the player picked", async () => {
@@ -87,12 +97,84 @@ describe("HomeCinema", () => {
 
     order.value = "release-old";
     await flushPromises();
-    expect(getCinemaRoms).toHaveBeenCalledWith("release-old");
+    expect(getCinemaRoms).toHaveBeenCalledWith(
+      "release-old",
+      expect.any(AbortSignal),
+    );
     expect(wrapper.get("h2").text()).toBe("Oldest");
 
     order.value = "mix";
     await flushPromises();
     expect(wrapper.get("h2").text()).toBe("First");
+  });
+
+  it("only loads library picks for a cinematic layout", async () => {
+    order.value = "release-old";
+    getCinemaRoms.mockResolvedValue([romFixture({ id: 9, name: "Oldest" })]);
+    const wrapper = mountCinema();
+    await flushPromises();
+    expect(getCinemaRoms).not.toHaveBeenCalled();
+
+    savedLayout.value = "handheld";
+    await flushPromises();
+    expect(getCinemaRoms).not.toHaveBeenCalled();
+
+    savedLayout.value = "cinema";
+    await flushPromises();
+    expect(wrapper.get("h2").text()).toBe("Oldest");
+    expect(getCinemaRoms).toHaveBeenCalledTimes(1);
+
+    savedLayout.value = "cover-flow";
+    await flushPromises();
+    expect(getCinemaRoms).toHaveBeenCalledTimes(1);
+  });
+
+  it("cancels obsolete picks and ignores late results", async () => {
+    cinema.value = true;
+    order.value = "release-old";
+    let finish!: (roms: ReturnType<typeof romFixture>[]) => void;
+    getCinemaRoms.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const wrapper = mountCinema();
+    const signal = getCinemaRoms.mock.calls[0]![1] as AbortSignal;
+    expect(signal.aborted).toBe(false);
+
+    savedLayout.value = "classic";
+    await nextTick();
+    expect(signal.aborted).toBe(true);
+    finish([romFixture({ id: 9, name: "Obsolete" })]);
+    await flushPromises();
+
+    order.value = "mix";
+    savedLayout.value = "cinema";
+    await nextTick();
+    expect(wrapper.get("h2").text()).toBe("First");
+  });
+
+  it("pauses rotation offscreen and resumes when visible", async () => {
+    vi.useFakeTimers();
+    try {
+      cinema.value = true;
+      const wrapper = mountCinema();
+      const visibility = observeVisibility.mock.calls[0]![1] as (
+        entries: Pick<IntersectionObserverEntry, "isIntersecting">[],
+      ) => void;
+      visibility([{ isIntersecting: false }]);
+      await nextTick();
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(wrapper.get("h2").text()).toBe("First");
+
+      visibility([{ isIntersecting: true }]);
+      await nextTick();
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(wrapper.get("h2").text()).toBe("Second");
+      wrapper.unmount();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("shows the console's logo next to its name, or its icon", async () => {

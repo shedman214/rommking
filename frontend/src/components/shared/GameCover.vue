@@ -247,7 +247,10 @@ defineExpose({
   <div
     ref="rootEl"
     class="game-cover"
-    :class="{ 'game-cover--alt': isAltStyle }"
+    :class="{
+      'game-cover--alt': isAltStyle,
+      'game-cover--thumbnail': responsive,
+    }"
     :style="[{ '--r-cover-ratio': boxRatio }, morphStyle]"
   >
     <img
@@ -359,6 +362,13 @@ defineExpose({
   opacity: 0;
   filter: blur(16px) saturate(1.5) brightness(1.12);
   scale: 1.05;
+}
+
+/* Gallery thumbnails fade in without a GPU-heavy blur on every card.
+   Detail and player artwork retain their existing bloom. */
+.game-cover--thumbnail .game-cover__img--reveal {
+  filter: none;
+  scale: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {

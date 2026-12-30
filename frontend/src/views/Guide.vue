@@ -1488,14 +1488,16 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         </li>
         <li>
           It waits while your mouse is over the banner or you have selected it,
-          and while RomKing is in a hidden tab.
+          while the banner is offscreen, and while RomKing is in a hidden tab.
         </li>
       </ul>
       <h3 id="home-layouts-order">Pick the order</h3>
       <p>
         Open <b>Order</b> above the banner to choose which games it shows. Your
         choice is saved for your account on this device, and Cover Flow uses it
-        too.
+        too. Classic Arcade and Handheld Mode skip these library requests.
+        Game rows also use a lighter cover fade and smoother scroll-arrow
+        updates to reduce work on your device.
       </p>
       <ul class="r-guide__list">
         <li>
