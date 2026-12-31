@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { achievementCount, deadline, parseRules, playMinutes, readChallenge, type Challenge } from "./challenge";
+import {
+  achievementCount,
+  deadline,
+  parseRules,
+  playMinutes,
+  readChallenge,
+  type Challenge,
+} from "./challenge";
 
 const start = Date.parse("2026-01-01T00:00:00Z");
 const challenge: Challenge = {
@@ -32,12 +39,23 @@ describe("personal game challenges", () => {
   });
   it("counts only unique first unlocks during the challenge", () => {
     const item = { id: "badge", ra_id: 4, date: "2026-01-02T00:00:00Z" };
-    expect(achievementCount([
-      item,
-      item,
-      { ...item, ra_id: 5, date: "2025-12-31T00:00:00Z", date_hardcore: item.date },
-      { ...item, ra_id: 6, date: "2026-01-08T00:00:00Z" },
-    ], challenge, deadline(challenge))).toBe(1);
+    expect(
+      achievementCount(
+        [
+          item,
+          item,
+          {
+            ...item,
+            ra_id: 5,
+            date: "2025-12-31T00:00:00Z",
+            date_hardcore: item.date,
+          },
+          { ...item, ra_id: 6, date: "2026-01-08T00:00:00Z" },
+        ],
+        challenge,
+        deadline(challenge),
+      ),
+    ).toBe(1);
   });
   it("clips sessions at the deadline and excludes hidden games and duplicates", () => {
     const session = {
@@ -52,6 +70,13 @@ describe("personal game challenges", () => {
       created_at: "",
       updated_at: "",
     };
-    expect(playMinutes([session, session, { ...session, id: 2, rom_id: 13 }], challenge, new Set([12]), deadline(challenge))).toBe(10);
+    expect(
+      playMinutes(
+        [session, session, { ...session, id: 2, rom_id: 13 }],
+        challenge,
+        new Set([12]),
+        deadline(challenge),
+      ),
+    ).toBe(10);
   });
 });

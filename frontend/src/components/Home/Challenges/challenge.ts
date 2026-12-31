@@ -126,7 +126,9 @@ export function achievementCount(
   for (const item of earned) {
     if (!item.ra_id) continue;
     const dates = [item.date, item.date_hardcore]
-      .filter((date): date is string => !!date && Number.isFinite(timestamp(date)))
+      .filter(
+        (date): date is string => !!date && Number.isFinite(timestamp(date)),
+      )
       .sort((a, b) => timestamp(a) - timestamp(b));
     if (dates[0] && inWindow(dates[0], challenge, now)) ids.add(item.ra_id);
   }

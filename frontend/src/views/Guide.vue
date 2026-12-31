@@ -243,11 +243,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           random. Check each game for local multiplayer support before playing.
         </li>
         <li>
-          <b>Game Challenges</b>: open it on Home to choose one game or a
-          series and set an achievement, completion, or playtime goal for 7 or
-          30 days. Your account stores up to 20 challenges, with up to 100 games
-          per series. Refresh to count first RetroAchievements unlocks on
-          verified games, newly finished games (using the last status update), or
+          <b>Game Challenges</b>: open it on Home to choose one game or a series
+          and set an achievement, completion, or playtime goal for 7 or 30 days.
+          Your account stores up to 20 challenges, with up to 100 games per
+          series. Refresh to count first RetroAchievements unlocks on verified
+          games, newly finished games (using the last status update), or
           recorded sessions started during the challenge. Playtime requires
           device read access. A trophy appears when the goal is reached. Share
           the rules code with family so they can start their own challenge;
