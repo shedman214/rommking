@@ -9,6 +9,9 @@ import ReleaseNotes from "./ReleaseNotes.vue";
 
 vi.mock("vue-i18n");
 
+const push = vi.hoisted(() => vi.fn());
+vi.mock("vue-router", () => ({ useRouter: () => ({ push }) }));
+
 // The guide gate reads per-user UI settings; here the guide is already read.
 vi.mock("@/composables/useGuideGate", async () => {
   const { ref } = await import("vue");
@@ -26,7 +29,15 @@ const stubs = {
 };
 
 const NOTES = [
-  { id: "3", date: "2026-12-31", title: "Third", new: ["Shiny thing"] },
+  {
+    id: "3",
+    date: "2026-12-31",
+    title: "Third",
+    emoji: "🎉",
+    new: ["Shiny thing"],
+    images: [{ src: "/rommking-releases/a.webp", alt: "The shiny thing" }],
+    links: [{ label: "Guide: Shiny", to: "/guide#shiny" }],
+  },
   { id: "2", date: "2026-12-30", title: "Second", fixed: ["A bug"] },
   { id: "1", date: "2026-12-29", title: "First" },
 ];
@@ -98,6 +109,25 @@ describe("ReleaseNotes", () => {
     await flushPromises();
     expect(wrapper.find(".dlg").exists()).toBe(false);
     expect(localStorage.getItem("user:5:romking:release-seen")).toBe("3");
+  });
+
+  it("shows a release's picture and opens its links", async () => {
+    localStorage.setItem("user:5:romking:release-seen", "2");
+    vi.stubGlobal("fetch", serve());
+    const wrapper = await mountSignedIn();
+    expect(wrapper.text()).toContain("🎉");
+    expect(wrapper.text()).toContain("✨");
+    expect(wrapper.find(".r-relnotes__image").attributes("alt")).toBe(
+      "The shiny thing",
+    );
+    const link = wrapper
+      .findAll("button")
+      .find((b) => b.text().includes("Guide: Shiny"));
+    await link!.trigger("click");
+    await flushPromises();
+    expect(push).toHaveBeenCalledWith("/guide#shiny");
+    expect(localStorage.getItem("user:5:romking:release-seen")).toBe("3");
+    expect(wrapper.find(".dlg").exists()).toBe(false);
   });
 
   it("stays closed when the latest was already acknowledged", async () => {

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -51,6 +51,22 @@ describe("parseReleases", () => {
     expect(parseReleases({})).toEqual([]);
   });
 
+  it("keeps pictures and links on this server only", () => {
+    const ok = {
+      ...rel("4"),
+      emoji: "✨",
+      images: [{ src: "/rommking-releases/a.webp", alt: "A" }],
+      links: [{ label: "Guide", to: "/guide#start" }],
+    };
+    const parsed = parseReleases([
+      ok,
+      { ...rel("3"), images: [{ src: "https://x.test/a.png", alt: "A" }] },
+      { ...rel("2"), links: [{ label: "x", to: "//x.test" }] },
+      { ...rel("1"), links: [{ label: "x" }] },
+    ]);
+    expect(parsed).toEqual([ok]);
+  });
+
   // The shipped notes must parse, newest first, with unique ids.
   it("accepts the shipped release notes", () => {
     const raw = JSON.parse(
@@ -62,6 +78,10 @@ describe("parseReleases", () => {
     expect(new Set(parsed.map((r) => r.id)).size).toBe(parsed.length);
     const dates = parsed.map((r) => r.date);
     expect([...dates].sort().reverse()).toEqual(dates);
+    // Every picture a release names is shipped with the app.
+    for (const image of parsed.flatMap((r) => r.images ?? [])) {
+      expect(existsSync(resolve(`public${image.src}`))).toBe(true);
+    }
   });
 });
 

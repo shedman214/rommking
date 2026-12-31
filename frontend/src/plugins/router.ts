@@ -472,6 +472,9 @@ const router = createRouter({
     // stay where it is; scrolling to top would make the URL update
     // visible as a UX jump.
     if (to.path === from.path) return false;
+    // A link to a section (What's new → "/guide#cheat-vault") lands on it,
+    // below the fixed top bar.
+    if (to.hash) return { el: to.hash, top: 80 };
     // Genuine route change: start fresh from the top.
     return { left: 0, top: 0 };
   },

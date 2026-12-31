@@ -6,18 +6,44 @@
 // with the one this tab loaded: the hashed file name changes with every build,
 // so no version number is needed.
 
+export type RomkingReleaseImage = { src: string; alt: string };
+// `to` is an in-app path such as "/guide#cheat-vault".
+export type RomkingReleaseLink = { label: string; to: string };
+
 export type RomkingRelease = {
   id: string;
   date: string;
   title: string;
+  emoji?: string;
   new?: string[];
   changed?: string[];
   fixed?: string[];
+  images?: RomkingReleaseImage[];
+  links?: RomkingReleaseLink[];
 };
 
 export const RELEASES_URL = "/rommking-releases.json";
 // Most releases a user is shown at once after a long absence.
 export const MAX_UNSEEN = 5;
+
+function isStringPairList(value: unknown, a: string, b: string): boolean {
+  return (
+    value === undefined ||
+    (Array.isArray(value) &&
+      value.every(
+        (item) =>
+          !!item &&
+          typeof item === "object" &&
+          typeof (item as Record<string, unknown>)[a] === "string" &&
+          typeof (item as Record<string, unknown>)[b] === "string",
+      ))
+  );
+}
+
+// Only same-site paths: notes never link or load images off the server.
+function isLocalPath(path: string): boolean {
+  return path.startsWith("/") && !path.startsWith("//");
+}
 
 function isRelease(value: unknown): value is RomkingRelease {
   if (!value || typeof value !== "object") return false;
@@ -32,7 +58,16 @@ function isRelease(value: unknown): value is RomkingRelease {
     typeof r.id === "string" &&
     typeof r.date === "string" &&
     typeof r.title === "string" &&
-    lists
+    (r.emoji === undefined || typeof r.emoji === "string") &&
+    lists &&
+    isStringPairList(r.images, "src", "alt") &&
+    isStringPairList(r.links, "label", "to") &&
+    ((r.images as RomkingReleaseImage[] | undefined) ?? []).every((i) =>
+      isLocalPath(i.src),
+    ) &&
+    ((r.links as RomkingReleaseLink[] | undefined) ?? []).every((l) =>
+      isLocalPath(l.to),
+    )
   );
 }
 

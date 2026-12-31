@@ -1,8 +1,28 @@
 [
   {
+    "id": "2026-12-31.6",
+    "date": "2026-12-31",
+    "title": "Pictures, emojis and links in What's new",
+    "emoji": "🖼️",
+    "new": [
+      "What's new now shows pictures of the new features, with a short emoji for each release and for the New, Changed and Fixed lists.",
+      "Releases link straight to the page or Guide section they are about. The popup shows the first picture and the same links."
+    ],
+    "changed": [
+      "Guide links open at the right section instead of the top of the Guide."
+    ],
+    "links": [
+      {
+        "label": "Open What's new",
+        "to": "/whats-new"
+      }
+    ]
+  },
+  {
     "id": "2026-12-31.5",
     "date": "2026-12-31",
     "title": "What's new page and Metadata tools",
+    "emoji": "🗂️",
     "new": [
       "What's new is now its own page in the top bar, like Sonarr's Updates page: every release, newest first, with what's new, changed and fixed. The popup's See all updates opens it.",
       "Suggestions (admins): fill missing genres, franchises, developers, publishers, game modes or age ratings from the same game on another platform or from its series, then apply one or many.",
@@ -12,12 +32,29 @@
     "changed": [
       "Metadata changes now appear in the activity log as \"Changed the metadata of\" a game, with the fields that changed.",
       "The Guide no longer lists updates; they live on the What's new page."
+    ],
+    "images": [
+      {
+        "src": "/rommking-releases/metadata-history.webp",
+        "alt": "Metadata history with before and after values and an Undo button"
+      }
+    ],
+    "links": [
+      {
+        "label": "Open Metadata tools",
+        "to": "/library-management?tab=metadata"
+      },
+      {
+        "label": "Guide: Metadata tools",
+        "to": "/guide#metadata-tools"
+      }
     ]
   },
   {
     "id": "2026-12-31.4",
     "date": "2026-12-31",
     "title": "What's new popup and Metadata Manager",
+    "emoji": "🎉",
     "new": [
       "After an update, RomKing shows what's new, changed and fixed. Press Acknowledge and it won't show again.",
       "If RomKing is updated while a page is open, the notes appear within a few minutes and Acknowledge reloads the page onto the new version.",
@@ -27,45 +64,107 @@
     "changed": [
       "The popup waits while you're playing a game and opens once you're done.",
       "The popup and the RetroAchievements welcome take turns instead of opening on top of each other."
+    ],
+    "images": [
+      {
+        "src": "/rommking-releases/whats-new-popup.webp",
+        "alt": "The What's new popup with New and Changed lists and an Acknowledge button"
+      },
+      {
+        "src": "/rommking-releases/metadata-manager.webp",
+        "alt": "Metadata Manager cards counting games with missing metadata"
+      }
+    ],
+    "links": [
+      {
+        "label": "Open Metadata Manager",
+        "to": "/library-management?tab=metadata"
+      },
+      {
+        "label": "Guide: Metadata Manager",
+        "to": "/guide#metadata-manager"
+      }
     ]
   },
   {
     "id": "2026-12-31.3",
     "date": "2026-12-31",
     "title": "Game Discovery and the bulk game editor",
+    "emoji": "🧭",
     "new": [
       "Game Discovery: four new Home rows (Hidden Gems, Forgotten Favorites, RetroAchievements Discovery and Random ROM Hacks). Move or hide them under Reorder home rows.",
       "Bulk game editor: select 2 to 100 games, press the pencil in the selection bar, and change genres, franchises, companies and more for all of them, with a preview before saving."
     ],
     "fixed": [
       "The floating selection bar keeps its look and buttons when the bulk editor is added."
+    ],
+    "links": [
+      {
+        "label": "Go to Home",
+        "to": "/"
+      },
+      {
+        "label": "Guide: Game Discovery",
+        "to": "/guide#game-discovery"
+      },
+      {
+        "label": "Guide: Bulk game editor",
+        "to": "/guide#bulk-game-editor"
+      }
     ]
   },
   {
     "id": "2026-12-31.2",
     "date": "2026-12-31",
     "title": "Favorites and Want to play in Cinema",
+    "emoji": "🎬",
     "new": [
       "Cinema Mode and Cover Flow can rotate through your Favorites or your Want to play games."
     ],
     "fixed": [
       "Game pages no longer look faded in the light theme.",
       "Light theme artwork and backgrounds show at full strength."
+    ],
+    "images": [
+      {
+        "src": "/rommking-releases/cinema-favorites.webp",
+        "alt": "Cinema Mode on Home rotating through Favorites"
+      }
+    ],
+    "links": [
+      {
+        "label": "Guide: Cinema banner",
+        "to": "/guide#home-layouts-banner"
+      }
     ]
   },
   {
     "id": "2026-12-31.1",
     "date": "2026-12-31",
     "title": "Cheat Finder",
+    "emoji": "🕵️",
     "new": [
       "Cheat Finder: search for cheats for a game and import them into the Cheat Vault from trusted cheat sites.",
       "The Guide has new pictures for the Cheat Finder and Cheat Vault."
+    ],
+    "images": [
+      {
+        "src": "/rommking-guide/cheat-finder.webp",
+        "alt": "Cheat Finder search results for a game"
+      }
+    ],
+    "links": [
+      {
+        "label": "Guide: Cheat Finder",
+        "to": "/guide#cheat-finder"
+      }
     ]
   },
   {
     "id": "2026-12-archive",
     "date": "2026-12-30",
     "title": "Earlier in December 2026",
+    "emoji": "📅",
     "new": [
       "Cheat Vault guide: its own Guide section with the fair play disclosure, step-by-step pictures, an example, the shared catalog and how to keep cheat saves separate.",
       "Game Series Tracker: open Gamer profile and choose a franchise or series to see your library in release order. Track finished games and find the next game to play.",
@@ -138,6 +237,12 @@
       "Better covers. Box art comes first now; screenshots are no longer used as a game's cover.",
       "Phones: while streaming, tap the small handle at the top of the screen to bring back the bar with Save & exit.",
       "Pokémon HeartGold and SoulSilver (1 Screen) play on one screen, handy on phones and TVs."
+    ],
+    "links": [
+      {
+        "label": "Open the Guide",
+        "to": "/guide"
+      }
     ]
   }
 ]

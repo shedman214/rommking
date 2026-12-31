@@ -18,7 +18,7 @@ import { useEmitterEvent } from "@/composables/useEmitterEvent";
 import { useGuideGate } from "@/composables/useGuideGate";
 import { useStartupDialogs } from "@/composables/useStartupDialogs";
 import { useUserLocalStorage } from "@/composables/useUserLocalStorage";
-import { RButton, RDialog, RIcon } from "@/lib";
+import { RButton, RDialog } from "@/lib";
 import { ROUTES } from "@/plugins/routeNames";
 import storeAuth from "@/stores/auth";
 import storePlaying from "@/stores/playing";
@@ -138,20 +138,26 @@ function seeAll() {
   void router.push({ name: ROUTES.WHATS_NEW });
 }
 
+// A release's link opens the page or Guide section it is about.
+function openLink(to: string) {
+  acknowledge();
+  void router.push(to);
+}
+
 const sections = [
   {
     key: "new",
-    icon: "mdi-star-four-points-outline",
+    emoji: "✨",
     label: "common.release-notes-new",
   },
   {
     key: "changed",
-    icon: "mdi-swap-horizontal",
+    emoji: "🔄",
     label: "common.release-notes-changed",
   },
   {
     key: "fixed",
-    icon: "mdi-wrench-outline",
+    emoji: "🔧",
     label: "common.release-notes-fixed",
   },
 ] as const;
@@ -196,7 +202,12 @@ function formatDate(date: string): string {
           class="r-relnotes__release"
         >
           <header class="r-relnotes__head">
-            <h3 class="r-relnotes__title">{{ release.title }}</h3>
+            <h3 class="r-relnotes__title">
+              <span v-if="release.emoji" aria-hidden="true">{{
+                release.emoji
+              }}</span>
+              {{ release.title }}
+            </h3>
             <span class="r-relnotes__date">{{ formatDate(release.date) }}</span>
           </header>
           <template v-for="section in sections" :key="section.key">
@@ -205,7 +216,7 @@ function formatDate(date: string): string {
               class="r-relnotes__section"
             >
               <h4 class="r-relnotes__label">
-                <RIcon :icon="section.icon" size="16" />
+                <span aria-hidden="true">{{ section.emoji }}</span>
                 {{ t(section.label) }}
               </h4>
               <ul class="r-relnotes__list">
@@ -215,6 +226,28 @@ function formatDate(date: string): string {
               </ul>
             </section>
           </template>
+          <img
+            v-if="release.images?.length"
+            :src="release.images[0]!.src"
+            :alt="release.images[0]!.alt"
+            loading="lazy"
+            class="r-relnotes__image"
+          />
+          <div
+            v-if="mode !== 'update' && release.links?.length"
+            class="r-relnotes__links"
+          >
+            <RButton
+              v-for="link in release.links"
+              :key="link.to"
+              variant="outlined"
+              size="small"
+              append-icon="mdi-arrow-right"
+              @click="openLink(link.to)"
+            >
+              {{ link.label }}
+            </RButton>
+          </div>
         </article>
       </div>
     </template>
@@ -293,6 +326,22 @@ function formatDate(date: string): string {
 }
 .r-relnotes__list li + li {
   margin-top: 2px;
+}
+.r-relnotes__image {
+  display: block;
+  width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+  object-position: top;
+  margin-top: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--r-color-border);
+}
+.r-relnotes__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--r-space-2);
+  margin-top: 10px;
 }
 .r-relnotes__actions {
   display: flex;

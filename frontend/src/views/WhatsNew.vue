@@ -3,7 +3,8 @@
 // and Radarr's Updates page: whether this page runs the latest build, the
 // installed release marked, and each release's New, Changed and Fixed lists.
 // Reading the page counts as acknowledging the notes, so the popup that
-// follows an update doesn't show them again.
+// follows an update doesn't show them again. A release can bring an emoji,
+// pictures and links to the page or Guide section it is about.
 import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { usePageTitle } from "@/composables/usePageTitle";
@@ -25,9 +26,9 @@ const failed = ref(false);
 const newer = ref(false);
 
 const sections = [
-  { key: "new", label: "common.release-notes-new" },
-  { key: "changed", label: "common.release-notes-changed" },
-  { key: "fixed", label: "common.release-notes-fixed" },
+  { key: "new", emoji: "✨", label: "common.release-notes-new" },
+  { key: "changed", emoji: "🔄", label: "common.release-notes-changed" },
+  { key: "fixed", emoji: "🔧", label: "common.release-notes-fixed" },
 ] as const;
 
 const latestId = computed(() => releases.value[0]?.id ?? "");
@@ -107,7 +108,12 @@ function reload() {
         class="r-wn__release"
       >
         <h2 class="r-wn__title">
-          <span>{{ release.title }}</span>
+          <span>
+            <span v-if="release.emoji" aria-hidden="true" class="r-wn__emoji">{{
+              release.emoji
+            }}</span>
+            {{ release.title }}
+          </span>
           <span class="r-wn__date">– {{ formatDate(release.date) }}</span>
           <span v-if="index === 0 && !newer" class="r-wn__installed">
             {{ t("common.release-notes-installed") }}
@@ -115,7 +121,10 @@ function reload() {
         </h2>
         <template v-for="section in sections" :key="section.key">
           <section v-if="release[section.key]?.length" class="r-wn__section">
-            <h3>{{ t(section.label) }}</h3>
+            <h3>
+              <span aria-hidden="true">{{ section.emoji }}</span>
+              {{ t(section.label) }}
+            </h3>
             <ul>
               <li v-for="(line, i) in release[section.key]" :key="i">
                 {{ line }}
@@ -123,6 +132,29 @@ function reload() {
             </ul>
           </section>
         </template>
+        <div v-if="release.images?.length" class="r-wn__images">
+          <a
+            v-for="image in release.images"
+            :key="image.src"
+            :href="image.src"
+            target="_blank"
+            rel="noopener"
+            class="r-wn__image"
+          >
+            <img :src="image.src" :alt="image.alt" loading="lazy" />
+          </a>
+        </div>
+        <nav v-if="release.links?.length" class="r-wn__links">
+          <RouterLink
+            v-for="link in release.links"
+            :key="link.to"
+            :to="link.to"
+            class="r-wn__link"
+          >
+            {{ link.label }}
+            <RIcon icon="mdi-arrow-right" size="16" />
+          </RouterLink>
+        </nav>
       </article>
     </template>
   </div>
@@ -218,6 +250,56 @@ function reload() {
 .r-wn__section ul {
   margin: 0;
   padding-left: 20px;
+}
+
+.r-wn__emoji {
+  margin-right: 4px;
+}
+
+.r-wn__images {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.r-wn__image {
+  display: block;
+  max-width: 640px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--r-color-border);
+}
+
+.r-wn__image img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.r-wn__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.r-wn__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--r-color-border);
+  color: var(--r-color-brand-primary);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.r-wn__link:hover,
+.r-wn__link:focus-visible {
+  background: color-mix(in srgb, var(--r-color-brand-primary) 12%, transparent);
 }
 
 .r-wn__section li {
