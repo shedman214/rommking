@@ -347,6 +347,42 @@ describe("getCinemaRoms", () => {
     });
   });
 
+  it("asks for the user's favorites, including unmatched games", async () => {
+    const controller = new AbortController();
+    get.mockResolvedValue({ data: { items: [{ id: 7 }], total: null } });
+
+    expect(await romApi.getCinemaRoms("favorites", controller.signal)).toEqual([
+      { id: 7 },
+    ]);
+    expect(get).toHaveBeenCalledWith("/roms", {
+      params: expect.objectContaining({
+        favorite: true,
+        matched: undefined,
+        order_by: "name",
+        order_dir: "asc",
+      }),
+      signal: controller.signal,
+    });
+  });
+
+  it("asks for the user's wishlist, including unmatched games", async () => {
+    const controller = new AbortController();
+    get.mockResolvedValue({ data: { items: [{ id: 8 }], total: null } });
+
+    expect(await romApi.getCinemaRoms("wishlist", controller.signal)).toEqual([
+      { id: 8 },
+    ]);
+    expect(get).toHaveBeenCalledWith("/roms", {
+      params: expect.objectContaining({
+        statuses: ["wishlist"],
+        matched: undefined,
+        order_by: "name",
+        order_dir: "asc",
+      }),
+      signal: controller.signal,
+    });
+  });
+
   it("only picks games with a verified RetroAchievements set", async () => {
     const controller = new AbortController();
     get

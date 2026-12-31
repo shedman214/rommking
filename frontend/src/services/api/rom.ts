@@ -542,7 +542,9 @@ export type CinemaOrder =
   | "az"
   | "rating"
   | "played"
-  | "achievements";
+  | "achievements"
+  | "favorites"
+  | "wishlist";
 export const CINEMA_ORDERS: readonly CinemaOrder[] = [
   "mix",
   "random",
@@ -553,6 +555,8 @@ export const CINEMA_ORDERS: readonly CinemaOrder[] = [
   "rating",
   "played",
   "achievements",
+  "favorites",
+  "wishlist",
 ];
 export const CINEMA_ROMS_LIMIT = 30;
 const CINEMA_SORT: Record<
@@ -565,6 +569,8 @@ const CINEMA_SORT: Record<
   az: ["name", "asc"],
   rating: ["average_rating", "desc"],
   played: ["last_played", "desc"],
+  favorites: ["name", "asc"],
+  wishlist: ["name", "asc"],
 };
 
 function cinemaPage(params: Record<string, unknown>, signal?: AbortSignal) {
@@ -645,6 +651,10 @@ async function getCinemaRoms(
       order_dir: orderDir,
       with_total: false,
       ...(order === "played" ? { last_played: true } : {}),
+      ...(order === "favorites" ? { favorite: true, matched: undefined } : {}),
+      ...(order === "wishlist"
+        ? { statuses: ["wishlist"], matched: undefined }
+        : {}),
     },
     signal,
   );

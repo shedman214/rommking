@@ -229,6 +229,19 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Want to play in Cinema</b>: rotate your bookmarked games. See
+          <a href="#home-layouts-order">Pick the order</a>.
+        </li>
+        <li>
+          <b>Favorites in Cinema</b>: rotate through your favorite games in
+          Cinema Mode or Cover Flow. See
+          <a href="#home-layouts-order">Pick the order</a>.
+        </li>
+        <li>
+          <b>Light theme artwork</b>: game covers, text and controls stay clear
+          above the softer background artwork. Dark theme stays the same.
+        </li>
+        <li>
           <b>Cheat Finder</b>: find provider links, save sources privately and
           review local RetroArch or PCSX2 files before importing. See
           <a href="#cheat-finder">Cheat Finder</a>.
@@ -1955,6 +1968,15 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           <b>Top rated</b>.
         </li>
         <li><b>Continue playing</b>: follow your Continue playing row.</li>
+        <li>
+          <b>Favorites</b>: see up to 30 of your favorite games in alphabetical
+          order, including games with no matched metadata. If your list is
+          empty, the banner stays empty.
+        </li>
+        <li>
+          <b>Want to play</b>: rotate up to 30 bookmarked games, including
+          unmatched games, in alphabetical order. Reopen Home to refresh.
+        </li>
         <li>
           <b>RetroAchievements only</b>: a random selection of games with a
           verified RetroAchievements hash and an achievement set. If no matches

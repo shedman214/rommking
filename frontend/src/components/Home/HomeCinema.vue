@@ -36,10 +36,14 @@ const cinemaOrder = useUserLocalStorage<HomeCinemaOrder>(
   "settings.homeCinemaOrder",
   "mix",
 );
+const collectionOrderLabels: Partial<Record<CinemaOrder, string>> = {
+  favorites: "home.widget-library-favorites",
+  wishlist: "rom.status-wishlist",
+};
 const orderItems = computed(() => [
   ...CINEMA_ORDERS.map((order) => ({
     value: order,
-    title: t(`home.cinema-order-${order}`),
+    title: t(collectionOrderLabels[order] ?? `home.cinema-order-${order}`),
   })),
   { value: "continue", title: t("home.continue-playing") },
 ]);
@@ -89,10 +93,16 @@ function platformLogo(fsSlug: string): string {
 const failedLogos = reactive(new Set<string>());
 
 const index = ref(0);
+const restrictedOrder = computed(
+  () =>
+    cinemaOrder.value === "achievements" ||
+    cinemaOrder.value === "favorites" ||
+    cinemaOrder.value === "wishlist",
+);
 const shownRoms = computed(() =>
   cinemaOrder.value === "continue"
     ? props.continueRoms
-    : cinemaOrder.value === "achievements"
+    : restrictedOrder.value
       ? (orderedRoms.value ?? [])
       : (orderedRoms.value ?? props.roms),
 );
@@ -308,7 +318,7 @@ onBeforeUnmount(() => {
       {{ t(continueLoading ? "common.loading" : "common.no-results") }}
     </p>
     <p
-      v-if="cinematic && cinemaOrder === 'achievements' && !featured"
+      v-if="cinematic && restrictedOrder && !featured"
       class="r-home-cinema__empty"
       role="status"
     >
@@ -317,7 +327,9 @@ onBeforeUnmount(() => {
           orderLoading
             ? "common.loading"
             : orderError
-              ? "home.cinema-achievements-unavailable"
+              ? cinemaOrder === "achievements"
+                ? "home.cinema-achievements-unavailable"
+                : "common.unknown-error"
               : "common.no-results",
         )
       }}
