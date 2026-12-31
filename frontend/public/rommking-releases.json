@@ -11,10 +11,10 @@
     "changed": [
       "Guide links open at the right section instead of the top of the Guide."
     ],
-    "links": [
+    "images": [
       {
-        "label": "Open What's new",
-        "to": "/whats-new"
+        "src": "/rommking-releases/whats-new-page.webp",
+        "alt": "What's new page with emojis, pictures and links under a release"
       }
     ]
   },
