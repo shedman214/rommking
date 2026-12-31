@@ -128,20 +128,18 @@ const model = computed({
 }
 
 .r-metadata-tools :deep(.r-metadata-tools__detail > span) {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
+  display: block;
   color: var(--r-color-fg-secondary);
   font-size: var(--r-font-size-sm);
 }
 
 .r-metadata-tools :deep(.r-metadata-tools__change) {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
   color: inherit;
+}
+
+.r-metadata-tools :deep(.r-metadata-tools__detail .r-icon) {
+  vertical-align: -2px;
+  margin: 0 2px;
 }
 
 .r-metadata-tools :deep(.r-metadata-tools__change s) {
