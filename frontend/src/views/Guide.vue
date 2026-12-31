@@ -762,6 +762,27 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           Your Want to play collection appears in Collections by itself.
         </figcaption>
       </figure>
+      <h3 id="backlog-planner">Backlog Planner</h3>
+      <p>
+        Open the Play Next widget on Home. Search your Want to play list, or
+        select RetroAchievements only to find games with a verified achievement
+        set. Add up to 30 games to your planner. Use the arrows to set the
+        priority and the calendar button to include a game in this week's plan
+        (weeks start Monday in UTC).
+      </p>
+      <p>
+        Estimates use HowLongToBeat main-story times when available, not your
+        remaining playtime. Finished and in-progress labels reflect your
+        recorded game status and play history. Select a game's name to open its
+        page and choose how to play. The widget picks the first unfinished game
+        in your priority order, skipping retired and unavailable games.
+      </p>
+      <p>
+        The queue and weekly selections are saved for your account in this
+        browser only. Removing a game from the planner does not change Want to
+        play, your progress or your game files. Games no longer available can
+        be removed from the queue without exposing their details.
+      </p>
       <h3 id="hunt-planner">Achievement Hunt Planner</h3>
       <p>
         The planner helps you choose your next RetroAchievements hunt. Click
