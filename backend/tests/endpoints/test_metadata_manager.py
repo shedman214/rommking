@@ -12,7 +12,6 @@ from models.platform import Platform
 from models.rom import MEDIA_OVERRIDES_KEY, Rom
 from models.user import User
 
-
 # A media folder override as uploads store it; never part of the history.
 _LOGO = {
     "logo": {
@@ -33,9 +32,7 @@ def _auth(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
-def _edit(
-    client: TestClient, token: str, rom_id: int, manual: dict[str, Any]
-) -> None:
+def _edit(client: TestClient, token: str, rom_id: int, manual: dict[str, Any]) -> None:
     response = client.put(
         f"/api/roms/{rom_id}",
         data={"raw_manual_metadata": json.dumps(manual)},
@@ -184,12 +181,8 @@ def test_suggestions_come_from_the_same_game_or_its_series(
         headers=_auth(access_token),
     ).json()
     assert applied == {"saved": 1, "skipped": 1}
-    assert _manual(port.id)["genres"] == [
-        "Role-playing (RPG)"
-    ]
-    assert _manual(original.id)["genres"] == [
-        "Role-playing (RPG)"
-    ]
+    assert _manual(port.id)["genres"] == ["Role-playing (RPG)"]
+    assert _manual(original.id)["genres"] == ["Role-playing (RPG)"]
 
 
 def test_suggestions_reject_unknown_fields(client: TestClient, access_token: str):

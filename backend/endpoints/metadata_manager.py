@@ -417,7 +417,10 @@ class ImportBody(BaseModel):
 
 
 @protected_route(
-    router.post, "/import", [Scope.ROMS_WRITE], responses=errors(400, 403, 404, 422, 500)
+    router.post,
+    "/import",
+    [Scope.ROMS_WRITE],
+    responses=errors(400, 403, 404, 422, 500),
 )
 def import_metadata(
     request: Request,
