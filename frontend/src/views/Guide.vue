@@ -1710,7 +1710,29 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         When a streamed game does not fill your screen, the black bars at the
         sides (or top and bottom) can glow with the game's own colours instead,
         like a TV with lights behind it. The glow follows the game as it plays.
+        The game picture itself does not change: only the empty bars do.
       </p>
+      <figure>
+        <img
+          :src="img('glow-off')"
+          alt="A game with plain black bars on the left and right"
+          loading="lazy"
+        />
+        <figcaption>
+          Glow off: plain black bars beside the game.
+        </figcaption>
+      </figure>
+      <figure>
+        <img
+          :src="img('glow-on')"
+          alt="The same game with the side bars filled by a soft, blurred copy of its colours"
+          loading="lazy"
+        />
+        <figcaption>
+          Glow on: the same bars are filled with a soft, blurred copy of the
+          game's colours.
+        </figcaption>
+      </figure>
       <ul class="r-guide__list">
         <li>
           Press <b>✨ Glow</b> at the top left of the stream. Press it again to
@@ -1722,7 +1744,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         </li>
         <li>
           It only changes what your screen shows: other players and watchers
-          choose for themselves. A border, when one is on, takes its place.
+          choose for themselves.
+        </li>
+        <li>
+          <b>Pressed Glow and nothing changed?</b> A border is on. The border
+          already fills those side bars and sits on top of the glow, so you
+          cannot see both. Turn <b>Border</b> off to see Glow.
         </li>
       </ul>
       <h3 id="artwork-studio">Artwork Studio (editors)</h3>
