@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
 import GameCover from "@/components/shared/GameCover.vue";
 import { RButton, RDialog, RIcon, RTextField } from "@/lib";
 import { ROUTES } from "@/plugins/router";
@@ -14,6 +15,7 @@ const emit = defineEmits<{ refresh: [] }>();
 const open = defineModel<boolean>({ required: true });
 const entries = defineModel<BacklogEntry[]>("entries", { required: true });
 const { t, n } = useI18n();
+const router = useRouter();
 const auth = storeAuth();
 const search = ref<string | number | null>("");
 const query = ref("");
@@ -71,6 +73,11 @@ onBeforeUnmount(() => { controller?.abort(); controller = null; });
 function add(rom: SimpleRom) {
   if (sameAccount() && !atLimit.value && !ids.value.has(rom.id) && candidates.value.includes(rom)) entries.value = [...entries.value, { id: rom.id, week: null }];
 }
+function launch(id: number) {
+  if (!sameAccount() || !props.roms.some((rom) => rom.id === id)) return;
+  open.value = false;
+  void router.push({ name: ROUTES.LAUNCH, params: { rom: id } });
+}
 function remove(id: number) {
   if (sameAccount()) entries.value = entries.value.filter((entry) => entry.id !== id);
 }
@@ -122,6 +129,7 @@ function hoursLabel(rom: SimpleRom) {
               </div>
             </router-link>
             <div class="backlog__actions">
+              <RButton icon="mdi-play" variant="outlined" :aria-label="t('rom.play')" :tooltip="t('rom.play')" @click="launch(rom.id)" />
               <RButton icon="mdi-chevron-up" variant="text" :disabled="index === 0" :aria-label="t('home.row-move-up', { row: rom.name || rom.fs_name })" @click="move(rom.id, -1)" />
               <RButton icon="mdi-chevron-down" variant="text" :disabled="index === roms.length - 1" :aria-label="t('home.row-move-down', { row: rom.name || rom.fs_name })" @click="move(rom.id, 1)" />
               <RButton :icon="thisWeek(rom.id) ? 'mdi-calendar-check' : 'mdi-calendar-plus'" :variant="thisWeek(rom.id) ? 'flat' : 'outlined'" :aria-pressed="thisWeek(rom.id)" :aria-label="t('home.backlog-this-week')" :tooltip="t('home.backlog-this-week')" @click="toggleWeek(rom.id)" />

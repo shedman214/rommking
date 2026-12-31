@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
 import GameCover from "@/components/shared/GameCover.vue";
 import { useUserLocalStorage } from "@/composables/useUserLocalStorage";
 import { useVisiblePoll } from "@/composables/useVisiblePoll";
@@ -15,6 +16,7 @@ import { loadBacklog, nextBacklogGame, readBacklog, type BacklogEntry } from "./
 defineOptions({ inheritAttrs: false });
 
 const { t } = useI18n();
+const router = useRouter();
 const auth = storeAuth();
 const account = computed(() => auth.scopes.includes("roms.read") && auth.scopes.includes("roms.user.read") ? auth.user?.id ?? null : null);
 const open = ref(false);
@@ -39,6 +41,10 @@ const loading = ref(false);
 const failed = ref(false);
 const next = computed(() => nextBacklogGame(roms.value));
 let controller: AbortController | null = null;
+
+function launch() {
+  if (account.value !== null && next.value) void router.push({ name: ROUTES.LAUNCH, params: { rom: next.value.id } });
+}
 
 async function refresh() {
   controller?.abort();
@@ -78,6 +84,7 @@ onBeforeUnmount(() => { controller?.abort(); controller = null; });
 <template>
   <WidgetCard v-if="account !== null" :title="t('home.backlog-next')" :loading="loading && !open" width="240px">
     <template #action>
+      <RButton v-if="next" icon="mdi-play" size="small" variant="text" :aria-label="t('rom.play')" :tooltip="t('rom.play')" @click="launch" />
       <RButton icon="mdi-playlist-edit" size="small" variant="text" :aria-label="t('home.backlog-title')" :tooltip="t('home.backlog-title')" @click="open = true" />
     </template>
     <router-link v-if="next" class="backlog-widget__game" :to="{ name: ROUTES.ROM, params: { rom: next.id } }">

@@ -774,7 +774,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         Estimates use HowLongToBeat main-story times when available, not your
         remaining playtime. Finished and in-progress labels reflect your
         recorded game status and play history. Select a game's name to open its
-        page and choose how to play. The widget picks the first unfinished game
+        page, or press Play in the queue or widget to use the normal game launch.
+        The widget picks the first unfinished game
         in your priority order, skipping retired and unavailable games.
       </p>
       <p>
