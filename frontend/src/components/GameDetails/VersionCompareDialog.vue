@@ -86,10 +86,13 @@ const suggested = computed(
     versions.value.find((v) => v.rom_id === data.value?.suggested_id) ?? null,
 );
 const fieldLabel = (field: VersionField) =>
-  t(`rom.versions-field-${field.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`);
+  t(
+    `rom.versions-field-${field.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,
+  );
 const reasonLabel = (reason: string) =>
   t(`rom.versions-reason-${reason.replace(/_/g, "-")}`);
-const relationLabel = (v: GameVersion) => t(`rom.versions-relation-${v.relation}`);
+const relationLabel = (v: GameVersion) =>
+  t(`rom.versions-relation-${v.relation}`);
 const romLink = (id: number) => ({
   name: ROUTES.ROM,
   params: { rom: String(id) },
@@ -113,7 +116,9 @@ const romLink = (id: number) => ({
         <template v-else-if="data">
           <div class="r-vc__bar">
             <p class="r-vc__muted">
-              {{ t("rom.versions-intro", { n: versions.length }, versions.length) }}
+              {{
+                t("rom.versions-intro", { n: versions.length }, versions.length)
+              }}
             </p>
             <RSwitch
               v-if="versions.length > 1"
@@ -123,10 +128,18 @@ const romLink = (id: number) => ({
             />
           </div>
           <section v-if="suggested" class="r-vc__suggest" aria-live="polite">
-            <RIcon icon="mdi-star-circle-outline" size="22" class="r-vc__star" />
+            <RIcon
+              icon="mdi-star-circle-outline"
+              size="22"
+              class="r-vc__star"
+            />
             <div class="r-vc__suggest-text">
               <strong>
-                {{ t("rom.versions-suggested-pick", { name: suggested.file_name }) }}
+                {{
+                  t("rom.versions-suggested-pick", {
+                    name: suggested.file_name,
+                  })
+                }}
               </strong>
               <span class="r-vc__muted">
                 {{ suggested.platform_name }}

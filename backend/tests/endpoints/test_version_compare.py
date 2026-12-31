@@ -1,3 +1,5 @@
+from typing import Any
+
 from fastapi import status
 from fastapi.testclient import TestClient
 from tests.factories import make_platform, make_rom
@@ -92,8 +94,8 @@ def test_versions_404_for_an_unknown_rom(client: TestClient, access_token: str):
     assert _get(client, access_token, 999999).status_code == 404
 
 
-def _row(rom_id: int, **fields) -> VersionRow:
-    base = {
+def _row(rom_id: int, **fields: Any) -> VersionRow:
+    base: dict[str, Any] = {
         "rom_id": rom_id,
         "name": "Game",
         "file_name": f"Game {rom_id}.zip",
@@ -115,7 +117,7 @@ def _row(rom_id: int, **fields) -> VersionRow:
         "is_main": False,
         "last_played": None,
     }
-    return VersionRow(**(base | fields))
+    return VersionRow.model_validate(base | fields)
 
 
 def test_suggest_prefers_a_playable_version():

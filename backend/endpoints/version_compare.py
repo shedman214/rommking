@@ -192,7 +192,7 @@ def suggest(rows: list[VersionRow]) -> tuple[int | None, list[Reason]]:
     }
 
     def score(row: VersionRow) -> tuple[float, bool, bool, int]:
-        total = sum(weights.get(reason, 0) for reason in facts(row))
+        total = float(sum(weights.get(reason, 0) for reason in facts(row)))
         total += (row.rating or 0) / 25  # at most 4: breaks near ties only
         return (total, row.is_main, row.relation == "this", -row.rom_id)
 
@@ -205,9 +205,7 @@ def suggest(rows: list[VersionRow]) -> tuple[int | None, list[Reason]]:
     return best.rom_id, reasons
 
 
-@protected_route(
-    router.get, "/{id}/versions", [Scope.ROMS_READ], responses=errors(404)
-)
+@protected_route(router.get, "/{id}/versions", [Scope.ROMS_READ], responses=errors(404))
 def get_versions(request: Request, id: int) -> VersionCompareSchema:
     """This game's versions and other-platform copies, side by side."""
     with sync_session.begin() as session:
@@ -224,9 +222,7 @@ def get_versions(request: Request, id: int) -> VersionCompareSchema:
                 .order_by(Rom.id)
             )
         )
-        other_ids = [
-            copy[0] for copy in cross_platform_copies(session, request, rom)
-        ]
+        other_ids = [copy[0] for copy in cross_platform_copies(session, request, rom)]
         relation: dict[int, Relation] = {rom.id: "this"}
         for rid in sibling_ids:
             relation.setdefault(rid, "version")
@@ -234,16 +230,14 @@ def get_versions(request: Request, id: int) -> VersionCompareSchema:
             relation.setdefault(rid, "platform")
         ids = list(relation)[:MAX_VERSIONS]
 
-        roms = {
-            r.id: r for r in session.scalars(select(Rom).where(Rom.id.in_(ids)))
-        }
+        roms = {r.id: r for r in session.scalars(select(Rom).where(Rom.id.in_(ids))).all()}
         platforms = {
             p.id: p
             for p in session.scalars(
                 select(Platform).where(
                     Platform.id.in_({r.platform_id for r in roms.values()})
                 )
-            )
+            ).all()
         }
         user_rows: dict[int, RomUser] = {}
         if request.user.is_authenticated:
@@ -254,7 +248,7 @@ def get_versions(request: Request, id: int) -> VersionCompareSchema:
                         RomUser.user_id == request.user.id,
                         RomUser.rom_id.in_(ids),
                     )
-                )
+                ).all()
             }
         streamable = set(_streamable_platform_slugs())
 

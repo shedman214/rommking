@@ -89,9 +89,10 @@ describe("VersionCompareDialog", () => {
 
     const cards = wrapper.findAll(".r-vc__card");
     expect(cards).toHaveLength(2);
-    expect(cards[0].text()).toContain("Metroid 1.nes");
-    expect(cards[1].classes()).toContain("r-vc__card--pick");
-    expect(cards[1].text()).toContain("rom.versions-suggested");
+    const [first, second] = cards;
+    expect(first?.text()).toContain("Metroid 1.nes");
+    expect(second?.classes()).toContain("r-vc__card--pick");
+    expect(second?.text()).toContain("rom.versions-suggested");
     const suggestion = wrapper.find(".r-vc__suggest").text();
     expect(suggestion).toContain("rom.versions-reason-playable");
     expect(suggestion).toContain("rom.versions-reason-verified");
@@ -105,11 +106,12 @@ describe("VersionCompareDialog", () => {
   it("can hide the rows that are the same for every version", async () => {
     const wrapper = render();
     await flushPromises();
-    expect(wrapper.findAll(".r-vc__card")[0].findAll(".r-vc__row")).toHaveLength(10);
+    const card = () => wrapper.findAll(".r-vc__card").at(0);
+    expect(card()?.findAll(".r-vc__row")).toHaveLength(10);
 
     await wrapper.find(".switch").trigger("click");
 
-    const rows = wrapper.findAll(".r-vc__card")[0].findAll("dt");
+    const rows = card()?.findAll("dt") ?? [];
     expect(rows.map((r) => r.text())).toEqual([
       "rom.versions-field-regions",
       "rom.versions-field-verified",

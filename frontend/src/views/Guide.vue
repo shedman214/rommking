@@ -796,8 +796,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       </p>
       <h3 id="version-comparison">Game Version Comparison</h3>
       <p>
-        Open a game that you have in more than one version, such as a USA and
-        a Europe copy, a later revision, or the same game on another platform.
+        Open a game that you have in more than one version, such as a USA and a
+        Europe copy, a later revision, or the same game on another platform.
         Select Compare versions next to the version switcher at the top of the
         page. For a game that only has copies on other platforms, the button is
         under the info grid on the Overview tab.

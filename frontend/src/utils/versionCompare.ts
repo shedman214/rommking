@@ -51,7 +51,9 @@ export function versionValue(
     case "size":
       return version.size_bytes ? text.bytes(version.size_bytes) : text.none;
     case "rating":
-      return version.rating == null ? text.none : `${Math.round(version.rating)}/100`;
+      return version.rating == null
+        ? text.none
+        : `${Math.round(version.rating)}/100`;
     case "achievements": {
       if (version.ra_id == null) return text.none;
       const count =

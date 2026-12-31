@@ -462,6 +462,8 @@ export type { UserSchema } from './models/UserSchema';
 export type { UserScreenshotSchema } from './models/UserScreenshotSchema';
 export type { UserStateSchema } from './models/UserStateSchema';
 export type { ValidationError } from './models/ValidationError';
+export type { VersionCompareSchema } from './models/VersionCompareSchema';
+export type { VersionRow } from './models/VersionRow';
 export type { VirtualCollectionSchema } from './models/VirtualCollectionSchema';
 export type { VolumeRequest } from './models/VolumeRequest';
 export type { VolumeResponse } from './models/VolumeResponse';
