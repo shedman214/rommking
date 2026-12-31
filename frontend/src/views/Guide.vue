@@ -225,7 +225,13 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <li>
           <b>Game Series Tracker</b>: open Gamer profile and choose a franchise
           or series to see your library in release order. Track finished games
-          and find the next game to play.
+          and find the next game to play. See
+          <a href="#series-tracker">Game Series Tracker</a>.
+        </li>
+        <li>
+          <b>Interactive activity calendar</b>: in Stats, select a day to see
+          its playtime. Jump to today or the busiest day and see your average
+          playtime on active days.
         </li>
         <li>
           <b>Saves ready for emulators</b>: download the newest save of every

@@ -6,11 +6,22 @@ const { xs } = await vi.hoisted(async () => {
   const { ref } = await import("vue");
   return { xs: ref(false) };
 });
+vi.mock("@/lib", () => ({
+  RButton: { template: "<button><slot /></button>" },
+}));
+vi.mock("@/utils/autofocus", () => ({ focusFromInput: vi.fn() }));
 vi.mock("@/composables/useBreakpoint", () => ({
   useBreakpoint: () => ({ xs }),
 }));
 
 const label = (d: Date, ms: number) => `${d.toISOString().slice(0, 10)}=${ms}`;
+const labels = {
+  selected: "Selected day",
+  today: "Today",
+  busiest: "Busiest day",
+  average: "Average active day",
+};
+const formatDuration = (ms: number) => String(ms);
 
 describe("ActivityCalendar", () => {
   afterEach(() => {
@@ -27,6 +38,8 @@ describe("ActivityCalendar", () => {
           { date: "2025-03-10", ms: 4000 },
         ],
         label,
+        labels,
+        formatDuration,
       },
     });
     const cells = w.vm.cells;
@@ -36,14 +49,69 @@ describe("ActivityCalendar", () => {
     expect(cells.find((c) => c.key === "2025-03-10")?.level).toBe(4);
     expect(cells.find((c) => c.key === "2025-01-01")?.level).toBe(1);
     expect(cells.find((c) => c.key === "2025-01-02")?.level).toBe(0);
+    expect(w.get(".r-cal__average").text()).toContain("2500");
     expect(w.find('[title="2025-03-10=4000"]').classes()).toContain(
       "r-cal__day--l4",
     );
   });
 
+  it("selects a day on tap and keeps a single calendar tab stop", async () => {
+    const w = mount(ActivityCalendar, {
+      props: {
+        year: 2025,
+        month: 3,
+        daily: [{ date: "2025-03-10", ms: 4000 }],
+        label,
+        labels,
+        formatDuration,
+      },
+    });
+    await w.get('[data-date="2025-03-11"]').trigger("click");
+    expect(w.get('[role="status"]').text()).toContain("2025-03-11=0");
+    expect(w.get('[data-date="2025-03-11"]').attributes("aria-pressed")).toBe(
+      "true",
+    );
+    expect(w.findAll('.r-cal__grid [tabindex="0"]')).toHaveLength(1);
+    await w.get('[data-date="2025-03-11"]').trigger("keydown", {
+      key: "ArrowRight",
+    });
+    expect(w.get('[role="status"]').text()).toContain("2025-03-12=0");
+    await w
+      .findAll(".r-cal__actions button")
+      .find((button) => button.text() === labels.busiest)!
+      .trigger("click");
+    expect(w.get('[role="status"]').text()).toContain("2025-03-10=4000");
+    w.unmount();
+  });
+
+  it("can jump to today and clears the selection when the period changes", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-29T01:00:00Z"));
+    const w = mount(ActivityCalendar, {
+      props: {
+        year: 2026,
+        month: 12,
+        daily: [{ date: "2026-12-15", ms: 8000 }],
+        label,
+        labels,
+        formatDuration,
+      },
+    });
+    await w.get('[data-date="2026-12-15"]').trigger("click");
+    await w
+      .findAll(".r-cal__actions button")
+      .find((button) => button.text() === labels.today)!
+      .trigger("click");
+    expect(w.get('[role="status"]').text()).toContain("2026-12-29=0");
+    await w.setProps({ year: 2025 });
+    expect(w.get('[role="status"]').text()).toContain("2025-12-01=0");
+    expect(w.findAll(".r-cal__actions button")).toHaveLength(0);
+    w.unmount();
+  });
+
   it("shows a month as a grid with day numbers", () => {
     const w = mount(ActivityCalendar, {
-      props: { year: 2024, month: 2, daily: [], label },
+      props: { year: 2024, month: 2, daily: [], label, labels, formatDuration },
     });
     // February 2024 has 29 days and starts on a Thursday.
     expect(w.vm.cells.filter((c) => !c.pad)).toHaveLength(29);
@@ -72,7 +140,7 @@ describe("mobile year calendar positioning", () => {
       },
     );
     const w = mount(ActivityCalendar, {
-      props: { year: 2026, month: 0, daily: [], label },
+      props: { year: 2026, month: 0, daily: [], label, labels, formatDuration },
     });
     expect(scroll).toHaveBeenCalledWith(546);
 
@@ -91,7 +159,7 @@ describe("mobile year calendar positioning", () => {
     vi.setSystemTime(new Date("2026-12-29T01:00:00Z"));
     const scroll = vi.spyOn(Element.prototype, "scrollLeft", "set");
     const w = mount(ActivityCalendar, {
-      props: { year: 2026, month: 0, daily: [], label },
+      props: { year: 2026, month: 0, daily: [], label, labels, formatDuration },
     });
     expect(scroll).not.toHaveBeenCalled();
     xs.value = true;
