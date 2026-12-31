@@ -6,6 +6,7 @@
 // settings reorder list pick it up automatically.
 import type { Component } from "vue";
 import AnniversaryWidget from "./AnniversaryWidget.vue";
+import BacklogWidget from "./BacklogWidget.vue";
 import CommunityChallengesWidget from "./CommunityChallengesWidget.vue";
 import FamilyNightWidget from "./FamilyNightWidget.vue";
 import LeaderboardWidget from "./LeaderboardWidget.vue";
@@ -29,7 +30,8 @@ export type WidgetId =
   | "month"
   | "scan"
   | "request"
-  | "familyNight";
+  | "familyNight"
+  | "backlog";
 
 export interface WidgetDef {
   id: WidgetId;
@@ -48,7 +50,8 @@ export interface WidgetDef {
     | "widgetMonth"
     | "widgetScan"
     | "widgetRequest"
-    | "widgetFamilyNight";
+    | "widgetFamilyNight"
+    | "widgetBacklog";
   /** i18n key for the user-facing label (settings reorder list). */
   labelKey: string;
   /** Optional MDI icon used in the reorder list. */
@@ -134,6 +137,13 @@ export const WIDGETS: readonly WidgetDef[] = [
     enabledKey: "widgetFamilyNight",
     labelKey: "home.family-night",
     icon: "mdi-account-group-outline",
+  },
+  {
+    id: "backlog",
+    component: BacklogWidget,
+    enabledKey: "widgetBacklog",
+    labelKey: "home.backlog-next",
+    icon: "mdi-playlist-edit",
   },
   {
     id: "request",

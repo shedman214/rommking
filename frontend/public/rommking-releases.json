@@ -1,5 +1,21 @@
 [
   {
+    "id": "2026-12-31-backlog",
+    "date": "2026-12-31",
+    "title": "Backlog Planner",
+    "emoji": "📅",
+    "new": [
+      "Play Next: prioritize up to 30 games from Want to play, plan this week, see verified RetroAchievements and HowLongToBeat main-story estimates, and launch the next unfinished game directly from Home.",
+      "The planner is private to your account in this browser. Changes do not alter Want to play, progress or game files."
+    ],
+    "links": [
+      {
+        "label": "Backlog Planner Guide",
+        "to": "/guide#backlog-planner"
+      }
+    ]
+  },
+  {
     "id": "2026-12-31.6",
     "date": "2026-12-31",
     "title": "Pictures, emojis and links in What's new",
@@ -164,7 +180,7 @@
     "id": "2026-12-archive",
     "date": "2026-12-30",
     "title": "Earlier in December 2026",
-    "emoji": "📅",
+    "emoji": "🗃️",
     "new": [
       "Cheat Vault guide: its own Guide section with the fair play disclosure, step-by-step pictures, an example, the shared catalog and how to keep cheat saves separate.",
       "Game Series Tracker: open Gamer profile and choose a franchise or series to see your library in release order. Track finished games and find the next game to play.",

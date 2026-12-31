@@ -60,6 +60,7 @@ export const UI_SETTINGS_KEYS = {
   showHomeWidgets: { key: "settings.showHomeWidgets", default: true },
   widgetRandomPick: { key: "settings.widgetRandomPick", default: true },
   widgetFamilyNight: { key: "settings.widgetFamilyNight", default: true },
+  widgetBacklog: { key: "settings.widgetBacklog", default: true },
   widgetGameOfWeek: { key: "settings.widgetGameOfWeek", default: true },
   widgetLibraryStats: {
     key: "settings.widgetLibraryStats",
