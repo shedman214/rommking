@@ -649,10 +649,22 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         emulator yourself.
       </p>
       <ol class="r-guide__list">
-        <li>Open a game and choose the <b>Cheat Vault</b> tab. On a phone, swipe the tabs sideways to find it.</li>
-        <li>Read the yellow fair play box and tick <b>I understand and want to view my cheat codes</b>.</li>
-        <li>Press <b>Add</b>. Give the code a name, a category, the game version or code format, and the code itself.</li>
-        <li>Press <b>Save</b>. Use the buttons on each code to copy it, mark it as a favorite, edit it or delete it.</li>
+        <li>
+          Open a game and choose the <b>Cheat Vault</b> tab. On a phone, swipe
+          the tabs sideways to find it.
+        </li>
+        <li>
+          Read the yellow fair play box and tick
+          <b>I understand and want to view my cheat codes</b>.
+        </li>
+        <li>
+          Press <b>Add</b>. Give the code a name, a category, the game version
+          or code format, and the code itself.
+        </li>
+        <li>
+          Press <b>Save</b>. Use the buttons on each code to copy it, mark it as
+          a favorite, edit it or delete it.
+        </li>
       </ol>
       <figure>
         <img
@@ -720,14 +732,13 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
   ]
 }</pre>
       <p>
-        <b>Disclosure:</b> RomKing never applies codes, disables achievements
-        or isolates saves. Before using cheats, turn achievement tracking
-        (Hardcore and softcore) off in the emulator and play on a separate
-        save, so a cheated save never mixes with your real progress. Never use
-        cheats to earn achievements unfairly: it breaks the
-        RetroAchievements rules and can get an account reset or banned. Shared
-        references are approved by an administrator, but approval does not
-        guarantee a code works.
+        <b>Disclosure:</b> RomKing never applies codes, disables achievements or
+        isolates saves. Before using cheats, turn achievement tracking (Hardcore
+        and softcore) off in the emulator and play on a separate save, so a
+        cheated save never mixes with your real progress. Never use cheats to
+        earn achievements unfairly: it breaks the RetroAchievements rules and
+        can get an account reset or banned. Shared references are approved by an
+        administrator, but approval does not guarantee a code works.
       </p>
       <h3 id="why-ra">Why use it?</h3>
       <ul class="r-guide__list">
