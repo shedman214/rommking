@@ -1,0 +1,34 @@
+name: Smart preset preflight
+on:
+  push:
+    branches: [codex/collection-presets-check]
+permissions:
+  contents: read
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Format
+        run: |
+          npx --yes prettier@3.10.3 --write frontend/src/utils/smartCollectionPreset.ts frontend/src/utils/smartCollectionPreset.test.ts frontend/src/components/Dialogs/SmartPresetDialog.vue frontend/src/views/CollectionsIndex.vue frontend/src/views/Guide.vue frontend/public/rommking-releases.json
+          git diff --no-color
+      - uses: ./.github/actions/setup-frontend
+      - name: ESLint
+        working-directory: frontend
+        run: ./node_modules/.bin/eslint src/utils/smartCollectionPreset.ts src/utils/smartCollectionPreset.test.ts src/components/Dialogs/SmartPresetDialog.vue src/views/CollectionsIndex.vue src/views/Guide.vue
+      - name: Tests
+        if: always()
+        working-directory: frontend
+        run: npm run test -- src/utils/smartCollectionPreset.test.ts
+      - name: Typecheck
+        if: always()
+        working-directory: frontend
+        run: npm run typecheck
+      - name: Localization
+        if: always()
+        run: |
+          python3 frontend/src/locales/check_i18n_locales.py
+          python3 frontend/src/locales/check_i18n_sorted.py
