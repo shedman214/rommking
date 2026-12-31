@@ -8,6 +8,12 @@
       "Create dated play-session notes, walkthrough reminders, milestones and personal reviews in each game's Notes tab.",
       "Journal entries are private by default, saved to your account, and searchable. Journal only shows your own entries newest first; ordinary notes and community notes remain available."
     ],
+    "images": [
+      {
+        "src": "/rommking-releases/game-journal.webp",
+        "alt": "Game Journal templates and a dated milestone entry in a game's Notes tab"
+      }
+    ],
     "links": [
       {
         "label": "Game Journal Guide",
