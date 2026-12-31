@@ -23,7 +23,7 @@
   "backlog-remove-unavailable": "移除 {n} 個不可用項目",
   "backlog-this-week": "加入本週計畫",
   "backlog-title": "遊戲計畫",
-  "backlog-week-count": "本週：{n} 款遊戲",
+  "backlog-week-count": "本週：{n} 款遊戲 | 本週：{n} 款遊戲",
   "backlog-week-total": "主線劇情：已知 {n} 小時 · {unknown} 款無估計",
   "challenge-achievements": "新成就",
   "challenge-badge": "挑戰冠軍",

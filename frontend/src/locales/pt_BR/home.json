@@ -23,7 +23,7 @@
   "backlog-remove-unavailable": "Remover {n} entradas indisponíveis",
   "backlog-this-week": "Incluir nesta semana",
   "backlog-title": "Planejador de jogos",
-  "backlog-week-count": "Esta semana: {n} jogos",
+  "backlog-week-count": "Esta semana: {n} jogo | Esta semana: {n} jogos",
   "backlog-week-total": "História principal: {n} h conhecidas · {unknown} sem estimativa",
   "challenge-achievements": "Novas conquistas",
   "challenge-badge": "Campeão do desafio",

@@ -193,7 +193,7 @@ function hoursLabel(rom: SimpleRom) {
         </div>
         <div v-if="!loading && !failed" class="backlog__summary">
           <strong>{{
-            t("home.backlog-week-count", { n: weekly.length })
+            t("home.backlog-week-count", { n: weekly.length }, weekly.length)
           }}</strong>
           <span>{{
             t("home.backlog-week-total", {

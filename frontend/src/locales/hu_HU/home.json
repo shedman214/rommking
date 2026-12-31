@@ -23,7 +23,7 @@
   "backlog-remove-unavailable": "{n} nem elérhető elem eltávolítása",
   "backlog-this-week": "Erre a hétre",
   "backlog-title": "Játéktervező",
-  "backlog-week-count": "Ezen a héten: {n} játék",
+  "backlog-week-count": "Ezen a héten: {n} játék | Ezen a héten: {n} játék",
   "backlog-week-total": "Fő történet: {n} ismert óra · {unknown} becslés nélkül",
   "challenge-achievements": "Új eredmények",
   "challenge-badge": "A kihívás bajnoka",

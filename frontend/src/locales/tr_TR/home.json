@@ -23,7 +23,7 @@
   "backlog-remove-unavailable": "{n} erişilemeyen öğeyi kaldır",
   "backlog-this-week": "Bu haftaya ekle",
   "backlog-title": "Oyun planlayıcısı",
-  "backlog-week-count": "Bu hafta: {n} oyun",
+  "backlog-week-count": "Bu hafta: {n} oyun | Bu hafta: {n} oyun",
   "backlog-week-total": "Ana hikâye: bilinen {n} sa · {unknown} tahminsiz",
   "challenge-achievements": "Yeni başarımlar",
   "challenge-badge": "Meydan okuma şampiyonu",

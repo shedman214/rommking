@@ -23,7 +23,7 @@
   "backlog-remove-unavailable": "Elimină {n} intrări indisponibile",
   "backlog-this-week": "Include în această săptămână",
   "backlog-title": "Planificator de jocuri",
-  "backlog-week-count": "Săptămâna aceasta: {n} jocuri",
+  "backlog-week-count": "Săptămâna aceasta: {n} joc | Jocuri săptămâna aceasta: {n}",
   "backlog-week-total": "Povestea principală: {n} ore cunoscute · {unknown} fără estimare",
   "challenge-achievements": "Realizări noi",
   "challenge-badge": "Campionul provocării",

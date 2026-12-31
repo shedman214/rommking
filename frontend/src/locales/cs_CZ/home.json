@@ -23,7 +23,7 @@
   "backlog-remove-unavailable": "Odebrat {n} nedostupných položek",
   "backlog-this-week": "Zařadit na tento týden",
   "backlog-title": "Plánovač her",
-  "backlog-week-count": "Tento týden: {n} her",
+  "backlog-week-count": "Tento týden: {n} her | Tento týden: {n} hra | Tento týden: {n} hry | Tento týden: {n} her",
   "backlog-week-total": "Hlavní příběh: {n} h známo · {unknown} bez odhadu",
   "challenge-achievements": "Nové úspěchy",
   "challenge-badge": "Šampion výzvy",

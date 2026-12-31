@@ -23,7 +23,7 @@
   "backlog-remove-unavailable": "Usuń {n} niedostępnych pozycji",
   "backlog-this-week": "Uwzględnij w tym tygodniu",
   "backlog-title": "Planer gier",
-  "backlog-week-count": "W tym tygodniu: {n} gier",
+  "backlog-week-count": "W tym tygodniu: {n} gra | Gry w tym tygodniu: {n}",
   "backlog-week-total": "Główna fabuła: znane {n} godz. · {unknown} bez szacunku",
   "challenge-achievements": "Nowe osiągnięcia",
   "challenge-badge": "Mistrz wyzwania",

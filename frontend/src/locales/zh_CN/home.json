@@ -23,7 +23,7 @@
   "backlog-remove-unavailable": "移除 {n} 个不可用项目",
   "backlog-this-week": "加入本周计划",
   "backlog-title": "游戏计划",
-  "backlog-week-count": "本周：{n} 款游戏",
+  "backlog-week-count": "本周：{n} 款游戏 | 本周：{n} 款游戏",
   "backlog-week-total": "主线剧情：已知 {n} 小时 · {unknown} 款无估计",
   "challenge-achievements": "新成就",
   "challenge-badge": "挑战冠军",

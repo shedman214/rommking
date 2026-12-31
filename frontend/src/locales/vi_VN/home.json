@@ -23,7 +23,7 @@
   "backlog-remove-unavailable": "Xóa {n} mục không khả dụng",
   "backlog-this-week": "Thêm vào tuần này",
   "backlog-title": "Lập kế hoạch chơi game",
-  "backlog-week-count": "Tuần này: {n} trò chơi",
+  "backlog-week-count": "Tuần này: {n} trò chơi | Tuần này: {n} trò chơi",
   "backlog-week-total": "Cốt truyện chính: {n} giờ đã biết · {unknown} chưa có ước tính",
   "challenge-achievements": "Thành tích mới",
   "challenge-badge": "Nhà vô địch thử thách",

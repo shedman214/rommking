@@ -23,7 +23,7 @@
   "backlog-remove-unavailable": "사용할 수 없는 항목 {n}개 제거",
   "backlog-this-week": "이번 주에 포함",
   "backlog-title": "게임 계획",
-  "backlog-week-count": "이번 주: 게임 {n}개",
+  "backlog-week-count": "이번 주: 게임 {n}개 | 이번 주: 게임 {n}개",
   "backlog-week-total": "메인 스토리: 알려진 {n}시간 · 추정 없음 {unknown}개",
   "challenge-achievements": "새 업적",
   "challenge-badge": "챌린지 챔피언",

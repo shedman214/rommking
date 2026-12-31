@@ -23,7 +23,7 @@
   "backlog-remove-unavailable": "Ta bort {n} otillgängliga poster",
   "backlog-this-week": "Inkludera den här veckan",
   "backlog-title": "Spelplanerare",
-  "backlog-week-count": "Den här veckan: {n} spel",
+  "backlog-week-count": "Den här veckan: {n} spel | Den här veckan: {n} spel",
   "backlog-week-total": "Huvudberättelse: {n} h känt · {unknown} utan uppskattning",
   "challenge-achievements": "Nya prestationer",
   "challenge-badge": "Utmaningsmästare",

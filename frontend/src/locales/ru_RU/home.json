@@ -23,7 +23,7 @@
   "backlog-remove-unavailable": "Удалить {n} недоступных записей",
   "backlog-this-week": "Включить в эту неделю",
   "backlog-title": "Планировщик игр",
-  "backlog-week-count": "На этой неделе: {n} игр",
+  "backlog-week-count": "На этой неделе: {n} игра | Игры на этой неделе: {n}",
   "backlog-week-total": "Основной сюжет: {n} ч известно · {unknown} без оценки",
   "challenge-achievements": "Новые достижения",
   "challenge-badge": "Чемпион испытания",

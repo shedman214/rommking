@@ -23,7 +23,7 @@
   "backlog-remove-unavailable": "حذف {n} مورد در دسترس نبودنی",
   "backlog-this-week": "افزودن به این هفته",
   "backlog-title": "برنامه‌ریز بازی",
-  "backlog-week-count": "این هفته: {n} بازی",
+  "backlog-week-count": "این هفته: {n} بازی | این هفته: {n} بازی",
   "backlog-week-total": "داستان اصلی: {n} ساعت معلوم · {unknown} بدون برآورد",
   "challenge-achievements": "دستاوردهای جدید",
   "challenge-badge": "قهرمان چالش",

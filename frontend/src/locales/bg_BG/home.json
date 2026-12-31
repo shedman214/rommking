@@ -23,7 +23,7 @@
   "backlog-remove-unavailable": "Премахни {n} недостъпни записа",
   "backlog-this-week": "Добави за тази седмица",
   "backlog-title": "Планировчик на игри",
-  "backlog-week-count": "Тази седмица: {n} игри",
+  "backlog-week-count": "Тази седмица: {n} игра | Тази седмица: {n} игри",
   "backlog-week-total": "Основна история: {n} ч известни · {unknown} без оценка",
   "challenge-achievements": "Нови постижения",
   "challenge-badge": "Шампион",
