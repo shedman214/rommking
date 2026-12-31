@@ -57,10 +57,10 @@ from endpoints.hunt_planner import router as hunt_planner_router
 from endpoints.lan_hint import router as lan_hint_router
 from endpoints.level_select import router as level_select_router
 from endpoints.library_health import router as library_health_router
-from endpoints.metadata_manager import router as metadata_manager_router
 from endpoints.logs import router as logs_router
 from endpoints.memory_cards import router as memory_cards_router
 from endpoints.metadata_credentials import router as metadata_credentials_router
+from endpoints.metadata_manager import router as metadata_manager_router
 from endpoints.notifications import router as notifications_router
 from endpoints.page_art import router as page_art_router
 from endpoints.permissions import router as permissions_router

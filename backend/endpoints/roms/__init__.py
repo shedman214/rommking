@@ -56,7 +56,6 @@ from exceptions.fs_exceptions import (
     RomListedByPlaylistException,
 )
 from handler import roulette
-from handler.metadata_history import MetadataSource, record_metadata_change
 from handler.audit_handler import (
     AuditActor,
     AuditDraft,
@@ -124,6 +123,7 @@ from handler.metadata.launchbox_handler.media import (
     populate_rom_specific_paths,
 )
 from handler.metadata.ss_handler import ScreenScraperExhaustedError, add_ss_auth_to_url
+from handler.metadata_history import MetadataChangeSource, record_metadata_change
 from handler.recommendation import recommended_roms, similar_roms
 from handler.roms.conversion import promote_single_file_to_folder
 from handler.roms.files import assert_name_free
@@ -2544,7 +2544,7 @@ def _save_manual_metadata(
     rom: Rom,
     manual: dict[str, Any],
     *,
-    source: MetadataSource = "edit",
+    source: MetadataChangeSource = "edit",
     undo_of: int | None = None,
 ) -> DetailedRomSchema:
     try:

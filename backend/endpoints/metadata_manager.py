@@ -180,9 +180,14 @@ def undo_metadata_change(request: Request, event_id: int) -> dict[str, Any]:
     )
     data = event.data or {}
     before, after = data.get("before"), data.get("after")
-    if data.get("truncated") or not isinstance(before, dict) or not isinstance(after, dict):
+    if (
+        data.get("truncated")
+        or not isinstance(before, dict)
+        or not isinstance(after, dict)
+    ):
         raise HTTPException(
-            status.HTTP_409_CONFLICT, "This change was too large to keep and can't be undone"
+            status.HTTP_409_CONFLICT,
+            "This change was too large to keep and can't be undone",
         )
     later = _history_events(HISTORY_MAX, rom.id)
     if event.id in _undone_ids(later):
@@ -426,16 +431,26 @@ def import_metadata(
     unmatched: list[str] = []
     for game in body.games:
         hit = by_file.get((game.platform_slug, game.fs_name))
-        if hit is None and game.id in by_id and by_id[game.id][0].fs_name == game.fs_name:
+        if (
+            hit is None
+            and game.id in by_id
+            and by_id[game.id][0].fs_name == game.fs_name
+        ):
             hit = by_id[game.id]
         if hit is None:
             unmatched.append(game.name or game.fs_name)
             continue
         rom, platform = hit
         try:
-            wanted = _own(MANUAL_METADATA_ADAPTER.validate_python(
-                {k: v for k, v in game.manual_metadata.items() if k != MEDIA_OVERRIDES_KEY}
-            ))
+            wanted = _own(
+                MANUAL_METADATA_ADAPTER.validate_python(
+                    {
+                        k: v
+                        for k, v in game.manual_metadata.items()
+                        if k != MEDIA_OVERRIDES_KEY
+                    }
+                )
+            )
         except PydanticValidationError:
             invalid += 1
             continue

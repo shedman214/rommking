@@ -111,9 +111,7 @@ def test_undo_keeps_media_overrides(client: TestClient, access_token: str, rom: 
     assert manual[MEDIA_OVERRIDES_KEY] == {"logo": "logo.png"}
 
 
-def test_metadata_manager_is_for_administrators(
-    client: TestClient, editor_user: User
-):
+def test_metadata_manager_is_for_administrators(client: TestClient, editor_user: User):
     for method, path in (
         ("get", "/api/metadata-manager/history"),
         ("get", "/api/metadata-manager/suggestions"),
@@ -156,7 +154,11 @@ def test_suggestions_come_from_the_same_game_or_its_series(
         "/api/metadata-manager/suggestions/apply",
         json={
             "items": [
-                {"rom_id": port.id, "field": "genres", "values": ["Role-playing (RPG)"]},
+                {
+                    "rom_id": port.id,
+                    "field": "genres",
+                    "values": ["Role-playing (RPG)"],
+                },
                 {"rom_id": original.id, "field": "genres", "values": ["Other"]},
             ]
         },

@@ -16,7 +16,7 @@ from handler.audit_handler import AuditTarget, record
 from models.audit_event import AuditAction
 from models.rom import MEDIA_OVERRIDES_KEY, Rom
 
-MetadataSource = Literal["edit", "undo", "suggestion", "import"]
+MetadataChangeSource = Literal["edit", "undo", "suggestion", "import"]
 
 # Media folder overrides are set by uploads and scans; they aren't metadata
 # the editor changes and are never part of the history.
@@ -47,7 +47,7 @@ def record_metadata_change(
     before: Mapping[str, Any] | None,
     after: Rom,
     *,
-    source: MetadataSource = "edit",
+    source: MetadataChangeSource = "edit",
     undo_of: int | None = None,
 ) -> bool:
     """Record what a save changed in a game's own metadata; False when nothing changed."""
