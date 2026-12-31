@@ -75,9 +75,7 @@ describe("WidgetBar scrolling", () => {
     setGeometry(rail, 500, 1000);
     (wrapper.vm as unknown as Exposed).updateScroll();
     await nextTick();
-    expect(wrapper.find('[data-test="widget-bar-right"]').exists()).toBe(
-      false,
-    );
+    expect(wrapper.find('[data-test="widget-bar-right"]').exists()).toBe(false);
     expect(wrapper.find('[data-test="widget-bar-left"]').exists()).toBe(true);
   });
 
