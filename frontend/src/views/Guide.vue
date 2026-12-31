@@ -794,10 +794,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           <b>Family Game Night.</b> A card on Home for finding games to play
           together. Press <b>Search</b>, then choose <b>Split screen</b>,
           <b>Co-operative</b> or <b>Multiplayer</b>, and narrow it down by
-          platform, number of players and age rating. Press <b>Random pick</b> to
-          let RomKing pick one. These details come from game metadata, so check
-          that a game really has local multiplayer before you start. Turn the
-          card on or off in Settings › User interface › Widgets.
+          platform, number of players and age rating. Press
+          <b>Random pick</b> to let RomKing pick one. These details come from
+          game metadata, so check that a game really has local multiplayer
+          before you start. Turn the card on or off in Settings › User interface
+          › Widgets.
         </li>
         <li>
           <b>Local Tournament Planner.</b> Playing against friends on the couch?
@@ -839,7 +840,9 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           alt="A Local Tournament Planner bracket with four players and a first round of matches"
           loading="lazy"
         />
-        <figcaption>A four-player bracket in the Local Tournament Planner.</figcaption>
+        <figcaption>
+          A four-player bracket in the Local Tournament Planner.
+        </figcaption>
       </figure>
       <h3 id="want-to-play">Want to play</h3>
       <p>
@@ -964,7 +967,9 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           alt="The Achievement Hunt Planner with the Casual and Hardcore switch at the top"
           loading="lazy"
         />
-        <figcaption>The Hunt Planner. Casual or Hardcore sits at the top.</figcaption>
+        <figcaption>
+          The Hunt Planner. Casual or Hardcore sits at the top.
+        </figcaption>
       </figure>
       <h3 id="achievement-sounds">Achievement sounds</h3>
       <p>
@@ -1174,7 +1179,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           alt="The Game Series Tracker showing a series in release order with progress and the next game to play"
           loading="lazy"
         />
-        <figcaption>A series in release order, with your progress and the next game to play.</figcaption>
+        <figcaption>
+          A series in release order, with your progress and the next game to
+          play.
+        </figcaption>
       </figure>
     </section>
 
@@ -1824,9 +1832,7 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           alt="A game with plain black bars on the left and right"
           loading="lazy"
         />
-        <figcaption>
-          Glow off: plain black bars beside the game.
-        </figcaption>
+        <figcaption>Glow off: plain black bars beside the game.</figcaption>
       </figure>
       <figure>
         <img
@@ -1911,17 +1917,16 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3 id="memories-where">Where your picture goes</h3>
       <ul class="r-guide__list">
         <li>
-          <b>Streaming</b> (📸 button): the picture goes to
-          <b>Memories</b>. Open it from your avatar menu (top right) ›
-          <b>Memories</b>; the newest picture is first.
+          <b>Streaming</b> (📸 button): the picture goes to <b>Memories</b>.
+          Open it from your avatar menu (top right) › <b>Memories</b>; the
+          newest picture is first.
         </li>
         <li>
           <b>Playing in the browser</b> (the game menu's
           <b>Take Screenshot</b>): the picture downloads to your device and is
           also added to the game's page under <b>Media</b> ›
           <b>Screenshots</b> › <b>My screenshots</b>, so it shows in Memories
-          too. If the game had no
-          cover, the picture becomes its cover.
+          too. If the game had no cover, the picture becomes its cover.
         </li>
         <li>
           Pictures are private until you press
@@ -1942,7 +1947,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           alt="A game's Media tab open on Screenshots, showing saved pictures"
           loading="lazy"
         />
-        <figcaption>The same pictures on the game's page: Media › Screenshots › My screenshots.</figcaption>
+        <figcaption>
+          The same pictures on the game's page: Media › Screenshots › My
+          screenshots.
+        </figcaption>
       </figure>
 
       <h3 id="memories-browse">Find and share them</h3>
