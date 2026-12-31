@@ -785,6 +785,15 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           tapping the game opens it. Your choice is remembered on this device.
         </li>
         <li>
+          <b>Family Game Night.</b> A card on Home for finding games to play
+          together. Press <b>Search</b>, then choose <b>Split screen</b>,
+          <b>Co-operative</b> or <b>Multiplayer</b>, and narrow it down by
+          platform, number of players and age rating. Press <b>Random pick</b> to
+          let RomKing pick one. These details come from game metadata, so check
+          that a game really has local multiplayer before you start. Turn the
+          card on or off in Settings › User interface › Widgets.
+        </li>
+        <li>
           No profile picture? Link RetroAchievements and RomKing uses your RA
           picture.
         </li>
@@ -797,6 +806,16 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         />
         <figcaption>
           The Top players card on Home. Pick Week, Month or All time.
+        </figcaption>
+      </figure>
+      <figure>
+        <img
+          :src="img('family-night')"
+          alt="The Family Game Night window with game mode, platform, players and age rating choices"
+          loading="lazy"
+        />
+        <figcaption>
+          Family Game Night: pick a game mode and narrow it down.
         </figcaption>
       </figure>
       <h3 id="want-to-play">Want to play</h3>
