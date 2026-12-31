@@ -53,7 +53,9 @@ const error = ref(false);
 const more = computed(() => total.value !== null && offset.value < total.value);
 const finished = computed(() => roms.value.filter(seriesFinished).length);
 const percentage = computed(() =>
-  roms.value.length ? Math.round((finished.value / roms.value.length) * 100) : 0,
+  roms.value.length
+    ? Math.round((finished.value / roms.value.length) * 100)
+    : 0,
 );
 const next = computed(() => nextSeriesGame(roms.value));
 const progressById = computed(
@@ -203,7 +205,9 @@ onBeforeUnmount(() => {
     <template v-if="group">
       <div v-if="roms.length" class="r-series__summary">
         <strong data-test="series-progress">
-          {{ t("home.series-progress", { done: finished, total: roms.length }) }}
+          {{
+            t("home.series-progress", { done: finished, total: roms.length })
+          }}
         </strong>
         <RProgressLinear
           :model-value="percentage"
@@ -222,7 +226,9 @@ onBeforeUnmount(() => {
         class="r-series__next"
       >
         <RIcon icon="mdi-play" size="20" />
-        <span>{{ t("home.series-next") }}: {{ next.name || next.fs_name }}</span>
+        <span>
+          {{ t("home.series-next") }}: {{ next.name || next.fs_name }}
+        </span>
       </RouterLink>
       <ol v-if="roms.length" class="r-series__list">
         <li v-for="rom in roms" :key="rom.id">
