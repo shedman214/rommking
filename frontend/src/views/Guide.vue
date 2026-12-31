@@ -1641,6 +1641,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           <b>Top rated</b>.
         </li>
         <li>
+          <b>Continue playing</b>: rotate through the same recent games as your
+          Continue playing row, including your chosen days cutoff and
+          favourites first.
+        </li>
+        <li>
           No wide picture for a game? A screenshot is shown sharp on the right
           instead. You can add your own background with
           <a href="#artwork-studio">Artwork Studio</a> on the game's Media tab.

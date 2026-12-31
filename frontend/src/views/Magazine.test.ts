@@ -130,6 +130,94 @@ describe("Arcade Press", () => {
     wrapper.unmount();
   });
 
+  it("fills the cover sidebar with distinct headlines from every feed", async () => {
+    const cover = {
+      title: "Cover",
+      url: "https://www.pcgamer.com/cover",
+      published_at: "2026-12-30T12:00:00Z",
+      image_url: "https://cdn.example.com/cover.jpg",
+    };
+    const article = (title: string) => ({
+      title,
+      url: `https://example.com/${title}`,
+      published_at: null,
+    });
+    vi.mocked(gamingNewsApi.getNews).mockResolvedValue([
+      { ...source, articles: [article("retro-one"), article("retro-two")] },
+      {
+        ...source,
+        id: "game-informer",
+        articles: [article("gi-one"), article("retro-two"), article("gi-two")],
+      },
+      { ...source, id: "ign", articles: [article("ign-one")] },
+      {
+        ...source,
+        id: "pc-gamer",
+        articles: [cover, article("pc-one"), article("pc-two")],
+      },
+    ]);
+    const wrapper = shallowMount(Magazine);
+    await flushPromises();
+    expect(wrapper.get(".r-press__cover-story-link").attributes("href")).toBe(
+      cover.url,
+    );
+    const links = wrapper.findAll(".r-press__cover-lines a");
+    expect(links.map((link) => link.attributes("href"))).toEqual(
+      ["retro-one", "gi-one", "ign-one", "pc-one", "retro-two"].map(
+        (title) => article(title).url,
+      ),
+    );
+    wrapper.unmount();
+  });
+
+  it("does not repeat shared article URLs when feeds overlap", async () => {
+    const shared = {
+      title: "Shared headline",
+      url: "https://example.com/shared",
+      published_at: null,
+    };
+    vi.mocked(gamingNewsApi.getNews).mockResolvedValue([
+      {
+        ...source,
+        articles: [
+          {
+            title: "Cover",
+            url: "https://example.com/cover",
+            published_at: null,
+            image_url: "https://example.com/cover.jpg",
+          },
+          shared,
+        ],
+      },
+      { ...source, id: "ign", articles: [shared] },
+    ]);
+    const wrapper = shallowMount(Magazine);
+    await flushPromises();
+    expect(wrapper.findAll(".r-press__cover-lines a")).toHaveLength(1);
+    wrapper.unmount();
+  });
+
+  it("uses a full-width cover if there are too few supporting headlines", async () => {
+    vi.mocked(gamingNewsApi.getNews).mockResolvedValue([
+      {
+        ...source,
+        articles: [
+          {
+            title: "Cover",
+            url: "https://example.com/cover",
+            published_at: null,
+            image_url: "https://example.com/cover.jpg",
+          },
+        ],
+      },
+    ]);
+    const wrapper = shallowMount(Magazine);
+    await flushPromises();
+    expect(wrapper.find(".r-press__cover-story--wide").exists()).toBe(true);
+    expect(wrapper.find(".r-press__cover-lines").exists()).toBe(false);
+    wrapper.unmount();
+  });
+
   it("swaps a broken picture for a pixel tile", async () => {
     vi.mocked(gamingNewsApi.getNews).mockResolvedValue([
       {

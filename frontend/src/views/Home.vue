@@ -571,6 +571,8 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
         <HomeCinema
           v-if="cinemaRoms.length"
           :roms="cinemaRoms"
+          :continue-roms="continueSorted"
+          :continue-loading="fetchingContinue"
           @layout="homeLayout = $event"
         />
         <HomeRowOrder v-model="savedRowOrder" :rows="dashboardRows" />

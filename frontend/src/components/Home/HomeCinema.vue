@@ -17,7 +17,11 @@ import {
   type HomeLayout,
 } from "./homeLayout";
 
-const props = defineProps<{ roms: readonly SimpleRom[] }>();
+const props = defineProps<{
+  roms: readonly SimpleRom[];
+  continueRoms: readonly SimpleRom[];
+  continueLoading?: boolean;
+}>();
 const emit = defineEmits<{ layout: [HomeLayout] }>();
 const { t } = useI18n();
 const legacyCinema = useUserLocalStorage("settings.homeCinema", false);
@@ -27,18 +31,18 @@ const layout = computed(() =>
 );
 watch(layout, (value) => emit("layout", value), { immediate: true });
 
-// rommking: which games the banner shows, and in what order. "mix" keeps
-// the home page's own pick; the others come from the whole library.
-const cinemaOrder = useUserLocalStorage<CinemaOrder>(
+type HomeCinemaOrder = CinemaOrder | "continue";
+const cinemaOrder = useUserLocalStorage<HomeCinemaOrder>(
   "settings.homeCinemaOrder",
   "mix",
 );
-const orderItems = computed(() =>
-  CINEMA_ORDERS.map((order) => ({
+const orderItems = computed(() => [
+  ...CINEMA_ORDERS.map((order) => ({
     value: order,
     title: t(`home.cinema-order-${order}`),
   })),
-);
+  { value: "continue", title: t("home.continue-playing") },
+]);
 const orderedRoms = ref<readonly SimpleRom[] | null>(null);
 const cinematic = computed(
   () => layout.value === "cinema" || layout.value === "cover-flow",
@@ -47,7 +51,13 @@ watch(
   [cinematic, cinemaOrder],
   async ([active, order], _previous, onCleanup) => {
     orderedRoms.value = null;
-    if (!active || !CINEMA_ORDERS.includes(order) || order === "mix") return;
+    if (
+      !active ||
+      order === "mix" ||
+      order === "continue" ||
+      !CINEMA_ORDERS.includes(order)
+    )
+      return;
     const controller = new AbortController();
     onCleanup(() => controller.abort());
     try {
@@ -69,7 +79,11 @@ function platformLogo(fsSlug: string): string {
 const failedLogos = reactive(new Set<string>());
 
 const index = ref(0);
-const shownRoms = computed(() => orderedRoms.value ?? props.roms);
+const shownRoms = computed(() =>
+  cinemaOrder.value === "continue"
+    ? props.continueRoms
+    : (orderedRoms.value ?? props.roms),
+);
 watch(
   () => shownRoms.value.map((rom) => rom.id).join(","),
   () => (index.value = 0),
@@ -274,6 +288,13 @@ onBeforeUnmount(() => {
         />
       </div>
     </div>
+    <p
+      v-if="cinematic && cinemaOrder === 'continue' && !featured"
+      class="r-home-cinema__empty"
+      role="status"
+    >
+      {{ t(continueLoading ? "common.loading" : "common.no-results") }}
+    </p>
     <div v-if="layout === 'cinema' && featured" class="r-home-cinema__nav">
       <RouterLink
         :key="featured.id"
@@ -364,6 +385,11 @@ onBeforeUnmount(() => {
   gap: var(--r-space-2);
 }
 
+.r-home-cinema__empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--r-color-fg-secondary);
+}
 .r-home-cinema__pickers {
   display: flex;
   flex-wrap: wrap;

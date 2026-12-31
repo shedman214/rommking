@@ -103,17 +103,25 @@ const coverStory = computed(() => {
   );
   return pictured[0] ?? null;
 });
-// Cover lines: the next few big stories, one per publisher.
-const coverLines = computed(() =>
-  sources.value
-    .flatMap((source) => {
-      const article = source.articles[0];
-      return article && article.url !== coverStory.value?.url
-        ? [{ source, article }]
-        : [];
-    })
-    .slice(0, 4),
-);
+// Give each publisher a headline before taking another from the same feed.
+const coverLines = computed(() => {
+  const seen = new Set([coverStory.value?.url]);
+  const queues = sources.value.map((source) => ({
+    source,
+    articles: source.articles.filter((article) => !seen.has(article.url)),
+  }));
+  const lines: { source: GamingNewsSource; article: GamingNewsArticle }[] = [];
+  for (let i = 0; queues.some(({ articles }) => i < articles.length); i++) {
+    for (const { source, articles } of queues) {
+      const article = articles[i];
+      if (!article || seen.has(article.url)) continue;
+      seen.add(article.url);
+      lines.push({ source, article });
+      if (lines.length === 5) return lines;
+    }
+  }
+  return lines;
+});
 
 const FRESH_MS = 6 * 60 * 60 * 1000;
 function isFresh(article: GamingNewsArticle) {
@@ -210,7 +218,11 @@ function dateLabel(timestamp: string) {
       </div>
     </div>
 
-    <section v-if="coverStory" class="r-press__cover-story">
+    <section
+      v-if="coverStory"
+      class="r-press__cover-story"
+      :class="{ 'r-press__cover-story--wide': coverLines.length < 3 }"
+    >
       <a
         :href="coverStory.url"
         target="_blank"
@@ -644,6 +656,9 @@ function dateLabel(timestamp: string) {
   gap: 16px;
   margin-top: 18px;
 }
+.r-press__cover-story--wide {
+  grid-template-columns: 1fr;
+}
 .r-press__cover-story-link {
   position: relative;
   display: flex;
@@ -717,17 +732,23 @@ function dateLabel(timestamp: string) {
 }
 .r-press__cover-lines {
   display: grid;
-  align-content: start;
+  grid-auto-rows: minmax(min-content, 1fr);
   gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
+.r-press__cover-lines li {
+  display: flex;
+  min-width: 0;
+}
 .r-press__cover-lines a {
   display: flex;
-  align-items: flex-start;
+  flex: 1;
+  align-items: center;
   gap: 10px;
   min-height: 44px;
+  min-width: 0;
   padding: 12px;
   border-left: 6px solid var(--r-press-tone);
   border-radius: 4px;
@@ -1270,6 +1291,9 @@ function dateLabel(timestamp: string) {
 
 html[data-bp~="sm-and-down"] .r-press__cover-story {
   grid-template-columns: 1fr;
+}
+html[data-bp~="sm-and-down"] .r-press__cover-lines {
+  grid-auto-rows: auto;
 }
 /* One column on phones: the page scrolls, not each cabinet. */
 html[data-bp~="sm-and-down"] .r-press__grid {
