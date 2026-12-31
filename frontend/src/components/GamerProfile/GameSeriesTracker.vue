@@ -13,6 +13,7 @@ import {
   seriesAchievementProgress,
   seriesFinished,
 } from "@/utils/seriesTracker";
+import { releaseYear } from "@/utils/time";
 
 const { t } = useI18n();
 const auth = storeAuth();
@@ -52,10 +53,12 @@ const loading = ref(false);
 const error = ref(false);
 const more = computed(() => total.value !== null && offset.value < total.value);
 const finished = computed(() => roms.value.filter(seriesFinished).length);
-const percentage = computed(() =>
-  roms.value.length
-    ? Math.round((finished.value / roms.value.length) * 100)
-    : 0,
+const percentage = computed(() => {
+  if (!roms.value.length) return 0;
+  return Math.round((finished.value / roms.value.length) * 100);
+});
+const progressLabel = computed(() =>
+  t("home.series-progress", { done: finished.value, total: roms.value.length }),
 );
 const next = computed(() => nextSeriesGame(roms.value));
 const progressById = computed(
@@ -78,9 +81,8 @@ function statusLabel(rom: SimpleRom) {
   if (rom.rom_user.last_played) return t("rom.status-incomplete");
   return t("rom.status-none");
 }
-function releaseYear(rom: SimpleRom) {
-  const date = rom.metadatum.first_release_date;
-  return date ? new Date(date * 1000).getUTCFullYear() : null;
+function gameYear(rom: SimpleRom) {
+  return releaseYear(rom.metadatum.first_release_date);
 }
 
 async function loadGroups() {
@@ -130,9 +132,8 @@ async function loadMore() {
     for (const rom of data.items) unique.set(rom.id, rom);
     roms.value = [...unique.values()];
     offset.value += data.items.length;
-    total.value = data.items.length
-      ? (data.total ?? offset.value)
-      : offset.value;
+    total.value = data.total ?? offset.value;
+    if (!data.items.length) total.value = offset.value;
   } catch {
     if (!controller.signal.aborted) error.value = true;
   } finally {
@@ -205,16 +206,12 @@ onBeforeUnmount(() => {
     <template v-if="group">
       <div v-if="roms.length" class="r-series__summary">
         <strong data-test="series-progress">
-          {{
-            t("home.series-progress", { done: finished, total: roms.length })
-          }}
+          {{ progressLabel }}
         </strong>
         <RProgressLinear
           :model-value="percentage"
           :height="8"
-          :aria-label="
-            t('home.series-progress', { done: finished, total: roms.length })
-          "
+          :aria-label="progressLabel"
         />
         <span v-if="more" class="r-series__muted">
           {{ t("home.series-loaded", { loaded: roms.length, total }) }}
@@ -247,8 +244,8 @@ onBeforeUnmount(() => {
               <strong>{{ rom.name || rom.fs_name }}</strong>
               <span class="r-series__muted">
                 {{ rom.platform_display_name }}
-                <template v-if="releaseYear(rom)">
-                  · {{ releaseYear(rom) }}
+                <template v-if="gameYear(rom)">
+                  · {{ gameYear(rom) }}
                 </template>
               </span>
               <span v-if="achievements(rom)" class="r-series__muted">

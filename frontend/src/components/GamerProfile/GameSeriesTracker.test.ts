@@ -5,7 +5,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { RomFiltersDict } from "@/__generated__";
 import romApi from "@/services/api/rom";
 import storeAuth from "@/stores/auth";
-import { romFixture, romUserFixture } from "@/utils/rom.fixtures";
+import {
+  romFixture,
+  romMetadataFixture,
+  romUserFixture,
+} from "@/utils/rom.fixtures";
 import { userFixture } from "@/utils/user.fixtures";
 import GameSeriesTracker from "./GameSeriesTracker.vue";
 
@@ -49,6 +53,7 @@ const page = {
     romFixture({
       id: 1,
       name: "First game",
+      metadatum: romMetadataFixture({ first_release_date: Date.UTC(1998, 0) }),
       rom_user: romUserFixture({ status: "finished" }),
     }),
     romFixture({ id: 2, name: "Second game" }),
@@ -108,6 +113,7 @@ describe("Game Series Tracker panel", () => {
       }),
     );
     expect(wrapper.text()).toContain("First game");
+    expect(wrapper.text()).toContain("1998");
     expect(wrapper.get(".r-series__next").text()).toContain("Second game");
     wrapper.unmount();
   });
