@@ -44,6 +44,8 @@ const orderItems = computed(() => [
   { value: "continue", title: t("home.continue-playing") },
 ]);
 const orderedRoms = ref<readonly SimpleRom[] | null>(null);
+const orderLoading = ref(false);
+const orderError = ref(false);
 const cinematic = computed(
   () => layout.value === "cinema" || layout.value === "cover-flow",
 );
@@ -51,6 +53,8 @@ watch(
   [cinematic, cinemaOrder],
   async ([active, order], _previous, onCleanup) => {
     orderedRoms.value = null;
+    orderLoading.value = false;
+    orderError.value = false;
     if (
       !active ||
       order === "mix" ||
@@ -60,13 +64,19 @@ watch(
       return;
     const controller = new AbortController();
     onCleanup(() => controller.abort());
+    orderLoading.value = true;
     try {
       const picked = await romApi.getCinemaRoms(order, controller.signal);
       if (!controller.signal.aborted)
         orderedRoms.value = picked.length ? picked : null;
     } catch {
-      // The home page's own pick stays up when the library can't be read.
-      if (!controller.signal.aborted) orderedRoms.value = null;
+      // Unrestricted orders keep the home page's own pick on failure.
+      if (!controller.signal.aborted) {
+        orderedRoms.value = null;
+        orderError.value = true;
+      }
+    } finally {
+      if (!controller.signal.aborted) orderLoading.value = false;
     }
   },
   { immediate: true },
@@ -82,7 +92,9 @@ const index = ref(0);
 const shownRoms = computed(() =>
   cinemaOrder.value === "continue"
     ? props.continueRoms
-    : (orderedRoms.value ?? props.roms),
+    : cinemaOrder.value === "achievements"
+      ? (orderedRoms.value ?? [])
+      : (orderedRoms.value ?? props.roms),
 );
 watch(
   () => shownRoms.value.map((rom) => rom.id).join(","),
@@ -294,6 +306,21 @@ onBeforeUnmount(() => {
       role="status"
     >
       {{ t(continueLoading ? "common.loading" : "common.no-results") }}
+    </p>
+    <p
+      v-if="cinematic && cinemaOrder === 'achievements' && !featured"
+      class="r-home-cinema__empty"
+      role="status"
+    >
+      {{
+        t(
+          orderLoading
+            ? "common.loading"
+            : orderError
+              ? "home.cinema-achievements-unavailable"
+              : "common.no-results",
+        )
+      }}
     </p>
     <div v-if="layout === 'cinema' && featured" class="r-home-cinema__nav">
       <RouterLink

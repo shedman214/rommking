@@ -347,6 +347,85 @@ describe("getCinemaRoms", () => {
     });
   });
 
+  it("only picks games with a verified RetroAchievements set", async () => {
+    const controller = new AbortController();
+    get
+      .mockResolvedValueOnce({ data: { items: [], total: 100 } })
+      .mockResolvedValueOnce({
+        data: {
+          items: [
+            {
+              id: 1,
+              ra_id: 10,
+              merged_ra_metadata: {
+                hash_match: true,
+                achievements: [{ ra_id: 100 }],
+              },
+            },
+            {
+              id: 2,
+              ra_id: 20,
+              merged_ra_metadata: {
+                hash_match: false,
+                achievements: [{ ra_id: 200 }],
+              },
+            },
+            {
+              id: 3,
+              ra_id: 30,
+              merged_ra_metadata: { hash_match: true, achievements: [] },
+            },
+            { id: 4, ra_id: null, merged_ra_metadata: null },
+          ],
+          total: null,
+        },
+      });
+
+    const roms = await romApi.getCinemaRoms("achievements", controller.signal);
+
+    expect(roms.map((rom) => rom.id)).toEqual([1]);
+    expect(get).toHaveBeenCalledTimes(2);
+    for (const [, config] of get.mock.calls) {
+      expect(config.params).toMatchObject({ has_ra: true, verified: true });
+      expect(config.signal).toBe(controller.signal);
+    }
+  });
+
+  it("tries another filtered page if the first sample has no RA matches", async () => {
+    get
+      .mockResolvedValueOnce({ data: { items: [], total: 60 } })
+      .mockResolvedValueOnce({ data: { items: [], total: null } })
+      .mockResolvedValueOnce({
+        data: {
+          items: [
+            {
+              id: 5,
+              ra_id: 50,
+              merged_ra_metadata: {
+                hash_match: true,
+                achievements: [{ ra_id: 500 }],
+              },
+            },
+          ],
+        },
+      });
+
+    expect(
+      (await romApi.getCinemaRoms("achievements")).map((rom) => rom.id),
+    ).toEqual([5]);
+    expect(get.mock.calls[2]![1].params).toMatchObject({
+      has_ra: true,
+      verified: true,
+    });
+  });
+
+  it("does not fetch an unfiltered page when there are no RA candidates", async () => {
+    get.mockResolvedValueOnce({ data: { items: [], total: 0 } });
+
+    expect(await romApi.getCinemaRoms("achievements")).toEqual([]);
+    expect(get).toHaveBeenCalledTimes(1);
+  });
+
   it("passes the same cancellation signal to both random requests", async () => {
     const controller = new AbortController();
     get.mockResolvedValue({ data: { items: [], total: 500 } });

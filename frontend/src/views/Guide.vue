@@ -314,6 +314,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           your device's local clock. Manual and system modes still work.
         </li>
         <li>
+          <b>RetroAchievements only</b>: choose this Cinema or Cover Flow order
+          to rotate games with a verified RetroAchievements hash and an
+          achievement set. See <a href="#home-layouts-order">Pick the order</a>.
+        </li>
+        <li>
           <b>Choose the Cinema order</b>: open <b>Order</b> above the banner to
           show games at random, by release date (oldest or newest first),
           recently added, recently played, A to Z or top rated, from your whole
@@ -1758,6 +1763,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           <b>Top rated</b>.
         </li>
         <li><b>Continue playing</b>: follow your Continue playing row.</li>
+        <li>
+          <b>RetroAchievements only</b>: a random selection of games with a
+          verified RetroAchievements hash and an achievement set. If no matches
+          are found, the banner stays empty instead of showing other games.
+        </li>
         <li>
           No wide picture for a game? A screenshot is shown sharp on the right
           instead. You can add your own background with
