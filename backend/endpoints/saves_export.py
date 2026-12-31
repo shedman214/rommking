@@ -41,9 +41,13 @@ def download_my_saves(request: Request) -> StreamingResponse:
     visibility = get_rom_visibility_filter(request)
     files = [
         ExportFile(source=source, archive_path=name, entry={"path": name})
-        for name, source in sorted(user_save_files(user.id, visibility.clauses()).items())
+        for name, source in sorted(
+            user_save_files(user.id, visibility.clauses()).items()
+        )
     ]
-    file_name = f"romking-saves-{safe_name(user.username)}-{datetime.now(UTC):%Y-%m-%d}.zip"
+    file_name = (
+        f"romking-saves-{safe_name(user.username)}-{datetime.now(UTC):%Y-%m-%d}.zip"
+    )
     return StreamingResponse(
         stream_save_data(files),
         media_type="application/zip",

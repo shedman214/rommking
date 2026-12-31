@@ -170,7 +170,9 @@ def test_sets_to_start_only_list_files_retroachievements_recognises(
 ):
     verified = make_rom(platform, "Good Dump", ra_id=1, ra_metadata=_set([1]))
     make_rom(platform, "Bad Dump", ra_id=2, ra_metadata=_set([1], verified=False))
-    make_rom(platform, "Unchecked", ra_id=3, ra_metadata=_set([1]) | {"hash_match": None})
+    make_rom(
+        platform, "Unchecked", ra_id=3, ra_metadata=_set([1]) | {"hash_match": None}
+    )
 
     data = client.get(URL, headers=bearer(access_token)).json()
 
