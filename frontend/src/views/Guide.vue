@@ -229,6 +229,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Light theme artwork</b>: game covers, text and controls stay clear
+          above the softer background artwork. Dark theme stays the same.
+        </li>
+        <li>
           <b>Cheat Finder</b>: find provider links, save sources privately and
           review local RetroArch or PCSX2 files before importing. See
           <a href="#cheat-finder">Cheat Finder</a>.
