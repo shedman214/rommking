@@ -65,7 +65,7 @@ def _health(
         select(Rom, Platform)
         .join(Platform, Platform.id == Rom.platform_id)
         .where(Rom.missing_from_fs.is_(False), *visibility.clauses())
-        .order_by(Rom.name)
+        .order_by(Rom.name, Rom.id)
     )
     unmatched = session.execute(
         base.where(
@@ -91,6 +91,26 @@ def _health(
         base.where(or_(Rom.summary.is_(None), Rom.summary == ""))
     ).all()
     everything = session.execute(base).all()
+    missing_metadata = {
+        f"no_{field}": _bucket(
+            [
+                (rom, platform)
+                for rom, platform in everything
+                if not any(
+                    isinstance(value, str) and value.strip()
+                    for value in (getattr(rom.metadatum, field, None) or [])
+                )
+            ]
+        )
+        for field in (
+            "genres",
+            "age_ratings",
+            "game_modes",
+            "developers",
+            "publishers",
+            "franchises",
+        )
+    }
     no_art = [
         (r, p) for r, p in everything if not all(has_page_art(r.platform_id, r.id))
     ]
@@ -133,6 +153,7 @@ def _health(
         "no_cover": _bucket(no_cover),
         "no_summary": _bucket(no_summary),
         "no_page_art": _bucket(no_art),
+        **missing_metadata,
         "ra_hash_unlinked": _bucket(ra_hash_unlinked),
         "ra_link_no_hash": _bucket(ra_link_no_hash),
         "ra_hash_unconfirmed": _bucket(ra_hash_unconfirmed),

@@ -9,6 +9,7 @@ import DuplicatesSection from "@/components/Settings/DuplicatesSection.vue";
 import ExcludedSection from "@/components/Settings/ExcludedSection.vue";
 import FolderMappingsSection from "@/components/Settings/FolderMappingsSection.vue";
 import LibraryHealthSection from "@/components/Settings/LibraryHealthSection.vue";
+import MetadataManagerSection from "@/components/Settings/MetadataManagerSection.vue";
 import MissingFirmwareSection from "@/components/Settings/MissingFirmwareSection.vue";
 import MissingGamesSection from "@/components/Settings/MissingGamesSection.vue";
 import { useRouteQueryParam } from "@/composables/useRouteQueryParam";
@@ -24,7 +25,8 @@ type Tab =
   | "missing"
   | "missing-firmware"
   | "duplicates"
-  | "health";
+  | "health"
+  | "metadata";
 const validTabs: readonly Tab[] = [
   "mapping",
   "excluded",
@@ -32,6 +34,7 @@ const validTabs: readonly Tab[] = [
   "missing-firmware",
   "duplicates",
   "health",
+  "metadata",
 ];
 
 const tab = useRouteQueryParam("tab", "mapping", validTabs);
@@ -69,6 +72,15 @@ const tabs = computed<RTabNavItem[]>(() => [
     ),
     icon: "mdi-heart-pulse",
   },
+  ...(permissions.isAdmin
+    ? [
+        {
+          id: "metadata",
+          label: t("settings.metadata-manager-title"),
+          icon: "mdi-database-edit-outline",
+        },
+      ]
+    : []),
 ]);
 
 // Bridge between RTabNav's string modelValue and our Tab union.
@@ -91,6 +103,9 @@ const tabModel = computed<string>({
     <MissingGamesSection v-else-if="tab === 'missing'" />
     <MissingFirmwareSection v-else-if="tab === 'missing-firmware'" />
     <DuplicatesSection v-else-if="tab === 'duplicates'" />
-    <LibraryHealthSection v-else-if="tab === 'health'" />
+    <MetadataManagerSection
+      v-else-if="tab === 'metadata' && permissions.isAdmin"
+    />
+    <LibraryHealthSection v-else-if="tab === 'health' || tab === 'metadata'" />
   </div>
 </template>

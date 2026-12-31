@@ -2,14 +2,16 @@
   {
     "id": "2026-12-31.4",
     "date": "2026-12-31",
-    "title": "What's new popup",
+    "title": "What's new popup and Metadata Manager",
     "new": [
       "After an update, RomKing shows what's new, changed and fixed. Press Acknowledge and it won't show again.",
       "If RomKing is updated while a page is open, the notes appear within a few minutes and Acknowledge reloads the page onto the new version.",
-      "What's new in your account menu shows these notes any time."
+      "What's new in your account menu shows these notes any time.",
+      "Metadata Manager (admins): Settings, Library management, Metadata Manager lists games missing a cover, description, genre, age rating, game mode, developer, publisher or franchise, with links to each game and bulk editing."
     ],
     "changed": [
-      "The popup waits while you're playing a game and opens once you're done."
+      "The popup waits while you're playing a game and opens once you're done.",
+      "The popup and the RetroAchievements welcome take turns instead of opening on top of each other."
     ]
   },
   {
