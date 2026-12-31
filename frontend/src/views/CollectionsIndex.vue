@@ -24,6 +24,7 @@ import CollectionListRow from "@/components/Collections/CollectionListRow.vue";
 import CollectionTile from "@/components/Collections/CollectionTile.vue";
 import type { CollectionListSortKey } from "@/components/Collections/collectionListColumns";
 import NewCollectionDialog from "@/components/Dialogs/NewCollectionDialog.vue";
+import SmartPresetDialog from "@/components/Dialogs/SmartPresetDialog.vue";
 import GalleryToolbar, {
   type SegmentFilter,
 } from "@/components/Gallery/GalleryToolbar.vue";
@@ -52,6 +53,7 @@ const canCreateCollection = computed(() =>
   auth.scopes.includes("collections.write"),
 );
 const showNewCollection = ref(false);
+const showSmartPresets = ref(false);
 
 type AnyCollection = Collection | VirtualCollection | SmartCollection;
 type Kind = "regular" | "virtual" | "smart";
@@ -462,6 +464,10 @@ const showList = computed(
           <RIcon icon="mdi-plus" size="16" />
           {{ t("collection.new-collection") }}
         </button>
+        <button v-if="canCreateCollection" type="button" class="r-missing-link" @click="showSmartPresets = true">
+          <RIcon icon="mdi-bookmark-multiple-outline" size="16" />
+          {{ t("collection.preset-title") }}
+        </button>
         <RouterLink
           :to="{ name: ROUTES.MISSING_FROM_LIBRARY }"
           class="r-missing-link"
@@ -658,6 +664,7 @@ const showList = computed(
     </div>
   </IndexShell>
   <NewCollectionDialog v-if="canCreateCollection" v-model="showNewCollection" />
+  <SmartPresetDialog v-if="canCreateCollection" v-model="showSmartPresets" />
 </template>
 
 <style scoped>

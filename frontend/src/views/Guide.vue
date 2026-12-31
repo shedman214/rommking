@@ -762,6 +762,9 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           Your Want to play collection appears in Collections by itself.
         </figcaption>
       </figure>
+      <h3 id="smart-collection-presets">Smart Collection presets</h3>
+      <p>Open Collections and select Smart Collection presets. Choose a collection you own or a public smart collection, then export its recipe. Copy the JSON to share it or paste a recipe from another RomKing library. The recipe contains the name and filter rules, not games, account identifiers or artwork. Review the rules, edit the name and press Create to make a new private collection.</p>
+      <p>Platform filters use folder names to match the destination library. A missing platform, unsupported filter or collection-specific scope cannot be imported. Rename a recipe if the name is already taken. Existing collections and game files are not changed. Only share recipes with names and filter values you are comfortable sharing.</p>
       <h3 id="backlog-planner">Backlog Planner</h3>
       <p>
         Open the Play Next widget on Home. Search your Want to play list, or
