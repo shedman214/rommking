@@ -125,7 +125,7 @@ def _undone_ids(events: Iterable[AuditEvent]) -> set[int]:
     }
 
 
-@protected_route(router.get, "/history", [Scope.ROMS_WRITE])
+@protected_route(router.get, "/history", [Scope.ROMS_WRITE], responses=errors(403))
 def metadata_history(
     request: Request,
     limit: int = Query(100, ge=1, le=HISTORY_MAX),
@@ -166,7 +166,7 @@ def _visible_ids(
     router.post,
     "/history/{event_id}/undo",
     [Scope.ROMS_WRITE],
-    responses=errors(404, 409),
+    responses=errors(403, 404, 409, 422),
 )
 def undo_metadata_change(request: Request, event_id: int) -> dict[str, Any]:
     """Put back what a recorded change replaced, if the game still has what it left."""
@@ -313,7 +313,7 @@ def _suggest(
     return len(found), found[:SUGGESTIONS_MAX]
 
 
-@protected_route(router.get, "/suggestions", [Scope.ROMS_WRITE], responses=errors(400))
+@protected_route(router.get, "/suggestions", [Scope.ROMS_WRITE], responses=errors(400, 403, 422))
 def metadata_suggestions(
     request: Request, field: str = Query("genres")
 ) -> dict[str, Any]:
@@ -337,7 +337,7 @@ class SuggestionApplyBody(BaseModel):
 
 
 @protected_route(
-    router.post, "/suggestions/apply", [Scope.ROMS_WRITE], responses=errors(400)
+    router.post, "/suggestions/apply", [Scope.ROMS_WRITE], responses=errors(400, 403, 422)
 )
 def apply_metadata_suggestions(
     request: Request, body: SuggestionApplyBody
@@ -374,7 +374,7 @@ def _own(manual: Mapping[str, Any] | None) -> dict[str, Any]:
     return {k: v for k, v in own.items() if v is not None}
 
 
-@protected_route(router.get, "/export", [Scope.ROMS_WRITE])
+@protected_route(router.get, "/export", [Scope.ROMS_WRITE], responses=errors(403))
 def export_metadata(request: Request) -> dict[str, Any]:
     """Every visible game's own metadata, to keep or bring to another server."""
     _admin(request)
@@ -411,7 +411,7 @@ class ImportBody(BaseModel):
     games: list[ImportGame] = Field(max_length=IMPORT_GAMES_MAX)
 
 
-@protected_route(router.post, "/import", [Scope.ROMS_WRITE], responses=errors(400))
+@protected_route(router.post, "/import", [Scope.ROMS_WRITE], responses=errors(400, 403, 422))
 def import_metadata(
     request: Request,
     body: ImportBody,

@@ -407,6 +407,12 @@ const routes = [
         component: routeComponent(ROUTES.GUIDE),
       },
       {
+        path: "whats-new",
+        name: ROUTES.WHATS_NEW,
+        meta: { title: "common.release-notes" },
+        component: routeComponent(ROUTES.WHATS_NEW),
+      },
+      {
         path: "offline",
         name: ROUTES.OFFLINE_GAMES,
         meta: { title: "offline.title" },

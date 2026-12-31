@@ -17,7 +17,9 @@ import { useEmitterEvent } from "@/composables/useEmitterEvent";
 import { useGuideGate } from "@/composables/useGuideGate";
 import { useStartupDialogs } from "@/composables/useStartupDialogs";
 import { useUserLocalStorage } from "@/composables/useUserLocalStorage";
+import { useRouter } from "vue-router";
 import { RButton, RDialog, RIcon } from "@/lib";
+import { ROUTES } from "@/plugins/routeNames";
 import storeAuth from "@/stores/auth";
 import storePlaying from "@/stores/playing";
 import {
@@ -30,6 +32,7 @@ import {
 const CHECK_EVERY_MS = 5 * 60 * 1000;
 
 const { t } = useI18n();
+const router = useRouter();
 const { user } = storeToRefs(storeAuth());
 const { playing, stageActive } = storeToRefs(storePlaying());
 const { mustReadGuide } = useGuideGate();
@@ -129,6 +132,12 @@ function acknowledge() {
   if (mode.value === "update") window.location.reload();
 }
 
+// The full list, like Sonarr's Updates page. Opening it acknowledges.
+function seeAll() {
+  acknowledge();
+  void router.push({ name: ROUTES.WHATS_NEW });
+}
+
 const sections = [
   {
     key: "new",
@@ -212,6 +221,14 @@ function formatDate(date: string): string {
     <template #footer>
       <div class="r-relnotes__actions">
         <RButton
+          v-if="mode !== 'update'"
+          variant="text"
+          prepend-icon="mdi-format-list-bulleted"
+          @click="seeAll"
+        >
+          {{ t("common.release-notes-all") }}
+        </RButton>
+        <RButton
           color="primary"
           variant="flat"
           :prepend-icon="mode === 'update' ? 'mdi-refresh' : 'mdi-check'"
@@ -279,6 +296,8 @@ function formatDate(date: string): string {
 }
 .r-relnotes__actions {
   display: flex;
+  flex-wrap: wrap;
+  gap: var(--r-space-2);
   justify-content: flex-end;
   width: 100%;
 }

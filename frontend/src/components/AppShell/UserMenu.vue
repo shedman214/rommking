@@ -102,11 +102,6 @@ function showAbout() {
   emitter?.emit("showAboutDialog", null);
 }
 
-function showWhatsNew() {
-  open.value = false;
-  emitter?.emit("showRomkingReleases", null);
-}
-
 function showChangelog() {
   open.value = false;
   emitter?.emit("showChangelogDialog", null);
@@ -417,8 +412,9 @@ async function onLogout() {
     <!-- rommking: RomKing's own release notes, for everyone -->
     <RMenuItem
       icon="mdi-party-popper"
+      :to="{ name: ROUTES.WHATS_NEW }"
       :label="t('common.release-notes')"
-      @click="showWhatsNew"
+      @click="open = false"
     />
     <RMenuItem
       v-if="canSeeChangelog"

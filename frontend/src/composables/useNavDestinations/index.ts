@@ -20,7 +20,8 @@ export type NavDestinationId =
   | "search"
   | "missing"
   | "stats"
-  | "guide";
+  | "guide"
+  | "whatsnew";
 
 export interface NavDestination {
   id: NavDestinationId;
@@ -44,6 +45,8 @@ export const NAV_TARGETS: readonly { id: NavDestinationId; to: string }[] = [
   { id: "stats", to: "/wrapped" },
   // rommking: how to use RomKing, with pictures.
   { id: "guide", to: "/guide" },
+  // rommking: release notes, like Sonarr's Updates page.
+  { id: "whatsnew", to: "/whats-new" },
 ];
 
 const NAV_META: Record<NavDestinationId, { labelKey: string; icon: string }> = {
@@ -57,11 +60,16 @@ const NAV_META: Record<NavDestinationId, { labelKey: string; icon: string }> = {
   missing: { labelKey: "missingGames.nav", icon: "mdi-file-question" },
   stats: { labelKey: "wrapped.nav", icon: "mdi-chart-box-outline" },
   guide: { labelKey: "common.guide", icon: "mdi-book-open-variant" },
+  whatsnew: { labelKey: "common.release-notes", icon: "mdi-party-popper" },
 };
 
 /** Left out of the phone tab bar and the laptop-width top bar, which are
  * full; those screens reach them from the user menu instead. */
-export const PHONE_HIDDEN: readonly NavDestinationId[] = ["stats", "guide"];
+export const PHONE_HIDDEN: readonly NavDestinationId[] = [
+  "stats",
+  "guide",
+  "whatsnew",
+];
 
 /** Filled glyphs the bottom tab bar uses, as Apple's tab bar guidance prefers. */
 export const NAV_FILLED_ICONS: Partial<Record<NavDestinationId, string>> = {
@@ -90,6 +98,7 @@ export function navDestinationAt(path: string): NavDestinationId | null {
   if (isUnder(path, "/wrapped") || isUnder(path, "/gamer-profile"))
     return "stats";
   if (isUnder(path, "/guide")) return "guide";
+  if (isUnder(path, "/whats-new")) return "whatsnew";
   return null;
 }
 

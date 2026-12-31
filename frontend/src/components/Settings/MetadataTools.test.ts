@@ -33,13 +33,13 @@ const stubs = {
     props: ["disabled"],
     emits: ["click"],
     template:
-      "<button :disabled=\"disabled\" @click=\"$emit('click')\"><slot /></button>",
+      '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
   },
   RCheckbox: {
     props: ["label", "modelValue"],
     emits: ["update:modelValue"],
     template:
-      "<label><input type=\"checkbox\" :checked=\"modelValue\" @change=\"$emit('update:modelValue', $event.target.checked)\" />{{ label }}</label>",
+      '<label><input type="checkbox" :checked="modelValue" @change="$emit(\'update:modelValue\', $event.target.checked)" />{{ label }}</label>',
   },
   RSelect: true,
   RIcon: true,
@@ -151,7 +151,10 @@ describe("Metadata suggestions", () => {
       'settings.metadata-suggestions-series:{"game":"Game 0"}',
     );
 
-    await wrapper.findAll("button").filter((b) => b.text() === "common.apply")[1]!.trigger("click");
+    await wrapper
+      .findAll("button")
+      .filter((b) => b.text() === "common.apply")[1]!
+      .trigger("click");
     await flushPromises();
     expect(api.applySuggestions).toHaveBeenCalledWith([
       { rom_id: 2, field: "genres", values: ["Platform"] },
