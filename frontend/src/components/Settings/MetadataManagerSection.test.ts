@@ -36,7 +36,10 @@ function mountManager() {
           emits: ["click"],
           template: "<button @click=\"$emit('click')\"><slot /></button>",
         },
-        RCheckbox: true,
+        RCheckbox: {
+          props: ["label"],
+          template: "<span>{{ label }}</span>",
+        },
         RIcon: true,
         RSpinner: true,
         RouterLink: RouterLinkStub,
@@ -51,6 +54,7 @@ describe("Metadata Manager", () => {
     storePermissions().isAdmin = true;
     const empty = { count: 0, items: [] };
     get.mockReset().mockResolvedValue({
+      total: 2,
       no_cover: empty,
       no_summary: empty,
       no_genres: { count: 2, items: games },
@@ -70,12 +74,14 @@ describe("Metadata Manager", () => {
     const wrapper = mountManager();
     await flushPromises();
     expect(wrapper.text()).toContain("Game 1");
-    await wrapper.findAll("button").find(
-      (button) => button.text() === "gallery.selection-select-all",
-    )!.trigger("click");
-    await wrapper.findAll("button").find(
-      (button) => button.text() === "gallery.bulk-edit",
-    )!.trigger("click");
+    await wrapper
+      .findAll("button")
+      .find((button) => button.text() === "gallery.selection-select-all")!
+      .trigger("click");
+    await wrapper
+      .findAll("button")
+      .find((button) => button.text() === "gallery.bulk-edit")!
+      .trigger("click");
     await flushPromises();
     expect(getRoms).toHaveBeenCalledWith(
       expect.objectContaining({ romIds: [1, 2] }),
@@ -89,15 +95,21 @@ describe("Metadata Manager", () => {
     getRoms.mockResolvedValue({ data: { items: [romFixture({ id: 1 })] } });
     const wrapper = mountManager();
     await flushPromises();
-    await wrapper.findAll("button").find(
-      (button) => button.text() === "gallery.selection-select-all",
-    )!.trigger("click");
-    await wrapper.findAll("button").find(
-      (button) => button.text() === "gallery.bulk-edit",
-    )!.trigger("click");
+    await wrapper
+      .findAll("button")
+      .find((button) => button.text() === "gallery.selection-select-all")!
+      .trigger("click");
+    await wrapper
+      .findAll("button")
+      .find((button) => button.text() === "gallery.bulk-edit")!
+      .trigger("click");
     await flushPromises();
-    expect(wrapper.findComponent({ name: "BulkEditDialog" }).exists()).toBe(false);
-    expect(wrapper.text()).toContain("settings.metadata-manager-prepare-failed");
+    expect(wrapper.findComponent({ name: "BulkEditDialog" }).exists()).toBe(
+      false,
+    );
+    expect(wrapper.text()).toContain(
+      "settings.metadata-manager-prepare-failed",
+    );
     wrapper.unmount();
   });
 

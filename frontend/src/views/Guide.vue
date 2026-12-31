@@ -1081,16 +1081,16 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3 id="metadata-manager">Metadata Manager</h3>
       <p>
         Administrators can open Settings, Library management, then Metadata
-        Manager. Choose a category to review games missing a cover,
-        description, genre, age rating, game mode, developer, publisher or
-        franchise. Counts cover visible games that are not marked missing from
-        disk. Some games naturally have no franchise or official age rating.
+        Manager. Choose a category to review games missing a cover, description,
+        genre, age rating, game mode, developer, publisher or franchise. Counts
+        cover visible games that are not marked missing from disk. Some games
+        naturally have no franchise or official age rating.
       </p>
       <p>
         Open a game to edit or match it. For shared tags, select two or more
-        games from the displayed list and press Edit selected games to use
-        the bulk editor. Review each change before applying it. Use Refresh
-        checks to update the counts. The list shows the first 60 games in each
+        games from the displayed list and press Edit selected games to use the
+        bulk editor. Review each change before applying it. Use Refresh checks
+        to update the counts. The list shows the first 60 games in each
         category. Nothing is automatically changed or deleted.
       </p>
       <h3 id="bulk-game-editor">Bulk game editor</h3>
