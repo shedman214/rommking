@@ -231,8 +231,7 @@ html[data-input="pad"] .r-app * {
    of the GPU (see the Firefox note above). So drop the whole fixed art +
    overlay stack and let the solid page background (`.r-app` bg) show through:
    cheaper, and no weird seam. */
-html.r-reduced-motion .r-bg,
-html.r-reduced-motion .r-bg__overlay {
+html.r-reduced-motion .r-bg {
   display: none;
 }
 
@@ -258,12 +257,9 @@ html.r-reduced-motion *::after {
 }
 
 .r-bg__overlay {
-  position: fixed;
-  /* Match .r-bg: cover the large viewport so the dark overlay reaches the
-     bottom while the mobile address bar animates out during a scroll. */
-  inset: 0 0 auto 0;
-  height: 100vh;
-  height: 100lvh;
+  /* Stay inside the backdrop stacking context, above its art only. */
+  position: absolute;
+  inset: 0;
   z-index: 1;
   pointer-events: none;
   background:
@@ -282,17 +278,13 @@ html.r-reduced-motion *::after {
     );
 }
 
-/* Light theme overlay: a stronger, near-even light wash so content always
-   sits on a calm off-white field. The dark default dips to 0-30% bg in the
-   centre (right where the home rows live), which on light reads as the muddy
-   bleed-through. Here the field never drops below ~74% bg: a faint cover
-   tint survives mid-page for some life, and the top/bottom rise so titles
-   and dense list rows land on a stable, legible ground. */
+/* Light theme: keep a calm field for text and allow artwork tint to show
+   through the middle of the backdrop. */
 .r-light .r-bg__overlay {
   background: linear-gradient(
     to bottom,
-    color-mix(in srgb, var(--r-color-bg) 88%, transparent) 0%,
-    color-mix(in srgb, var(--r-color-bg) 84%, transparent) 40%,
+    color-mix(in srgb, var(--r-color-bg) 84%, transparent) 0%,
+    color-mix(in srgb, var(--r-color-bg) 78%, transparent) 40%,
     color-mix(in srgb, var(--r-color-bg) 93%, transparent) 100%
   );
 }
