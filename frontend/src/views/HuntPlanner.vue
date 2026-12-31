@@ -83,9 +83,7 @@ const modeItems = computed<SegmentedControlItem<HuntMode>[]>(() => [
   { id: "hardcore", label: t("hunt.mode-hardcore"), icon: "mdi-fire" },
 ]);
 // Hardcore counts only hardcore unlocks, see forMode.
-const started = computed(() =>
-  forMode(data.value?.started ?? [], mode.value),
-);
+const started = computed(() => forMode(data.value?.started ?? [], mode.value));
 const awards = computed(() => awardCounts(started.value));
 const notStarted = computed(() => data.value?.not_started ?? []);
 const byId = computed(() => {

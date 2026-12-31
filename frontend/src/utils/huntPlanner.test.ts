@@ -147,8 +147,8 @@ describe("forMode", () => {
       beaten: 1,
       mastered: 1,
     });
-    expect(awardCounts(forMode([softBeaten, hardMastered], "hardcore"))).toEqual(
-      { beaten: 0, mastered: 1 },
-    );
+    expect(
+      awardCounts(forMode([softBeaten, hardMastered], "hardcore")),
+    ).toEqual({ beaten: 0, mastered: 1 });
   });
 });
