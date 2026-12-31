@@ -229,6 +229,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Want to play in Cinema</b>: rotate games from your own Want to
+          play collection in Cinema Mode or Cover Flow. See
+          <a href="#home-layouts-order">Pick the order</a>.
+        </li>
+        <li>
           <b>Favorites in Cinema</b>: rotate through your favorite games in
           Cinema Mode or Cover Flow. See
           <a href="#home-layouts-order">Pick the order</a>.
@@ -1964,6 +1969,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           <b>Favorites</b>: see up to 30 of your favorite games in alphabetical
           order, including games with no matched metadata. If your list is
           empty, the banner stays empty.
+        </li>
+        <li>
+          <b>Want to play</b>: see up to 30 of your bookmarked games in
+          alphabetical order, including unmatched games. Reopen Home or
+          select this order again to refresh the list. Other games never
+          fill an empty list.
         </li>
         <li>
           <b>RetroAchievements only</b>: a random selection of games with a

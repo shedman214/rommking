@@ -36,14 +36,14 @@ const cinemaOrder = useUserLocalStorage<HomeCinemaOrder>(
   "settings.homeCinemaOrder",
   "mix",
 );
+const collectionOrderLabels: Partial<Record<CinemaOrder, string>> = {
+  favorites: "home.widget-library-favorites",
+  wishlist: "rom.status-wishlist",
+};
 const orderItems = computed(() => [
   ...CINEMA_ORDERS.map((order) => ({
     value: order,
-    title: t(
-      order === "favorites"
-        ? "home.widget-library-favorites"
-        : `home.cinema-order-${order}`,
-    ),
+    title: t(collectionOrderLabels[order] ?? `home.cinema-order-${order}`),
   })),
   { value: "continue", title: t("home.continue-playing") },
 ]);
@@ -95,7 +95,9 @@ const failedLogos = reactive(new Set<string>());
 const index = ref(0);
 const restrictedOrder = computed(
   () =>
-    cinemaOrder.value === "achievements" || cinemaOrder.value === "favorites",
+    cinemaOrder.value === "achievements" ||
+    cinemaOrder.value === "favorites" ||
+    cinemaOrder.value === "wishlist",
 );
 const shownRoms = computed(() =>
   cinemaOrder.value === "continue"
