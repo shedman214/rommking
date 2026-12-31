@@ -724,13 +724,15 @@ function clear() {
         </RTooltip>
       </template>
     </RToolbar>
+    <!-- Inside the root so the bar stays a single-root component: the parent's
+         class and the visible state land on the bar (RDialog teleports). -->
+    <BulkEditDialog
+      v-if="bulkEditRoms.length"
+      :roms="bulkEditRoms"
+      @close="bulkEditRoms = []"
+      @lock="bulkEditLock"
+    />
   </div>
-  <BulkEditDialog
-    v-if="bulkEditRoms.length"
-    :roms="bulkEditRoms"
-    @close="bulkEditRoms = []"
-    @lock="bulkEditLock"
-  />
 </template>
 
 <style scoped>
