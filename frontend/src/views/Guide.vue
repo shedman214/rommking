@@ -223,6 +223,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Interactive activity calendar</b>: in Stats, select a day to see
+          its playtime. Jump to today or the busiest day and see your average
+          playtime on active days.
+        </li>
+        <li>
           <b>Saves ready for emulators</b>: download the newest save of every
           game as one zip, named for RetroArch and other emulators. See
           <a href="#saves-download">Take your saves with you</a>.
