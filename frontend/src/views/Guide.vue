@@ -769,16 +769,16 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           saved card.
         </li>
         <li>
-          Choose a local RetroArch .cht or PCSX2 .pnach file. Preview the
-          code references, select individual entries or Select all, and enter
-          the exact game version. Up to 50 entries and 128 KB are supported.
+          Choose a local RetroArch .cht or PCSX2 .pnach file. Preview the code
+          references, select individual entries or Select all, and enter the
+          exact game version. Up to 50 entries and 128 KB are supported.
         </li>
         <li>
           Confirm the version and format, then choose Save. Existing identical
           codes are skipped. The importer does not verify compatibility, apply
-          codes or alter the emulator. For GameShark, Action Replay, CodeBreaker,
-          Game Genie or button combinations, use Add and enter the code and
-          format manually.
+          codes or alter the emulator. For GameShark, Action Replay,
+          CodeBreaker, Game Genie or button combinations, use Add and enter the
+          code and format manually.
         </li>
         <li>
           On phones and tablets, the provider buttons wrap and the file picker
