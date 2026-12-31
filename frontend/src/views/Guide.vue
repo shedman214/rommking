@@ -1852,6 +1852,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           <b>Saved to Memories</b>. Players and watchers can both do this.
         </li>
         <li>
+          If the 📸 button flashes red, the picture could not be taken. Wait a
+          moment for the game to show and press it again.
+        </li>
+        <li>
           To keep your best moments without trying, open Memories and tick
           <b>Save a picture when I unlock an achievement</b>. Each unlock in a
           streamed game then saves a picture with the achievement's name. This
