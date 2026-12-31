@@ -142,6 +142,10 @@ const model = computed({
   margin: 0 2px;
 }
 
+.r-metadata-tools :deep(.r-metadata-tools__change strong) {
+  margin-right: 4px;
+}
+
 .r-metadata-tools :deep(.r-metadata-tools__change s) {
   color: var(--r-color-fg-secondary);
 }
