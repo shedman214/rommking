@@ -171,17 +171,18 @@ function saveSelected() {
     />
     <h4>{{ t("rom.cheat-finder-paste") }}</h4>
     <p>{{ t("rom.cheat-finder-paste-info") }}</p>
-    <RTextField
-      v-model="pasted"
-      class="r-cheat-finder__paste"
-      :label="t('rom.cheat-finder-paste-label')"
-      :disabled="disabled"
-      :maxlength="20000"
-      :rows="3"
-      multiline
-      mono
-      @paste="onPaste"
-    />
+    <!-- The paste event bubbles up from the field's textarea. -->
+    <div class="r-cheat-finder__paste" @paste="onPaste">
+      <RTextField
+        v-model="pasted"
+        :label="t('rom.cheat-finder-paste-label')"
+        :disabled="disabled"
+        :maxlength="20000"
+        :rows="3"
+        multiline
+        mono
+      />
+    </div>
     <div class="r-cheat-finder__actions">
       <RButton
         variant="outlined"

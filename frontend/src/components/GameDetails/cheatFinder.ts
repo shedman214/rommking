@@ -133,9 +133,7 @@ function clean(value: string): string {
 function cellText(cell: Element): string {
   const copy = cell.cloneNode(true) as Element;
   copy.querySelectorAll("br").forEach((br) => br.replaceWith("\n"));
-  copy
-    .querySelectorAll("p, div, li")
-    .forEach((block) => block.append("\n"));
+  copy.querySelectorAll("p, div, li").forEach((block) => block.append("\n"));
   return clean(copy.textContent ?? "");
 }
 

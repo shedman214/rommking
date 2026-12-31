@@ -136,7 +136,11 @@ describe("cheat finder", () => {
 
   it("caps a paste at the import limit", () => {
     const rows = Array.from({ length: 80 }, (_, i) => `Cheat ${i}\tC${i}`);
-    const cheats = parseCheatPaste("", ["Effect\tCode", ...rows].join("\n"), "x");
+    const cheats = parseCheatPaste(
+      "",
+      ["Effect\tCode", ...rows].join("\n"),
+      "x",
+    );
     expect(cheats).toHaveLength(50);
   });
 });

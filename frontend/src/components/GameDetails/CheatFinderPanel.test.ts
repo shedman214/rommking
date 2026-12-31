@@ -33,14 +33,18 @@ describe("CheatFinderPanel paste import", () => {
   it("lists pasted GameFAQs cheats and saves the checked ones", async () => {
     const wrapper = make();
     const area = wrapper.get("textarea");
-    const event = paste(HTML, "Effect\tCode\nPawmot - Level 20\tY0AS0B1R1B1R1R1");
+    const event = paste(
+      HTML,
+      "Effect\tCode\nPawmot - Level 20\tY0AS0B1R1B1R1R1",
+    );
     area.element.dispatchEvent(event);
     await wrapper.vm.$nextTick();
     expect(event.defaultPrevented).toBe(true);
     expect(wrapper.text()).toContain("Y0AS0B1R1B1R1R1");
     expect(wrapper.text()).not.toContain("OLD-CODE");
 
-    await wrapper.findAll("input")
+    await wrapper
+      .findAll("input")
       .find((input) => input.attributes("maxlength") === "120")!
       .setValue("1.0.0");
     const boxes = wrapper.findAll('input[type="checkbox"]');
