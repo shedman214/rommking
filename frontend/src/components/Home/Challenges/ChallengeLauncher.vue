@@ -24,9 +24,5 @@ const allowed = computed(() =>
   >
     {{ t("home.challenge-title") }}
   </RButton>
-  <ChallengeDialog
-    v-if="open && allowed"
-    :key="auth.user?.id"
-    v-model="open"
-  />
+  <ChallengeDialog v-if="open && allowed" :key="auth.user?.id ?? 0" v-model="open" />
 </template>
