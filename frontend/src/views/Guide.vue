@@ -223,6 +223,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Family Game Night</b>: open the Home widget to browse multiplayer
+          games by mode, platform, player count and age ratings, or pick one at
+          random. Check each game for local multiplayer support before playing.
+        </li>
+        <li>
           <b>Saves ready for emulators</b>: download the newest save of every
           game as one zip, named for RetroArch and other emulators. See
           <a href="#saves-download">Take your saves with you</a>.

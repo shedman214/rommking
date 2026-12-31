@@ -45,6 +45,8 @@
   "empty-upload-cta": "Subir juegos",
   "empty-upload-desc": "Arrastra y suelta ROMs o selecciónalas desde tu equipo. Ideal si quieres añadir algunos juegos a mano.",
   "empty-upload-title": "Subir manualmente",
+  "family-night": "Noche de juegos en familia",
+  "family-night-hint": "Los modos, el número de jugadores y las clasificaciones por edad proceden de los metadatos. La compatibilidad con el multijugador local y los emuladores puede variar.",
   "gamer-profile-activity-unavailable": "No se pudo cargar tu tiempo de juego.",
   "gamer-profile-private": "Solo tú puedes ver este perfil.",
   "gamer-profile-ra-unavailable": "No se pudo cargar tu progreso de logros.",

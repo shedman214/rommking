@@ -59,6 +59,7 @@ const {
   // Home widgets (v2 only)
   showHomeWidgets,
   widgetRandomPick,
+  widgetFamilyNight,
   widgetGameOfWeek,
   widgetLibraryStats,
   widgetAnniversaries,
@@ -428,6 +429,12 @@ function onVirtualCollectionTypeChange(value: unknown) {
             v-model="widgetRandomPick"
             :title="t('settings.widget-random-pick')"
             :description="t('settings.widget-random-pick-desc')"
+            :disabled="!showHomeWidgets"
+          />
+          <SettingsToggleRow
+            v-model="widgetFamilyNight"
+            :title="t('home.family-night')"
+            :description="t('home.family-night-hint')"
             :disabled="!showHomeWidgets"
           />
           <SettingsToggleRow

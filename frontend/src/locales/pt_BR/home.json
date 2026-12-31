@@ -45,6 +45,8 @@
   "empty-upload-cta": "Enviar jogos",
   "empty-upload-desc": "Arraste e solte arquivos de ROM ou escolha-os do seu computador. Ideal quando você quer adicionar alguns jogos manualmente.",
   "empty-upload-title": "Enviar manualmente",
+  "family-night": "Noite de jogos em família",
+  "family-night-hint": "Os modos de jogo, o número de jogadores e as classificações etárias vêm dos metadados. O suporte ao multijogador local e aos emuladores pode variar.",
   "gamer-profile-activity-unavailable": "Não foi possível carregar seu tempo de jogo.",
   "gamer-profile-private": "Somente você pode ver este perfil.",
   "gamer-profile-ra-unavailable": "Não foi possível carregar o progresso das conquistas.",

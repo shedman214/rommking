@@ -45,6 +45,8 @@
   "empty-upload-cta": "Téléverser des jeux",
   "empty-upload-desc": "Glissez-déposez des fichiers ROM ou choisissez-les depuis votre ordinateur. Idéal pour ajouter quelques jeux vous-même.",
   "empty-upload-title": "Téléverser manuellement",
+  "family-night": "Soirée jeux en famille",
+  "family-night-hint": "Les modes, le nombre de joueurs et les classifications par âge proviennent des métadonnées. La prise en charge du multijoueur local et des émulateurs peut varier.",
   "gamer-profile-activity-unavailable": "Impossible de charger votre temps de jeu.",
   "gamer-profile-private": "Vous seul pouvez voir ce profil.",
   "gamer-profile-ra-unavailable": "Impossible de charger votre progression dans les succès.",

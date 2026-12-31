@@ -45,6 +45,8 @@
   "empty-upload-cta": "ゲームをアップロード",
   "empty-upload-desc": "ROMファイルをドラッグ&ドロップするか、コンピュータから選択します。自分で少数のゲームを追加するのに最適です。",
   "empty-upload-title": "手動でアップロード",
+  "family-night": "家族でゲームナイト",
+  "family-night-hint": "ゲームモード、プレイヤー人数、年齢区分はメタデータに基づきます。ローカルマルチプレイやエミュレーターの対応状況は異なる場合があります。",
   "gamer-profile-activity-unavailable": "プレイ時間を読み込めませんでした。",
   "gamer-profile-private": "このプロフィールは自分だけが閲覧できます。",
   "gamer-profile-ra-unavailable": "実績の進捗を読み込めませんでした。",

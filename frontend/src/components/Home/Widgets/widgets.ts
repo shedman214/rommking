@@ -7,6 +7,7 @@
 import type { Component } from "vue";
 import AnniversaryWidget from "./AnniversaryWidget.vue";
 import CommunityChallengesWidget from "./CommunityChallengesWidget.vue";
+import FamilyNightWidget from "./FamilyNightWidget.vue";
 import LeaderboardWidget from "./LeaderboardWidget.vue";
 import LibraryStatsWidget from "./LibraryStatsWidget.vue";
 import MonthWidget from "./MonthWidget.vue";
@@ -27,7 +28,8 @@ export type WidgetId =
   | "libraryStats"
   | "month"
   | "scan"
-  | "request";
+  | "request"
+  | "familyNight";
 
 export interface WidgetDef {
   id: WidgetId;
@@ -45,7 +47,8 @@ export interface WidgetDef {
     | "widgetLibraryStats"
     | "widgetMonth"
     | "widgetScan"
-    | "widgetRequest";
+    | "widgetRequest"
+    | "widgetFamilyNight";
   /** i18n key for the user-facing label (settings reorder list). */
   labelKey: string;
   /** Optional MDI icon used in the reorder list. */
@@ -124,6 +127,13 @@ export const WIDGETS: readonly WidgetDef[] = [
     enabledKey: "widgetScan",
     labelKey: "settings.widget-scan",
     icon: "mdi-radar",
+  },
+  {
+    id: "familyNight",
+    component: FamilyNightWidget,
+    enabledKey: "widgetFamilyNight",
+    labelKey: "home.family-night",
+    icon: "mdi-account-group-outline",
   },
   {
     id: "request",
