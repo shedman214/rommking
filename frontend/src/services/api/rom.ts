@@ -1042,10 +1042,7 @@ async function updateRom({
   });
 }
 
-async function updateManualMetadata(
-  romId: number,
-  metadata: ManualMetadata,
-) {
+async function updateManualMetadata(romId: number, metadata: ManualMetadata) {
   const formData = buildFormInput<UpdateRomInput>([
     ["raw_manual_metadata", JSON.stringify(metadata)],
   ]);

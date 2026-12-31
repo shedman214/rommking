@@ -22,19 +22,11 @@ from urllib.parse import quote
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
 from anyio import Path, open_file
-from fastapi import (
-    Body,
-    Depends,
-    File,
-    Form,
-    HTTPException,
-)
+from fastapi import Body, Depends, File, Form, HTTPException
 from fastapi import Path as PathVar
 from fastapi import Query, Request, UploadFile, status
 from fastapi.responses import Response
-from pydantic import (
-    AfterValidator,
-)
+from pydantic import AfterValidator
 from pydantic import BaseModel as PydanticBaseModel
 from pydantic import Field, StringConstraints, TypeAdapter
 from pydantic import ValidationError as PydanticValidationError
@@ -43,18 +35,13 @@ from sqlalchemy.orm import Session
 from starlette.responses import FileResponse
 
 from adapters.services.sigil import SWITCH_PLATFORM_SLUGS
-from config import (
-    DEV_MODE,
-    DISABLE_DOWNLOAD_ENDPOINT_AUTH,
-    LIBRARY_BASE_PATH,
-)
+from config import DEV_MODE, DISABLE_DOWNLOAD_ENDPOINT_AUTH, LIBRARY_BASE_PATH
 from config.config_manager import MEDIA_FOLDER_TYPES, MetadataMediaType
 from decorators.auth import protected_route
 from endpoints.responses import BulkOperationResponse
 from endpoints.responses.base import PAGE_QUERY, BaseModel, LimitOffsetPage, PageParams
-from endpoints.responses.recommendation import SimilarRomSchema
 from endpoints.responses.cover_history import CoverHistoryEntrySchema
-from endpoints.responses.roulette import RoulettePickSchema
+from endpoints.responses.recommendation import SimilarRomSchema
 from endpoints.responses.rom import (
     DetailedRomSchema,
     ManualMetadata,
@@ -62,11 +49,13 @@ from endpoints.responses.rom import (
     SimpleRomSchema,
     clean_metadata_name_lists,
 )
+from endpoints.responses.roulette import RoulettePickSchema
 from exceptions.endpoint_exceptions import RomNotFoundInDatabaseException
 from exceptions.fs_exceptions import (
     RomAlreadyExistsException,
     RomListedByPlaylistException,
 )
+from handler import roulette
 from handler.audit_handler import (
     AuditActor,
     AuditDraft,
@@ -133,15 +122,11 @@ from handler.metadata.launchbox_handler.media import (
     RECOGNIZED_VIDEO_EXTENSIONS,
     populate_rom_specific_paths,
 )
-from handler.metadata.ss_handler import (
-    ScreenScraperExhaustedError,
-    add_ss_auth_to_url,
-)
-from handler import roulette
+from handler.metadata.ss_handler import ScreenScraperExhaustedError, add_ss_auth_to_url
 from handler.recommendation import recommended_roms, similar_roms
-from handler.roulette import RouletteMode
 from handler.roms.conversion import promote_single_file_to_folder
 from handler.roms.files import assert_name_free
+from handler.roulette import RouletteMode
 from handler.scan.sources import (
     RESCAN_RULES,
     SCAN_CLAIMS_KEY,
@@ -1249,7 +1234,6 @@ def get_random_rom(
         return None
 
     return SimpleRomSchema.from_orm_with_request(rom, request)
-
 
 
 @protected_route(router.get, "/roulette", [Scope.ROMS_READ])

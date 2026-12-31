@@ -42,8 +42,12 @@ describe("bulk metadata", () => {
   });
 
   it("supports an intentional empty override and rejects empty adds", () => {
-    expect(validEdits({ genres: { operation: "add", values: [] } })).toBe(false);
-    expect(validEdits({ genres: { operation: "replace", values: [] } })).toBe(true);
+    expect(validEdits({ genres: { operation: "add", values: [] } })).toBe(
+      false,
+    );
+    expect(validEdits({ genres: { operation: "replace", values: [] } })).toBe(
+      true,
+    );
     expect(
       planBulkMetadata(game, { genres: { operation: "replace", values: [] } })
         .metadata.genres,

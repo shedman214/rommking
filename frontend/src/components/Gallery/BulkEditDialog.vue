@@ -39,7 +39,9 @@ const show = ref(true);
 const edits = ref<BulkEdits>({});
 const preview = ref(false);
 const saving = ref(false);
-const result = ref<{ saved: number; total: number; failed: string[] } | null>(null);
+const result = ref<{ saved: number; total: number; failed: string[] } | null>(
+  null,
+);
 let disposed = false;
 onBeforeUnmount(() => (disposed = true));
 
@@ -131,7 +133,9 @@ async function save() {
   try {
     const results = await settleWithLimit(snapshot, 4, async (plan) => {
       if (!accountValid()) throw Error("Account changed");
-      const { data: current } = await romApi.getRomSimple({ romId: plan.rom.id });
+      const { data: current } = await romApi.getRomSimple({
+        romId: plan.rom.id,
+      });
       if (!accountValid() || !previewStillCurrent(plan, current)) {
         throw Error("Metadata changed");
       }
@@ -156,7 +160,9 @@ async function save() {
     });
     if (saved.length) {
       if (selection.epoch === epoch) {
-        selection.selectMany(saved.filter((rom) => selection.isSelected(rom.id)));
+        selection.selectMany(
+          saved.filter((rom) => selection.isSelected(rom.id)),
+        );
       }
       gallery.filterValuesStale = true;
       if (gallery.onGalleryView) {
@@ -185,6 +191,7 @@ async function save() {
     icon="mdi-pencil-outline"
     cancelable
     :cancel-disabled="saving"
+    :persistent="saving"
   >
     <template #header>
       {{ t("gallery.bulk-edit") }}
@@ -195,7 +202,10 @@ async function save() {
     <template #content>
       <div v-if="result" class="r-bulk-edit" role="status">
         <strong>{{
-          t("gallery.bulk-edit-result", { n: result.saved, total: result.total })
+          t("gallery.bulk-edit-result", {
+            n: result.saved,
+            total: result.total,
+          })
         }}</strong>
         <template v-if="result.failed.length">
           <p>{{ t("gallery.bulk-edit-failed") }}</p>
@@ -206,7 +216,11 @@ async function save() {
       </div>
       <div v-else-if="preview" class="r-bulk-edit">
         <p>{{ t("gallery.bulk-edit-preview-count", { n: plans.length }) }}</p>
-        <div v-for="plan in plans" :key="plan.rom.id" class="r-bulk-edit__field">
+        <div
+          v-for="plan in plans"
+          :key="plan.rom.id"
+          class="r-bulk-edit__field"
+        >
           <strong>{{ plan.rom.name || plan.rom.fs_name }}</strong>
           <div
             v-for="change in plan.changes"

@@ -1071,9 +1071,9 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       </figure>
       <h3 id="bulk-game-editor">Bulk game editor</h3>
       <p>
-        In Search, Platforms or Collections, select 2 to 100 games and press
-        the pencil in the floating selection bar. Only users with permission to
-        edit games can use this editor.
+        In Search, Platforms or Collections, select 2 to 100 games and press the
+        pencil in the floating selection bar. Only users with permission to edit
+        games can use this editor.
       </p>
       <p>
         Mixed values are left unchanged unless you choose Add, Remove or

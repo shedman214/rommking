@@ -50,9 +50,14 @@ export function fieldValues(rom: SimpleRom, field: BulkField): string[] {
   );
 }
 
-export function sameValues(a: readonly string[], b: readonly string[]): boolean {
+export function sameValues(
+  a: readonly string[],
+  b: readonly string[],
+): boolean {
   const sorted = [...b].sort();
-  return a.length === b.length && [...a].sort().every((v, i) => v === sorted[i]);
+  return (
+    a.length === b.length && [...a].sort().every((v, i) => v === sorted[i])
+  );
 }
 
 export function sharedValues(
@@ -66,7 +71,9 @@ export function sharedValues(
 }
 
 export function validEdits(edits: BulkEdits): boolean {
-  const active = Object.values(edits).filter((edit) => edit.operation !== "keep");
+  const active = Object.values(edits).filter(
+    (edit) => edit.operation !== "keep",
+  );
   return (
     active.length > 0 &&
     active.every(
@@ -107,7 +114,10 @@ export function planBulkMetadata(rom: SimpleRom, edits: BulkEdits): BulkPlan {
   return { rom, changes, metadata };
 }
 
-export function previewStillCurrent(plan: BulkPlan, latest: SimpleRom): boolean {
+export function previewStillCurrent(
+  plan: BulkPlan,
+  latest: SimpleRom,
+): boolean {
   return plan.changes.every(({ field, before }) =>
     sameValues(before, fieldValues(latest, field)),
   );

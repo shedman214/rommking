@@ -14,6 +14,6 @@ const AGE_RATING_SYSTEMS: { system: string; ratings: string[] }[] = [
   },
 ];
 
-export const AGE_RATING_ITEMS = AGE_RATING_SYSTEMS.flatMap(({ system, ratings }) =>
-  ratings.map((r) => `${system} - ${r}`),
+export const AGE_RATING_ITEMS = AGE_RATING_SYSTEMS.flatMap(
+  ({ system, ratings }) => ratings.map((r) => `${system} - ${r}`),
 );
