@@ -20,6 +20,8 @@ export function familyNightQuery(
   return {
     ...buildGetRomsQuery({
       platformIds: filters.platformId ? [filters.platformId] : null,
+      selectedGameModes: [filters.mode],
+      gameModesLogic: "any",
       selectedPlayerCounts: filters.playerCount ? [filters.playerCount] : null,
       selectedAgeRatings: filters.ageRatings,
       filterMissing: false,
@@ -32,8 +34,6 @@ export function familyNightQuery(
       withRomIdIndex: false,
     }),
     metadata_only: false,
-    game_modes: [filters.mode],
-    game_modes_logic: "any",
   };
 }
 
