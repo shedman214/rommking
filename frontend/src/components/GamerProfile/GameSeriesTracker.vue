@@ -78,9 +78,10 @@ function statusLabel(rom: SimpleRom) {
   if (rom.rom_user.last_played) return t("rom.status-incomplete");
   return t("rom.status-none");
 }
+// first_release_date is already in milliseconds.
 function releaseYear(rom: SimpleRom) {
   const date = rom.metadatum.first_release_date;
-  return date ? new Date(date * 1000).getUTCFullYear() : null;
+  return date ? new Date(date).getUTCFullYear() : null;
 }
 
 async function loadGroups() {

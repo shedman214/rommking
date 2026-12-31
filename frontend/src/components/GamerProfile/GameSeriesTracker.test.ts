@@ -112,6 +112,23 @@ describe("Game Series Tracker panel", () => {
     wrapper.unmount();
   });
 
+  it("shows the release year from a millisecond release date", async () => {
+    const dated = romFixture({ id: 3, name: "Dated game" });
+    dated.metadatum = {
+      ...dated.metadatum,
+      first_release_date: Date.UTC(1996, 1, 27),
+    };
+    vi.mocked(romApi.getRoms).mockResolvedValue(
+      response({ ...page, items: [dated], total: 1 }),
+    );
+    const { wrapper } = mountTracker();
+    await flushPromises();
+    await wrapper.get("select").setValue("franchise:Space Rangers");
+    await flushPromises();
+    expect(wrapper.text()).toContain("1996");
+    wrapper.unmount();
+  });
+
   it("uses the collection filter for series and ignores stale account responses", async () => {
     type Response = Awaited<ReturnType<typeof romApi.getRoms>>;
     let resolve!: (result: Response) => void;
