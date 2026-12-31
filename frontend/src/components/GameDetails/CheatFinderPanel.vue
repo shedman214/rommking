@@ -164,7 +164,9 @@ function saveSelected() {
       <RCheckbox v-model="confirmed" :label="t('rom.cheat-finder-confirm')" />
       <RButton
         color="primary"
-        :disabled="disabled || !confirmed || !version.trim() || !selected.length"
+        :disabled="
+          disabled || !confirmed || !version.trim() || !selected.length
+        "
         @click="saveSelected"
       >
         {{ t("common.save") }} ({{ selected.length }})

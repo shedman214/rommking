@@ -18,7 +18,9 @@ export function providerSearch(
   const q = [game, platform, region, "cheats", "site:" + site]
     .filter(Boolean)
     .join(" ");
-  return "https://www.google.com/search?" + new URLSearchParams({ q }).toString();
+  return (
+    "https://www.google.com/search?" + new URLSearchParams({ q }).toString()
+  );
 }
 
 export function sourceLink(value: string): string | null {
@@ -81,7 +83,8 @@ export function parseCheatFile(name: string, content: string): ImportedCheat[] {
       records.set(index, record);
     }
     for (const record of records.values()) {
-      if (record.desc && record.code) add(record.desc, record.code, "RetroArch");
+      if (record.desc && record.code)
+        add(record.desc, record.code, "RetroArch");
     }
   } else if (/\.pnach$/i.test(name)) {
     let title = "";

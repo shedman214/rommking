@@ -3,8 +3,12 @@ import { parseCheatFile, providerSearch, sourceLink } from "./cheatFinder";
 
 describe("cheat finder", () => {
   it("builds searches using only public game metadata", () => {
-    const url = new URL(providerSearch("ign.com", "Game & Test", "SNES", "USA"));
-    expect(url.searchParams.get("q")).toBe("Game & Test SNES USA cheats site:ign.com");
+    const url = new URL(
+      providerSearch("ign.com", "Game & Test", "SNES", "USA"),
+    );
+    expect(url.searchParams.get("q")).toBe(
+      "Game & Test SNES USA cheats site:ign.com",
+    );
   });
 
   it("accepts only HTTPS links to supported sources", () => {
@@ -20,7 +24,9 @@ describe("cheat finder", () => {
     ]) {
       expect(sourceLink(value)).toBeNull();
     }
-    expect(sourceLink("https://github.com/libretro/libretro-database/tree/master")).not.toBeNull();
+    expect(
+      sourceLink("https://github.com/libretro/libretro-database/tree/master"),
+    ).not.toBeNull();
   });
 
   it("reads explicit RetroArch code references, ignoring enabled flags and duplicates", () => {
@@ -34,9 +40,16 @@ describe("cheat finder", () => {
 
   it("groups PCSX2 patch references without executing them", () => {
     expect(
-      parseCheatFile("game.pnach", "// Example\npatch=1,EE,00000000,word,00000000"),
+      parseCheatFile(
+        "game.pnach",
+        "// Example\npatch=1,EE,00000000,word,00000000",
+      ),
     ).toEqual([
-      { title: "Example", code: "patch=1,EE,00000000,word,00000000", format: "PCSX2" },
+      {
+        title: "Example",
+        code: "patch=1,EE,00000000,word,00000000",
+        format: "PCSX2",
+      },
     ]);
   });
 

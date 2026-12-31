@@ -183,7 +183,8 @@ async function saveReferences(references: CheatCodePayload[]) {
   try {
     for (const reference of references.slice(0, MAX_CHEAT_IMPORT)) {
       if (!isCurrent(token) || !canWrite.value) break;
-      if (entries.value.some((entry) => entry.code === reference.code)) continue;
+      if (entries.value.some((entry) => entry.code === reference.code))
+        continue;
       const { data } = await cheatCodes.create(romId, reference);
       if (isCurrent(token)) replace(data);
     }
