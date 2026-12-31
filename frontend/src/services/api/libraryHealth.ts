@@ -23,6 +23,12 @@ export interface LibraryHealth {
   unmatched: HealthBucket;
   no_cover: HealthBucket;
   no_summary: HealthBucket;
+  no_genres: HealthBucket;
+  no_age_ratings: HealthBucket;
+  no_game_modes: HealthBucket;
+  no_developers: HealthBucket;
+  no_publishers: HealthBucket;
+  no_franchises: HealthBucket;
   no_page_art: HealthBucket;
   ra_hash_unlinked: HealthBucket;
   ra_link_no_hash: HealthBucket;
