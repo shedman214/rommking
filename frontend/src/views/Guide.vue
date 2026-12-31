@@ -1641,9 +1641,7 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           <b>Top rated</b>.
         </li>
         <li>
-          <b>Continue playing</b>: rotate through the same recent games as your
-          Continue playing row, including your chosen days cutoff and
-          favourites first.
+          <b>Continue playing</b>: use your Continue playing row's order.
         </li>
         <li>
           No wide picture for a game? A screenshot is shown sharp on the right
