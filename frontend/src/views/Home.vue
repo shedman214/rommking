@@ -18,6 +18,7 @@ import CollectionTile from "@/components/Collections/CollectionTile.vue";
 import { GameCard, GameCardSkeleton } from "@/components/GameCard";
 import HomeCinema from "@/components/Home/HomeCinema.vue";
 import HomeRowOrder from "@/components/Home/HomeRowOrder.vue";
+import TournamentLauncher from "@/components/Home/Tournament/TournamentLauncher.vue";
 import WidgetBar from "@/components/Home/Widgets/WidgetBar.vue";
 import type { HomeLayout } from "@/components/Home/homeLayout";
 import { orderHomeRows } from "@/components/Home/homeRowOrder";
@@ -573,7 +574,9 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
           :roms="cinemaRoms"
           @layout="homeLayout = $event"
         />
-        <HomeRowOrder v-model="savedRowOrder" :rows="dashboardRows" />
+        <HomeRowOrder v-model="savedRowOrder" :rows="dashboardRows">
+          <TournamentLauncher />
+        </HomeRowOrder>
         <template v-for="row in orderedRows" :key="row.id">
           <template v-if="row.id === 'widgets'">
             <WidgetBar v-if="showHomeWidgets" />

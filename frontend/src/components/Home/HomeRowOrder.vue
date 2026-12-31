@@ -42,6 +42,7 @@ function drop(index: number) {
 
 <template>
   <div class="r-home-row-order">
+    <slot />
     <RButton prepend-icon="mdi-sort" variant="text" @click="open = true">
       {{ t("home.row-order") }}
     </RButton>
@@ -97,6 +98,8 @@ function drop(index: number) {
 .r-home-row-order {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--r-space-2);
   margin: 0 var(--r-row-pad);
 }
 

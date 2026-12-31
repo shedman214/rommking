@@ -223,6 +223,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Local Tournament Planner</b>: open it from Home to create a
+          single-elimination bracket for 2 to 16 players. Enter scores to
+          advance winners and undo the last result if needed. Brackets stay in
+          this browser for your account, not on the server.
+        </li>
+        <li>
           <b>Saves ready for emulators</b>: download the newest save of every
           game as one zip, named for RetroArch and other emulators. See
           <a href="#saves-download">Take your saves with you</a>.
