@@ -150,3 +150,38 @@ describe("useGalleryFilterUrl rating", () => {
     );
   });
 });
+
+describe("useGalleryFilterUrl game modes", () => {
+  it("reads modes and their operator alongside player counts", async () => {
+    await mountAt(
+      "/search?gameModes=Co-operative,Split+screen&gameModesLogic=all&playerCounts=2",
+    );
+
+    expect(storeGalleryFilter()).toMatchObject({
+      selectedGameModes: ["Co-operative", "Split screen"],
+      gameModesLogic: "all",
+      selectedPlayerCounts: ["2"],
+    });
+  });
+
+  it("writes and clears the mode selection", async () => {
+    const router = await mountAt("/search");
+    const filter = storeGalleryFilter();
+    filter.setSelectedFilterGameModes(["Split screen"]);
+    filter.setGameModesLogic("none");
+
+    await vi.waitFor(() =>
+      expect(router.currentRoute.value.query).toMatchObject({
+        gameModes: "Split screen",
+        gameModesLogic: "none",
+      }),
+    );
+
+    filter.resetFilters();
+    await vi.waitFor(() =>
+      expect(router.currentRoute.value.query.gameModes).toBeUndefined(),
+    );
+    expect(router.currentRoute.value.query.gameModesLogic).toBeUndefined();
+    expect(filter.gameModesLogic).toBe("any");
+  });
+});

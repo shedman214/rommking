@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import romApi, { type UpdateRom } from "@/services/api/rom";
+import romApi, { buildGetRomsQuery, type UpdateRom } from "@/services/api/rom";
 import storeUpload from "@/stores/upload";
 
 const { get, post, put } = vi.hoisted(() => ({
@@ -388,5 +388,35 @@ describe("getCinemaRoms", () => {
     expect(get.mock.calls[1]![1].params).toMatchObject({ offset: 235 });
     expect(roms.map((rom) => rom.id).sort()).toEqual([1, 2, 3]);
     vi.restoreAllMocks();
+  });
+});
+
+describe("buildGetRomsQuery game modes", () => {
+  it("combines game modes and player counts with independent operators", () => {
+    expect(
+      buildGetRomsQuery({
+        selectedGameModes: ["Co-operative", "Split screen"],
+        gameModesLogic: "all",
+        selectedPlayerCounts: ["2"],
+        playerCountsLogic: "any",
+      }),
+    ).toMatchObject({
+      game_modes: ["Co-operative", "Split screen"],
+      game_modes_logic: "all",
+      player_counts: ["2"],
+      player_counts_logic: "any",
+    });
+  });
+
+  it("defaults to any and omits the operator for an empty filter", () => {
+    expect(
+      buildGetRomsQuery({ selectedGameModes: ["Multiplayer"] }).game_modes_logic,
+    ).toBe("any");
+    expect(
+      buildGetRomsQuery({ gameModesLogic: "none" }).game_modes,
+    ).toBeUndefined();
+    expect(
+      buildGetRomsQuery({ gameModesLogic: "none" }).game_modes_logic,
+    ).toBeUndefined();
   });
 });

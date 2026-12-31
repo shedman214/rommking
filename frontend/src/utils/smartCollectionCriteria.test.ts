@@ -50,6 +50,8 @@ function emptySnapshot(): GalleryFilterSnapshot {
     languagesLogic: "any",
     selectedPlayerCounts: [],
     playerCountsLogic: "any",
+    selectedGameModes: [],
+    gameModesLogic: "any",
     selectedMetadataProviders: [],
     metadataProvidersLogic: "any",
     selectedTags: [],
@@ -427,5 +429,32 @@ describe("buildSmartFilterCriteria: rating", () => {
     expect(out).toEqual({ average_rating_min: 0, average_rating_max: 79.5 });
     const summary = summarizeSmartFilterCriteria(out, tStub);
     expect(summary.map((row) => row.values)).toEqual([["0"], ["79.5"]]);
+  });
+});
+
+describe("smart collection game modes", () => {
+  it("keeps modes and their matching operator", () => {
+    const criteria = buildSmartFilterCriteria({
+      ...emptySnapshot(),
+      selectedGameModes: ["Co-operative", "Split screen"],
+      gameModesLogic: "all",
+    });
+    expect(criteria.game_modes).toEqual(["Co-operative", "Split screen"]);
+    expect(criteria.game_modes_logic).toBe("all");
+
+    const row = summarizeSmartFilterCriteria(criteria, tStub).find(
+      (r) => r.key === "game_modes",
+    );
+    expect(row?.values).toEqual([
+      "rom.game-mode-co-operative",
+      "rom.game-mode-split-screen",
+    ]);
+    expect(row?.logic).toBe("all");
+  });
+
+  it("omits an unselected mode filter", () => {
+    const criteria = buildSmartFilterCriteria(emptySnapshot());
+    expect(criteria.game_modes).toBeUndefined();
+    expect(criteria.game_modes_logic).toBeUndefined();
   });
 });

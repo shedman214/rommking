@@ -431,6 +431,7 @@ describe("galleryRoms windowed fetch", () => {
         regions: null,
         languages: null,
         player_counts: null,
+        game_modes: null,
         tags: null,
         platforms: null,
       },
@@ -440,6 +441,7 @@ describe("galleryRoms windowed fetch", () => {
     ]);
     const galleryFilter = storeGalleryFilter();
     galleryFilter.setFilterGenres(["RPG"]);
+    galleryFilter.setFilterGameModes(["Co-operative"]);
     const store = storeGalleryRoms();
 
     await store.fetchInitialMetadata();
@@ -448,6 +450,7 @@ describe("galleryRoms windowed fetch", () => {
     // The fetches swallow errors, so this proves nothing threw midway.
     expect(store.metadataLoaded).toBe(true);
     expect(galleryFilter.filterPlatforms).toEqual([]);
+    expect(galleryFilter.filterGameModes).toEqual([]);
     expect(galleryFilter.filterGenres).toEqual([]);
     expect(galleryFilter.filterDevelopers).toEqual([]);
     expect(galleryFilter.filterTags).toEqual([]);

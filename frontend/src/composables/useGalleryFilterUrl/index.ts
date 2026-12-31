@@ -34,6 +34,7 @@
 //   ?languages=…&languagesLogic=…
 //   ?statuses=…&statusesLogic=…
 //   ?playerCounts=…&playerCountsLogic=…
+//   ?gameModes=…&gameModesLogic=…
 //   ?metadataProviders=…&metadataProvidersLogic=…
 //   ?tags=…&tagsLogic=…
 //   ?releaseTypes=…&releaseTypesLogic=…
@@ -155,6 +156,7 @@ export function useGalleryFilterUrl() {
     selectedRegions,
     selectedLanguages,
     selectedPlayerCounts,
+    selectedGameModes,
     selectedMetadataProviders,
     selectedTags,
     selectedReleaseTypes,
@@ -175,6 +177,7 @@ export function useGalleryFilterUrl() {
     regionsLogic,
     languagesLogic,
     playerCountsLogic,
+    gameModesLogic,
     metadataProvidersLogic,
     tagsLogic,
     releaseTypesLogic,
@@ -225,7 +228,9 @@ export function useGalleryFilterUrl() {
       languages: qList(q.languages),
       languagesLogic: qLogic(q.languagesLogic, q.languages),
       playerCounts: qList(q.playerCounts),
+      gameModes: qList(q.gameModes),
       playerCountsLogic: qLogic(q.playerCountsLogic, q.playerCounts),
+      gameModesLogic: qLogic(q.gameModesLogic, q.gameModes),
       metadataProviders: qList(q.metadataProviders),
       metadataProvidersLogic: qLogic(
         q.metadataProvidersLogic,
@@ -347,6 +352,10 @@ export function useGalleryFilterUrl() {
       url.playerCountsLogic !== playerCountsLogic.value
     )
       filter.setPlayerCountsLogic(url.playerCountsLogic);
+    if (!eqStrArr(url.gameModes, selectedGameModes.value))
+      filter.setSelectedFilterGameModes(url.gameModes);
+    if (url.gameModesLogic && url.gameModesLogic !== gameModesLogic.value)
+      filter.setGameModesLogic(url.gameModesLogic);
 
     if (!eqStrArr(url.metadataProviders, selectedMetadataProviders.value))
       filter.setSelectedFilterMetadataProviders(url.metadataProviders);
@@ -506,6 +515,11 @@ export function useGalleryFilterUrl() {
       "playerCountsLogic",
       selectedPlayerCounts.value.length > 0 ? playerCountsLogic.value : null,
     );
+    setList("gameModes", selectedGameModes.value);
+    setOrDelete(
+      "gameModesLogic",
+      selectedGameModes.value.length > 0 ? gameModesLogic.value : null,
+    );
     setList("metadataProviders", selectedMetadataProviders.value);
     setOrDelete(
       "metadataProvidersLogic",
@@ -589,7 +603,9 @@ export function useGalleryFilterUrl() {
       selectedLanguages,
       languagesLogic,
       selectedPlayerCounts,
+      selectedGameModes,
       playerCountsLogic,
+      gameModesLogic,
       selectedMetadataProviders,
       metadataProvidersLogic,
       selectedTags,
