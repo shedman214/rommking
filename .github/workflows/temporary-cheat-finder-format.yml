@@ -18,5 +18,6 @@ jobs:
         run: |
           npm install --prefix "$FORMAT_DIR" --ignore-scripts --no-audit --no-fund prettier@3.10.3 @trivago/prettier-plugin-sort-imports@7.0.0 @vue/compiler-sfc@3.5.48
           plugin=$(node -p 'require.resolve("@trivago/prettier-plugin-sort-imports", {paths: [process.env.FORMAT_DIR]})')
-          "$FORMAT_DIR/node_modules/.bin/prettier" --config .trunk/configs/.prettierrc.yaml --plugin "$plugin" --write frontend/src/components/GameDetails/CheatFinderPanel.vue frontend/src/components/GameDetails/CheatVaultTab.vue frontend/src/components/GameDetails/cheatFinder.test.ts frontend/src/components/GameDetails/cheatFinder.ts frontend/src/views/Guide.vue
+          sed '/^plugins:/d' .trunk/configs/.prettierrc.yaml > "$FORMAT_DIR/config.yaml"
+          "$FORMAT_DIR/node_modules/.bin/prettier" --config "$FORMAT_DIR/config.yaml" --plugin "$plugin" --write frontend/src/components/GameDetails/CheatFinderPanel.vue frontend/src/components/GameDetails/CheatVaultTab.vue frontend/src/components/GameDetails/cheatFinder.test.ts frontend/src/components/GameDetails/cheatFinder.ts frontend/src/views/Guide.vue
           git diff -- frontend/src/components/GameDetails/CheatFinderPanel.vue frontend/src/components/GameDetails/CheatVaultTab.vue frontend/src/components/GameDetails/cheatFinder.test.ts frontend/src/components/GameDetails/cheatFinder.ts frontend/src/views/Guide.vue
