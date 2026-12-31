@@ -122,9 +122,21 @@ function acknowledge() {
 }
 
 const sections = [
-  { key: "new", icon: "mdi-star-four-points-outline", label: "common.release-notes-new" },
-  { key: "changed", icon: "mdi-swap-horizontal", label: "common.release-notes-changed" },
-  { key: "fixed", icon: "mdi-wrench-outline", label: "common.release-notes-fixed" },
+  {
+    key: "new",
+    icon: "mdi-star-four-points-outline",
+    label: "common.release-notes-new",
+  },
+  {
+    key: "changed",
+    icon: "mdi-swap-horizontal",
+    label: "common.release-notes-changed",
+  },
+  {
+    key: "fixed",
+    icon: "mdi-wrench-outline",
+    label: "common.release-notes-fixed",
+  },
 ] as const;
 
 const heading = computed(() =>

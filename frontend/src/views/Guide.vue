@@ -670,18 +670,16 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <p>
         After RomKing is updated, the next time you open it a popup lists what
         is new, what changed and what was fixed. Press <b>Acknowledge</b> and it
-        won't show those notes again. If you missed a few updates, it shows
-        each one you haven't seen yet.
+        won't show those notes again. If you missed a few updates, it shows each
+        one you haven't seen yet.
       </p>
       <ul class="r-guide__list">
         <li>
           Left a page open during an update? Within a few minutes the popup
-          appears with the new notes, and <b>Acknowledge</b> reloads the page
-          so you're on the new version.
+          appears with the new notes, and <b>Acknowledge</b> reloads the page so
+          you're on the new version.
         </li>
-        <li>
-          It never interrupts a game: it waits until you stop playing.
-        </li>
+        <li>It never interrupts a game: it waits until you stop playing.</li>
         <li>
           Want to read them again? Open your account menu (your picture, top
           right) and choose <b>What's new</b>.
