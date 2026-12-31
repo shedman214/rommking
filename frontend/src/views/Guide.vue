@@ -223,6 +223,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Game Series Tracker</b>: open Gamer profile and choose a franchise
+          or series to see your library in release order. Track finished games
+          and find the next game to play.
+        </li>
+        <li>
           <b>Saves ready for emulators</b>: download the newest save of every
           game as one zip, named for RetroArch and other emulators. See
           <a href="#saves-download">Take your saves with you</a>.

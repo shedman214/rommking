@@ -2,6 +2,7 @@
 import { storeToRefs } from "pinia";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import GameSeriesTracker from "@/components/GamerProfile/GameSeriesTracker.vue";
 import AscensionProgress from "@/components/Home/Widgets/AscensionProgress.vue";
 import type { LeaderboardRow } from "@/components/Home/Widgets/leaderboard";
 import { usePageTitle } from "@/composables/usePageTitle";
@@ -281,6 +282,7 @@ const activityStats = computed(() =>
         </template>
       </section>
     </div>
+    <GameSeriesTracker v-if="canReadAchievements && canReadPlaytime" />
   </div>
 </template>
 
