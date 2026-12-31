@@ -786,6 +786,35 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           below, not this private import.
         </li>
       </ol>
+      <figure>
+        <img
+          :src="img('cheat-finder')"
+          alt="Cheat Finder with provider buttons for IGN, GameFAQs, GameHacking.org, SuperCheats, Libretro and GameShark, a source link field and Save"
+          loading="lazy"
+        />
+        <figcaption>
+          Step 1 and 2: provider search buttons and a saved HTTPS source link.
+        </figcaption>
+      </figure>
+      <figure>
+        <img
+          :src="img('cheat-finder-import')"
+          alt="A local .cht file preview with the version field, Select all, one selected code, the confirm checkbox and Save (1)"
+          loading="lazy"
+        />
+        <figcaption>
+          Step 3 and 4: a .cht preview. The code already in the vault is
+          skipped, so only the new one is offered: Save (1).
+        </figcaption>
+      </figure>
+      <figure class="r-guide__phone">
+        <img
+          :src="img('cheat-finder-phone')"
+          alt="Cheat Finder on a phone with wrapped provider buttons and the file picker"
+          loading="lazy"
+        />
+        <figcaption>Cheat Finder on a phone.</figcaption>
+      </figure>
       <p class="r-guide__tip">
         Example: search for a Game Boy Advance game on GameFAQs, save a source
         link, and import a compatible local .cht file only after checking its
