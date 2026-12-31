@@ -5,7 +5,7 @@
 // editor, edits save inline, and the active note is URL-persistent via
 // `?note=<id>` so links deep-link straight to a specific note.
 import { storeToRefs } from "pinia";
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, nextTick, onScopeDispose, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import type { UserNoteSchema } from "@/__generated__";
@@ -37,7 +37,15 @@ import storeAuth from "@/stores/auth";
 import type { DetailedRom } from "@/stores/roms";
 import { focusFromInput } from "@/utils/autofocus";
 import { withClock } from "@/utils/clock";
-import { filterGameNotes, JOURNAL_KINDS, journalKind, journalTag, nextJournalTitle, visibleGameNotes, type JournalKind } from "@/utils/gameJournal";
+import {
+  filterGameNotes,
+  JOURNAL_KINDS,
+  journalKind,
+  journalTag,
+  nextJournalTitle,
+  visibleGameNotes,
+  type JournalKind,
+} from "@/utils/gameJournal";
 import { syncQueryParam } from "@/utils/routeQuery";
 import { userAvatarUrl } from "@/utils/userAvatar";
 
@@ -109,9 +117,7 @@ const noteNavItems = computed<NoteNavItem[]>(() => [
   })),
 ]);
 
-const hasAnyNotes = computed(
-  () => allNotes.value.length > 0,
-);
+const hasAnyNotes = computed(() => allNotes.value.length > 0);
 
 const canCreate = computed(() => Boolean(user.value?.id));
 
@@ -168,14 +174,21 @@ interface EditForm {
 const editForm = ref<EditForm | null>(null);
 const saving = ref(false);
 let scopeGeneration = 0;
-watch([() => props.rom.id, () => user.value?.id], () => {
+onScopeDispose(() => {
   scopeGeneration++;
-  editForm.value = null;
-  saving.value = false;
-  search.value = "";
-  journalOnly.value = false;
-  selectedNoteId.value = defaultSelection();
-}, { flush: "sync" });
+});
+watch(
+  [() => props.rom.id, () => user.value?.id],
+  () => {
+    scopeGeneration++;
+    editForm.value = null;
+    saving.value = false;
+    search.value = "";
+    journalOnly.value = false;
+    selectedNoteId.value = defaultSelection();
+  },
+  { flush: "sync" },
+);
 
 watch(filteredNotes, (notes) => {
   if (editForm.value) return;
@@ -228,7 +241,10 @@ function startAdd() {
 function startJournal(kind: JournalKind) {
   if (!canCreate.value || saving.value || editForm.value) return;
   const base = `${t(`rom.journal-${kind}`)} · ${new Date().toLocaleDateString()}`;
-  const title = nextJournalTitle(base, allNotes.value.filter(isOwn).map((note) => note.title));
+  const title = nextJournalTitle(
+    base,
+    allNotes.value.filter(isOwn).map((note) => note.title),
+  );
   search.value = "";
   journalOnly.value = true;
   editForm.value = {
@@ -247,7 +263,9 @@ function startEdit() {
     title: selectedNote.value.title,
     content: selectedNote.value.content,
     isPublic: selectedNote.value.is_public,
-    tags: selectedNote.value.tags,
+    ...(selectedNote.value.tags !== undefined
+      ? { tags: selectedNote.value.tags }
+      : {}),
   };
 }
 
@@ -268,7 +286,9 @@ async function saveEdit() {
       is_public: form.isPublic,
       ...(form.tags !== undefined ? { tags: form.tags } : {}),
     };
+    let savedId: number;
     if (form.id !== null) {
+      savedId = form.id;
       await romApi.updateRomNote({
         romId: props.rom.id,
         noteId: form.id,
@@ -279,13 +299,16 @@ async function saveEdit() {
         romId: props.rom.id,
         noteData: payload,
       });
-      if (generation !== scopeGeneration) return;
-      selectedNoteId.value = data.id;
+      savedId = data.id;
     }
     if (generation !== scopeGeneration) return;
     await refreshRom();
     if (generation !== scopeGeneration) return;
     editForm.value = null;
+    const savedIsVisible = filteredNotes.value.some(
+      (note) => note.id === savedId,
+    );
+    selectedNoteId.value = savedIsVisible ? savedId : defaultSelection();
     snackbar.success(t("rom.notes-saved"), { icon: "mdi-check-circle" });
   } catch (err) {
     if (generation !== scopeGeneration) return;
@@ -354,16 +377,33 @@ function fmtDate(iso: string): string {
           :color="journalOnly ? 'primary' : undefined"
           :disabled="!!editForm || saving"
           @click="journalOnly = !journalOnly"
-        >{{ t(journalOnly ? "common.all" : "rom.journal-only") }}</RButton>
+        >
+          {{ t("rom.journal-only") }}
+        </RButton>
       </div>
       <div class="r-notes__journal-actions">
-        <RButton v-for="kind in JOURNAL_KINDS" :key="kind" variant="outlined" size="small" :disabled="!!editForm || saving" @click="startJournal(kind)">
+        <RButton
+          v-for="kind in JOURNAL_KINDS"
+          :key="kind"
+          variant="outlined"
+          size="small"
+          :disabled="!!editForm || saving"
+          @click="startJournal(kind)"
+        >
           {{ t(`rom.journal-${kind}`) }}
         </RButton>
       </div>
       <p class="r-notes__journal-hint">{{ t("rom.journal-hint") }}</p>
     </section>
-    <RTextField v-if="hasAnyNotes" v-model="search" :label="t('common.search')" prepend-inner-icon="mdi-magnify" clearable hide-details :disabled="!!editForm || saving" />
+    <RTextField
+      v-if="hasAnyNotes"
+      v-model="search"
+      :label="t('common.search')"
+      prepend-inner-icon="mdi-magnify"
+      clearable
+      hide-details
+      :disabled="!!editForm || saving"
+    />
     <REmptyState
       v-if="!hasAnyNotes && !editForm"
       icon="mdi-note-text-outline"
@@ -545,8 +585,12 @@ function fmtDate(iso: string): string {
                   inline
                 />
               </h3>
-              <div v-if="isSelectedOwn && journalKind(selectedNote)" class="r-notes__author">
-                {{ t(`rom.journal-${journalKind(selectedNote)}`) }} · {{ fmtDate(selectedNote.created_at) }}
+              <div
+                v-if="isSelectedOwn && journalKind(selectedNote)"
+                class="r-notes__author"
+              >
+                {{ t(`rom.journal-${journalKind(selectedNote)}`) }} ·
+                {{ fmtDate(selectedNote.created_at) }}
               </div>
               <div v-if="!isSelectedOwn" class="r-notes__author">
                 <RAvatar :image="noteAvatar(selectedNote)" size="20" />
@@ -601,7 +645,13 @@ function fmtDate(iso: string): string {
           v-else
           size="small"
           icon="mdi-note-search-outline"
-          :title="t(search || journalOnly ? 'common.no-results' : 'rom.notes-pick-title')"
+          :title="
+            t(
+              search || journalOnly
+                ? 'common.no-results'
+                : 'rom.notes-pick-title',
+            )
+          "
           :hint="search || journalOnly ? undefined : t('rom.notes-pick-hint')"
         />
       </section>
