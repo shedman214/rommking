@@ -150,10 +150,10 @@ onBeforeUnmount(stop);
     transparent 75%
   );
 }
-:global(.r-light) .r-hero__img--on {
+.r-light .r-hero__img--on {
   opacity: 0.35;
 }
-:global(.r-light) .r-hero__shade {
+.r-light .r-hero__shade {
   background: linear-gradient(
     90deg,
     rgb(255 255 255 / 0.6) 0%,
