@@ -173,26 +173,61 @@ describe("Backlog weekly game count", () => {
     i18n.global.locale.value = "en_US";
   });
 
-  it.each(availableLocales)("renders the weekly count for %s", async (locale) => {
-    await loadLocale(locale);
-    i18n.global.locale.value = locale;
-    for (const n of [0, 1, 2, 5, 21, 30]) {
-      const label = i18n.global.t("home.backlog-week-count", { n }, n);
-      expect(label).toContain(String(n));
-      expect(label).not.toContain("|");
-      expect(label).not.toContain("{n}");
-    }
-  });
+  it.each(availableLocales)(
+    "renders the weekly count for %s",
+    async (locale) => {
+      await loadLocale(locale);
+      i18n.global.locale.value = locale;
+      for (const n of [0, 1, 2, 5, 21, 30]) {
+        const label = i18n.global.t("home.backlog-week-count", { n }, n);
+        expect(label).toContain(String(n));
+        expect(label).not.toContain("|");
+        expect(label).not.toContain("{n}");
+      }
+    },
+  );
 
   it.each([
-    ["en_US", ["This week: 0 games", "This week: 1 game", "This week: 2 games", "This week: 5 games", "This week: 21 games"]],
-    ["cs_CZ", ["Tento týden: 0 her", "Tento týden: 1 hra", "Tento týden: 2 hry", "Tento týden: 5 her", "Tento týden: 21 her"]],
-    ["uk_UA", ["Цього тижня: 0 ігор", "Цього тижня: 1 гра", "Цього тижня: 2 гри", "Цього тижня: 5 ігор", "Цього тижня: 21 гра"]],
-  ] as const)("chooses the correct plural form for %s", async (locale, expected) => {
-    await loadLocale(locale);
-    i18n.global.locale.value = locale;
-    expect(
-      [0, 1, 2, 5, 21].map((n) => i18n.global.t("home.backlog-week-count", { n }, n)),
-    ).toEqual(expected);
-  });
+    [
+      "en_US",
+      [
+        "This week: 0 games",
+        "This week: 1 game",
+        "This week: 2 games",
+        "This week: 5 games",
+        "This week: 21 games",
+      ],
+    ],
+    [
+      "cs_CZ",
+      [
+        "Tento týden: 0 her",
+        "Tento týden: 1 hra",
+        "Tento týden: 2 hry",
+        "Tento týden: 5 her",
+        "Tento týden: 21 her",
+      ],
+    ],
+    [
+      "uk_UA",
+      [
+        "Цього тижня: 0 ігор",
+        "Цього тижня: 1 гра",
+        "Цього тижня: 2 гри",
+        "Цього тижня: 5 ігор",
+        "Цього тижня: 21 гра",
+      ],
+    ],
+  ] as const)(
+    "chooses the correct plural form for %s",
+    async (locale, expected) => {
+      await loadLocale(locale);
+      i18n.global.locale.value = locale;
+      expect(
+        [0, 1, 2, 5, 21].map((n) =>
+          i18n.global.t("home.backlog-week-count", { n }, n),
+        ),
+      ).toEqual(expected);
+    },
+  );
 });
