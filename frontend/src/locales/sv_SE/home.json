@@ -45,6 +45,8 @@
   "empty-upload-cta": "Ladda upp spel",
   "empty-upload-desc": "Dra och släpp ROM-filer eller välj dem från datorn. Bäst när du vill lägga till några spel själv.",
   "empty-upload-title": "Ladda upp manuellt",
+  "family-night": "Familjespelkväll",
+  "family-night-hint": "Spellägen, antal spelare och åldersklassificeringar hämtas från metadata. Stöd för lokalt flerspelarläge och emulatorer kan variera.",
   "gamer-profile-activity-unavailable": "Kunde inte läsa in din speltid.",
   "gamer-profile-private": "Bara du kan se den här profilen.",
   "gamer-profile-ra-unavailable": "Kunde inte läsa in dina prestationer.",

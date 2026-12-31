@@ -45,6 +45,8 @@
   "empty-upload-cta": "上傳遊戲",
   "empty-upload-desc": "拖放 ROM 檔案或從您的電腦中挑選。適合想自行加入少量遊戲的情況。",
   "empty-upload-title": "手動上傳",
+  "family-night": "家庭遊戲之夜",
+  "family-night-hint": "遊戲模式、玩家人數和年齡分級來自中繼資料。本機多人遊戲與模擬器的支援情況可能有所不同。",
   "gamer-profile-activity-unavailable": "無法載入遊玩時間。",
   "gamer-profile-private": "只有你能看到此個人檔案。",
   "gamer-profile-ra-unavailable": "無法載入成就進度。",

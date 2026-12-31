@@ -45,6 +45,8 @@
   "empty-upload-cta": "Carica giochi",
   "empty-upload-desc": "Trascina e rilascia i file ROM o selezionali dal computer. Ideale quando vuoi aggiungere qualche gioco a mano.",
   "empty-upload-title": "Carica manualmente",
+  "family-night": "Serata di giochi in famiglia",
+  "family-night-hint": "Modalità di gioco, numero di giocatori e classificazioni per età provengono dai metadati. Il supporto multigiocatore locale e degli emulatori può variare.",
   "gamer-profile-activity-unavailable": "Impossibile caricare il tempo di gioco.",
   "gamer-profile-private": "Solo tu puoi vedere questo profilo.",
   "gamer-profile-ra-unavailable": "Impossibile caricare i progressi degli obiettivi.",

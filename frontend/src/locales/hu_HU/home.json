@@ -45,6 +45,8 @@
   "empty-upload-cta": "Játékok feltöltése",
   "empty-upload-desc": "Húzd ide a ROM fájlokat, vagy válaszd ki őket a számítógépedről. Akkor hasznos, ha néhány játékot magad szeretnél hozzáadni.",
   "empty-upload-title": "Kézi feltöltés",
+  "family-night": "Családi játékest",
+  "family-night-hint": "A játékmódok, a játékosok száma és a korhatár-besorolás a metaadatokból származik. A helyi többjátékos mód és az emulátorok támogatása eltérhet.",
   "gamer-profile-activity-unavailable": "Nem sikerült betölteni a játékidődet.",
   "gamer-profile-private": "Ezt a profilt csak te láthatod.",
   "gamer-profile-ra-unavailable": "Nem sikerült betölteni az eredményeidet.",

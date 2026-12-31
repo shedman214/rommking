@@ -45,6 +45,8 @@
   "empty-upload-cta": "Upload games",
   "empty-upload-desc": "Drag and drop ROM files or pick them from your computer. Best when you want to add a few games yourself.",
   "empty-upload-title": "Upload manually",
+  "family-night": "Family Game Night",
+  "family-night-hint": "Game modes, player counts and ratings come from metadata. Local multiplayer and emulator support may vary.",
   "gamer-profile-activity-unavailable": "Could not load your playtime.",
   "gamer-profile-private": "Only you can see this profile.",
   "gamer-profile-ra-unavailable": "Could not load your achievement progress.",

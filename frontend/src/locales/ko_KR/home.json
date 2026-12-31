@@ -45,6 +45,8 @@
   "empty-upload-cta": "게임 업로드",
   "empty-upload-desc": "ROM 파일을 끌어다 놓거나 컴퓨터에서 선택하세요. 직접 몇 개의 게임을 추가할 때 가장 좋습니다.",
   "empty-upload-title": "직접 업로드",
+  "family-night": "가족 게임의 밤",
+  "family-night-hint": "게임 모드, 플레이어 수, 연령 등급은 메타데이터를 기반으로 합니다. 로컬 멀티플레이 및 에뮬레이터 지원은 다를 수 있습니다.",
   "gamer-profile-activity-unavailable": "플레이 시간을 불러오지 못했습니다.",
   "gamer-profile-private": "이 프로필은 본인만 볼 수 있습니다.",
   "gamer-profile-ra-unavailable": "도전 과제 진행 상황을 불러오지 못했습니다.",
