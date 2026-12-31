@@ -1,6 +1,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useStartupDialogs } from "@/composables/useStartupDialogs";
 import { setStorageUser } from "@/composables/useUserLocalStorage";
 import storeAuth from "@/stores/auth";
 import storePlaying from "@/stores/playing";
@@ -55,6 +56,8 @@ describe("ReleaseNotes", () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     localStorage.clear();
+    useStartupDialogs().raWelcomeOpen.value = false;
+    useStartupDialogs().releaseNotesOpen.value = false;
     vi.useFakeTimers();
     // jsdom reports itself as automated; the popup skips automated browsers.
     Object.defineProperty(navigator, "webdriver", {
@@ -105,6 +108,19 @@ describe("ReleaseNotes", () => {
     storePlaying().setPlaying(false);
     await flushPromises();
     expect(wrapper.find(".dlg").exists()).toBe(true);
+  });
+
+  it("takes turns with the RetroAchievements welcome", async () => {
+    const { raWelcomeOpen, releaseNotesOpen } = useStartupDialogs();
+    raWelcomeOpen.value = true;
+    vi.stubGlobal("fetch", serve());
+    const wrapper = await mountSignedIn();
+    expect(wrapper.find(".dlg").exists()).toBe(false);
+
+    raWelcomeOpen.value = false;
+    await flushPromises();
+    expect(wrapper.find(".dlg").exists()).toBe(true);
+    expect(releaseNotesOpen.value).toBe(true);
   });
 
   it("offers a reload when a new build goes live", async () => {

@@ -1,6 +1,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useStartupDialogs } from "@/composables/useStartupDialogs";
 import storeAuth from "@/stores/auth";
 import RAWelcome from "./RAWelcome.vue";
 
@@ -26,6 +27,8 @@ describe("RAWelcome", () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     localStorage.clear();
+    useStartupDialogs().raWelcomeOpen.value = false;
+    useStartupDialogs().releaseNotesOpen.value = false;
     vi.useFakeTimers();
     // jsdom reports itself as automated; the guide skips automated browsers.
     Object.defineProperty(navigator, "webdriver", {
@@ -50,6 +53,24 @@ describe("RAWelcome", () => {
     vi.advanceTimersByTime(2000);
     await flushPromises();
     expect(wrapper.find(".dlg").exists()).toBe(false);
+    vi.useRealTimers();
+  });
+
+  it("waits while the What's new popup is open", async () => {
+    const { raWelcomeOpen, releaseNotesOpen } = useStartupDialogs();
+    releaseNotesOpen.value = true;
+    storeAuth().setCurrentUser({ id: 5, ra_username: null } as never);
+    const wrapper = mount(RAWelcome, { global: { stubs } });
+    vi.advanceTimersByTime(2000);
+    await flushPromises();
+    expect(wrapper.find(".dlg").exists()).toBe(false);
+
+    releaseNotesOpen.value = false;
+    await flushPromises();
+    vi.advanceTimersByTime(2000);
+    await flushPromises();
+    expect(wrapper.find(".dlg").exists()).toBe(true);
+    expect(raWelcomeOpen.value).toBe(true);
     vi.useRealTimers();
   });
 });

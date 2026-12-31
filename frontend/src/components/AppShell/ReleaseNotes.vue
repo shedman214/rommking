@@ -15,6 +15,7 @@ import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useEmitterEvent } from "@/composables/useEmitterEvent";
 import { useGuideGate } from "@/composables/useGuideGate";
+import { useStartupDialogs } from "@/composables/useStartupDialogs";
 import { useUserLocalStorage } from "@/composables/useUserLocalStorage";
 import { RButton, RDialog, RIcon } from "@/lib";
 import storeAuth from "@/stores/auth";
@@ -32,6 +33,7 @@ const { t } = useI18n();
 const { user } = storeToRefs(storeAuth());
 const { playing, stageActive } = storeToRefs(storePlaying());
 const { mustReadGuide } = useGuideGate();
+const { raWelcomeOpen, releaseNotesOpen } = useStartupDialogs();
 const lastSeen = useUserLocalStorage<string>("romking:release-seen", "");
 
 const open = ref(false);
@@ -44,8 +46,13 @@ const pending = ref(false);
 
 // Automated browsers (end-to-end tests) never get the popup in their way.
 const automated = typeof navigator !== "undefined" && navigator.webdriver;
+// A game, the Guide or the RetroAchievements welcome comes first.
 const busy = computed(
-  () => playing.value || stageActive.value || mustReadGuide.value,
+  () =>
+    playing.value ||
+    stageActive.value ||
+    mustReadGuide.value ||
+    raWelcomeOpen.value,
 );
 
 function show(next: typeof mode.value, releases: RomkingRelease[]) {
@@ -55,13 +62,14 @@ function show(next: typeof mode.value, releases: RomkingRelease[]) {
   if (!busy.value) open.value = true;
 }
 
-// A popup that came due during a game waits for the game to end.
+// A popup that came due while busy waits until that's over.
 watch(busy, (isBusy) => {
   if (!isBusy && pending.value && !open.value) open.value = true;
 });
 // Closing with X (or Escape in history) is "not now": nothing is stored, so
 // unacknowledged notes come back the next time RomKing opens.
 watch(open, (isOpen) => {
+  releaseNotesOpen.value = isOpen;
   if (!isOpen && !busy.value) pending.value = false;
 });
 

@@ -7,6 +7,7 @@ import { storeToRefs } from "pinia";
 import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { useGuideGate } from "@/composables/useGuideGate";
+import { useStartupDialogs } from "@/composables/useStartupDialogs";
 import { useUserLocalStorage } from "@/composables/useUserLocalStorage";
 import { RButton, RDialog, RIcon } from "@/lib";
 import { ROUTES } from "@/plugins/routeNames";
@@ -20,6 +21,8 @@ const { playing } = storeToRefs(storePlaying());
 const router = useRouter();
 // The guide comes first for a new user; this welcome waits until it's read.
 const { mustReadGuide } = useGuideGate();
+// It takes turns with the "What's new" popup instead of stacking on it.
+const { raWelcomeOpen, releaseNotesOpen } = useStartupDialogs();
 const snoozedUntil = useUserLocalStorage<number>("romking:ra-welcome-until", 0);
 const dismissed = useUserLocalStorage<boolean>("romking:ra-welcome-off", false);
 
@@ -34,7 +37,8 @@ const shouldShow = computed(
     !dismissed.value &&
     Number(snoozedUntil.value || 0) < Date.now() &&
     !playing.value &&
-    !mustReadGuide.value,
+    !mustReadGuide.value &&
+    !releaseNotesOpen.value,
 );
 watch(
   shouldShow,
@@ -45,6 +49,7 @@ watch(
   },
   { immediate: true },
 );
+watch(open, (isOpen) => (raWelcomeOpen.value = isOpen), { immediate: true });
 
 async function setUp() {
   open.value = false;
