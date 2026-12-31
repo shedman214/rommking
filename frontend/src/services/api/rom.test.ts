@@ -78,6 +78,20 @@ describe("updateRom", () => {
   });
 });
 
+describe("updateManualMetadata", () => {
+  it("sends only manual metadata without file or artwork fields", async () => {
+    put.mockReset();
+    put.mockResolvedValue({ data: {} });
+    await romApi.updateManualMetadata(42, { genres: ["Sports"] });
+    expect(put.mock.calls[0]![0]).toBe("/roms/42");
+    const fields = put.mock.calls[0]![1] as FormData;
+    expect([...fields.keys()]).toEqual(["raw_manual_metadata"]);
+    expect(fields.get("raw_manual_metadata")).toBe(
+      JSON.stringify({ genres: ["Sports"] }),
+    );
+  });
+});
+
 describe("romApi.uploadRoms", () => {
   beforeEach(() => {
     post.mockReset();

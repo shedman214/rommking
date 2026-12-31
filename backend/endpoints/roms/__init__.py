@@ -22,19 +22,11 @@ from urllib.parse import quote
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
 from anyio import Path, open_file
-from fastapi import (
-    Body,
-    Depends,
-    File,
-    Form,
-    HTTPException,
-)
+from fastapi import Body, Depends, File, Form, HTTPException
 from fastapi import Path as PathVar
 from fastapi import Query, Request, UploadFile, status
 from fastapi.responses import Response
-from pydantic import (
-    AfterValidator,
-)
+from pydantic import AfterValidator
 from pydantic import BaseModel as PydanticBaseModel
 from pydantic import Field, StringConstraints, TypeAdapter
 from pydantic import ValidationError as PydanticValidationError
@@ -43,18 +35,13 @@ from sqlalchemy.orm import Session
 from starlette.responses import FileResponse
 
 from adapters.services.sigil import SWITCH_PLATFORM_SLUGS
-from config import (
-    DEV_MODE,
-    DISABLE_DOWNLOAD_ENDPOINT_AUTH,
-    LIBRARY_BASE_PATH,
-)
+from config import DEV_MODE, DISABLE_DOWNLOAD_ENDPOINT_AUTH, LIBRARY_BASE_PATH
 from config.config_manager import MEDIA_FOLDER_TYPES, MetadataMediaType
 from decorators.auth import protected_route
 from endpoints.responses import BulkOperationResponse
 from endpoints.responses.base import PAGE_QUERY, BaseModel, LimitOffsetPage, PageParams
-from endpoints.responses.recommendation import SimilarRomSchema
 from endpoints.responses.cover_history import CoverHistoryEntrySchema
-from endpoints.responses.roulette import RoulettePickSchema
+from endpoints.responses.recommendation import SimilarRomSchema
 from endpoints.responses.rom import (
     DetailedRomSchema,
     ManualMetadata,
@@ -62,11 +49,13 @@ from endpoints.responses.rom import (
     SimpleRomSchema,
     clean_metadata_name_lists,
 )
+from endpoints.responses.roulette import RoulettePickSchema
 from exceptions.endpoint_exceptions import RomNotFoundInDatabaseException
 from exceptions.fs_exceptions import (
     RomAlreadyExistsException,
     RomListedByPlaylistException,
 )
+from handler import roulette
 from handler.audit_handler import (
     AuditActor,
     AuditDraft,
@@ -133,15 +122,11 @@ from handler.metadata.launchbox_handler.media import (
     RECOGNIZED_VIDEO_EXTENSIONS,
     populate_rom_specific_paths,
 )
-from handler.metadata.ss_handler import (
-    ScreenScraperExhaustedError,
-    add_ss_auth_to_url,
-)
-from handler import roulette
+from handler.metadata.ss_handler import ScreenScraperExhaustedError, add_ss_auth_to_url
 from handler.recommendation import recommended_roms, similar_roms
-from handler.roulette import RouletteMode
 from handler.roms.conversion import promote_single_file_to_folder
 from handler.roms.files import assert_name_free
+from handler.roulette import RouletteMode
 from handler.scan.sources import (
     RESCAN_RULES,
     SCAN_CLAIMS_KEY,
@@ -1249,7 +1234,6 @@ def get_random_rom(
         return None
 
     return SimpleRomSchema.from_orm_with_request(rom, request)
-
 
 
 @protected_route(router.get, "/roulette", [Scope.ROMS_READ])
@@ -2534,6 +2518,47 @@ async def _apply_media_edit(
         )
 
 
+def _validated_manual_metadata(
+    rom: Rom, form_data: RomUpdateForm
+) -> dict[str, Any] | None:
+    raw = parse_raw_metadata(form_data, "raw_manual_metadata")
+    if raw is None:
+        return None
+    try:
+        manual: dict[str, Any] = dict(MANUAL_METADATA_ADAPTER.validate_python(raw))
+    except PydanticValidationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=f"Invalid manual metadata: {exc}",
+        ) from exc
+    # Media folder overrides are set by uploads and scans, never by the editor.
+    manual.pop(MEDIA_OVERRIDES_KEY, None)
+    if media := (rom.manual_metadata or {}).get(MEDIA_OVERRIDES_KEY):
+        manual[MEDIA_OVERRIDES_KEY] = media
+    return manual
+
+
+def _save_manual_metadata(
+    request: Request, rom: Rom, manual: dict[str, Any]
+) -> DetailedRomSchema:
+    try:
+        db_rom_handler.update_rom(rom.id, {"manual_metadata": manual})
+    except IntegrityError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to update ROM {rom.id}",
+        ) from exc
+    refreshed = db_rom_handler.get_rom(rom.id)
+    if not refreshed:
+        raise RomNotFoundInDatabaseException(rom.id)
+    if refreshed.min_age != rom.min_age:
+        fire_and_forget(close_unplayable_games([rom.id]))
+    _record_rom_update(request, rom, refreshed)
+    db_rom_handler.invalidate_filter_values_cache()
+    refresh_affected_smart_collections([rom.id])
+    return DetailedRomSchema.from_orm_with_request(refreshed, request)
+
+
 @protected_route(
     router.put,
     "/{id}",
@@ -2603,6 +2628,18 @@ async def update_rom(
     edits_media = media_file is not None or bool(remove_media)
     if edits_media:
         _check_media_edit(rom, media_file, media_type, remove_media or [])
+
+    if (
+        form_data.model_fields_set == {"raw_manual_metadata"}
+        and artwork is None
+        and not edits_media
+        and not remove_cover
+        and not unmatch_metadata
+        and not match_requested
+    ):
+        manual = _validated_manual_metadata(rom, form_data)
+        if manual is not None:
+            return _save_manual_metadata(request, rom, manual)
 
     if unmatch_metadata:
         unmatched = {f: getattr(rom, f) for f in UNMATCH_ID_FIELDS if getattr(rom, f)}
@@ -2725,22 +2762,9 @@ async def update_rom(
                     SCAN_CLAIMS_KEY: stored[SCAN_CLAIMS_KEY],
                 }
             cleaned_data[f"{provider}_metadata"] = raw_metadata
-    raw_manual_metadata = parse_raw_metadata(form_data, "raw_manual_metadata")
-    if raw_manual_metadata is not None:
-        try:
-            manual: dict[str, Any] = dict(
-                MANUAL_METADATA_ADAPTER.validate_python(raw_manual_metadata)
-            )
-            # Media folder overrides are set by uploads and scans, never by the editor.
-            manual.pop(MEDIA_OVERRIDES_KEY, None)
-            if media := (rom.manual_metadata or {}).get(MEDIA_OVERRIDES_KEY):
-                manual[MEDIA_OVERRIDES_KEY] = media
-            cleaned_data["manual_metadata"] = manual
-        except PydanticValidationError as exc:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-                detail=f"Invalid manual metadata: {exc}",
-            ) from exc
+    manual = _validated_manual_metadata(rom, form_data)
+    if manual is not None:
+        cleaned_data["manual_metadata"] = manual
 
     refetched = await _refetch_changed_matches(rom, cleaned_data)
 

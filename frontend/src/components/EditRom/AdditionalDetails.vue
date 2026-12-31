@@ -10,6 +10,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { RComboboxField, RDateField, RSelect, RTextField } from "@/lib";
 import type { UpdateRom } from "@/services/api/rom";
+import { AGE_RATING_ITEMS } from "@/utils/ageRatingItems";
 import { RELEASE_TYPES, releaseTypeLabel } from "@/utils/releaseTypes";
 
 const props = defineProps<{ rom: UpdateRom }>();
@@ -24,26 +25,6 @@ const { t } = useI18n();
 // surface. Stored as "SYSTEM:RATING" so a single string captures both
 // halves; the combobox shows "SYSTEM - RATING" for legibility and the
 // commit step translates back to the colon form the backend expects.
-const AGE_RATING_SYSTEMS: { system: string; ratings: string[] }[] = [
-  { system: "ESRB", ratings: ["RP", "EC", "E", "E10", "T", "M", "AO"] },
-  { system: "PEGI", ratings: ["3", "7", "12", "16", "18"] },
-  { system: "CERO", ratings: ["A", "B", "C", "D", "Z"] },
-  { system: "USK", ratings: ["0", "6", "12", "16", "18"] },
-  { system: "GRAC", ratings: ["All", "12", "15", "18", "Testing"] },
-  {
-    system: "CLASS_IND (Brazil)",
-    ratings: ["L", "10", "12", "14", "16", "18"],
-  },
-  {
-    system: "ACB (Australia)",
-    ratings: ["G", "PG", "M", "MA15", "R18", "RC"],
-  },
-];
-
-const AGE_RATING_ITEMS = AGE_RATING_SYSTEMS.flatMap(({ system, ratings }) =>
-  ratings.map((r) => `${system} - ${r}`),
-);
-
 const GAME_MODE_ITEMS = computed(() => [
   t("rom.game-mode-single-player"),
   t("rom.game-mode-multiplayer"),
