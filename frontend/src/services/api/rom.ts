@@ -216,6 +216,7 @@ export interface GetRomsParams {
   selectedRegions?: string[] | null;
   selectedLanguages?: string[] | null;
   selectedPlayerCounts?: string[] | null;
+  selectedGameModes?: string[] | null;
   selectedMetadataProviders?: string[] | null;
   selectedTags?: string[] | null;
   selectedReleaseTypes?: string[] | null;
@@ -240,6 +241,7 @@ export interface GetRomsParams {
   languagesLogic?: string | null;
   statusesLogic?: string | null;
   playerCountsLogic?: string | null;
+  gameModesLogic?: string | null;
   metadataProvidersLogic?: string | null;
   tagsLogic?: string | null;
   releaseTypesLogic?: string | null;
@@ -292,6 +294,7 @@ export function buildGetRomsQuery({
   selectedRegions = null,
   selectedLanguages = null,
   selectedPlayerCounts = null,
+  selectedGameModes = null,
   selectedMetadataProviders = null,
   selectedTags = null,
   selectedReleaseTypes = null,
@@ -314,6 +317,7 @@ export function buildGetRomsQuery({
   languagesLogic = null,
   statusesLogic = null,
   playerCountsLogic = null,
+  gameModesLogic = null,
   metadataProvidersLogic = null,
   tagsLogic = null,
   releaseTypesLogic = null,
@@ -382,6 +386,10 @@ export function buildGetRomsQuery({
       selectedPlayerCounts && selectedPlayerCounts.length > 0
         ? selectedPlayerCounts
         : undefined,
+    game_modes:
+      selectedGameModes && selectedGameModes.length > 0
+        ? selectedGameModes
+        : undefined,
     metadata_providers:
       selectedMetadataProviders && selectedMetadataProviders.length > 0
         ? selectedMetadataProviders
@@ -435,6 +443,10 @@ export function buildGetRomsQuery({
     player_counts_logic:
       selectedPlayerCounts && selectedPlayerCounts.length > 0
         ? playerCountsLogic || "any"
+        : undefined,
+    game_modes_logic:
+      selectedGameModes && selectedGameModes.length > 0
+        ? gameModesLogic || "any"
         : undefined,
     metadata_providers_logic:
       selectedMetadataProviders && selectedMetadataProviders.length > 0

@@ -234,6 +234,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           playtime on active days.
         </li>
         <li>
+          <b>Game mode filters</b>: in Search, combine game modes with the
+          player count. Save your choices as a Smart collection.
+        </li>
+        <li>
           <b>Saves ready for emulators</b>: download the newest save of every
           game as one zip, named for RetroArch and other emulators. See
           <a href="#saves-download">Take your saves with you</a>.

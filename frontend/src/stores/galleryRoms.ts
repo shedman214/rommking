@@ -592,6 +592,7 @@ export default defineStore("v2GalleryRoms", {
         selectedRegions: galleryFilter.selectedRegions,
         selectedLanguages: galleryFilter.selectedLanguages,
         selectedPlayerCounts: galleryFilter.selectedPlayerCounts,
+        selectedGameModes: galleryFilter.selectedGameModes,
         selectedMetadataProviders: galleryFilter.selectedMetadataProviders,
         selectedTags: galleryFilter.selectedTags,
         selectedReleaseTypes: galleryFilter.selectedReleaseTypes,
@@ -607,6 +608,7 @@ export default defineStore("v2GalleryRoms", {
         languagesLogic: galleryFilter.languagesLogic,
         statusesLogic: galleryFilter.statusesLogic,
         playerCountsLogic: galleryFilter.playerCountsLogic,
+        gameModesLogic: galleryFilter.gameModesLogic,
         metadataProvidersLogic: galleryFilter.metadataProvidersLogic,
         tagsLogic: galleryFilter.tagsLogic,
         releaseTypesLogic: galleryFilter.releaseTypesLogic,
@@ -668,6 +670,7 @@ export default defineStore("v2GalleryRoms", {
       galleryFilter.setFilterRegions(values.regions);
       galleryFilter.setFilterLanguages(values.languages);
       galleryFilter.setFilterPlayerCounts(values.player_counts);
+      galleryFilter.setFilterGameModes(values.game_modes);
       galleryFilter.setFilterTags(values.tags);
       galleryFilter.setFilterReleaseTypes(values.release_types);
     },

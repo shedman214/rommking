@@ -50,6 +50,7 @@ import storeGalleryRoms from "@/stores/galleryRoms";
 import storePlatforms, { type Platform } from "@/stores/platforms";
 import type { Events } from "@/types/emitter";
 import { romStatusMap, type PlayingStatus } from "@/utils";
+import { gameModeLabel } from "@/utils/gameModes";
 import { METADATA_PROVIDER_FILTER_OPTIONS } from "@/utils/metadataProviders";
 import { releaseTypeLabel } from "@/utils/releaseTypes";
 import {
@@ -131,8 +132,11 @@ const {
   selectedLanguages,
   languagesLogic,
   filterPlayerCounts,
+  filterGameModes,
   selectedPlayerCounts,
+  selectedGameModes,
   playerCountsLogic,
+  gameModesLogic,
   selectedMetadataProviders,
   metadataProvidersLogic,
   filterTags,
@@ -488,6 +492,15 @@ const multiSections = computed<MultiConfig[]>(() => [
     selected: selectedPlayerCounts,
     logic: playerCountsLogic,
     setLogic: (l) => filter.setPlayerCountsLogic(l),
+  },
+  {
+    label: t("rom.game-modes"),
+    icon: "mdi-controller-classic-outline",
+    items: filterGameModes,
+    selected: selectedGameModes,
+    logic: gameModesLogic,
+    setLogic: (l) => filter.setGameModesLogic(l),
+    toTitle: (raw) => gameModeLabel(raw, t),
   },
   {
     label: t("platform.metadata-provider"),

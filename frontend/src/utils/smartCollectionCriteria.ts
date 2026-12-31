@@ -16,6 +16,7 @@
 import type { Composer } from "vue-i18n";
 import type { PlatformFilterLogic } from "@/stores/galleryFilter";
 import type { Platform } from "@/stores/platforms";
+import { gameModeLabel } from "@/utils/gameModes";
 import { releaseTypeLabel } from "@/utils/releaseTypes";
 import { formatPlaytimeBound, playtimeHoursToSeconds } from "@/utils/time";
 
@@ -63,7 +64,9 @@ export interface SmartFilterCriteria {
   languages?: string[];
   languages_logic?: FilterLogic;
   player_counts?: string[];
+  game_modes?: string[];
   player_counts_logic?: FilterLogic;
+  game_modes_logic?: FilterLogic;
   metadata_providers?: string[];
   metadata_providers_logic?: FilterLogic;
   tags?: string[];
@@ -119,7 +122,9 @@ export interface GalleryFilterSnapshot {
   selectedLanguages: string[];
   languagesLogic: FilterLogic;
   selectedPlayerCounts: string[];
+  selectedGameModes: string[];
   playerCountsLogic: FilterLogic;
+  gameModesLogic: FilterLogic;
   selectedMetadataProviders: string[];
   metadataProvidersLogic: FilterLogic;
   selectedTags: string[];
@@ -239,6 +244,10 @@ export function buildSmartFilterCriteria(
   if (snap.selectedPlayerCounts.length > 0) {
     out.player_counts = snap.selectedPlayerCounts;
     out.player_counts_logic = snap.playerCountsLogic;
+  }
+  if (snap.selectedGameModes.length > 0) {
+    out.game_modes = snap.selectedGameModes;
+    out.game_modes_logic = snap.gameModesLogic;
   }
   if (snap.selectedMetadataProviders.length > 0) {
     out.metadata_providers = snap.selectedMetadataProviders;
@@ -546,6 +555,15 @@ const FIELDS: FieldSpec[] = [
     labelKey: "platform.player-count",
     defaultLabel: "Player counts",
     kind: "list",
+  },
+  {
+    storage: "game_modes",
+    logicStorage: "game_modes_logic",
+    icon: "mdi-controller-classic-outline",
+    labelKey: "rom.game-modes",
+    defaultLabel: "Game modes",
+    kind: "list",
+    valueLabel: gameModeLabel,
   },
   {
     storage: "metadata_providers",
