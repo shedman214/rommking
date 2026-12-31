@@ -538,6 +538,8 @@
   "run-task": "Run {title}",
   "running": "Running",
   "save-data-description": "Download your saves, states, screenshots and memory cards as one zip file.",
+  "save-data-readable": "Ready for emulators:",
+  "save-data-readable-description": "only the newest save of each game, named the way emulators look for them. Unzip it into your emulator's save folder.",
   "saves": "Saves",
   "scan": "Scan",
   "scan-artwork-overrides": "Per-field artwork overrides",

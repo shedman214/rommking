@@ -538,6 +538,8 @@
   "run-task": "{title}を実行",
   "running": "実行中",
   "save-data-description": "セーブ、ステートセーブ、スクリーンショット、メモリーカードを1つのzipファイルでダウンロードします。",
+  "save-data-readable": "エミュレーター用:",
+  "save-data-readable-description": "各ゲームの最新のセーブだけを、エミュレーターが探す名前で収録。エミュレーターのセーブフォルダーに展開してください。",
   "saves": "セーブ",
   "scan": "スキャン",
   "scan-artwork-overrides": "フィールドごとのアートワーク上書き",

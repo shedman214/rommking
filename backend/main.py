@@ -72,6 +72,7 @@ from endpoints.roms import router as rom_router
 from endpoints.roms.cheat_catalog import router as cheat_catalog_router
 from endpoints.roms.cheat_codes import router as cheat_codes_router
 from endpoints.saves import router as saves_router
+from endpoints.saves_export import router as saves_export_router
 from endpoints.screenshots import router as screenshots_router
 from endpoints.search import router as search_router
 from endpoints.share_saves import router as share_saves_router
@@ -321,6 +322,7 @@ app.include_router(share_saves_router, prefix="/api")
 app.include_router(age_exceptions_router, prefix="/api")
 app.include_router(metadata_credentials_router, prefix="/api")
 app.include_router(transferpak_router, prefix="/api")
+app.include_router(saves_export_router, prefix="/api")
 app.include_router(duplicates_router, prefix="/api")
 app.include_router(checklists_router, prefix="/api")
 app.include_router(wrapped_router, prefix="/api")

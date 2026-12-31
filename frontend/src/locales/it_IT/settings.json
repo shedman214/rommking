@@ -538,6 +538,8 @@
   "run-task": "Esegui {title}",
   "running": "In esecuzione",
   "save-data-description": "Scarica i tuoi salvataggi, stati, screenshot e memory card in un unico file zip.",
+  "save-data-readable": "Pronto per gli emulatori:",
+  "save-data-readable-description": "solo il salvataggio più recente di ogni gioco, con il nome che cercano gli emulatori. Estrailo nella cartella dei salvataggi del tuo emulatore.",
   "saves": "Salvataggi",
   "scan": "Scansiona",
   "scan-artwork-overrides": "Sostituzioni artwork per campo",

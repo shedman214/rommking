@@ -538,6 +538,8 @@
   "run-task": "Uruchom {title}",
   "running": "Uruchomione",
   "save-data-description": "Pobierz swoje zapisy, stany, zrzuty ekranu i karty pamięci w jednym pliku zip.",
+  "save-data-readable": "Gotowe dla emulatorów:",
+  "save-data-readable-description": "tylko najnowszy zapis każdej gry, nazwany tak, jak szukają go emulatory. Rozpakuj go do folderu zapisów emulatora.",
   "saves": "Zapisy",
   "scan": "Skanuj",
   "scan-artwork-overrides": "Nadpisania grafik dla pól",

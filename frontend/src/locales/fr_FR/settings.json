@@ -538,6 +538,8 @@
   "run-task": "Exécuter {title}",
   "running": "En cours",
   "save-data-description": "Téléchargez vos sauvegardes, états, captures d'écran et cartes mémoire dans un seul fichier zip.",
+  "save-data-readable": "Prêt pour les émulateurs :",
+  "save-data-readable-description": "seulement la sauvegarde la plus récente de chaque jeu, nommée comme les émulateurs la cherchent. Décompressez-la dans le dossier de sauvegardes de votre émulateur.",
   "saves": "Sauvegardes",
   "scan": "Scanner",
   "scan-artwork-overrides": "Remplacements d'artwork par champ",

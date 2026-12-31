@@ -538,6 +538,8 @@
   "run-task": "Rulează {title}",
   "running": "Rulează",
   "save-data-description": "Descarcă salvările, stările, capturile de ecran și cardurile tale de memorie într-un singur fișier zip.",
+  "save-data-readable": "Gata pentru emulatoare:",
+  "save-data-readable-description": "doar cea mai nouă salvare a fiecărui joc, numită cum o caută emulatoarele. Dezarhiveaz-o în dosarul de salvări al emulatorului.",
   "saves": "Salvări",
   "scan": "Scanează",
   "scan-artwork-overrides": "Suprascrieri de grafică per câmp",

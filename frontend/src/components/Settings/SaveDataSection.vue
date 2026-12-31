@@ -1,6 +1,8 @@
 <script setup lang="ts">
 // Downloads all of the signed-in user's save data. It uses a plain link so
 // the browser streams the zip to disk instead of holding it in memory.
+// rommking: a second zip holds only the newest save of each game, named the
+// way emulators look for them (the "Readable save export" layout).
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import SettingsSection from "@/components/Settings/SettingsSection.vue";
@@ -34,6 +36,22 @@ const canRead = computed(() => auth.scopes.includes("assets.read"));
         {{ t("common.download") }}
       </RButton>
     </div>
+    <div class="r-save-data r-save-data--readable">
+      <p class="r-save-data__description">
+        <b>{{ t("settings.save-data-readable") }}</b>
+        {{ t("settings.save-data-readable-description") }}
+      </p>
+      <RButton
+        variant="outlined"
+        size="small"
+        prepend-icon="mdi-folder-download-outline"
+        href="/api/rommking/saves/export"
+        download
+        data-test="save-data-readable"
+      >
+        {{ t("common.download") }}
+      </RButton>
+    </div>
   </SettingsSection>
 </template>
 
@@ -45,6 +63,10 @@ const canRead = computed(() => auth.scopes.includes("assets.read"));
   justify-content: space-between;
   gap: var(--r-space-3);
   padding: 14px 16px;
+}
+
+.r-save-data--readable {
+  border-top: 1px solid var(--r-color-panel-border);
 }
 
 .r-save-data__description {

@@ -538,6 +538,8 @@
   "run-task": "Executar {title}",
   "running": "Executando",
   "save-data-description": "Baixe seus saves, save states, capturas de tela e cartões de memória em um único arquivo zip.",
+  "save-data-readable": "Pronto para emuladores:",
+  "save-data-readable-description": "só o save mais recente de cada jogo, com o nome que os emuladores procuram. Descompacte na pasta de saves do seu emulador.",
   "saves": "Saves",
   "scan": "Escanear",
   "scan-artwork-overrides": "Substituições de imagens por campo",

@@ -538,6 +538,8 @@
   "run-task": "Kör {title}",
   "running": "Körs",
   "save-data-description": "Hämta dina sparfiler, sparlägen, skärmbilder och minneskort som en enda zip-fil.",
+  "save-data-readable": "Klar för emulatorer:",
+  "save-data-readable-description": "bara det senaste sparet för varje spel, med namnet som emulatorer letar efter. Packa upp det i emulatorns sparmapp.",
   "saves": "Sparfiler",
   "scan": "Genomsök",
   "scan-artwork-overrides": "Åsidosättningar av grafik per fält",

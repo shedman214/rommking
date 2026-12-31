@@ -538,6 +538,8 @@
   "run-task": "Chạy {title}",
   "running": "Đang chạy",
   "save-data-description": "Tải về bản lưu, state, ảnh chụp và thẻ nhớ của bạn trong một tệp zip.",
+  "save-data-readable": "Sẵn cho trình giả lập:",
+  "save-data-readable-description": "chỉ bản lưu mới nhất của mỗi game, đặt tên theo cách trình giả lập tìm. Giải nén vào thư mục lưu của trình giả lập.",
   "saves": "Bản lưu",
   "scan": "Quét",
   "scan-artwork-overrides": "Ghi đè nguồn ảnh theo từng trường",

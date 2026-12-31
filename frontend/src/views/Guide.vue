@@ -223,6 +223,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Saves ready for emulators</b>: download the newest save of every
+          game as one zip, named for RetroArch and other emulators. See
+          <a href="#saves-download">Take your saves with you</a>.
+        </li>
+        <li>
           <b>Achievement Hunt Planner</b>: find games to master, sets you
           started and left, and sets you have not started yet, then pin your
           next hunts. See <a href="#hunt-planner">Achievement Hunt Planner</a>.
@@ -1341,6 +1346,29 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <li>
           On a game's <b>Save data</b> tab you can copy someone's shared save
           into yours, or send one of yours to another player.
+        </li>
+      </ul>
+      <h3 id="saves-download">Take your saves with you</h3>
+      <p>
+        Open your <b>avatar</b> (top right), then <b>Profile</b>, and scroll to
+        <b>Save data</b>. Both downloads are one zip file and work on phones and
+        tablets too.
+      </p>
+      <ul class="r-guide__list">
+        <li>
+          <b>Download</b> (the first one) is a full backup: every save, save
+          state, screenshot and memory card you have.
+        </li>
+        <li>
+          <b>Ready for emulators</b> holds only the newest save of each game,
+          named the way emulators look for them, for example
+          <code>gba/Pokemon Emerald (USA).srm</code>. Unzip it into the save
+          folder of RetroArch or another emulator to keep playing there.
+        </li>
+        <li>
+          These are copies. Changing them never touches the saves RomKing keeps
+          for you; to bring a save back in, upload it on the game's
+          <b>Save data</b> tab.
         </li>
       </ul>
     </section>

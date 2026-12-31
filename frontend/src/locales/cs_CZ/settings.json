@@ -538,6 +538,8 @@
   "run-task": "Spustit {title}",
   "running": "Probíhá",
   "save-data-description": "Stáhněte si své uložené pozice, stavy, screenshoty a paměťové karty v jednom souboru zip.",
+  "save-data-readable": "Připraveno pro emulátory:",
+  "save-data-readable-description": "jen nejnovější uložená pozice každé hry, pojmenovaná tak, jak ji emulátory hledají. Rozbalte ji do složky uložených pozic emulátoru.",
   "saves": "Uložené pozice",
   "scan": "Skenovat",
   "scan-artwork-overrides": "Přepisy grafiky pro jednotlivá pole",

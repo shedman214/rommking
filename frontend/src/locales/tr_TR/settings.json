@@ -538,6 +538,8 @@
   "run-task": "{title} görevini çalıştır",
   "running": "Çalışıyor",
   "save-data-description": "Kayıtlarınızı, durum kayıtlarınızı, ekran görüntülerinizi ve hafıza kartlarınızı tek bir zip dosyası olarak indirin.",
+  "save-data-readable": "Emülatörlere hazır:",
+  "save-data-readable-description": "her oyunun yalnızca en yeni kaydı, emülatörlerin aradığı adla. Emülatörünün kayıt klasörüne çıkar.",
   "saves": "Kayıtlar",
   "scan": "Tarama",
   "scan-artwork-overrides": "Alan bazlı görsel geçersiz kılmaları",

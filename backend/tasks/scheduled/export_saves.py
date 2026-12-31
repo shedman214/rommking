@@ -14,9 +14,10 @@ gone are removed, inside the export folder only.
 
 import os
 import shutil
+from collections.abc import Sequence
 from pathlib import Path
 
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, select, true
 
 from config import ASSETS_BASE_PATH, SAVES_EXPORT_PATH
 from handler.database.base_handler import sync_session
@@ -32,12 +33,17 @@ from tasks.tasks import PeriodicTask
 _UNSAFE = str.maketrans({c: " " for c in '\\/:*?"<>|'})
 
 
-def _safe(name: str) -> str:
+def safe_name(name: str) -> str:
     return name.translate(_UNSAFE).strip().rstrip(".") or "unnamed"
 
 
-def export_targets() -> dict[Path, Path]:
-    """Map each export file to the stored save it copies, newest per game."""
+def _latest_saves(
+    user_id: int | None = None, clauses: Sequence[ColumnElement[bool]] = ()
+) -> dict[tuple[str, str, str], str]:
+    """The newest stored save per (user, platform folder, file name).
+
+    Each maps to the save's path inside the assets folder.
+    """
     query = (
         select(
             Save.file_path,
@@ -50,17 +56,38 @@ def export_targets() -> dict[Path, Path]:
         .join(Rom, Rom.id == Save.rom_id)
         .join(Platform, Platform.id == Rom.platform_id)
         .join(User, User.id == Save.user_id)
+        .where(true() if user_id is None else Save.user_id == user_id, *clauses)
         .order_by(Save.updated_at.desc(), Save.id.desc())
     )
-    root = Path(SAVES_EXPORT_PATH)
-    targets: dict[Path, Path] = {}
+    found: dict[tuple[str, str, str], str] = {}
     with sync_session.begin() as session:
         for path, file_name, ext, user, fs_slug, stem in session.execute(query).all():
             extension = f".{ext}" if ext else ""
-            dest = root / _safe(user) / _safe(fs_slug) / f"{_safe(stem)}{extension}"
+            name = f"{safe_name(stem)}{extension}"
             # Newest first, so the first save seen for a name wins.
-            targets.setdefault(dest, Path(ASSETS_BASE_PATH) / path / file_name)
-    return targets
+            found.setdefault(
+                (safe_name(user), safe_name(fs_slug), name), f"{path}/{file_name}"
+            )
+    return found
+
+
+def export_targets() -> dict[Path, Path]:
+    """Map each export file to the stored save it copies, newest per game."""
+    root = Path(SAVES_EXPORT_PATH)
+    return {
+        root / user / platform / name: Path(ASSETS_BASE_PATH) / source
+        for (user, platform, name), source in _latest_saves().items()
+    }
+
+
+def user_save_files(
+    user_id: int, clauses: Sequence[ColumnElement[bool]] = ()
+) -> dict[str, str]:
+    """One user's export: "<platform folder>/<file name>" -> path in the assets folder."""
+    return {
+        f"{platform}/{name}": source
+        for (_, platform, name), source in _latest_saves(user_id, clauses).items()
+    }
 
 
 def export_saves() -> tuple[int, int]:

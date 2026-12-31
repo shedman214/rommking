@@ -538,6 +538,8 @@
   "run-task": "运行 {title}",
   "running": "运行中",
   "save-data-description": "将你的存档、状态、截图和记忆卡下载为一个 zip 文件。",
+  "save-data-readable": "适用于模拟器：",
+  "save-data-readable-description": "仅包含每个游戏的最新存档，按模拟器查找的方式命名。解压到模拟器的存档文件夹即可。",
   "saves": "存档",
   "scan": "扫描",
   "scan-artwork-overrides": "各字段美术图覆盖",

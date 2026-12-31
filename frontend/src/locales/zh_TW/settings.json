@@ -538,6 +538,8 @@
   "run-task": "執行 {title}",
   "running": "執行中",
   "save-data-description": "將你的存檔、即時存檔、截圖和記憶卡下載為一個 zip 檔案。",
+  "save-data-readable": "適用於模擬器：",
+  "save-data-readable-description": "只包含每個遊戲的最新存檔，依模擬器尋找的方式命名。解壓縮到模擬器的存檔資料夾即可。",
   "saves": "存檔",
   "scan": "掃描",
   "scan-artwork-overrides": "各欄位美術圖覆蓋",

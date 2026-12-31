@@ -538,6 +538,8 @@
   "run-task": "Ejecutar {title}",
   "running": "Ejecutándose",
   "save-data-description": "Descarga tus partidas, estados, capturas y tarjetas de memoria en un solo archivo zip.",
+  "save-data-readable": "Listo para emuladores:",
+  "save-data-readable-description": "solo la partida más reciente de cada juego, con el nombre que buscan los emuladores. Descomprímelo en la carpeta de partidas de tu emulador.",
   "saves": "Partidas",
   "scan": "Escanear",
   "scan-artwork-overrides": "Anulaciones de ilustraciones por campo",

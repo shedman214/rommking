@@ -18,6 +18,14 @@ describe("SaveDataSection", () => {
     expect(link.attributes()).toHaveProperty("download");
   });
 
+  it("also offers the saves named for emulators", () => {
+    const link = mountSection(["assets.read"]).get(
+      '[data-test="save-data-readable"]',
+    );
+    expect(link.attributes("href")).toBe("/api/rommking/saves/export");
+    expect(link.attributes()).toHaveProperty("download");
+  });
+
   it("is hidden from a user who can't read assets", () => {
     expect(mountSection([]).find("a").exists()).toBe(false);
   });

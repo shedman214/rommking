@@ -538,6 +538,8 @@
   "run-task": "{title} futtatása",
   "running": "Fut",
   "save-data-description": "Töltsd le a mentéseidet, állásaidat, képernyőképeidet és memóriakártyáidat egyetlen zip fájlban.",
+  "save-data-readable": "Emulátorokhoz kész:",
+  "save-data-readable-description": "csak minden játék legújabb mentése, olyan névvel, amilyet az emulátorok keresnek. Csomagold ki az emulátor mentésmappájába.",
   "saves": "Mentések",
   "scan": "Szkennelés",
   "scan-artwork-overrides": "Mezőnkénti grafika-felülbírálás",
