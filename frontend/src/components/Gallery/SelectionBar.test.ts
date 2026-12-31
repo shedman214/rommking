@@ -472,3 +472,15 @@ describe("SelectionBar outline", () => {
     expect(svg.get("path").attributes("d")).toBe(expected?.d);
   });
 });
+
+describe("SelectionBar bulk edit", () => {
+  it("opens the editor with the selected games", async () => {
+    select(rom(1), rom(2));
+    const wrapper = mountBar({}, { BulkEditDialog: true });
+    await wrapper.get('[aria-label="gallery.bulk-edit"]').trigger("click");
+    const dialog = wrapper.getComponent({ name: "BulkEditDialog" });
+    expect(dialog.props("roms").map((game: SimpleRom) => game.id)).toEqual([
+      1, 2,
+    ]);
+  });
+});

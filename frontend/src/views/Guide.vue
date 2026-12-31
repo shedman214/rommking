@@ -229,6 +229,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Bulk game editor</b>: preview and edit shared metadata for selected
+          games. See <a href="#bulk-game-editor">Bulk game editor</a>.
+        </li>
+        <li>
           <b>Want to play in Cinema</b>: rotate your bookmarked games. See
           <a href="#home-layouts-order">Pick the order</a>.
         </li>
@@ -1065,6 +1069,24 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           A four-player bracket in the Local Tournament Planner.
         </figcaption>
       </figure>
+      <h3 id="bulk-game-editor">Bulk game editor</h3>
+      <p>
+        In Search, Platforms or Collections, select 2 to 100 games and press
+        the pencil in the floating selection bar. Only users with permission to
+        edit games can use this editor.
+      </p>
+      <p>
+        Mixed values are left unchanged unless you choose Add, Remove or
+        Replace. For example, select five NFL Street games, choose Replace for
+        Franchises, enter NFL Street, and preview the changes before applying.
+        An empty override restores automatic metadata rather than hiding it.
+        Names, filenames, artwork, provider IDs, saves and ROM files are not
+        changed. Use Lock fields for the existing metadata lock controls.
+      </p>
+      <p>
+        If a game changed since the preview or could not be saved, the result
+        lists it separately. Reselect those games and preview again.
+      </p>
       <h3 id="want-to-play">Want to play</h3>
       <p>
         Keep a list of games you want to get to. On a game's page press

@@ -1042,6 +1042,16 @@ async function updateRom({
   });
 }
 
+async function updateManualMetadata(
+  romId: number,
+  metadata: ManualMetadata,
+) {
+  const formData = buildFormInput<UpdateRomInput>([
+    ["raw_manual_metadata", JSON.stringify(metadata)],
+  ]);
+  return api.put<DetailedRom>(`/roms/${romId}`, formData);
+}
+
 async function uploadManuals({
   romId,
   filesToUpload,
@@ -1489,6 +1499,7 @@ export default {
   searchRom,
   createPhysicalRom,
   updateRom,
+  updateManualMetadata,
   uploadManuals,
   removeManual,
   redownloadManual,

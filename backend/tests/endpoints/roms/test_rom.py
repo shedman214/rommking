@@ -71,6 +71,30 @@ MOCK_HASHEOUS_ID = 99999
 MOCK_STEAM_ID = 101010
 
 
+def test_manual_metadata_only_does_not_touch_files_or_artwork(
+    client: TestClient, access_token: str, rom: Rom
+):
+    with (
+        patch.object(FSRomsHandler, "rename_fs_rom") as rename,
+        patch.object(FSResourcesHandler, "get_cover") as cover,
+        patch.object(FSResourcesHandler, "get_manual") as manual,
+    ):
+        response = client.put(
+            f"/api/roms/{rom.id}",
+            headers={"Authorization": f"Bearer {access_token}"},
+            data={"raw_manual_metadata": json.dumps({"genres": ["Sports"]})},
+        )
+    assert response.status_code == status.HTTP_200_OK
+    result = response.json()
+    assert result["manual_metadata"]["genres"] == ["Sports"]
+    assert result["metadatum"]["genres"] == ["Sports"]
+    assert result["name"] == rom.name
+    assert result["fs_name"] == rom.fs_name
+    rename.assert_not_called()
+    cover.assert_not_called()
+    manual.assert_not_called()
+
+
 def test_get_rom(client: TestClient, access_token: str, rom: Rom):
     response = client.get(
         f"/api/roms/{rom.id}",

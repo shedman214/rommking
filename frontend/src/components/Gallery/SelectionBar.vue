@@ -43,6 +43,7 @@ import { computed, inject, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { RomUserData, RomUserStatus } from "@/__generated__";
 import { useAnimatedNumber } from "@/composables/useAnimatedNumber";
+import { useBreakpoint } from "@/composables/useBreakpoint";
 import { useCan } from "@/composables/useCan";
 import { useFavoriteToggle } from "@/composables/useFavoriteToggle";
 import { useGallerySelectAll } from "@/composables/useGallerySelectAll";
@@ -64,6 +65,7 @@ import storeAuth from "@/stores/auth";
 import storeCollections from "@/stores/collections";
 import storeGalleryRoms from "@/stores/galleryRoms";
 import storeGallerySelection from "@/stores/gallerySelection";
+import type { SimpleRom } from "@/stores/roms";
 import type { Events } from "@/types/emitter";
 import { romStatusMap } from "@/utils";
 import {
@@ -75,6 +77,8 @@ import {
   VISIBILITY_FLAG_KEYS,
 } from "@/utils/romStatus";
 import { settleWithLimit } from "@/utils/settleWithLimit";
+import BulkEditDialog from "./BulkEditDialog.vue";
+import { BULK_EDIT_LIMIT } from "./bulkMetadata";
 import {
   FILLET_PX,
   NOTCH_RADIUS_PX,
@@ -120,6 +124,26 @@ const canRefresh = useCan("rom.refresh");
 const canDownload = useCan("rom.download");
 const hasDeleteGrant = useCan("rom.delete");
 const canEditRom = useCan("rom.edit");
+const { xs } = useBreakpoint();
+const bulkEditRoms = ref<SimpleRom[]>([]);
+const canBulkEdit = computed(
+  () => selection.count > 1 && selection.count <= BULK_EDIT_LIMIT,
+);
+
+function openBulkEdit() {
+  if (!canEditRom.value || selection.count < 2) return;
+  if (!canBulkEdit.value) {
+    snackbar.warning(t("gallery.bulk-edit-limit", { n: BULK_EDIT_LIMIT }));
+    return;
+  }
+  bulkEditRoms.value = [...selection.roms];
+}
+
+function bulkEditLock() {
+  const romIds = bulkEditRoms.value.map((rom) => rom.id);
+  bulkEditRoms.value = [];
+  emitter?.emit("showLockFieldsDialog", { romIds });
+}
 // Bulk delete hits `POST /roms/delete`, which gates on ROMS_WRITE
 const canDelete = computed(() => hasDeleteGrant.value && canEditRom.value);
 
@@ -641,7 +665,25 @@ function clear() {
         </template>
       </RTooltip>
 
-      <RTooltip v-if="canEditRom" :text="t('rom.lock-fields')">
+      <RTooltip
+        v-if="canEditRom && selection.count > 1 && (!xs || canBulkEdit)"
+        :text="t('gallery.bulk-edit')"
+      >
+        <template #activator="{ props: tipProps }">
+          <RButton
+            v-bind="tipProps"
+            icon="mdi-pencil-outline"
+            variant="text"
+            :aria-label="t('gallery.bulk-edit')"
+            @click="openBulkEdit"
+          />
+        </template>
+      </RTooltip>
+
+      <RTooltip
+        v-if="canEditRom && (!xs || !canBulkEdit)"
+        :text="t('rom.lock-fields')"
+      >
         <template #activator="{ props: tipProps }">
           <RButton
             v-bind="tipProps"
@@ -683,6 +725,12 @@ function clear() {
       </template>
     </RToolbar>
   </div>
+  <BulkEditDialog
+    v-if="bulkEditRoms.length"
+    :roms="bulkEditRoms"
+    @close="bulkEditRoms = []"
+    @lock="bulkEditLock"
+  />
 </template>
 
 <style scoped>
