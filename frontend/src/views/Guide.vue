@@ -645,9 +645,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       </header>
       <p>
         The Cheat Vault is a place to save and organize old-school cheat codes
-        and button combinations for individual games. It is a reference
-        library, not a cheat engine. Codes are not automatically supplied for
-        every game.
+        and button combinations for individual games. It is a reference library,
+        not a cheat engine. Codes are not automatically supplied for every game.
       </p>
       <h3 id="cheat-disclosure">RetroAchievements fair play disclosure</h3>
       <p class="r-guide__tip">
@@ -665,7 +664,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           href="https://docs.retroachievements.org/guidelines/users/global-leaderboard-and-achievement-hunting-rules"
           target="_blank"
           rel="noopener noreferrer"
-        >RetroAchievements fair play rules</a>
+          >RetroAchievements fair play rules</a
+        >
         before using cheats.
       </p>
       <h3 id="cheat-private">Save a private code</h3>
@@ -675,8 +675,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           Notes. On a narrow screen, scroll the game tabs.
         </li>
         <li>
-          Read the warning and check <b>I understand and want to view my cheat
-          codes</b>.
+          Read the warning and check
+          <b>I understand and want to view my cheat codes</b>.
         </li>
         <li>
           Choose <b>Add</b>. Enter a name, optional category, optional game
@@ -737,10 +737,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       </p>
       <p>
         Example: to organize a code for Final Fantasy VII, enter
-        <b>Infinite Gil (example)</b> as the name, <b>Money</b> as the
-        category, and <b>PS1 / USA / GameShark</b> as the version and format.
-        Paste a real code verified for your exact file in the code field.
-        This example is a label, not a working cheat code.
+        <b>Infinite Gil (example)</b> as the name, <b>Money</b> as the category,
+        and <b>PS1 / USA / GameShark</b> as the version and format. Paste a real
+        code verified for your exact file in the code field. This example is a
+        label, not a working cheat code.
       </p>
       <p>
         To use a saved reference, copy it and open your emulator's cheat menu
@@ -753,10 +753,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <p>
         Approved shared references appear below your private codes when they
         match an exact scanned game-file SHA-1. An empty catalog means no
-        matching shared references are available yet. Choose <b>Submit for
-        review</b> to share a reference, select the exact file and code format,
-        enter its name, source and attribution, then paste the code.
-        Administrators approve or reject submissions before sharing.
+        matching shared references are available yet. Choose
+        <b>Submit for review</b> to share a reference, select the exact file and
+        code format, enter its name, source and attribution, then paste the
+        code. Administrators approve or reject submissions before sharing.
         Approval does not guarantee a code works.
       </p>
       <p>
