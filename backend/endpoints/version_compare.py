@@ -230,7 +230,9 @@ def get_versions(request: Request, id: int) -> VersionCompareSchema:
             relation.setdefault(rid, "platform")
         ids = list(relation)[:MAX_VERSIONS]
 
-        roms = {r.id: r for r in session.scalars(select(Rom).where(Rom.id.in_(ids))).all()}
+        roms = {
+            r.id: r for r in session.scalars(select(Rom).where(Rom.id.in_(ids))).all()
+        }
         platforms = {
             p.id: p
             for p in session.scalars(
