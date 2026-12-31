@@ -17,11 +17,10 @@ import { releaseYear } from "@/utils/time";
 
 const { t } = useI18n();
 const auth = storeAuth();
-const allowed = computed(
-  () =>
-    auth.scopes.includes("roms.read") &&
-    auth.scopes.includes("roms.user.read"),
-);
+const allowed = computed(() => {
+  const canRead = auth.scopes.includes("roms.read");
+  return canRead && auth.scopes.includes("roms.user.read");
+});
 const groups = ref<RomFiltersDict | null>(null);
 const selected = ref<string | null>(null);
 const groupsLoading = ref(false);
@@ -61,14 +60,13 @@ const progressLabel = computed(() =>
   t("home.series-progress", { done: finished.value, total: roms.value.length }),
 );
 const next = computed(() => nextSeriesGame(roms.value));
-const progressById = computed(
-  () =>
-    new Map(
-      (auth.user?.ra_progression?.results ?? []).flatMap((game) =>
-        game.rom_ra_id ? [[game.rom_ra_id, game] as const] : [],
-      ),
-    ),
-);
+const progressById = computed(() => {
+  const results = auth.user?.ra_progression?.results ?? [];
+  const entries = results.flatMap((game) =>
+    game.rom_ra_id ? [[game.rom_ra_id, game] as const] : [],
+  );
+  return new Map(entries);
+});
 function achievements(rom: SimpleRom) {
   const counts = seriesAchievementProgress(rom, progressById.value);
   return counts ? t("rom.achievements-progress", counts) : "";
@@ -205,9 +203,7 @@ onBeforeUnmount(() => {
 
     <template v-if="group">
       <div v-if="roms.length" class="r-series__summary">
-        <strong data-test="series-progress">
-          {{ progressLabel }}
-        </strong>
+        <strong data-test="series-progress">{{ progressLabel }}</strong>
         <RProgressLinear
           :model-value="percentage"
           :height="8"
