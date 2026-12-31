@@ -1,0 +1,22 @@
+name: Temporary Cheat Finder format report
+on:
+  pull_request:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Run pinned formatter
+        env:
+          FORMAT_DIR: ${{ runner.temp }}/romking-format
+        run: |
+          npm install --prefix "$FORMAT_DIR" --ignore-scripts --no-audit --no-fund prettier@3.10.3 @trivago/prettier-plugin-sort-imports@7.0.0 @vue/compiler-sfc@3.5.48
+          plugin=$(node -p 'require.resolve("@trivago/prettier-plugin-sort-imports", {paths: [process.env.FORMAT_DIR]})')
+          "$FORMAT_DIR/node_modules/.bin/prettier" --config .trunk/configs/.prettierrc.yaml --plugin "$plugin" --write frontend/src/components/GameDetails/CheatFinderPanel.vue frontend/src/components/GameDetails/CheatVaultTab.vue frontend/src/components/GameDetails/cheatFinder.test.ts frontend/src/components/GameDetails/cheatFinder.ts frontend/src/views/Guide.vue
+          git diff -- frontend/src/components/GameDetails/CheatFinderPanel.vue frontend/src/components/GameDetails/CheatVaultTab.vue frontend/src/components/GameDetails/cheatFinder.test.ts frontend/src/components/GameDetails/cheatFinder.ts frontend/src/views/Guide.vue
