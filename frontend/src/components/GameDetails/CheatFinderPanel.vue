@@ -1,0 +1,205 @@
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import { useI18n } from "vue-i18n";
+import type { CheatCodePayload } from "@/__generated__";
+import { RButton, RCheckbox, RDropzone, RTextField } from "@/lib";
+import {
+  CHEAT_PROVIDERS,
+  MAX_CHEAT_FILE_BYTES,
+  parseCheatFile,
+  providerSearch,
+  sourceLink,
+  type ImportedCheat,
+} from "./cheatFinder";
+
+const props = defineProps<{
+  game: string;
+  platform: string;
+  region: string;
+  disabled: boolean;
+  existingCodes: string[];
+}>();
+const emit = defineEmits<{ save: [entries: CheatCodePayload[]] }>();
+const { t } = useI18n();
+const link = ref("");
+const validLink = computed(() => sourceLink(link.value));
+const candidates = ref<ImportedCheat[]>([]);
+const selection = ref<string[]>([]);
+const version = ref("");
+const confirmed = ref(false);
+const invalid = ref(false);
+const reading = ref(false);
+const fileName = ref("");
+const available = computed(() =>
+  candidates.value.filter((entry) => !props.existingCodes.includes(entry.code)),
+);
+const selected = computed(() =>
+  available.value.filter((entry) => selection.value.includes(entry.code)),
+);
+
+async function pick(files: File[]) {
+  const file = files[0];
+  if (!file || props.disabled || reading.value) return;
+  reading.value = true;
+  invalid.value = false;
+  candidates.value = [];
+  selection.value = [];
+  confirmed.value = false;
+  fileName.value = file.name;
+  try {
+    if (file.size > MAX_CHEAT_FILE_BYTES) throw new Error("size");
+    candidates.value = parseCheatFile(file.name, await file.text());
+    selection.value = available.value.map((entry) => entry.code);
+  } catch {
+    invalid.value = true;
+  } finally {
+    reading.value = false;
+  }
+}
+
+function toggle(code: string, enabled: boolean) {
+  selection.value = enabled
+    ? [...selection.value, code]
+    : selection.value.filter((value) => value !== code);
+}
+
+function saveLink() {
+  const url = validLink.value;
+  if (!url || props.disabled || props.existingCodes.includes(url)) return;
+  emit("save", [
+    {
+      title: new URL(url).hostname,
+      category: t("rom.cheat-finder-link"),
+      version: "",
+      code: url,
+      favorite: false,
+    },
+  ]);
+}
+
+function saveSelected() {
+  if (!confirmed.value || props.disabled || !version.value.trim()) return;
+  emit(
+    "save",
+    selected.value.map((entry) => ({
+      title: entry.title,
+      code: entry.code,
+      category: entry.format,
+      version: version.value.trim(),
+      favorite: false,
+    })),
+  );
+}
+</script>
+
+<template>
+  <section class="r-cheat-finder">
+    <h3>{{ t("rom.cheat-finder") }}</h3>
+    <p>{{ t("rom.cheat-finder-info") }}</p>
+    <div class="r-cheat-finder__actions">
+      <RButton
+        v-for="provider in CHEAT_PROVIDERS"
+        :key="provider.name"
+        :href="providerSearch(provider.host, game, platform, region)"
+        target="_blank"
+        rel="noopener noreferrer"
+        variant="outlined"
+        prepend-icon="mdi-open-in-new"
+      >
+        {{ provider.name }}
+      </RButton>
+    </div>
+    <div class="r-cheat-finder__actions">
+      <RTextField
+        v-model="link"
+        :label="t('rom.cheat-finder-link')"
+        :maxlength="2048"
+        clearable
+      />
+      <RButton
+        :disabled="disabled || !validLink || existingCodes.includes(validLink)"
+        @click="saveLink"
+      >
+        {{ t("common.save") }}
+      </RButton>
+    </div>
+    <h4>{{ t("rom.cheat-finder-import") }}</h4>
+    <p>{{ t("rom.cheat-finder-import-info") }}</p>
+    <RDropzone
+      :disabled="disabled || reading"
+      accept=".cht,.pnach"
+      compact
+      :title="fileName || t('settings.appdata-choose-file')"
+      hint=".cht / .pnach"
+      :active-title="t('common.dropzone-drag-over')"
+      :input-label="t('settings.appdata-choose-file')"
+      @files="pick"
+    />
+    <p v-if="invalid" role="alert">{{ t("rom.cheat-finder-invalid") }}</p>
+    <template v-if="available.length">
+      <RTextField
+        v-model="version"
+        :label="t('rom.cheat-version')"
+        :maxlength="120"
+      />
+      <div class="r-cheat-finder__actions">
+        <RButton
+          variant="text"
+          @click="selection = available.map((entry) => entry.code)"
+        >
+          {{ t("rom.cheat-finder-select-all") }}
+        </RButton>
+        <RButton variant="text" @click="selection = []">
+          {{ t("common.cancel") }}
+        </RButton>
+      </div>
+      <div v-for="entry in available" :key="entry.code">
+        <RCheckbox
+          :model-value="selection.includes(entry.code)"
+          :label="entry.title"
+          @update:model-value="toggle(entry.code, Boolean($event))"
+        />
+        <pre>{{ entry.code }}</pre>
+      </div>
+      <RCheckbox v-model="confirmed" :label="t('rom.cheat-finder-confirm')" />
+      <RButton
+        color="primary"
+        :disabled="disabled || !confirmed || !version.trim() || !selected.length"
+        @click="saveSelected"
+      >
+        {{ t("common.save") }} ({{ selected.length }})
+      </RButton>
+    </template>
+  </section>
+</template>
+
+<style scoped>
+.r-cheat-finder {
+  display: flex;
+  flex-direction: column;
+  gap: var(--r-space-2);
+  padding: var(--r-space-4);
+  border: 1px solid var(--r-color-border);
+  border-radius: var(--r-radius-lg);
+  background: var(--r-color-bg-elevated);
+}
+.r-cheat-finder h3,
+.r-cheat-finder h4,
+.r-cheat-finder p {
+  margin: 0;
+}
+.r-cheat-finder__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--r-space-2);
+}
+.r-cheat-finder__actions > :first-child {
+  min-width: 0;
+}
+.r-cheat-finder pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+</style>

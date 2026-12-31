@@ -8,6 +8,13 @@ vi.mock("vue-i18n");
 vi.mock("./CheatCatalogPanel.vue", () => ({
   default: { template: '<div data-testid="cheat-catalog" />' },
 }));
+vi.mock("./CheatFinderPanel.vue", () => ({
+  default: {
+    name: "CheatFinderPanel",
+    emits: ["save"],
+    template: '<div data-testid="cheat-finder" />',
+  },
+}));
 const { copy, confirm, list, create, update, remove, error } = vi.hoisted(
   () => ({
     copy: vi.fn().mockResolvedValue(true),
@@ -140,6 +147,28 @@ describe("CheatVaultTab", () => {
     await wrapper.get('input[type="checkbox"]').setValue(true);
     await flushPromises();
     expect(wrapper.text()).not.toContain("EXAMPLE-SECOND");
+    wrapper.unmount();
+  });
+
+  it("saves selected references and skips duplicate codes", async () => {
+    const wrapper = mount(CheatVaultTab, {
+      props: { romId: 23, gameName: "Example" },
+    });
+    await wrapper.get('input[type="checkbox"]').setValue(true);
+    await flushPromises();
+    const finder = wrapper.findComponent({ name: "CheatFinderPanel" });
+    expect(finder.exists()).toBe(true);
+    finder.vm.$emit("save", [
+      entry,
+      { title: "Imported", code: "NEW-REFERENCE", version: "USA" },
+    ]);
+    await flushPromises();
+    expect(create).toHaveBeenCalledWith(23, {
+      title: "Imported",
+      code: "NEW-REFERENCE",
+      version: "USA",
+    });
+    expect(create).not.toHaveBeenCalledWith(23, entry);
     wrapper.unmount();
   });
 

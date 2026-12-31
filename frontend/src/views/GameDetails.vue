@@ -537,6 +537,9 @@ watch(
           <CheatVaultTab
             v-if="activeTab === 'cheat-vault'"
             :rom-id="currentRom.id"
+            :game-name="currentRom.name || title"
+            :platform-name="currentRom.platform_display_name"
+            :game-region="regions.join(' ')"
           />
           <AchievementsTab
             v-if="activeTab === 'achievements'"

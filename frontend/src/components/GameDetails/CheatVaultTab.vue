@@ -9,11 +9,18 @@ import { RButton, RCheckbox, RIcon, RTextField } from "@/lib";
 import cheatCodes from "@/services/api/cheatCodes";
 import storeAuth from "@/stores/auth";
 import CheatCatalogPanel from "./CheatCatalogPanel.vue";
+import CheatFinderPanel from "./CheatFinderPanel.vue";
+import { MAX_CHEAT_IMPORT, sourceLink } from "./cheatFinder";
 
 type CheatEntry = Required<CheatCodeSchema>;
 type CheatDraft = Required<CheatCodePayload> & { id: number | null };
 
-const props = defineProps<{ romId: number }>();
+const props = defineProps<{
+  romId: number;
+  gameName?: string;
+  platformName?: string;
+  gameRegion?: string;
+}>();
 const { t } = useI18n();
 const auth = storeAuth();
 const confirm = useConfirm();
@@ -161,6 +168,32 @@ async function save() {
   }
 }
 
+async function saveReferences(references: CheatCodePayload[]) {
+  if (
+    !unlocked.value ||
+    !canWrite.value ||
+    busy.value ||
+    loading.value ||
+    failed.value
+  )
+    return;
+  const token = generation;
+  const romId = props.romId;
+  busy.value = true;
+  try {
+    for (const reference of references.slice(0, MAX_CHEAT_IMPORT)) {
+      if (!isCurrent(token) || !canWrite.value) break;
+      if (entries.value.some((entry) => entry.code === reference.code)) continue;
+      const { data } = await cheatCodes.create(romId, reference);
+      if (isCurrent(token)) replace(data);
+    }
+  } catch {
+    if (isCurrent(token)) snackbar.error(t("common.unknown-error"));
+  } finally {
+    if (isCurrent(token)) busy.value = false;
+  }
+}
+
 async function toggleFavorite(entry: CheatEntry) {
   if (!unlocked.value || !canWrite.value || busy.value) return;
   const token = generation;
@@ -227,6 +260,16 @@ async function remove(entry: CheatEntry) {
 
     <template v-if="unlocked">
       <p class="r-cheat-vault__storage">{{ t("rom.cheat-storage") }}</p>
+      <CheatFinderPanel
+        v-if="gameName"
+        :key="`${romId}:${auth.user?.id}`"
+        :game="gameName"
+        :platform="platformName || ''"
+        :region="gameRegion || ''"
+        :disabled="busy || loading || failed || !canWrite || draft !== null"
+        :existing-codes="entries.map((entry) => entry.code)"
+        @save="saveReferences"
+      />
       <p v-if="loading" role="status">{{ t("common.loading-ellipsis") }}</p>
       <RButton v-else-if="failed" variant="outlined" @click="load">
         {{ t("common.try-again") }}
@@ -323,7 +366,17 @@ async function remove(entry: CheatEntry) {
             @click="toggleFavorite(entry)"
           />
         </div>
-        <pre class="r-cheat-vault__code">{{ entry.code }}</pre>
+        <RButton
+          v-if="sourceLink(entry.code)"
+          :href="sourceLink(entry.code) || undefined"
+          target="_blank"
+          rel="noopener noreferrer"
+          variant="outlined"
+          prepend-icon="mdi-open-in-new"
+        >
+          {{ t("rom.cheat-finder-link") }}
+        </RButton>
+        <pre v-else class="r-cheat-vault__code">{{ entry.code }}</pre>
         <div class="r-cheat-vault__actions">
           <RButton
             icon="mdi-content-copy"

@@ -229,6 +229,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Cheat Finder</b>: find provider links, save sources privately and
+          review local RetroArch or PCSX2 files before importing. See
+          <a href="#cheat-finder">Cheat Finder</a>.
+        </li>
+        <li>
           <b>Cheat Vault guide</b>: its own Guide section with the fair play
           disclosure, step-by-step pictures, an example, the shared catalog and
           how to keep cheat saves separate. See
@@ -654,7 +659,9 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         emulator entirely, not just Hardcore mode, and use a separate save or
         memory card. Do not load a cheat-modified save when achievement tracking
         is enabled again. Never use cheats to earn achievements or leaderboard
-        scores unfairly.
+        scores unfairly. Imported codes and links are references only. Check the
+        exact platform, region, revision and format. Incorrect cheats can crash
+        a game or corrupt saves.
       </p>
       <p>
         RomKing does not apply codes, turn off achievement tracking or isolate
@@ -748,6 +755,43 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         supported code format. Enter and enable the code manually. Before
         returning to normal achievement play, turn off the cheats and load a
         clean save. Not every emulator supports every cheat format.
+      </p>
+      <h3 id="cheat-finder">Cheat Finder and private imports</h3>
+      <ol class="r-guide__steps">
+        <li>
+          After acknowledging the disclosure, select a provider in Cheat Finder.
+          RomKing searches by game title, platform and region. Links open the
+          external site; no provider is scraped or automatically downloaded.
+        </li>
+        <li>
+          Paste a supported HTTPS source URL and choose Save. Your source is
+          stored as a private reference in your vault. Open it again from its
+          saved card.
+        </li>
+        <li>
+          Choose a local RetroArch .cht or PCSX2 .pnach file. Preview the
+          code references, select individual entries or Select all, and enter
+          the exact game version. Up to 50 entries and 128 KB are supported.
+        </li>
+        <li>
+          Confirm the version and format, then choose Save. Existing identical
+          codes are skipped. The importer does not verify compatibility, apply
+          codes or alter the emulator. For GameShark, Action Replay, CodeBreaker,
+          Game Genie or button combinations, use Add and enter the code and
+          format manually.
+        </li>
+        <li>
+          On phones and tablets, the provider buttons wrap and the file picker
+          accepts local files. Shared imports use the licensed manifest workflow
+          below, not this private import.
+        </li>
+      </ol>
+      <p class="r-guide__tip">
+        Example: search for a Game Boy Advance game on GameFAQs, save a source
+        link, and import a compatible local .cht file only after checking its
+        version. A search result or matching name alone does not prove a code
+        works. Automatic remote synchronization is not enabled for sources
+        without verified permission.
       </p>
       <h3 id="cheat-shared">Shared cheat catalog</h3>
       <p>
