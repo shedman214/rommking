@@ -869,7 +869,14 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <li>
           <b>Not started</b>: library games with achievements you have not
           tried. Your <b>Want to play</b> games come first, then the shortest
-          sets.
+          sets. Only files RetroAchievements recognises are listed, because
+          other copies of a game never unlock achievements.
+        </li>
+        <li>
+          <b>Casual</b> or <b>Hardcore</b> (top of the page): Casual counts
+          every unlock; Hardcore counts only unlocks earned in hardcore mode,
+          so softcore beats and completions do not count there. Your choice
+          follows you to every device.
         </li>
         <li>
           Tap the <b>pin</b> on a game to add it to <b>My hunts</b> (up to 6).

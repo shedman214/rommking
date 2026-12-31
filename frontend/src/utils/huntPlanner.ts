@@ -7,10 +7,34 @@ export interface HuntGoal {
   target: HuntTarget;
 }
 export type HuntList = "almost" | "beaten" | "cold" | "new";
+export type HuntMode = "casual" | "hardcore";
 
 export const GOALS_MAX = 6;
 const BEATEN = new Set(["beaten-softcore", "beaten-hardcore"]);
 const MASTERED = new Set(["completed", "mastered"]);
+const HARDCORE_AWARDS = new Set(["beaten-hardcore", "mastered"]);
+
+/**
+ * The started sets as seen in one mode. Hardcore counts only hardcore unlocks,
+ * and softcore awards ("beaten-softcore", "completed") do not count there.
+ */
+export function forMode(games: HuntGame[], mode: HuntMode): HuntGame[] {
+  if (mode === "casual") return games;
+  return games.map((game) => ({
+    ...game,
+    earned: game.earned_hardcore,
+    points_earned: game.points_earned_hardcore ?? null,
+    award: HARDCORE_AWARDS.has(game.award ?? "") ? game.award : null,
+  }));
+}
+
+/** Beaten and mastered sets by award, like the server counts them. */
+export function awardCounts(games: HuntGame[]) {
+  return {
+    beaten: games.filter((g) => BEATEN.has(g.award ?? "")).length,
+    mastered: games.filter((g) => MASTERED.has(g.award ?? "")).length,
+  };
+}
 
 export function percent(game: HuntGame): number {
   if (!game.achievements) return 0;

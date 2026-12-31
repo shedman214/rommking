@@ -23,12 +23,13 @@ def _fresh_count_cache():
     hunt_planner._count_cache["key"] = None
 
 
-def _set(points: list[int]) -> dict[str, Any]:
+def _set(points: list[int], verified: bool = True) -> dict[str, Any]:
     return {
+        "hash_match": verified,
         "achievements": [
             {"ra_id": 100 + i, "title": f"A{i}", "points": p}
             for i, p in enumerate(points)
-        ]
+        ],
     }
 
 
@@ -162,3 +163,30 @@ def test_counts_refresh_when_a_set_changes(
     second = client.get(URL, headers=bearer(access_token)).json()
 
     assert second["not_started"][0]["achievements"] == 3
+
+
+def test_sets_to_start_only_list_files_retroachievements_recognises(
+    client, access_token: str, platform: Platform
+):
+    verified = make_rom(platform, "Good Dump", ra_id=1, ra_metadata=_set([1]))
+    make_rom(platform, "Bad Dump", ra_id=2, ra_metadata=_set([1], verified=False))
+    make_rom(platform, "Unchecked", ra_id=3, ra_metadata=_set([1]) | {"hash_match": None})
+
+    data = client.get(URL, headers=bearer(access_token)).json()
+
+    assert [g["rom_id"] for g in data["not_started"]] == [verified.id]
+    assert data["not_started_total"] == 1
+
+
+def test_hardcore_progress_and_points_are_reported_separately(
+    client, access_token: str, admin_user: User, platform: Platform
+):
+    make_rom(platform, "Sonic", ra_id=1, ra_metadata=_set([5, 10, 25]))
+    game = _progress(1, [100, 101])
+    game["earned_achievements"][1]["date_hardcore"] = "2026-12-02 10:00:00"
+    _link(admin_user, [game])
+
+    started = client.get(URL, headers=bearer(access_token)).json()["started"][0]
+
+    assert (started["earned"], started["earned_hardcore"]) == (2, 1)
+    assert (started["points_earned"], started["points_earned_hardcore"]) == (15, 10)

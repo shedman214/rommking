@@ -11,7 +11,7 @@ from typing import Any
 
 from fastapi import Request
 from pydantic import BaseModel
-from sqlalchemy import func, select, true
+from sqlalchemy import false, func, select, true
 from sqlalchemy.orm import Session
 
 from config import FRONTEND_RESOURCES_PATH
@@ -44,6 +44,7 @@ class HuntGame(BaseModel):
     earned_hardcore: int
     points_total: int | None
     points_earned: int | None
+    points_earned_hardcore: int | None
     # "beaten-softcore", "beaten-hardcore", "completed" or "mastered".
     award: str | None
     last_unlock: str | None
@@ -67,11 +68,13 @@ def _cover(rom: Rom) -> str | None:
     return f"{FRONTEND_RESOURCES_PATH}/{rom.path_cover_s}"
 
 
-def _points(rom: Rom, earned_ids: set[int]) -> tuple[int | None, int | None]:
+def _points(
+    rom: Rom, earned_ids: set[int], hardcore_ids: set[int]
+) -> tuple[int | None, int | None, int | None]:
     achievements = (rom.ra_metadata or {}).get("achievements")
     if not isinstance(achievements, list) or not achievements:
-        return None, None
-    total = earned = 0
+        return None, None, None
+    total = earned = earned_hardcore = 0
     for achievement in achievements:
         if not isinstance(achievement, dict):
             continue
@@ -81,14 +84,18 @@ def _points(rom: Rom, earned_ids: set[int]) -> tuple[int | None, int | None]:
         total += points
         if achievement.get("ra_id") in earned_ids:
             earned += points
-    return total, earned
+        if achievement.get("ra_id") in hardcore_ids:
+            earned_hardcore += points
+    return total, earned, earned_hardcore
 
 
-def _earned_ids(game: dict[str, Any]) -> set[int]:
+def _earned_ids(game: dict[str, Any], hardcore: bool = False) -> set[int]:
     return {
         int(a["ra_id"])
         for a in game.get("earned_achievements") or []
-        if isinstance(a, dict) and isinstance(a.get("ra_id"), int)
+        if isinstance(a, dict)
+        and isinstance(a.get("ra_id"), int)
+        and (not hardcore or a.get("date_hardcore"))
     }
 
 
@@ -164,7 +171,10 @@ def _plan(
                 continue
             game = progress[rom.ra_id]
             earned_ids = _earned_ids(game)
-            points_total, points_earned = _points(rom, earned_ids)
+            hardcore_ids = _earned_ids(game, hardcore=True)
+            points_total, points_earned, points_hardcore = _points(
+                rom, earned_ids, hardcore_ids
+            )
             started[rom.ra_id] = HuntGame(
                 rom_id=rom.id,
                 name=rom.name or rom.fs_name_no_ext,
@@ -174,9 +184,12 @@ def _plan(
                 ra_id=rom.ra_id,
                 achievements=game.get("max_possible") or 0,
                 earned=max(game.get("num_awarded") or 0, len(earned_ids)),
-                earned_hardcore=game.get("num_awarded_hardcore") or 0,
+                earned_hardcore=max(
+                    game.get("num_awarded_hardcore") or 0, len(hardcore_ids)
+                ),
                 points_total=points_total,
                 points_earned=points_earned,
+                points_earned_hardcore=points_hardcore,
                 award=game.get("highest_award_kind"),
                 last_unlock=_last_unlock(game),
                 want_to_play=bool(want),
@@ -199,6 +212,8 @@ def _plan(
         .where(
             Rom.ra_id.is_not(None),
             Rom.ra_id.not_in(sorted(progress)) if progress else true(),
+            # Only files RetroAchievements recognises: other dumps never unlock.
+            func.coalesce(Rom.ra_metadata["hash_match"].as_boolean(), false()),
             Rom.missing_from_fs.is_(False),
             *visibility.clauses(),
         )
@@ -225,6 +240,7 @@ def _plan(
                 earned_hardcore=0,
                 points_total=None,
                 points_earned=None,
+                points_earned_hardcore=None,
                 award=None,
                 last_unlock=None,
                 want_to_play=bool(want),

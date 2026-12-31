@@ -183,6 +183,8 @@ export const UI_SETTINGS_KEYS = {
 
   // Achievement Hunt Planner goals, as JSON: [{ "rom_id": 1, "target": "master" }].
   huntGoals: { key: "settings.huntGoals", default: "" },
+  // "casual" or "hardcore": which unlocks the Hunt Planner counts.
+  huntMode: { key: "settings.huntMode", default: "casual" },
 
   // Gameplay
   confirmProtectedLaunch: {

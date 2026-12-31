@@ -19,13 +19,15 @@ vi.mock("@/services/api/huntPlanner", () => ({ default: { get } }));
 vi.mock("@/composables/useUISettings", async () => {
   const { ref: vueRef, watch } = await import("vue");
   const goals = vueRef(huntGoals.value);
+  const mode = vueRef("casual");
   watch(goals, (v) => {
     huntGoals.value = v;
   });
   return {
     useUISettings: () => {
       goals.value = huntGoals.value;
-      return { huntGoals: goals };
+      mode.value = "casual";
+      return { huntGoals: goals, huntMode: mode };
     },
   };
 });
@@ -43,6 +45,7 @@ function game(over: Partial<HuntGame>): HuntGame {
     earned_hardcore: 0,
     points_total: null,
     points_earned: null,
+    points_earned_hardcore: null,
     award: null,
     last_unlock: null,
     want_to_play: false,
@@ -55,9 +58,21 @@ function planner(over: Partial<Planner> = {}): Planner {
     ra_username: "hunter",
     synced: true,
     started: [
-      game({ rom_id: 1, name: "Half", earned: 5, points_total: 100 }),
+      game({
+        rom_id: 1,
+        name: "Half",
+        earned: 5,
+        earned_hardcore: 5,
+        points_total: 100,
+      }),
       game({ rom_id: 2, name: "Nearly", earned: 9, award: "beaten-softcore" }),
-      game({ rom_id: 3, name: "Done", earned: 10, award: "mastered" }),
+      game({
+        rom_id: 3,
+        name: "Done",
+        earned: 10,
+        earned_hardcore: 10,
+        award: "mastered",
+      }),
     ],
     not_started: [game({ rom_id: 4, name: "Fresh", want_to_play: true })],
     not_started_total: 1,
@@ -184,6 +199,18 @@ describe("HuntPlanner", () => {
     get.mockResolvedValue(planner());
     await wrapper.get(".r-hunt__error button").trigger("click");
     await flushPromises();
+    expect(rowNames(wrapper)).toEqual(["Nearly", "Half"]);
+  });
+
+  it("counts only hardcore unlocks in Hardcore mode", async () => {
+    const wrapper = mountPage();
+    await flushPromises();
+    await wrapper.get('.seg-item[data-id="hardcore"]').trigger("click");
+    // Nearly was beaten in softcore only: 0 hardcore unlocks, no award.
+    expect(rowNames(wrapper)).toEqual(["Half", "Nearly"]);
+    const stats = wrapper.findAll(".r-hunt__stat-value").map((s) => s.text());
+    expect(stats).toEqual(["2", "0", "1", "1"]);
+    await wrapper.get('.seg-item[data-id="casual"]').trigger("click");
     expect(rowNames(wrapper)).toEqual(["Nearly", "Half"]);
   });
 });

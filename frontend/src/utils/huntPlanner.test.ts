@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import type { HuntGame } from "@/__generated__";
 import {
   almostThere,
+  awardCounts,
   beatenNotMastered,
+  forMode,
   goalReached,
   goneCold,
   GOALS_MAX,
@@ -27,6 +29,7 @@ function game(over: Partial<HuntGame> = {}): HuntGame {
     earned_hardcore: 0,
     points_total: null,
     points_earned: null,
+    points_earned_hardcore: null,
     award: null,
     last_unlock: null,
     want_to_play: false,
@@ -109,5 +112,43 @@ describe("huntPlanner", () => {
     const b = game({ rom_id: 2, earned: 7 });
     expect(pickNext([a, b], [], [], () => 0, 2)?.rom_id).toBe(1);
     expect(pickNext([a], [], [], () => 0, 1)?.rom_id).toBe(1);
+  });
+});
+
+describe("forMode", () => {
+  const softBeaten = game({
+    rom_id: 1,
+    earned: 8,
+    earned_hardcore: 3,
+    points_earned: 40,
+    points_earned_hardcore: 15,
+    award: "beaten-softcore",
+  });
+  const hardMastered = game({
+    rom_id: 2,
+    earned: 10,
+    earned_hardcore: 10,
+    award: "mastered",
+  });
+
+  it("leaves casual progress alone", () => {
+    expect(forMode([softBeaten], "casual")[0]).toBe(softBeaten);
+  });
+
+  it("uses hardcore unlocks and drops softcore awards", () => {
+    const [soft, hard] = forMode([softBeaten, hardMastered], "hardcore");
+    expect(soft).toMatchObject({ earned: 3, points_earned: 15, award: null });
+    expect(hard).toMatchObject({ earned: 10, award: "mastered" });
+    expect(isMastered(hard!)).toBe(true);
+  });
+
+  it("counts awards like the server", () => {
+    expect(awardCounts([softBeaten, hardMastered])).toEqual({
+      beaten: 1,
+      mastered: 1,
+    });
+    expect(awardCounts(forMode([softBeaten, hardMastered], "hardcore"))).toEqual(
+      { beaten: 0, mastered: 1 },
+    );
   });
 });

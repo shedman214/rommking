@@ -14,6 +14,7 @@ export type HuntGame = {
     earned_hardcore: number;
     points_total: (number | null);
     points_earned: (number | null);
+    points_earned_hardcore: (number | null);
     award: (string | null);
     last_unlock: (string | null);
     want_to_play: boolean;

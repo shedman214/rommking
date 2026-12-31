@@ -26,12 +26,15 @@ import storeAuth from "@/stores/auth";
 import { errorMessage } from "@/utils/errorMessage";
 import {
   almostThere,
+  awardCounts,
   beatenNotMastered,
+  forMode,
   GOALS_MAX,
   goalReached,
   goneCold,
   type HuntGoal,
   type HuntList,
+  type HuntMode,
   type HuntTarget,
   isBeaten,
   parseGoals,
@@ -46,7 +49,7 @@ const PAGE = 40;
 const { t } = useI18n();
 usePageTitle(() => t("hunt.title"));
 const { user } = storeToRefs(storeAuth());
-const { huntGoals } = useUISettings();
+const { huntGoals, huntMode } = useUISettings();
 
 const data = ref<HuntPlanner | null>(null);
 const loading = ref(true);
@@ -69,7 +72,21 @@ async function load() {
 }
 onMounted(load);
 
-const started = computed(() => data.value?.started ?? []);
+const mode = computed<HuntMode>({
+  get: () => (huntMode.value === "hardcore" ? "hardcore" : "casual"),
+  set: (next) => {
+    huntMode.value = next;
+  },
+});
+const modeItems = computed<SegmentedControlItem<HuntMode>[]>(() => [
+  { id: "casual", label: t("hunt.mode-casual"), icon: "mdi-controller" },
+  { id: "hardcore", label: t("hunt.mode-hardcore"), icon: "mdi-fire" },
+]);
+// Hardcore counts only hardcore unlocks, see forMode.
+const started = computed(() =>
+  forMode(data.value?.started ?? [], mode.value),
+);
+const awards = computed(() => awardCounts(started.value));
 const notStarted = computed(() => data.value?.not_started ?? []);
 const byId = computed(() => {
   const map = new Map<number, HuntGame>();
@@ -185,12 +202,12 @@ const stats = computed(() => [
   {
     icon: "mdi-sword",
     label: t("hunt.stat-beaten"),
-    value: data.value?.beaten ?? 0,
+    value: awards.value.beaten,
   },
   {
     icon: "mdi-crown-outline",
     label: t("hunt.stat-mastered"),
-    value: data.value?.mastered ?? 0,
+    value: awards.value.mastered,
   },
   {
     icon: "mdi-star-plus-outline",
@@ -263,6 +280,17 @@ function emptyHint(): string {
     </p>
 
     <template v-else-if="data">
+      <div class="r-hunt__mode">
+        <RSegmentedControl
+          :model-value="mode"
+          :items="modeItems"
+          variant="tab"
+          :aria-label="t('hunt.mode-label')"
+          data-test="hunt-mode"
+          @update:model-value="(v) => v && (mode = v as HuntMode)"
+        />
+        <span class="r-hunt__muted">{{ t(`hunt.mode-hint-${mode}`) }}</span>
+      </div>
       <ul class="r-hunt__stats">
         <li v-for="s in stats" :key="s.label" class="r-hunt__stat">
           <RIcon :icon="s.icon" size="18" />
@@ -566,6 +594,16 @@ function emptyHint(): string {
   display: grid;
   place-items: center;
   padding: 48px 0;
+}
+.r-hunt__mode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 0 0 14px;
+}
+.r-hunt__mode .r-hunt__muted {
+  margin: 0;
 }
 .r-hunt__stats {
   display: grid;
