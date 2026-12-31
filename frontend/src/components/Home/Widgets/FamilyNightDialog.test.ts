@@ -83,9 +83,7 @@ describe("FamilyNightDialog", () => {
     });
     const random = vi.spyOn(Math, "random").mockReturnValue(0.9);
     try {
-      const button = wrapper
-        .findAllComponents({ name: "RButton" })
-        .find((b) => b.text() === "home.widget-random-pick")!;
+      const button = wrapper.get('[data-test="family-night-random"]');
       await button.trigger("click");
       await flushPromises();
       expect(getFamilyNightGames).toHaveBeenLastCalledWith(

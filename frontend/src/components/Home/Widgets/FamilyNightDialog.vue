@@ -132,11 +132,10 @@ async function pickRandom() {
   }
 }
 
-watch(
-  [mode, platformId, playerCount, ageRatings],
-  () => void loadPage(0),
-  { immediate: true, deep: true },
-);
+watch([mode, platformId, playerCount, ageRatings], () => void loadPage(0), {
+  immediate: true,
+  deep: true,
+});
 
 onBeforeUnmount(() => {
   controller?.abort();
@@ -202,6 +201,7 @@ const results = computed(() =>
       </RButton>
       <div class="family-night__actions">
         <RButton
+          data-test="family-night-random"
           prepend-icon="mdi-dice-5-outline"
           :loading="picking"
           :disabled="loading || !total"
