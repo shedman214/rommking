@@ -4,6 +4,7 @@ import {
   BACKLOG_LIMIT,
   backlogStatus,
   backlogWeek,
+  formatHours,
   loadBacklog,
   loadWishlist,
   moveBacklog,
@@ -152,5 +153,14 @@ describe("backlog planner", () => {
     expect(
       storyHours(game(1, { hltb_metadata: { main_story: 0 } })),
     ).toBeNull();
+  });
+});
+
+describe("formatHours", () => {
+  // RomKing locale ids use an underscore, which Intl rejects as-is.
+  it("formats hours for RomKing's locale ids", () => {
+    expect(formatHours(12.345, "en_US")).toBe("12.3");
+    expect(formatHours(12.345, "de_DE")).toBe("12,3");
+    expect(formatHours(8, "fr_FR")).toBe("8");
   });
 });

@@ -13,6 +13,7 @@ import {
   BACKLOG_PAGE_SIZE,
   backlogStatus,
   backlogWeek,
+  formatHours,
   loadWishlist,
   moveBacklog,
   storyHours,
@@ -28,7 +29,7 @@ const props = defineProps<{
 const emit = defineEmits<{ refresh: [] }>();
 const open = defineModel<boolean>({ required: true });
 const entries = defineModel<BacklogEntry[]>("entries", { required: true });
-const { t, n } = useI18n();
+const { t, locale } = useI18n();
 const router = useRouter();
 const auth = storeAuth();
 const search = ref<string | number | null>("");
@@ -155,11 +156,14 @@ function clearUnavailable() {
   const visible = new Set(props.roms.map((rom) => rom.id));
   entries.value = entries.value.filter((entry) => visible.has(entry.id));
 }
+function hoursText(hours: number) {
+  return formatHours(hours, locale.value);
+}
 function hoursLabel(rom: SimpleRom) {
   const hours = storyHours(rom);
   return hours === null
     ? t("home.backlog-no-estimate")
-    : t("home.backlog-hours", { n: n(hours, { maximumFractionDigits: 1 }) });
+    : t("home.backlog-hours", { n: hoursText(hours) });
 }
 </script>
 
@@ -193,7 +197,7 @@ function hoursLabel(rom: SimpleRom) {
           }}</strong>
           <span>{{
             t("home.backlog-week-total", {
-              n: n(knownHours, { maximumFractionDigits: 1 }),
+              n: hoursText(knownHours),
               unknown: unknownHours,
             })
           }}</span>

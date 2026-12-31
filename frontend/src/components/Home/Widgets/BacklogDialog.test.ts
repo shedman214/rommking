@@ -11,7 +11,7 @@ const { getRoms, push } = vi.hoisted(() => ({
 vi.mock("vue-i18n", () => ({
   useI18n: () => ({
     t: (key: string) => key,
-    n: (value: number) => String(value),
+    locale: { value: "en_US" },
   }),
 }));
 vi.mock("vue-router", () => ({ useRouter: () => ({ push }) }));

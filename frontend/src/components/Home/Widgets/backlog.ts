@@ -1,6 +1,7 @@
 import { isRomUserForAccount } from "@/composables/useWantToPlay";
 import romApi, { hasVerifiedRetroAchievements } from "@/services/api/rom";
 import type { SimpleRom } from "@/stores/roms";
+import { toBrowserLocale } from "@/utils";
 import { seriesFinished } from "@/utils/seriesTracker";
 
 export const BACKLOG_LIMIT = 30;
@@ -36,6 +37,16 @@ export function readBacklog(raw: unknown): BacklogEntry[] {
     });
   }
   return entries;
+}
+
+/**
+ * Hours with at most one decimal, in the user's language. RomKing's locale ids
+ * use an underscore (en_US), which `Intl` and vue-i18n's `n()` reject.
+ */
+export function formatHours(hours: number, locale: string): string {
+  return new Intl.NumberFormat(toBrowserLocale(locale), {
+    maximumFractionDigits: 1,
+  }).format(hours);
 }
 
 export function backlogWeek(now = new Date()): string {
