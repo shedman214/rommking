@@ -126,7 +126,8 @@ function saveSelected() {
     <h4>{{ t("rom.cheat-finder-import") }}</h4>
     <p>{{ t("rom.cheat-finder-import-info") }}</p>
     <RDropzone
-      v-if="!disabled && !reading"
+      :disabled="disabled || reading"
+      accept=".cht,.pnach"
       compact
       :title="fileName || t('settings.appdata-choose-file')"
       hint=".cht / .pnach"
@@ -160,10 +161,7 @@ function saveSelected() {
         />
         <pre>{{ entry.code }}</pre>
       </div>
-      <RCheckbox
-        v-model="confirmed"
-        :label="t('rom.cheat-finder-confirm')"
-      />
+      <RCheckbox v-model="confirmed" :label="t('rom.cheat-finder-confirm')" />
       <RButton
         color="primary"
         :disabled="disabled || !confirmed || !version.trim() || !selected.length"
