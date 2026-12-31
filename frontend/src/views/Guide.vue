@@ -223,6 +223,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Cheat Vault guide</b>: step-by-step pictures, an example code and
+          the fair play disclosure. See <a href="#cheat-vault">Cheat Vault</a>.
+        </li>
+        <li>
           <b>Game Series Tracker</b>: open Gamer profile and choose a franchise
           or series to see your library in release order. Track finished games
           and find the next game to play. See
@@ -638,6 +642,64 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         you across devices.
       </p>
       <p>
+        <b>Important:</b> the vault is a notebook, not a cheat engine. It does
+        not come filled with codes for every game, and RomKing never types a
+        code into the emulator for you. You add your own codes, or use shared
+        references an administrator has approved, then enter them in the
+        emulator yourself.
+      </p>
+      <ol class="r-guide__list">
+        <li>Open a game and choose the <b>Cheat Vault</b> tab. On a phone, swipe the tabs sideways to find it.</li>
+        <li>Read the yellow fair play box and tick <b>I understand and want to view my cheat codes</b>.</li>
+        <li>Press <b>Add</b>. Give the code a name, a category, the game version or code format, and the code itself.</li>
+        <li>Press <b>Save</b>. Use the buttons on each code to copy it, mark it as a favorite, edit it or delete it.</li>
+      </ol>
+      <figure>
+        <img
+          :src="img('cheat-warning')"
+          alt="The Cheat Vault tab showing the yellow fair play warning and the acknowledgement checkbox"
+          loading="lazy"
+        />
+        <figcaption>
+          Step 1: the fair play warning. Tick the box to open the vault.
+        </figcaption>
+      </figure>
+      <figure>
+        <img
+          :src="img('cheat-add')"
+          alt="The add form filled in with Infinite lives, Lives, USA / Game Genie and a code"
+          loading="lazy"
+        />
+        <figcaption>
+          Step 2: adding a code. Example: name "Infinite lives", category
+          "Lives", version "USA / Game Genie".
+        </figcaption>
+      </figure>
+      <figure>
+        <img
+          :src="img('cheat-list')"
+          alt="A saved code card with copy, edit and delete buttons, and the shared cheat catalog below it"
+          loading="lazy"
+        />
+        <figcaption>
+          Step 3: the saved code, with copy, edit and delete buttons. The shared
+          catalog sits underneath.
+        </figcaption>
+      </figure>
+      <figure class="r-guide__phone">
+        <img
+          :src="img('cheat-phone')"
+          alt="The Cheat Vault on a phone with the warning, search, Favorites only and Add"
+          loading="lazy"
+        />
+        <figcaption>The same vault on a phone.</figcaption>
+      </figure>
+      <p>
+        Example codes in these pictures are made up for the Guide. Codes only
+        work for the exact game version and format they were written for, so
+        note the version when you save one.
+      </p>
+      <p>
         Submit shared references with an exact scanned game-file SHA-1, code
         format and source. Administrators review submissions before sharing.
         Approval does not guarantee a code works.
@@ -658,9 +720,14 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
   ]
 }</pre>
       <p>
-        RomKing never applies codes, disables achievements or isolates saves.
-        Disable achievements in the emulator and use a separate save before
-        using cheats. Never use cheats to earn achievements unfairly.
+        <b>Disclosure:</b> RomKing never applies codes, disables achievements
+        or isolates saves. Before using cheats, turn achievement tracking
+        (Hardcore and softcore) off in the emulator and play on a separate
+        save, so a cheated save never mixes with your real progress. Never use
+        cheats to earn achievements unfairly: it breaks the
+        RetroAchievements rules and can get an account reset or banned. Shared
+        references are approved by an administrator, but approval does not
+        guarantee a code works.
       </p>
       <h3 id="why-ra">Why use it?</h3>
       <ul class="r-guide__list">
