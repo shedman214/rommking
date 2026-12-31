@@ -823,7 +823,7 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
           <template v-else-if="previewByRow.has(row.id)">
             <template
               v-for="collection in [previewByRow.get(row.id)]"
-              :key="row.id"
+              :key="collection?.id ?? row.id"
             >
               <CardRow
                 v-if="collection && smartPreviewRoms[collection.id]?.length"
