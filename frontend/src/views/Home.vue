@@ -16,6 +16,7 @@ import type {
 } from "@/__generated__";
 import CollectionTile from "@/components/Collections/CollectionTile.vue";
 import { GameCard, GameCardSkeleton } from "@/components/GameCard";
+import ChallengeLauncher from "@/components/Home/Challenges/ChallengeLauncher.vue";
 import HomeCinema from "@/components/Home/HomeCinema.vue";
 import HomeRowOrder from "@/components/Home/HomeRowOrder.vue";
 import TournamentLauncher from "@/components/Home/Tournament/TournamentLauncher.vue";
@@ -577,6 +578,7 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
           @layout="homeLayout = $event"
         />
         <HomeRowOrder v-model="savedRowOrder" :rows="dashboardRows">
+          <ChallengeLauncher />
           <TournamentLauncher />
         </HomeRowOrder>
         <template v-for="row in orderedRows" :key="row.id">
