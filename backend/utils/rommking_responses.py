@@ -10,6 +10,7 @@ _DESCRIPTIONS = {
     409: "The item changed since, or the action was already done.",
     413: "The uploaded file is too large.",
     422: "The data could not be validated.",
+    500: "The change could not be saved.",
     502: "An upstream service answered with an error.",
     503: "An upstream service is not configured or not reachable.",
 }

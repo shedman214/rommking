@@ -166,7 +166,7 @@ def _visible_ids(
     router.post,
     "/history/{event_id}/undo",
     [Scope.ROMS_WRITE],
-    responses=errors(403, 404, 409, 422),
+    responses=errors(403, 404, 409, 422, 500),
 )
 def undo_metadata_change(request: Request, event_id: int) -> dict[str, Any]:
     """Put back what a recorded change replaced, if the game still has what it left."""
@@ -342,7 +342,7 @@ class SuggestionApplyBody(BaseModel):
     router.post,
     "/suggestions/apply",
     [Scope.ROMS_WRITE],
-    responses=errors(400, 403, 422),
+    responses=errors(403, 404, 422, 500),
 )
 def apply_metadata_suggestions(
     request: Request, body: SuggestionApplyBody
@@ -417,7 +417,7 @@ class ImportBody(BaseModel):
 
 
 @protected_route(
-    router.post, "/import", [Scope.ROMS_WRITE], responses=errors(400, 403, 422)
+    router.post, "/import", [Scope.ROMS_WRITE], responses=errors(400, 403, 404, 422, 500)
 )
 def import_metadata(
     request: Request,

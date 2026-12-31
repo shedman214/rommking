@@ -13,6 +13,16 @@ from models.rom import MEDIA_OVERRIDES_KEY, Rom
 from models.user import User
 
 
+# A media folder override as uploads store it; never part of the history.
+_LOGO = {
+    "logo": {
+        "file_path": "roms/test/logo.png",
+        "file_size_bytes": 10,
+        "last_modified": 1767225600,
+    }
+}
+
+
 def _manual(rom_id: int) -> dict[str, Any]:
     rom = db_rom_handler.get_rom(rom_id)
     assert rom is not None
@@ -103,7 +113,7 @@ def test_undo_keeps_media_overrides(client: TestClient, access_token: str, rom: 
         {
             "manual_metadata": {
                 "franchises": ["Pocket"],
-                MEDIA_OVERRIDES_KEY: {"logo": "logo.png"},
+                MEDIA_OVERRIDES_KEY: _LOGO,
             }
         },
     )
@@ -117,7 +127,7 @@ def test_undo_keeps_media_overrides(client: TestClient, access_token: str, rom: 
     assert response.status_code == status.HTTP_200_OK, response.text
     manual = _manual(rom.id)
     assert "franchises" not in manual
-    assert manual[MEDIA_OVERRIDES_KEY] == {"logo": "logo.png"}
+    assert manual[MEDIA_OVERRIDES_KEY] == _LOGO
 
 
 def test_metadata_manager_is_for_administrators(client: TestClient, editor_user: User):
@@ -198,7 +208,7 @@ def test_export_and_import_round_trip(
         {
             "manual_metadata": {
                 "genres": ["Sports"],
-                MEDIA_OVERRIDES_KEY: {"logo": "logo.png"},
+                MEDIA_OVERRIDES_KEY: _LOGO,
             }
         },
     )
@@ -215,7 +225,7 @@ def test_export_and_import_round_trip(
         {
             "manual_metadata": {
                 "genres": ["Puzzle"],
-                MEDIA_OVERRIDES_KEY: {"logo": "logo.png"},
+                MEDIA_OVERRIDES_KEY: _LOGO,
             }
         },
     )
@@ -239,7 +249,7 @@ def test_export_and_import_round_trip(
     assert done["applied"] == 1
     manual = _manual(rom.id)
     assert manual["genres"] == ["Sports"]
-    assert manual[MEDIA_OVERRIDES_KEY] == {"logo": "logo.png"}
+    assert manual[MEDIA_OVERRIDES_KEY] == _LOGO
 
     history = client.get(
         "/api/metadata-manager/history", headers=_auth(access_token)
