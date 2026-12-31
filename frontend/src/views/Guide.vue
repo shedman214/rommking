@@ -223,6 +223,31 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>Local Tournament Planner</b>: open it from Home to create a
+          single-elimination bracket for 2 to 16 players. Enter scores to
+          advance winners and undo the last result if needed. Brackets stay in
+          this browser for your account, not on the server.
+        </li>
+        <li>
+          <b>Family Game Night</b>: open the Home widget to browse multiplayer
+          games by mode, platform, player count and age ratings, or pick one at
+          random. Check each game for local multiplayer support before playing.
+        </li>
+        <li>
+          <b>Game mode filters</b>: in Search, combine game modes with the
+          player count. Save your choices as a Smart collection.
+        </li>
+        <li>
+          <b>Interactive activity calendar</b>: in Stats, select a day to see
+          its playtime. Jump to today or the busiest day and see your average
+          playtime on active days.
+        </li>
+        <li>
+          <b>Game Series Tracker</b>: open Gamer profile and choose a franchise
+          or series to see your library in release order. Track finished games
+          and find the next game to play.
+        </li>
+        <li>
           <b>Saves ready for emulators</b>: download the newest save of every
           game as one zip, named for RetroArch and other emulators. See
           <a href="#saves-download">Take your saves with you</a>.
@@ -1640,6 +1665,7 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           <b>Recently added</b>, <b>Recently played</b>, <b>A to Z</b> and
           <b>Top rated</b>.
         </li>
+        <li><b>Continue playing</b>: follow your Continue playing row.</li>
         <li>
           No wide picture for a game? A screenshot is shown sharp on the right
           instead. You can add your own background with

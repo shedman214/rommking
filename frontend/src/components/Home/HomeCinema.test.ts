@@ -53,6 +53,10 @@ vi.mock("@/composables/useUserLocalStorage", () => ({
 function mountCinema() {
   return mount(HomeCinema, {
     props: {
+      continueRoms: [
+        romFixture({ id: 20, name: "Resume first" }),
+        romFixture({ id: 21, name: "Resume second" }),
+      ],
       roms: [
         romFixture({
           id: 1,
@@ -104,6 +108,29 @@ describe("HomeCinema", () => {
     order.value = "mix";
     await flushPromises();
     expect(wrapper.get("h2").text()).toBe("First");
+  });
+
+  it("rotates only the Continue playing row without fetching library picks", async () => {
+    cinema.value = true;
+    order.value = "continue";
+    const wrapper = mountCinema();
+    expect(wrapper.get("h2").text()).toBe("Resume first");
+    await wrapper.findAll("button")[5]!.trigger("click");
+    expect(wrapper.get("h2").text()).toBe("Resume second");
+    expect(getCinemaRoms).not.toHaveBeenCalled();
+
+    await wrapper.setProps({ continueRoms: [] });
+    expect(wrapper.find(".r-home-cinema__hero").exists()).toBe(false);
+    expect(wrapper.get('[role="status"]').text()).toBe("common.no-results");
+    await wrapper.setProps({
+      continueRoms: [romFixture({ id: 22, name: "New recent game" })],
+    });
+    expect(wrapper.get("h2").text()).toBe("New recent game");
+
+    order.value = "mix";
+    await nextTick();
+    expect(wrapper.get("h2").text()).toBe("First");
+    wrapper.unmount();
   });
 
   it("only loads library picks for a cinematic layout", async () => {

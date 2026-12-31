@@ -190,6 +190,13 @@ const hourMax = computed(() => Math.max(0, ...(data.value?.hour_ms ?? [])));
           :month="data.month"
           :daily="data.daily_ms"
           :label="dayLabel"
+          :format-duration="duration"
+          :labels="{
+            selected: t('wrapped.selected-day'),
+            today: t('wrapped.today'),
+            busiest: t('wrapped.busiest-day'),
+            average: t('wrapped.avg-active-day'),
+          }"
         />
       </section>
 

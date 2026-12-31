@@ -122,3 +122,25 @@ describe("FilterDrawer rating filter", () => {
     expect(filter.selectedRatingMin).toBeNull();
   });
 });
+
+describe("FilterDrawer game mode filter", () => {
+  it("localizes known modes and retains the raw metadata values", async () => {
+    const filter = storeGalleryFilter();
+    filter.setFilterGameModes(["Co-operative", "Split screen", "Custom"]);
+    const select = mountDrawer()
+      .findAllComponents({ name: "RSelect" })
+      .find((s) =>
+        (s.props("items") as SelectItem[]).some(
+          (i) => i.value === "Co-operative",
+        ),
+      )!;
+
+    expect(select.props("items")).toEqual([
+      { title: "rom.game-mode-co-operative", value: "Co-operative" },
+      { title: "rom.game-mode-split-screen", value: "Split screen" },
+      { title: "Custom", value: "Custom" },
+    ]);
+    await select.vm.$emit("update:modelValue", ["Split screen"]);
+    expect(filter.selectedGameModes).toEqual(["Split screen"]);
+  });
+});
