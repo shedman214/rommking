@@ -817,7 +817,7 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
           <template v-else-if="discoveryByRow.has(row.id)">
             <template
               v-for="discovery in [discoveryByRow.get(row.id)]"
-              :key="row.id"
+              :key="discovery?.id ?? row.id"
             >
               <CardRow
                 v-if="discovery && discoveryRoms[discovery.id]?.length"
