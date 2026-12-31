@@ -21,6 +21,11 @@ import HomeCinema from "@/components/Home/HomeCinema.vue";
 import HomeRowOrder from "@/components/Home/HomeRowOrder.vue";
 import TournamentLauncher from "@/components/Home/Tournament/TournamentLauncher.vue";
 import WidgetBar from "@/components/Home/Widgets/WidgetBar.vue";
+import {
+  DISCOVERY_ROWS,
+  loadDiscoveryRoms,
+  type DiscoveryKind,
+} from "@/components/Home/gameDiscovery";
 import type { HomeLayout } from "@/components/Home/homeLayout";
 import { orderHomeRows } from "@/components/Home/homeRowOrder";
 import PlatformTile from "@/components/Platforms/PlatformTile.vue";
@@ -38,7 +43,7 @@ import {
 } from "@/composables/useWantToPlay";
 import LiveSessionCard from "@/islands/streaming/components/LiveSessionCard.vue";
 import { useStreamingStore } from "@/islands/streaming/store";
-import { RChip, RDivider, RIcon, RSkeletonBlock } from "@/lib";
+import { RButton, RChip, RDivider, RIcon, RSkeletonBlock } from "@/lib";
 import { ROUTES } from "@/plugins/router";
 import romApi, {
   RECENT_PLAYED_ROMS_LIMIT,
@@ -46,6 +51,7 @@ import romApi, {
   RECOMMENDED_ROMS_LIMIT,
 } from "@/services/api/rom";
 import setupApi from "@/services/api/setup";
+import storeAuth from "@/stores/auth";
 import storeCollections from "@/stores/collections";
 import storePlatforms from "@/stores/platforms";
 import storeRoms, { type SimpleRom } from "@/stores/roms";
@@ -54,6 +60,7 @@ import { collectionCoverList } from "@/utils/collectionCovers";
 
 const { t } = useI18n();
 
+const authStore = storeAuth();
 const romsStore = storeRoms();
 const platformsStore = storePlatforms();
 const collectionsStore = storeCollections();
@@ -100,6 +107,14 @@ const smartPreviewCollections = computed(() =>
     : [],
 );
 const smartPreviewRoms = ref<Record<number, SimpleRom[]>>({});
+const showGameDiscovery = useUserLocalStorage(
+  "settings.showGameDiscovery",
+  true,
+);
+const discoveryRoms = ref<Partial<Record<DiscoveryKind, SimpleRom[]>>>({});
+const discoveryByRow = new Map<string, (typeof DISCOVERY_ROWS)[number]>(
+  DISCOVERY_ROWS.map((row) => [row.id, row]),
+);
 
 const savedRowOrder = useUserLocalStorage<string[]>(
   "settings.homeRowOrder",
@@ -112,6 +127,9 @@ const dashboardRows = computed(() => [
   { id: "save-point", label: t("home.save-point") },
   { id: "recommended", label: t("recommendations.for-you") },
   { id: "recent", label: t("home.recently-added") },
+  ...(showGameDiscovery.value
+    ? DISCOVERY_ROWS.map((row) => ({ id: row.id, label: t(row.label) }))
+    : []),
   { id: "platforms", label: t("common.platforms") },
   { id: "collections", label: t("common.collections") },
   { id: "smart-collections", label: t("common.smart-collections") },
@@ -254,6 +272,7 @@ provide(
     const localRoms = [
       ...recommendedRoms.value.map((item) => item.rom),
       ...Object.values(smartPreviewRoms.value).flat(),
+      ...Object.values(discoveryRoms.value).flat(),
     ];
     for (const rom of localRoms) {
       if (rom.id === romId && isRomUserForAccount(rom.rom_user, userId)) {
@@ -402,6 +421,24 @@ const hasContent = computed(
     allCollections.value.length > 0 ||
     (showSmartCollections.value && smartCollections.value.length > 0) ||
     (showVirtualCollections.value && virtualCollections.value.length > 0),
+);
+
+watch(
+  [showGameDiscovery, () => authStore.user?.id, hasContent],
+  async ([enabled, userId, populated], _previous, onCleanup) => {
+    discoveryRoms.value = {};
+    if (!enabled || userId === undefined || !populated) return;
+
+    const request = new AbortController();
+    onCleanup(() => request.abort());
+    await Promise.allSettled(
+      DISCOVERY_ROWS.map(async ({ id }) => {
+        const roms = await loadDiscoveryRoms(id, request.signal);
+        if (!request.signal.aborted) discoveryRoms.value[id] = roms;
+      }),
+    );
+  },
+  { immediate: true, flush: "sync" },
 );
 
 // A store fetch already in flight elsewhere (AppLayout) resolves a second
@@ -580,6 +617,22 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
         <HomeRowOrder v-model="savedRowOrder" :rows="dashboardRows">
           <ChallengeLauncher />
           <TournamentLauncher />
+          <template #options>
+            <RButton
+              variant="outlined"
+              :color="showGameDiscovery ? 'primary' : undefined"
+              :aria-pressed="showGameDiscovery"
+              data-test="game-discovery-toggle"
+              :prepend-icon="
+                showGameDiscovery
+                  ? 'mdi-check-circle-outline'
+                  : 'mdi-circle-outline'
+              "
+              @click="showGameDiscovery = !showGameDiscovery"
+            >
+              {{ t("home.discovery-toggle") }}
+            </RButton>
+          </template>
         </HomeRowOrder>
         <template v-for="row in orderedRows" :key="row.id">
           <template v-if="row.id === 'widgets'">
@@ -760,6 +813,30 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
                 />
               </template>
             </CardRow>
+          </template>
+          <template v-else-if="discoveryByRow.has(row.id)">
+            <template
+              v-for="discovery in [discoveryByRow.get(row.id)]"
+              :key="row.id"
+            >
+              <CardRow
+                v-if="discovery && discoveryRoms[discovery.id]?.length"
+                :title="row.label"
+                :count="discoveryRoms[discovery.id]?.length"
+              >
+                <template #icon>
+                  <RIcon :icon="discovery.icon" size="20" />
+                </template>
+                <GameCard
+                  v-for="(rom, i) in discoveryRoms[discovery.id]"
+                  :key="rom.id"
+                  :size="homeCardSize"
+                  class="r-card-fade"
+                  :style="{ '--card-fade-i': i }"
+                  :rom="rom"
+                />
+              </CardRow>
+            </template>
           </template>
           <template v-else-if="row.id === 'platforms'">
             <!-- Platforms -->

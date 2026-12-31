@@ -194,6 +194,7 @@ export interface GetRomsParams {
   orderDir?: string | null;
   filterMatched?: boolean | null;
   filterFavorites?: boolean | null;
+  filterLastPlayed?: boolean | null;
   filterDuplicates?: boolean | null;
   filterPlayables?: boolean | null;
   filterRA?: boolean | null;
@@ -273,6 +274,7 @@ export function buildGetRomsQuery({
   orderDir = "asc",
   filterMatched = null,
   filterFavorites = null,
+  filterLastPlayed = null,
   filterDuplicates = null,
   filterPlayables = null,
   filterRA = null,
@@ -474,6 +476,7 @@ export function buildGetRomsQuery({
       : {}),
     ...(filterMatched !== null ? { matched: filterMatched } : {}),
     ...(filterFavorites !== null ? { favorite: filterFavorites } : {}),
+    ...(filterLastPlayed !== null ? { last_played: filterLastPlayed } : {}),
     ...(filterDuplicates !== null ? { duplicate: filterDuplicates } : {}),
     ...(filterPlayables !== null ? { playable: filterPlayables } : {}),
     ...(filterMissing !== null ? { missing: filterMissing } : {}),
@@ -585,6 +588,14 @@ function cinemaPage(params: Record<string, unknown>, signal?: AbortSignal) {
   });
 }
 
+export function hasVerifiedRetroAchievements(rom: SimpleRom): boolean {
+  return (
+    rom.ra_id !== null &&
+    rom.merged_ra_metadata?.hash_match === true &&
+    (rom.merged_ra_metadata.achievements?.length ?? 0) > 0
+  );
+}
+
 /** Games for the Cinema banner in the chosen order, from the whole library. */
 async function getCinemaRoms(
   order: Exclude<CinemaOrder, "mix">,
@@ -616,12 +627,7 @@ async function getCinemaRoms(
         signal,
       );
       return achievementsOnly
-        ? data.items.filter(
-            (rom) =>
-              rom.ra_id !== null &&
-              rom.merged_ra_metadata?.hash_match === true &&
-              (rom.merged_ra_metadata.achievements?.length ?? 0) > 0,
-          )
+        ? data.items.filter(hasVerifiedRetroAchievements)
         : [...data.items];
     };
     let items = await fetchPage(offset);

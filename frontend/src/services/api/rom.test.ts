@@ -301,6 +301,21 @@ describe("getRoms by id", () => {
   });
 });
 
+describe("getRoms last played filter", () => {
+  it("preserves false for games never played and omits an unset filter", async () => {
+    get.mockReset();
+    get.mockResolvedValue({ data: {} });
+
+    await romApi.getRoms({ filterLastPlayed: false });
+    await romApi.getRoms({ filterLastPlayed: true });
+    await romApi.getRoms({});
+
+    expect(get.mock.calls[0]![1].params.last_played).toBe(false);
+    expect(get.mock.calls[1]![1].params.last_played).toBe(true);
+    expect(get.mock.calls[2]![1].params).not.toHaveProperty("last_played");
+  });
+});
+
 describe("getRoms rating range", () => {
   it("sends the set bound and omits the other", async () => {
     get.mockReset();

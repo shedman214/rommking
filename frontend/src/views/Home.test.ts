@@ -12,12 +12,14 @@ import {
   RECENT_ROMS_LIMIT,
   RECOMMENDED_ROMS_LIMIT,
 } from "@/services/api/rom";
+import storeAuth from "@/stores/auth";
 import storeCollections, { type Collection } from "@/stores/collections";
 import storePlatforms, { type Platform } from "@/stores/platforms";
 import storeRoms, { type SimpleRom } from "@/stores/roms";
 import { collectionFixture } from "@/utils/collection.fixtures";
 import { platformFixture } from "@/utils/platform.fixtures";
 import { romFixture } from "@/utils/rom.fixtures";
+import { userFixture } from "@/utils/user.fixtures";
 import Home from "./Home.vue";
 
 vi.mock("vue-i18n", () => ({
@@ -29,10 +31,17 @@ vi.mock("vue-i18n", () => ({
   }),
 }));
 
-const { getLibraryInfo, getRecommendedRoms, getRoms } = vi.hoisted(() => ({
-  getLibraryInfo: vi.fn(),
-  getRecommendedRoms: vi.fn(),
-  getRoms: vi.fn(),
+const { getLibraryInfo, getRecommendedRoms, getRoms, loadDiscoveryRoms } =
+  vi.hoisted(() => ({
+    getLibraryInfo: vi.fn(),
+    getRecommendedRoms: vi.fn(),
+    getRoms: vi.fn(),
+    loadDiscoveryRoms: vi.fn(),
+  }));
+
+vi.mock("@/components/Home/gameDiscovery", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/components/Home/gameDiscovery")>()),
+  loadDiscoveryRoms,
 }));
 
 vi.mock("@/services/api/setup", () => ({
@@ -49,6 +58,7 @@ vi.mock("@/services/api/rom", async (importOriginal) => {
 });
 
 vi.mock("@/lib", () => ({
+  RButton: defineComponent({ template: "<button><slot /></button>" }),
   RChip: defineComponent({ template: "<span><slot /></span>" }),
   RDivider: defineComponent({ template: "<hr />" }),
   RIcon: defineComponent({ template: "<i />" }),
@@ -89,7 +99,7 @@ vi.mock("@/islands/streaming/components/LiveSessionCard.vue", () => ({
 vi.mock("@/components/Home/HomeRowOrder.vue", () => ({
   default: defineComponent({
     emits: ["update:modelValue"],
-    template: `<button data-test="reorder" @click="$emit('update:modelValue', ['platforms', 'recent'])" />`,
+    template: `<div><button data-test="reorder" @click="$emit('update:modelValue', ['platforms', 'recent'])" /><slot name="options" /></div>`,
   }),
 }));
 
@@ -262,6 +272,9 @@ function findRow(wrapper: ReturnType<typeof mountHome>, title: string) {
 describe("Home", () => {
   beforeEach(() => {
     localStorage.removeItem("settings.homeRowOrder");
+    localStorage.removeItem("settings.showGameDiscovery");
+    loadDiscoveryRoms.mockReset();
+    loadDiscoveryRoms.mockResolvedValue([]);
     getLibraryInfo.mockReset();
     getLibraryInfo.mockResolvedValue({
       data: { library_ready: true, existing_platforms: [] },
@@ -327,6 +340,46 @@ describe("Home", () => {
       "common.smart-collections",
       "Finish what you started",
     ]);
+    wrapper.unmount();
+  });
+
+  it("shows discovery rows, keeps empty rows hidden and toggles the group", async () => {
+    stubHomeFetches(true);
+    storeAuth().setCurrentUser(userFixture());
+    loadDiscoveryRoms.mockImplementation((kind: string) =>
+      Promise.resolve(kind === "hidden-gems" ? [rom(6)] : []),
+    );
+    const wrapper = mountHome();
+    await flushPromises();
+
+    expect(loadDiscoveryRoms).toHaveBeenCalledTimes(4);
+    expect(findRow(wrapper, "home.discovery-hidden-gems")).toBeDefined();
+    expect(findRow(wrapper, "home.discovery-random-hacks")).toBeUndefined();
+    const toggle = wrapper.get('[data-test="game-discovery-toggle"]');
+    expect(toggle.attributes("aria-pressed")).toBe("true");
+    await toggle.trigger("click");
+    expect(findRow(wrapper, "home.discovery-hidden-gems")).toBeUndefined();
+    expect(loadDiscoveryRoms).toHaveBeenCalledTimes(4);
+    wrapper.unmount();
+  });
+
+  it("cancels discovery on account change and ignores stale results", async () => {
+    stubHomeFetches(true);
+    storeAuth().setCurrentUser(userFixture({ id: 1 }));
+    let resolveOld: (items: SimpleRom[]) => void = () => undefined;
+    const old = new Promise<SimpleRom[]>((resolve) => {
+      resolveOld = resolve;
+    });
+    loadDiscoveryRoms.mockImplementationOnce(() => old);
+    const wrapper = mountHome();
+    await flushPromises();
+    const signal = loadDiscoveryRoms.mock.calls[0]![1] as AbortSignal;
+
+    storeAuth().setCurrentUser(userFixture({ id: 2 }));
+    expect(signal.aborted).toBe(true);
+    resolveOld([rom(99)]);
+    await flushPromises();
+    expect(findRow(wrapper, "home.discovery-hidden-gems")).toBeUndefined();
     wrapper.unmount();
   });
 
