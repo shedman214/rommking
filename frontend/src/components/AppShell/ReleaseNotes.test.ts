@@ -31,14 +31,15 @@ const NOTES = [
 ];
 
 function serve(indexScript = "/assets/index-old.js") {
-  return vi.fn(async (url: string) => {
-    if (url.endsWith("rommking-releases.json"))
-      return new Response(JSON.stringify(NOTES), { status: 200 });
-    return new Response(
-      `<script type="module" src="${indexScript}"></script>`,
-      { status: 200 },
-    );
-  });
+  return vi.fn((url: string) =>
+    Promise.resolve(
+      url.endsWith("rommking-releases.json")
+        ? new Response(JSON.stringify(NOTES), { status: 200 })
+        : new Response(`<script type="module" src="${indexScript}"></script>`, {
+            status: 200,
+          }),
+    ),
+  );
 }
 
 async function mountSignedIn() {
@@ -71,7 +72,6 @@ describe("ReleaseNotes", () => {
     document.querySelector('script[data-test="entry"]')?.remove();
     setStorageUser(null);
     vi.useRealTimers();
-    vi.unstubAllGlobals();
   });
 
   it("shows unseen releases and remembers the acknowledgement", async () => {

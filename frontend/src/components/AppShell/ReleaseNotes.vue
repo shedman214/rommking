@@ -92,17 +92,17 @@ async function checkForNewBuild() {
 watch(
   user,
   (u) => {
-    if (u) window.setTimeout(checkUnseen, 1500);
+    if (u) window.setTimeout(() => void checkUnseen(), 1500);
   },
   { immediate: true },
 );
-useIntervalFn(checkForNewBuild, CHECK_EVERY_MS);
+useIntervalFn(() => void checkForNewBuild(), CHECK_EVERY_MS);
 const visibility = useDocumentVisibility();
 watch(visibility, (v) => {
   if (v === "visible") void checkForNewBuild();
 });
 
-useEmitterEvent("showRomkingReleases", async () => {
+async function openHistory() {
   try {
     const releases = await fetchReleases();
     latestId.value = releases[0]?.id ?? "";
@@ -111,7 +111,8 @@ useEmitterEvent("showRomkingReleases", async () => {
   } catch (error) {
     console.error("Release notes unavailable", error);
   }
-});
+}
+useEmitterEvent("showRomkingReleases", () => void openHistory());
 
 function acknowledge() {
   if (latestId.value) lastSeen.value = latestId.value;
