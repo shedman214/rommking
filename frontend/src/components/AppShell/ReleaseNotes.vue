@@ -1,0 +1,264 @@
+<script setup lang="ts">
+// ReleaseNotes (rommking): the "What's new" popup, like Sonarr's after an
+// update.
+//  * Opening RomKing after an update shows the notes of every release the
+//    user hasn't acknowledged yet (just the latest for someone new).
+//    Acknowledge stores the latest id per user and closes.
+//  * A tab left open while a new build is deployed notices it (every few
+//    minutes and whenever the tab comes back into view) and shows the new
+//    notes; Acknowledge then reloads so the tab runs the new build.
+//  * "What's new" in the user menu reopens the full history any time.
+// It never opens over a game being played, nor before a new user's Guide.
+import { useDocumentVisibility, useIntervalFn } from "@vueuse/core";
+import { storeToRefs } from "pinia";
+import { computed, ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
+import { useEmitterEvent } from "@/composables/useEmitterEvent";
+import { useGuideGate } from "@/composables/useGuideGate";
+import { useUserLocalStorage } from "@/composables/useUserLocalStorage";
+import { RButton, RDialog, RIcon } from "@/lib";
+import storeAuth from "@/stores/auth";
+import storePlaying from "@/stores/playing";
+import {
+  fetchReleases,
+  type RomkingRelease,
+  serverHasNewBuild,
+  unseenReleases,
+} from "@/utils/rommkingReleases";
+
+const CHECK_EVERY_MS = 5 * 60 * 1000;
+
+const { t } = useI18n();
+const { user } = storeToRefs(storeAuth());
+const { playing, stageActive } = storeToRefs(storePlaying());
+const { mustReadGuide } = useGuideGate();
+const lastSeen = useUserLocalStorage<string>("romking:release-seen", "");
+
+const open = ref(false);
+// "unseen" after an update, "update" when a newer build is live than this
+// tab runs (Acknowledge reloads), "history" from the user menu.
+const mode = ref<"unseen" | "update" | "history">("unseen");
+const shown = ref<RomkingRelease[]>([]);
+const latestId = ref("");
+const pending = ref(false);
+
+// Automated browsers (end-to-end tests) never get the popup in their way.
+const automated = typeof navigator !== "undefined" && navigator.webdriver;
+const busy = computed(
+  () => playing.value || stageActive.value || mustReadGuide.value,
+);
+
+function show(next: typeof mode.value, releases: RomkingRelease[]) {
+  mode.value = next;
+  shown.value = releases;
+  pending.value = true;
+  if (!busy.value) open.value = true;
+}
+
+// A popup that came due during a game waits for the game to end.
+watch(busy, (isBusy) => {
+  if (!isBusy && pending.value && !open.value) open.value = true;
+});
+// Closing with X (or Escape in history) is "not now": nothing is stored, so
+// unacknowledged notes come back the next time RomKing opens.
+watch(open, (isOpen) => {
+  if (!isOpen && !busy.value) pending.value = false;
+});
+
+async function checkUnseen() {
+  if (automated || !user.value || pending.value) return;
+  try {
+    const releases = await fetchReleases();
+    latestId.value = releases[0]?.id ?? "";
+    const unseen = unseenReleases(releases, lastSeen.value);
+    if (unseen.length) show("unseen", unseen);
+  } catch (error) {
+    console.error("Release notes unavailable", error);
+  }
+}
+
+async function checkForNewBuild() {
+  if (automated || !user.value || mode.value === "update") return;
+  try {
+    if (!(await serverHasNewBuild())) return;
+    const releases = await fetchReleases().catch(() => []);
+    latestId.value = releases[0]?.id ?? latestId.value;
+    show("update", unseenReleases(releases, lastSeen.value));
+  } catch {
+    // Offline or mid-deploy: the next check tries again.
+  }
+}
+
+watch(
+  user,
+  (u) => {
+    if (u) window.setTimeout(checkUnseen, 1500);
+  },
+  { immediate: true },
+);
+useIntervalFn(checkForNewBuild, CHECK_EVERY_MS);
+const visibility = useDocumentVisibility();
+watch(visibility, (v) => {
+  if (v === "visible") void checkForNewBuild();
+});
+
+useEmitterEvent("showRomkingReleases", async () => {
+  try {
+    const releases = await fetchReleases();
+    latestId.value = releases[0]?.id ?? "";
+    show("history", releases);
+    open.value = true;
+  } catch (error) {
+    console.error("Release notes unavailable", error);
+  }
+});
+
+function acknowledge() {
+  if (latestId.value) lastSeen.value = latestId.value;
+  open.value = false;
+  pending.value = false;
+  if (mode.value === "update") window.location.reload();
+}
+
+const sections = [
+  { key: "new", icon: "mdi-star-four-points-outline", label: "common.release-notes-new" },
+  { key: "changed", icon: "mdi-swap-horizontal", label: "common.release-notes-changed" },
+  { key: "fixed", icon: "mdi-wrench-outline", label: "common.release-notes-fixed" },
+] as const;
+
+const heading = computed(() =>
+  mode.value === "update"
+    ? t("common.release-notes-updated")
+    : t("common.release-notes"),
+);
+
+function formatDate(date: string): string {
+  const d = new Date(`${date}T12:00:00`);
+  return Number.isNaN(d.getTime())
+    ? date
+    : d.toLocaleDateString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+}
+</script>
+
+<template>
+  <RDialog
+    v-model="open"
+    icon="mdi-party-popper"
+    width="560"
+    scroll-content
+    :persistent="mode !== 'history'"
+  >
+    <template #header>
+      <span>{{ heading }}</span>
+    </template>
+    <template #content>
+      <div class="r-relnotes">
+        <p v-if="mode === 'update'" class="r-relnotes__lede">
+          {{ t("common.release-notes-reload") }}
+        </p>
+        <article
+          v-for="release in shown"
+          :key="release.id"
+          class="r-relnotes__release"
+        >
+          <header class="r-relnotes__head">
+            <h3 class="r-relnotes__title">{{ release.title }}</h3>
+            <span class="r-relnotes__date">{{ formatDate(release.date) }}</span>
+          </header>
+          <template v-for="section in sections" :key="section.key">
+            <section
+              v-if="release[section.key]?.length"
+              class="r-relnotes__section"
+            >
+              <h4 class="r-relnotes__label">
+                <RIcon :icon="section.icon" size="16" />
+                {{ t(section.label) }}
+              </h4>
+              <ul class="r-relnotes__list">
+                <li v-for="(line, i) in release[section.key]" :key="i">
+                  {{ line }}
+                </li>
+              </ul>
+            </section>
+          </template>
+        </article>
+      </div>
+    </template>
+    <template #footer>
+      <div class="r-relnotes__actions">
+        <RButton
+          color="primary"
+          variant="flat"
+          :prepend-icon="mode === 'update' ? 'mdi-refresh' : 'mdi-check'"
+          @click="acknowledge"
+        >
+          {{ t("common.release-notes-acknowledge") }}
+        </RButton>
+      </div>
+    </template>
+  </RDialog>
+</template>
+
+<style scoped>
+.r-relnotes {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.r-relnotes__lede {
+  margin: 0;
+  color: var(--r-color-fg-secondary);
+}
+.r-relnotes__release + .r-relnotes__release {
+  padding-top: 16px;
+  border-top: 1px solid var(--r-color-border);
+}
+.r-relnotes__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+.r-relnotes__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.r-relnotes__date {
+  font-size: 0.85rem;
+  color: var(--r-color-fg-secondary);
+}
+.r-relnotes__section + .r-relnotes__section {
+  margin-top: 10px;
+}
+.r-relnotes__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--r-color-fg-secondary);
+}
+.r-relnotes__list {
+  margin: 0;
+  padding-left: 22px;
+  line-height: 1.5;
+}
+.r-relnotes__list li + li {
+  margin-top: 2px;
+}
+.r-relnotes__actions {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+}
+</style>

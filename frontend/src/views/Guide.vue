@@ -229,6 +229,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
+          <b>What's new popup</b>: after an update RomKing shows what changed.
+          See <a href="#release-notes-popup">The What's new popup</a>.
+        </li>
+        <li>
           <b>Bulk game editor</b>: preview and edit shared metadata for selected
           games. See <a href="#bulk-game-editor">Bulk game editor</a>.
         </li>
@@ -660,6 +664,27 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <li>
           <b>Pokémon HeartGold and SoulSilver (1 Screen)</b> play on one screen,
           handy on phones and TVs.
+        </li>
+      </ul>
+      <h3 id="release-notes-popup">The What's new popup</h3>
+      <p>
+        After RomKing is updated, the next time you open it a popup lists what
+        is new, what changed and what was fixed. Press <b>Acknowledge</b> and it
+        won't show those notes again. If you missed a few updates, it shows
+        each one you haven't seen yet.
+      </p>
+      <ul class="r-guide__list">
+        <li>
+          Left a page open during an update? Within a few minutes the popup
+          appears with the new notes, and <b>Acknowledge</b> reloads the page
+          so you're on the new version.
+        </li>
+        <li>
+          It never interrupts a game: it waits until you stop playing.
+        </li>
+        <li>
+          Want to read them again? Open your account menu (your picture, top
+          right) and choose <b>What's new</b>.
         </li>
       </ul>
     </section>

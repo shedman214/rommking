@@ -1,0 +1,48 @@
+[
+  {
+    "id": "2026-12-31.4",
+    "date": "2026-12-31",
+    "title": "What's new popup",
+    "new": [
+      "After an update, RomKing shows what's new, changed and fixed. Press Acknowledge and it won't show again.",
+      "If RomKing is updated while a page is open, the notes appear within a few minutes and Acknowledge reloads the page onto the new version.",
+      "What's new in your account menu shows these notes any time."
+    ],
+    "changed": [
+      "The popup waits while you're playing a game and opens once you're done."
+    ]
+  },
+  {
+    "id": "2026-12-31.3",
+    "date": "2026-12-31",
+    "title": "Game Discovery and the bulk game editor",
+    "new": [
+      "Game Discovery: four new Home rows (Hidden Gems, Forgotten Favorites, RetroAchievements Discovery and Random ROM Hacks). Move or hide them under Reorder home rows.",
+      "Bulk game editor: select 2 to 100 games, press the pencil in the selection bar, and change genres, franchises, companies and more for all of them, with a preview before saving."
+    ],
+    "fixed": [
+      "The floating selection bar keeps its look and buttons when the bulk editor is added."
+    ]
+  },
+  {
+    "id": "2026-12-31.2",
+    "date": "2026-12-31",
+    "title": "Favorites and Want to play in Cinema",
+    "new": [
+      "Cinema Mode and Cover Flow can rotate through your Favorites or your Want to play games."
+    ],
+    "fixed": [
+      "Game pages no longer look faded in the light theme.",
+      "Light theme artwork and backgrounds show at full strength."
+    ]
+  },
+  {
+    "id": "2026-12-31.1",
+    "date": "2026-12-31",
+    "title": "Cheat Finder",
+    "new": [
+      "Cheat Finder: search for cheats for a game and import them into the Cheat Vault from trusted cheat sites.",
+      "The Guide has new pictures for the Cheat Finder and Cheat Vault."
+    ]
+  }
+]

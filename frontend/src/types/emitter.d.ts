@@ -114,6 +114,7 @@ export type Events = {
   showDeleteClientTokenDialog: ClientTokenSchema;
   showAboutDialog: null;
   showChangelogDialog: null;
+  showRomkingReleases: null;
   showNoteDialog: SimpleRom;
   showDeleteManualDialog: {
     rom: DetailedRom;

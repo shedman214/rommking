@@ -22,6 +22,9 @@ const RAWelcome = defineAsyncComponent(
 const RASyncListener = defineAsyncComponent(
   () => import("@/components/AppShell/RASyncListener.vue"),
 );
+const ReleaseNotes = defineAsyncComponent(
+  () => import("@/components/AppShell/ReleaseNotes.vue"),
+);
 const GuideGate = defineAsyncComponent(
   () => import("@/components/AppShell/GuideGate.vue"),
 );
@@ -86,6 +89,8 @@ watchEffect(() => {
       <GuideGate />
       <RAWelcome />
       <RASyncListener />
+      <!-- rommking: "What's new" popup after an update -->
+      <ReleaseNotes />
     </div>
   </div>
 </template>
