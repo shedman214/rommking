@@ -409,14 +409,11 @@ describe("buildGetRomsQuery game modes", () => {
   });
 
   it("defaults to any and omits the operator for an empty filter", () => {
-    expect(
-      buildGetRomsQuery({ selectedGameModes: ["Multiplayer"] }).game_modes_logic,
-    ).toBe("any");
-    expect(
-      buildGetRomsQuery({ gameModesLogic: "none" }).game_modes,
-    ).toBeUndefined();
-    expect(
-      buildGetRomsQuery({ gameModesLogic: "none" }).game_modes_logic,
-    ).toBeUndefined();
+    const selected = buildGetRomsQuery({ selectedGameModes: ["Multiplayer"] });
+    expect(selected.game_modes_logic).toBe("any");
+
+    const empty = buildGetRomsQuery({ gameModesLogic: "none" });
+    expect(empty.game_modes).toBeUndefined();
+    expect(empty.game_modes_logic).toBeUndefined();
   });
 });
