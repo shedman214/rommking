@@ -83,6 +83,7 @@ from endpoints.sync import router as sync_router
 from endpoints.tasks import router as tasks_router
 from endpoints.transferpak import router as transferpak_router
 from endpoints.user import router as user_router
+from endpoints.version_compare import router as version_compare_router
 from endpoints.wrapped import router as wrapped_router
 from handler.activity_handler import activity_handler
 from handler.auth.constants import SESSION_COOKIE_NAME
@@ -313,6 +314,7 @@ app.include_router(firmware_router, prefix="/api")
 app.include_router(collections_router, prefix="/api")
 app.include_router(page_art_router, prefix="/api")
 app.include_router(also_on_router, prefix="/api")
+app.include_router(version_compare_router, prefix="/api")
 app.include_router(rom_cover_router, prefix="/api")
 app.include_router(level_select_router, prefix="/api")
 app.include_router(bezels_router, prefix="/api")

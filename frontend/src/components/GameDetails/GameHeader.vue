@@ -16,12 +16,13 @@ import GameActions from "@/components/GameActions/GameActions.vue";
 import GameReadinessPreflight from "@/components/GameDetails/GameReadinessPreflight.vue";
 import MainSiblingToggle from "@/components/GameDetails/MainSiblingToggle.vue";
 import PrevNextNav from "@/components/GameDetails/PrevNextNav.vue";
+import VersionCompareDialog from "@/components/GameDetails/VersionCompareDialog.vue";
 import VersionSwitcher from "@/components/GameDetails/VersionSwitcher.vue";
 import PlatformIcon from "@/components/shared/PlatformIcon.vue";
 import { useBreakpoint } from "@/composables/useBreakpoint";
 import { useGameActions } from "@/composables/useGameActions";
 import { useUISettings } from "@/composables/useUISettings";
-import { RIcon, RTag, RTooltip } from "@/lib";
+import { RButton, RIcon, RTag, RTooltip } from "@/lib";
 import type { DetailedRom } from "@/stores/roms";
 import { artworkSlotUrl } from "@/utils/pinnedMedia";
 import { isRomHack } from "@/utils/romHack";
@@ -48,6 +49,8 @@ const actions = useGameActions(() => props.rom);
 // rommking: a ROM hack gets its own tag; the raw "Hack" file name tag is
 // dropped so it doesn't show twice.
 const hack = computed(() => isRomHack(props.rom));
+// rommking: Game Version Comparison for this game's versions.
+const showCompare = ref(false);
 const shownTags = computed(() =>
   hack.value
     ? props.tags.filter((tag) => !/^hack(ed)?$/i.test(tag))
@@ -207,6 +210,16 @@ function onLogoLoad(event: Event) {
     <div v-if="rom.sibling_roms.length > 0" class="r-det-header__versions">
       <VersionSwitcher :rom="rom" />
       <MainSiblingToggle :rom="rom" />
+      <RButton
+        variant="outlined"
+        size="small"
+        density="compact"
+        prepend-icon="mdi-compare-horizontal"
+        @click="showCompare = true"
+      >
+        {{ t("rom.versions-compare") }}
+      </RButton>
+      <VersionCompareDialog v-model="showCompare" :rom-id="rom.id" />
     </div>
 
     <GameReadinessPreflight :rom="rom" />

@@ -44,6 +44,7 @@ import PlayerCountBadge from "@/components/GameDetails/PlayerCountBadge.vue";
 import type { RelatedGameSource } from "@/components/GameDetails/RelatedGameCard.vue";
 import RelatedGamesGrid from "@/components/GameDetails/RelatedGamesGrid.vue";
 import SimilarGamesGrid from "@/components/GameDetails/SimilarGamesGrid.vue";
+import VersionCompareDialog from "@/components/GameDetails/VersionCompareDialog.vue";
 import { PROVIDERS, providerId } from "@/components/GameDetails/providers";
 import { usePinnedMedia } from "@/composables/usePinnedMedia";
 import { useUISettings } from "@/composables/useUISettings";
@@ -109,6 +110,7 @@ const totalTimeGaming = computed(() => formatPlayTime(totalPlayMs.value));
 
 // "Level Select" — the other games of its series, oldest first.
 const alsoOn = ref<AlsoOn[]>([]);
+const showCompare = ref(false);
 const levelSelect = ref<LevelSelectGame[]>([]);
 watch(
   () => props.rom.id,
@@ -411,6 +413,22 @@ const coverSource = computed(() => {
 
     <!-- Info grid -->
     <InfoGrid :sections="gridSections" />
+    <!-- rommking: compare the copies on other platforms. Games with versions on
+         this platform get the button in the header instead. -->
+    <div
+      v-if="alsoOn.length && !rom.sibling_roms.length"
+      class="r-overview__compare"
+    >
+      <RButton
+        variant="outlined"
+        size="small"
+        prepend-icon="mdi-compare-horizontal"
+        @click="showCompare = true"
+      >
+        {{ t("rom.versions-compare") }}
+      </RButton>
+      <VersionCompareDialog v-model="showCompare" :rom-id="rom.id" />
+    </div>
     <!-- rommking: basics + platform notes. -->
     <HowToPlay
       :platform-slug="rom.platform_slug"
@@ -735,5 +753,12 @@ html[data-bp~="xs"] .overview-tab__row {
 }
 .overview-tab__attribution-link:hover {
   color: var(--r-color-fg-secondary);
+}
+.r-overview__compare {
+  display: flex;
+  margin-top: calc(-1 * var(--r-space-2));
+}
+html[data-bp~="sm-and-down"] .r-overview__compare {
+  justify-content: center;
 }
 </style>

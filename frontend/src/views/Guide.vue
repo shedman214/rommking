@@ -794,6 +794,25 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         RomKing account, not just your browser. No game files, saves or
         achievement data are changed.
       </p>
+      <h3 id="version-comparison">Game Version Comparison</h3>
+      <p>
+        Open a game that you have in more than one version, such as a USA and
+        a Europe copy, a later revision, or the same game on another platform.
+        Select Compare versions next to the version switcher at the top of the
+        page. For a game that only has copies on other platforms, the button is
+        under the info grid on the Overview tab.
+      </p>
+      <p>
+        Each copy gets a card with the same rows in the same order: platform,
+        regions, languages, revision, size, rating, RetroAchievements, verified
+        dump, how it plays here and when you last played it. Values that differ
+        between copies are shown in bold, and Only differences hides the rows
+        that are the same. The suggested copy is chosen only from those facts:
+        it plays here, it is a verified dump, its RetroAchievements hash
+        matches, it is in English, it is the newest revision, its rating, and
+        your default version. Press Open to go to another copy. Nothing in your
+        library is changed.
+      </p>
       <h3 id="backlog-planner">Backlog Planner</h3>
       <p>
         Open the Play Next widget on Home. Search your Want to play list, or

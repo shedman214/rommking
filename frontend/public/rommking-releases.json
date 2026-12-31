@@ -1,5 +1,21 @@
 [
   {
+    "id": "2026-12-31-version-compare",
+    "date": "2026-12-31",
+    "title": "Game Version Comparison",
+    "emoji": "🎮",
+    "new": [
+      "Compare every copy of a game side by side: other regions and revisions on the same platform, and the same game on other platforms.",
+      "Each card shows regions, languages, revision, size, rating, RetroAchievements, verified dump, how it plays here and your last play, with a suggested copy and the reasons for it."
+    ],
+    "links": [
+      {
+        "label": "Game Version Comparison Guide",
+        "to": "/guide#version-comparison"
+      }
+    ]
+  },
+  {
     "id": "2026-12-31-game-journal",
     "date": "2026-12-31",
     "title": "Game Journal",
