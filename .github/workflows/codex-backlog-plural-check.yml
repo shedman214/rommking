@@ -1,0 +1,30 @@
+name: Backlog plural validation
+on:
+  push:
+    branches: [codex/backlog-plural-check]
+permissions:
+  contents: read
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Format
+        run: |
+          npx --yes prettier@3.10.3 --write frontend/src/components/Home/Widgets/BacklogDialog.vue frontend/src/locales/index.test.ts
+          git diff --no-color
+      - uses: ./.github/actions/setup-frontend
+      - name: ESLint
+        working-directory: frontend
+        run: ./node_modules/.bin/eslint src/components/Home/Widgets/BacklogDialog.vue src/locales/index.test.ts
+      - name: Tests
+        if: always()
+        working-directory: frontend
+        run: npm run test -- src/locales/index.test.ts src/components/Home/Widgets/BacklogDialog.test.ts
+      - name: Localization
+        if: always()
+        run: |
+          python3 frontend/src/locales/check_i18n_locales.py
+          python3 frontend/src/locales/check_i18n_sorted.py
