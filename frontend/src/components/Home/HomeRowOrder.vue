@@ -49,6 +49,9 @@ function drop(index: number) {
     <RDialog v-model="open" width="480" scroll-content>
       <template #header>{{ t("home.row-order") }}</template>
       <template #content>
+        <div v-if="$slots.options" class="r-home-row-order__options">
+          <slot name="options" />
+        </div>
         <ul class="r-home-row-order__list">
           <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- Drag is optional; each row has keyboard and touch buttons. -->
           <li
@@ -101,6 +104,10 @@ function drop(index: number) {
   flex-wrap: wrap;
   gap: var(--r-space-2);
   margin: 0 var(--r-row-pad);
+}
+
+.r-home-row-order__options {
+  margin-bottom: var(--r-space-3);
 }
 
 .r-home-row-order__list {
