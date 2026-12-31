@@ -243,6 +243,17 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           random. Check each game for local multiplayer support before playing.
         </li>
         <li>
+          <b>Game Challenges</b>: open it on Home to choose one game or a
+          series and set an achievement, completion, or playtime goal for 7 or
+          30 days. Your account stores up to 20 challenges, with up to 100 games
+          per series. Refresh to count first RetroAchievements unlocks on
+          verified games, newly finished games (using the last status update), or
+          recorded sessions started during the challenge. Playtime requires
+          device read access. A trophy appears when the goal is reached. Share
+          the rules code with family so they can start their own challenge;
+          progress is private and there is no shared leaderboard.
+        </li>
+        <li>
           <b>Local Tournament Planner</b>: open it from Home to create a
           single-elimination bracket for 2 to 16 players. Enter scores to
           advance winners and undo the last result if needed. Brackets stay in
