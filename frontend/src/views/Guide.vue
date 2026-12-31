@@ -800,6 +800,15 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           card on or off in Settings › User interface › Widgets.
         </li>
         <li>
+          <b>Local Tournament Planner.</b> Playing against friends on the couch?
+          Press <b>Local Tournament Planner</b> on Home (next to Reorder home
+          rows), give the tournament a name and type 2 to 16 players, one per
+          line. RomKing draws a knockout bracket and gives byes when the numbers
+          are uneven. Enter both scores for a match and the winner moves on;
+          <b>Undo last result</b> fixes a mistake. Tournaments are saved in this
+          browser for your account only.
+        </li>
+        <li>
           No profile picture? Link RetroAchievements and RomKing uses your RA
           picture.
         </li>
@@ -823,6 +832,14 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <figcaption>
           Family Game Night: pick a game mode and narrow it down.
         </figcaption>
+      </figure>
+      <figure>
+        <img
+          :src="img('tournament')"
+          alt="A Local Tournament Planner bracket with four players and a first round of matches"
+          loading="lazy"
+        />
+        <figcaption>A four-player bracket in the Local Tournament Planner.</figcaption>
       </figure>
       <h3 id="want-to-play">Want to play</h3>
       <p>
