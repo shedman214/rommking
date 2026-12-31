@@ -907,6 +907,14 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           show.
         </li>
       </ul>
+      <figure>
+        <img
+          :src="img('hunt-planner')"
+          alt="The Achievement Hunt Planner with the Casual and Hardcore switch at the top"
+          loading="lazy"
+        />
+        <figcaption>The Hunt Planner. Casual or Hardcore sits at the top.</figcaption>
+      </figure>
       <h3 id="achievement-sounds">Achievement sounds</h3>
       <p>
         When you unlock an achievement while streaming a game, RomKing plays a
@@ -1065,6 +1073,7 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           dashboard with Ascension goals, synced RetroAchievements totals,
           recent visible unlocks, and the current year’s playtime and top games.
           Your profile is only for you, even when achievement sharing is off.
+          See <a href="#series-tracker">Game Series Tracker</a> below.
         </li>
         <li>
           <b>Stats center</b> (Playtime wrapped): pick a year or a month to see
@@ -1088,6 +1097,33 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           Click any game to open its page: <b>Play</b>, the number of players,
           and tabs for files, media, achievements and saves.
         </figcaption>
+      </figure>
+      <h3 id="series-tracker">Game Series Tracker</h3>
+      <p>
+        See how far you are through a series. Open your avatar menu (top right)
+        › <b>Gamer profile</b> and scroll to <b>Game Series Tracker</b>.
+      </p>
+      <ul class="r-guide__list">
+        <li>
+          Choose a franchise or series from the list. Your library's games in it
+          show in release order, oldest first.
+        </li>
+        <li>
+          Each game shows its status (finished, playing, not started) and, for
+          games RetroAchievements recognises, your achievement progress.
+        </li>
+        <li>
+          The bar at the top shows how many you have finished, and
+          <b>Next up</b> suggests the first game you have not finished yet.
+        </li>
+      </ul>
+      <figure>
+        <img
+          :src="img('series-tracker')"
+          alt="The Game Series Tracker showing a series in release order with progress and the next game to play"
+          loading="lazy"
+        />
+        <figcaption>A series in release order, with your progress and the next game to play.</figcaption>
       </figure>
     </section>
 
@@ -1660,6 +1696,16 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           <a href="#artwork-studio">Artwork Studio</a> on the game's Media tab.
         </li>
       </ul>
+      <figure>
+        <img
+          :src="img('cinema-continue')"
+          alt="Cinema Mode banner on Home with the order set to Continue playing"
+          loading="lazy"
+        />
+        <figcaption>
+          Cinema Mode with the order set to <b>Continue playing</b>.
+        </figcaption>
+      </figure>
     </section>
 
     <section id="look" class="r-guide__section">
@@ -1809,6 +1855,42 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         </li>
         <li>Screenshots you add on a game's <b>Media</b> tab show here too.</li>
       </ul>
+      <h3 id="memories-where">Where your picture goes</h3>
+      <ul class="r-guide__list">
+        <li>
+          <b>Streaming</b> (📸 button): the picture goes to
+          <b>Memories</b>. Open it from your avatar menu (top right) ›
+          <b>Memories</b>; the newest picture is first.
+        </li>
+        <li>
+          <b>Playing in the browser</b> (the game menu's
+          <b>Take Screenshot</b>): the picture downloads to your device and is
+          also added to the game's page under <b>Media</b> ›
+          <b>Screenshots</b>, so it shows in Memories too. If the game had no
+          cover, the picture becomes its cover.
+        </li>
+        <li>
+          Pictures are private until you press
+          <b>Share with the community</b>.
+        </li>
+      </ul>
+      <figure>
+        <img
+          :src="img('memories')"
+          alt="The Memories page with a grid of game pictures, newest first"
+          loading="lazy"
+        />
+        <figcaption>Memories: every picture you take, newest first.</figcaption>
+      </figure>
+      <figure>
+        <img
+          :src="img('game-screenshots')"
+          alt="A game's Media tab open on Screenshots, showing saved pictures"
+          loading="lazy"
+        />
+        <figcaption>The same pictures on the game's page, under Media › Screenshots.</figcaption>
+      </figure>
+
       <h3 id="memories-browse">Find and share them</h3>
       <ul class="r-guide__list">
         <li>
