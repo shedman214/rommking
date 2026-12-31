@@ -112,3 +112,105 @@ export function parseCheatFile(name: string, content: string): ImportedCheat[] {
   if (!results.length) throw new Error("empty");
   return results;
 }
+
+// rommking: cheats pasted from a cheat site. Sites such as GameFAQs refuse
+// server requests, so the user copies the cheat page in their browser and
+// pastes it here. The clipboard's HTML keeps the tables (Effect | Code);
+// plain text keeps them as tab-separated rows. Only text is read: the pasted
+// HTML is parsed in an inert document and never rendered or stored.
+export const MAX_CHEAT_PASTE_BYTES = 1024 * 1024;
+const CODE_HEADER = /\b(codes?|passwords?|passcodes?)\b/i;
+const TITLE_HEADER = /effect|description|unlock|reward|item|cheat|name|result/i;
+
+function clean(value: string): string {
+  return value
+    .split("\n")
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .join("\n");
+}
+
+function cellText(cell: Element): string {
+  const copy = cell.cloneNode(true) as Element;
+  copy.querySelectorAll("br").forEach((br) => br.replaceWith("\n"));
+  copy
+    .querySelectorAll("p, div, li")
+    .forEach((block) => block.append("\n"));
+  return clean(copy.textContent ?? "");
+}
+
+function columns(header: string[]): { code: number; title: number } | null {
+  const code = header.findIndex((cell) => CODE_HEADER.test(cell));
+  if (code < 0 || header.length < 2) return null;
+  const named = header.findIndex(
+    (cell, index) => index !== code && TITLE_HEADER.test(cell),
+  );
+  const title = named >= 0 ? named : header.findIndex((_, i) => i !== code);
+  return { code, title };
+}
+
+/** Which provider the pasted page came from, by the links it carries. */
+export function pastedSource(html: string): string | null {
+  const lower = html.toLowerCase();
+  if (lower.includes("gamefaqs")) return "GameFAQs";
+  const provider = CHEAT_PROVIDERS.find(
+    (p) => p.host !== "github.com" && lower.includes(p.host),
+  );
+  return provider?.name ?? null;
+}
+
+export function parseCheatPaste(
+  html: string,
+  text: string,
+  format: string,
+): ImportedCheat[] {
+  const size = new TextEncoder().encode(html + text).byteLength;
+  if (size > MAX_CHEAT_PASTE_BYTES) throw new Error("size");
+  const results: ImportedCheat[] = [];
+  const seen = new Set<string>();
+  function add(title: string, code: string) {
+    title = clean(title).replace(/\n/g, " ").slice(0, 120).trim();
+    code = clean(code);
+    if (!title || !code || code.length > 4096 || seen.has(code)) return;
+    if (results.length >= MAX_CHEAT_IMPORT) return;
+    seen.add(code);
+    results.push({ title, code, format });
+  }
+
+  if (html.trim()) {
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    for (const table of Array.from(doc.querySelectorAll("table"))) {
+      const rows = Array.from(table.querySelectorAll("tr"));
+      const [head, ...body] = rows;
+      if (!head) continue;
+      const cols = columns(
+        Array.from(head.children).map((cell) => cellText(cell)),
+      );
+      if (!cols) continue;
+      for (const row of body) {
+        const cells = Array.from(row.children);
+        const code = cells[cols.code];
+        const title = cells[cols.title];
+        if (code && title) add(cellText(title), cellText(code));
+      }
+    }
+  }
+  if (!results.length) {
+    let cols: { code: number; title: number } | null = null;
+    for (const line of text.split(/\r?\n/)) {
+      const cells = line.split("\t").map((cell) => cell.trim());
+      if (cells.length < 2) {
+        cols = null;
+        continue;
+      }
+      const header = columns(cells);
+      if (header && !cols) {
+        cols = header;
+        continue;
+      }
+      if (cols) add(cells[cols.title] ?? "", cells[cols.code] ?? "");
+    }
+  }
+  if (!results.length) throw new Error("empty");
+  return results;
+}

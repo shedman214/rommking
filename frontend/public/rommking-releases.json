@@ -1,5 +1,27 @@
 [
   {
+    "id": "2026-12-31-cheat-paste",
+    "date": "2026-12-31",
+    "title": "Paste cheats from GameFAQs",
+    "emoji": "📋",
+    "new": [
+      "Cheat Finder can now import cheats copied from GameFAQs and other cheat sites: copy a cheats table, paste it into Cheat Vault and pick the codes to keep.",
+      "Effect and Code columns become the title and code, notes such as expiry dates stay with the code, and codes already in your vault are skipped."
+    ],
+    "images": [
+      {
+        "src": "/rommking-releases/cheat-paste.webp",
+        "alt": "Cheats pasted from a GameFAQs table ready to save in Cheat Vault"
+      }
+    ],
+    "links": [
+      {
+        "label": "Paste cheats Guide",
+        "to": "/guide#cheat-paste"
+      }
+    ]
+  },
+  {
     "id": "2026-12-31-version-compare",
     "date": "2026-12-31",
     "title": "Game Version Comparison",

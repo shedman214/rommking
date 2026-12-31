@@ -396,6 +396,46 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         works. Automatic remote synchronization is not enabled for sources
         without verified permission.
       </p>
+      <h3 id="cheat-paste">Paste cheats from GameFAQs and other sites</h3>
+      <ol class="r-guide__steps">
+        <li>
+          In Cheat Finder, choose GameFAQs (or another provider) to open the
+          game's cheats page in a new tab.
+        </li>
+        <li>
+          On that page, select a cheats table from its Effect heading down to
+          the last code, and copy it (Ctrl+C, or long-press and Copy on a phone
+          or tablet).
+        </li>
+        <li>
+          Back in RomKing, paste into Paste cheats here. Every row of a table
+          with a Code or Password column becomes a cheat: the Effect or
+          Description column is its title, and notes such as an expiry date stay
+          with the code. Text copied as Effect, a tab, then the code also works:
+          choose Read pasted text.
+        </li>
+        <li>
+          Untick anything you do not want, enter the exact game version, confirm
+          and choose Save. Codes already in your vault are skipped, and up to 50
+          are read per paste. Saved cheats are labelled with the site they came
+          from.
+        </li>
+      </ol>
+      <figure>
+        <img
+          :src="img('cheat-paste')"
+          alt="Cheats pasted from a GameFAQs table listed with checkboxes, the game version field, the confirm checkbox and Save"
+          loading="lazy"
+        />
+        <figcaption>
+          A pasted GameFAQs Mystery Gift table, ready to save.
+        </figcaption>
+      </figure>
+      <p class="r-guide__tip">
+        GameFAQs and most cheat sites block servers from reading their pages, so
+        RomKing never fetches them. The copy happens in your own browser and the
+        paste is read on your device; only the cheats you save are stored.
+      </p>
       <h3 id="cheat-shared">Shared cheat catalog</h3>
       <p>
         Approved shared references appear below your private codes when they

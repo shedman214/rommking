@@ -7,6 +7,8 @@ import {
   CHEAT_PROVIDERS,
   MAX_CHEAT_FILE_BYTES,
   parseCheatFile,
+  parseCheatPaste,
+  pastedSource,
   providerSearch,
   sourceLink,
   type ImportedCheat,
@@ -28,6 +30,7 @@ const selection = ref<string[]>([]);
 const version = ref("");
 const confirmed = ref(false);
 const invalid = ref(false);
+const pasteInvalid = ref(false);
 const reading = ref(false);
 const fileName = ref("");
 const available = computed(() =>
@@ -42,6 +45,7 @@ async function pick(files: File[]) {
   if (!file || props.disabled || reading.value) return;
   reading.value = true;
   invalid.value = false;
+  pasteInvalid.value = false;
   candidates.value = [];
   selection.value = [];
   confirmed.value = false;
@@ -55,6 +59,36 @@ async function pick(files: File[]) {
   } finally {
     reading.value = false;
   }
+}
+
+const pasted = ref("");
+
+function usePasted(html: string, text: string) {
+  if (props.disabled) return;
+  invalid.value = false;
+  pasteInvalid.value = false;
+  candidates.value = [];
+  selection.value = [];
+  confirmed.value = false;
+  fileName.value = "";
+  try {
+    const format = pastedSource(html) ?? t("rom.cheat-finder-pasted");
+    candidates.value = parseCheatPaste(html, text, format);
+    selection.value = available.value.map((entry) => entry.code);
+  } catch {
+    pasteInvalid.value = true;
+  }
+}
+
+function onPaste(event: ClipboardEvent) {
+  const data = event.clipboardData;
+  if (!data) return;
+  const html = data.getData("text/html");
+  const text = data.getData("text/plain");
+  if (!html && !text) return;
+  event.preventDefault();
+  pasted.value = text.slice(0, 20000);
+  usePasted(html, text);
 }
 
 function toggle(code: string, enabled: boolean) {
@@ -135,7 +169,33 @@ function saveSelected() {
       :input-label="t('settings.appdata-choose-file')"
       @files="pick"
     />
+    <h4>{{ t("rom.cheat-finder-paste") }}</h4>
+    <p>{{ t("rom.cheat-finder-paste-info") }}</p>
+    <RTextField
+      v-model="pasted"
+      class="r-cheat-finder__paste"
+      :label="t('rom.cheat-finder-paste-label')"
+      :disabled="disabled"
+      :maxlength="20000"
+      :rows="3"
+      multiline
+      mono
+      @paste="onPaste"
+    />
+    <div class="r-cheat-finder__actions">
+      <RButton
+        variant="outlined"
+        prepend-icon="mdi-text-box-search-outline"
+        :disabled="disabled || !pasted.trim()"
+        @click="usePasted('', pasted)"
+      >
+        {{ t("rom.cheat-finder-paste-read") }}
+      </RButton>
+    </div>
     <p v-if="invalid" role="alert">{{ t("rom.cheat-finder-invalid") }}</p>
+    <p v-if="pasteInvalid" role="alert">
+      {{ t("rom.cheat-finder-paste-invalid") }}
+    </p>
     <template v-if="available.length">
       <RTextField
         v-model="version"
