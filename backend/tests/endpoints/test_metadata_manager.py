@@ -1,4 +1,5 @@
 import json
+from typing import Any
 
 from fastapi import status
 from fastapi.testclient import TestClient
@@ -12,11 +13,19 @@ from models.rom import MEDIA_OVERRIDES_KEY, Rom
 from models.user import User
 
 
+def _manual(rom_id: int) -> dict[str, Any]:
+    rom = db_rom_handler.get_rom(rom_id)
+    assert rom is not None
+    return dict(rom.manual_metadata or {})
+
+
 def _auth(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
-def _edit(client: TestClient, token: str, rom_id: int, manual: dict) -> None:
+def _edit(
+    client: TestClient, token: str, rom_id: int, manual: dict[str, Any]
+) -> None:
     response = client.put(
         f"/api/roms/{rom_id}",
         data={"raw_manual_metadata": json.dumps(manual)},
@@ -54,7 +63,7 @@ def test_edits_are_listed_and_can_be_undone(
         headers=_auth(access_token),
     )
     assert undo.status_code == status.HTTP_200_OK, undo.text
-    assert db_rom_handler.get_rom(rom.id).manual_metadata["genres"] == ["Sports"]
+    assert _manual(rom.id)["genres"] == ["Sports"]
 
     items = client.get(
         "/api/metadata-manager/history", headers=_auth(access_token)
@@ -84,7 +93,7 @@ def test_undo_refuses_a_game_changed_since(
         headers=_auth(access_token),
     )
     assert response.status_code == status.HTTP_409_CONFLICT
-    assert db_rom_handler.get_rom(rom.id).manual_metadata["genres"] == ["Puzzle"]
+    assert _manual(rom.id)["genres"] == ["Puzzle"]
 
 
 def test_undo_keeps_media_overrides(client: TestClient, access_token: str, rom: Rom):
@@ -106,7 +115,7 @@ def test_undo_keeps_media_overrides(client: TestClient, access_token: str, rom: 
         headers=_auth(access_token),
     )
     assert response.status_code == status.HTTP_200_OK, response.text
-    manual = db_rom_handler.get_rom(rom.id).manual_metadata
+    manual = _manual(rom.id)
     assert "franchises" not in manual
     assert manual[MEDIA_OVERRIDES_KEY] == {"logo": "logo.png"}
 
@@ -165,10 +174,10 @@ def test_suggestions_come_from_the_same_game_or_its_series(
         headers=_auth(access_token),
     ).json()
     assert applied == {"saved": 1, "skipped": 1}
-    assert db_rom_handler.get_rom(port.id).manual_metadata["genres"] == [
+    assert _manual(port.id)["genres"] == [
         "Role-playing (RPG)"
     ]
-    assert db_rom_handler.get_rom(original.id).manual_metadata["genres"] == [
+    assert _manual(original.id)["genres"] == [
         "Role-playing (RPG)"
     ]
 
@@ -220,7 +229,7 @@ def test_export_and_import_round_trip(
     assert preview["unmatched"] == 1
     assert preview["applied"] == 0
     assert preview["items"][0]["fields"] == ["genres"]
-    assert db_rom_handler.get_rom(rom.id).manual_metadata["genres"] == ["Puzzle"]
+    assert _manual(rom.id)["genres"] == ["Puzzle"]
 
     done = client.post(
         "/api/metadata-manager/import?apply=true",
@@ -228,7 +237,7 @@ def test_export_and_import_round_trip(
         headers=_auth(access_token),
     ).json()
     assert done["applied"] == 1
-    manual = db_rom_handler.get_rom(rom.id).manual_metadata
+    manual = _manual(rom.id)
     assert manual["genres"] == ["Sports"]
     assert manual[MEDIA_OVERRIDES_KEY] == {"logo": "logo.png"}
 

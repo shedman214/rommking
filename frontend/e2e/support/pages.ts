@@ -41,6 +41,7 @@ export const PAGES: Record<RouteName, PageDef> = {
   [ROUTES.SEARCH]: { open: "/search" },
   [ROUTES.MUSIC]: { open: "/music" },
   [ROUTES.GUIDE]: { open: "/guide" },
+  [ROUTES.WHATS_NEW]: { open: "/whats-new" },
   [ROUTES.OFFLINE_GAMES]: { open: "/offline" },
   [ROUTES.MISSING_FROM_LIBRARY]: { open: "/missing" },
   [ROUTES.MISSING_GAMES]: { open: "/missing-games" },

@@ -143,6 +143,7 @@ function cancel() {
         ref="fileInput"
         type="file"
         accept="application/json,.json"
+        :aria-label="t('settings.metadata-backup-import')"
         hidden
         @change="chooseFile"
       />

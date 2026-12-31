@@ -200,6 +200,8 @@ export type { HuntPlanner } from './models/HuntPlanner';
 export type { IGDBAgeRating } from './models/IGDBAgeRating';
 export type { IGDBMetadataMultiplayerMode } from './models/IGDBMetadataMultiplayerMode';
 export type { IGDBMetadataPlatform } from './models/IGDBMetadataPlatform';
+export type { ImportBody } from './models/ImportBody';
+export type { ImportGame } from './models/ImportGame';
 export type { ImportRefusalSchema } from './models/ImportRefusalSchema';
 export type { InstallRequestCreatePayload } from './models/InstallRequestCreatePayload';
 export type { InstallRequestSchema } from './models/InstallRequestSchema';
@@ -412,6 +414,8 @@ export type { SteamUserGameProgression } from './models/SteamUserGameProgression
 export type { StreamingConfigSchema } from './models/StreamingConfigSchema';
 export type { StreamingContainerSchema } from './models/StreamingContainerSchema';
 export type { StreamStatePicksSchema } from './models/StreamStatePicksSchema';
+export type { SuggestionApplyBody } from './models/SuggestionApplyBody';
+export type { SuggestionApplyItem } from './models/SuggestionApplyItem';
 export type { SwapCandidateSchema } from './models/SwapCandidateSchema';
 export type { SwapCandidatesResponse } from './models/SwapCandidatesResponse';
 export type { SwapDiscRequest } from './models/SwapDiscRequest';

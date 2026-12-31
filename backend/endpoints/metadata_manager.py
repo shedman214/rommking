@@ -89,7 +89,7 @@ def _history_row(event: AuditEvent, undone: set[int]) -> dict[str, Any]:
         "id": event.id,
         "occurred_at": event.occurred_at.isoformat() if event.occurred_at else None,
         "actor_name": event.actor_name,
-        "rom_id": int(event.target_id) if (event.target_id or "").isdigit() else None,
+        "rom_id": _target(event),
         "rom_name": event.target_name,
         "fields": list(data.get("fields") or []),
         "before": data.get("before") if not truncated else None,

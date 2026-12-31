@@ -209,7 +209,7 @@ describe("useGamepad", () => {
 
       step();
 
-      expect(router.push).toHaveBeenCalledWith("/guide");
+      expect(router.push).toHaveBeenCalledWith("/whats-new");
     });
 
     it("lands on Home from a page outside the sections", () => {

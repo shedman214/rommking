@@ -52,6 +52,14 @@ async function mountSignedIn() {
   return wrapper;
 }
 
+function acknowledgeButton(wrapper: ReturnType<typeof mount>) {
+  const button = wrapper
+    .findAll("button")
+    .find((b) => b.text().includes("common.release-notes-acknowledge"));
+  if (!button) throw Error("No Acknowledge button");
+  return button;
+}
+
 describe("ReleaseNotes", () => {
   beforeEach(() => {
     setActivePinia(createPinia());
@@ -86,7 +94,7 @@ describe("ReleaseNotes", () => {
     expect(wrapper.text()).toContain("Second");
     expect(wrapper.text()).not.toContain("First");
 
-    await wrapper.find("button").trigger("click");
+    await acknowledgeButton(wrapper).trigger("click");
     await flushPromises();
     expect(wrapper.find(".dlg").exists()).toBe(false);
     expect(localStorage.getItem("user:5:romking:release-seen")).toBe("3");
@@ -136,7 +144,7 @@ describe("ReleaseNotes", () => {
     expect(wrapper.find(".dlg").exists()).toBe(true);
     expect(wrapper.text()).toContain("common.release-notes-updated");
 
-    await wrapper.find("button").trigger("click");
+    await acknowledgeButton(wrapper).trigger("click");
     expect(reload).toHaveBeenCalled();
   });
 });

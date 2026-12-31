@@ -165,7 +165,7 @@ function reload() {
 }
 
 .r-wn__status-icon {
-  color: var(--r-color-success, #22c55e);
+  color: var(--r-color-success);
 }
 
 .r-wn__status--newer .r-wn__status-icon {
@@ -198,8 +198,9 @@ function reload() {
   align-self: center;
   padding: 1px 6px;
   border-radius: 3px;
-  color: #fff;
-  background: #16a34a;
+  border: 1px solid var(--r-color-success);
+  color: var(--r-color-success);
+  background: color-mix(in srgb, var(--r-color-success) 16%, transparent);
   font-size: 12px;
   font-weight: 600;
 }

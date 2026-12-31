@@ -72,10 +72,6 @@ function button(wrapper: ReturnType<typeof mount>, text: string) {
 }
 
 describe("Metadata history", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
   it("lists changes with before and after, and undoes one", async () => {
     api.history.mockResolvedValue([
       change(),
@@ -131,7 +127,6 @@ describe("Metadata suggestions", () => {
   });
 
   beforeEach(() => {
-    vi.clearAllMocks();
     api.suggestions.mockResolvedValue({
       field: "genres",
       count: 2,
@@ -203,10 +198,6 @@ describe("Metadata backup", () => {
     items: [{ id: 1, name: "Game 1", platform: "NES", fields: ["genres"] }],
     unmatched_names: [],
   };
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
 
   async function choose(wrapper: ReturnType<typeof mount>, text: string) {
     const input = wrapper.find('input[type="file"]');
