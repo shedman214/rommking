@@ -220,7 +220,7 @@ def get_versions(request: Request, id: int) -> VersionCompareSchema:
                     *get_rom_visibility_filter(request).clauses(),
                 )
                 .order_by(Rom.id)
-            )
+            ).all()
         )
         other_ids = [copy[0] for copy in cross_platform_copies(session, request, rom)]
         relation: dict[int, Relation] = {rom.id: "this"}
