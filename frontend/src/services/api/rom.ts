@@ -541,7 +541,8 @@ export type CinemaOrder =
   | "release-new"
   | "az"
   | "rating"
-  | "played";
+  | "played"
+  | "achievements";
 export const CINEMA_ORDERS: readonly CinemaOrder[] = [
   "mix",
   "random",
@@ -551,10 +552,11 @@ export const CINEMA_ORDERS: readonly CinemaOrder[] = [
   "az",
   "rating",
   "played",
+  "achievements",
 ];
 export const CINEMA_ROMS_LIMIT = 30;
 const CINEMA_SORT: Record<
-  Exclude<CinemaOrder, "mix" | "random">,
+  Exclude<CinemaOrder, "mix" | "random" | "achievements">,
   [string, "asc" | "desc"]
 > = {
   added: ["id", "desc"],
@@ -582,27 +584,53 @@ async function getCinemaRoms(
   order: Exclude<CinemaOrder, "mix">,
   signal?: AbortSignal,
 ): Promise<SimpleRom[]> {
-  if (order === "random") {
+  if (order === "random" || order === "achievements") {
+    const achievementsOnly = order === "achievements";
+    const filters = achievementsOnly ? { has_ra: true, verified: true } : {};
     const { data: first } = await cinemaPage(
-      { limit: 1, with_total: true },
+      { ...filters, limit: 1, with_total: true },
       signal,
     );
     signal?.throwIfAborted();
     const total = first.total ?? 0;
+    if (achievementsOnly && total === 0) return [];
     const offset = Math.floor(
       Math.random() * Math.max(total - CINEMA_ROMS_LIMIT, 0),
     );
-    const { data } = await cinemaPage(
-      {
-        limit: CINEMA_ROMS_LIMIT,
-        offset,
-        order_by: "id",
-        order_dir: "asc",
-        with_total: false,
-      },
-      signal,
-    );
-    const items = [...data.items];
+    const fetchPage = async (pageOffset: number) => {
+      const { data } = await cinemaPage(
+        {
+          ...filters,
+          limit: CINEMA_ROMS_LIMIT,
+          offset: pageOffset,
+          order_by: "id",
+          order_dir: "asc",
+          with_total: false,
+        },
+        signal,
+      );
+      return achievementsOnly
+        ? data.items.filter(
+            (rom) =>
+              rom.ra_id !== null &&
+              rom.merged_ra_metadata?.hash_match === true &&
+              (rom.merged_ra_metadata.achievements?.length ?? 0) > 0,
+          )
+        : [...data.items];
+    };
+    let items = await fetchPage(offset);
+    // The verified filter also accepts other hash databases. Try additional
+    // pages if the random sample has no actual RetroAchievements matches.
+    if (achievementsOnly && !items.length) {
+      const pageCount = Math.ceil(total / CINEMA_ROMS_LIMIT);
+      const startPage = Math.floor(offset / CINEMA_ROMS_LIMIT);
+      for (let page = 1; page < Math.min(pageCount, 4); page += 1) {
+        signal?.throwIfAborted();
+        const nextOffset = ((startPage + page) % pageCount) * CINEMA_ROMS_LIMIT;
+        items = await fetchPage(nextOffset);
+        if (items.length) break;
+      }
+    }
     for (let i = items.length - 1; i > 0; i -= 1) {
       const j = Math.floor(Math.random() * (i + 1));
       [items[i], items[j]] = [items[j]!, items[i]!];

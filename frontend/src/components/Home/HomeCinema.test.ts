@@ -37,7 +37,7 @@ const order = ref("mix");
 const { getCinemaRoms } = vi.hoisted(() => ({ getCinemaRoms: vi.fn() }));
 vi.mock("@/services/api/rom", () => ({
   default: { getCinemaRoms },
-  CINEMA_ORDERS: ["mix", "random", "release-old"],
+  CINEMA_ORDERS: ["mix", "random", "release-old", "achievements"],
 }));
 vi.mock("@/composables/useUserLocalStorage", () => ({
   useUserLocalStorage: (key: string) =>
@@ -130,6 +130,51 @@ describe("HomeCinema", () => {
     order.value = "mix";
     await nextTick();
     expect(wrapper.get("h2").text()).toBe("First");
+    wrapper.unmount();
+  });
+
+  it("shows only RA picks without falling back while loading or empty", async () => {
+    cinema.value = true;
+    order.value = "achievements";
+    getCinemaRoms.mockResolvedValueOnce([
+      romFixture({ id: 31, name: "Achievement game" }),
+      romFixture({ id: 32, name: "Another achievement game" }),
+    ]);
+    const wrapper = mountCinema();
+    expect(wrapper.find(".r-home-cinema__hero").exists()).toBe(false);
+    expect(wrapper.get('[role="status"]').text()).toBe("common.loading");
+    await flushPromises();
+    expect(getCinemaRoms).toHaveBeenCalledWith(
+      "achievements",
+      expect.any(AbortSignal),
+    );
+    expect(wrapper.get("h2").text()).toBe("Achievement game");
+    await wrapper.findAll("button")[5]!.trigger("click");
+    expect(wrapper.get("h2").text()).toBe("Another achievement game");
+
+    order.value = "mix";
+    await nextTick();
+    expect(wrapper.get("h2").text()).toBe("First");
+
+    getCinemaRoms.mockResolvedValueOnce([]);
+    order.value = "achievements";
+    await flushPromises();
+    expect(wrapper.find(".r-home-cinema__hero").exists()).toBe(false);
+    expect(wrapper.get('[role="status"]').text()).toBe("common.no-results");
+    wrapper.unmount();
+  });
+
+  it("does not show unrelated games when RA picks fail", async () => {
+    cinema.value = true;
+    order.value = "achievements";
+    getCinemaRoms.mockRejectedValueOnce(new Error("offline"));
+    const wrapper = mountCinema();
+
+    await flushPromises();
+    expect(wrapper.find(".r-home-cinema__hero").exists()).toBe(false);
+    expect(wrapper.get('[role="status"]').text()).toBe(
+      "home.cinema-achievements-unavailable",
+    );
     wrapper.unmount();
   });
 
