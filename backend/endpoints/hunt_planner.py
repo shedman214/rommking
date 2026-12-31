@@ -119,7 +119,7 @@ COUNT_CACHE_SECONDS = 15 * 60
 
 
 def _achievement_counts(session: Session) -> dict[int, int]:
-    """Achievements per library game with a RetroAchievements set.
+    """Achievements per library game with a RetroAchievements set and a verified file.
 
     Counting inside ra_metadata reads every set (seconds on a big library), so
     the result is kept until a game with a set is added, removed or updated,
@@ -134,7 +134,12 @@ def _achievement_counts(session: Session) -> dict[int, int]:
     now = time.monotonic()
     if key != _count_cache["key"] or now - _count_cache["at"] > COUNT_CACHE_SECONDS:
         count = json_object_array_length(Rom.ra_metadata, "achievements")
-        rows = session.execute(select(Rom.id, count).where(has_set, count > 0)).all()
+        # Only files RetroAchievements recognises: other dumps never unlock.
+        # Filtering here keeps the JSON read inside the cached count.
+        verified = func.coalesce(Rom.ra_metadata["hash_match"].as_boolean(), false())
+        rows = session.execute(
+            select(Rom.id, count).where(has_set, verified, count > 0)
+        ).all()
         _count_cache["counts"] = {rom_id: int(n) for rom_id, n in rows}
         _count_cache["key"] = key
         _count_cache["at"] = now
@@ -212,8 +217,6 @@ def _plan(
         .where(
             Rom.ra_id.is_not(None),
             Rom.ra_id.not_in(sorted(progress)) if progress else true(),
-            # Only files RetroAchievements recognises: other dumps never unlock.
-            func.coalesce(Rom.ra_metadata["hash_match"].as_boolean(), false()),
             Rom.missing_from_fs.is_(False),
             *visibility.clauses(),
         )
