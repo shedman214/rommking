@@ -1,4 +1,5 @@
 import { flushPromises, shallowMount } from "@vue/test-utils";
+import { AxiosHeaders, type AxiosResponse } from "axios";
 import { createPinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { RomFiltersDict } from "@/__generated__";
@@ -16,6 +17,16 @@ vi.mock("@/services/api/rom", () => ({
 vi.mock("@/components/shared/GameCover.vue", () => ({
   default: { template: "<div />" },
 }));
+
+function response<T>(data: T): AxiosResponse<T> {
+  return {
+    data,
+    status: 200,
+    statusText: "OK",
+    headers: new AxiosHeaders(),
+    config: { headers: new AxiosHeaders() },
+  };
+}
 
 const filters: RomFiltersDict = {
   franchises: ["Space Rangers"],
@@ -75,12 +86,12 @@ function mountTracker(scopes = ["roms.read", "roms.user.read"]) {
 beforeEach(() => {
   vi.mocked(romApi.getFilterValues).mockReset();
   vi.mocked(romApi.getRoms).mockReset();
-  vi.mocked(romApi.getFilterValues).mockResolvedValue({ data: filters });
+  vi.mocked(romApi.getFilterValues).mockResolvedValue(response(filters));
 });
 
 describe("Game Series Tracker panel", () => {
   it("loads a selected franchise in release order with grouped versions", async () => {
-    vi.mocked(romApi.getRoms).mockResolvedValue({ data: page });
+    vi.mocked(romApi.getRoms).mockResolvedValue(response(page));
     const { wrapper } = mountTracker();
     await flushPromises();
     expect(romApi.getRoms).not.toHaveBeenCalled();
@@ -116,7 +127,7 @@ describe("Game Series Tracker panel", () => {
       expect.objectContaining({ selectedCollections: ["Space Rangers"] }),
     );
     auth.setCurrentUser(userFixture({ id: 2, oauth_scopes: [] }));
-    resolve({ data: page } as Response);
+    resolve(response(page));
     await flushPromises();
     expect(wrapper.text()).not.toContain("First game");
     expect(wrapper.text()).not.toContain("Second game");
