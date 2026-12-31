@@ -8,6 +8,12 @@
       "Share Smart Collection filter recipes across libraries, with platform folder matching and a preview before creating a new private collection.",
       "Recipes contain rules rather than game files, artwork or account identifiers. Existing collections stay unchanged."
     ],
+    "images": [
+      {
+        "src": "/rommking-releases/collection-presets.webp",
+        "alt": "Smart Collection presets dialog with an exported recipe"
+      }
+    ],
     "links": [
       {
         "label": "Smart Collection presets Guide",
