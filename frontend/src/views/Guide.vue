@@ -1866,7 +1866,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           <b>Playing in the browser</b> (the game menu's
           <b>Take Screenshot</b>): the picture downloads to your device and is
           also added to the game's page under <b>Media</b> ›
-          <b>Screenshots</b>, so it shows in Memories too. If the game had no
+          <b>Screenshots</b> › <b>My screenshots</b>, so it shows in Memories
+          too. If the game had no
           cover, the picture becomes its cover.
         </li>
         <li>
@@ -1888,7 +1889,7 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           alt="A game's Media tab open on Screenshots, showing saved pictures"
           loading="lazy"
         />
-        <figcaption>The same pictures on the game's page, under Media › Screenshots.</figcaption>
+        <figcaption>The same pictures on the game's page: Media › Screenshots › My screenshots.</figcaption>
       </figure>
 
       <h3 id="memories-browse">Find and share them</h3>
