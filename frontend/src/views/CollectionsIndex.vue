@@ -40,11 +40,7 @@ import { useUISettings } from "@/composables/useUISettings";
 import { REmptyState, RLetterHeading, RSkeletonBlock, RIcon } from "@/lib";
 import { ROUTES } from "@/plugins/router";
 import storeAuth from "@/stores/auth";
-import storeCollections, {
-  type Collection,
-  type SmartCollection,
-  type VirtualCollection,
-} from "@/stores/collections";
+import storeCollections from "@/stores/collections";
 import { collectionCoverList } from "@/utils/collectionCovers";
 
 // rommking: a "New collection" button, so making one doesn't need a game.
@@ -55,7 +51,6 @@ const canCreateCollection = computed(() =>
 const showNewCollection = ref(false);
 const showSmartPresets = ref(false);
 
-type AnyCollection = Collection | VirtualCollection | SmartCollection;
 type Kind = "regular" | "virtual" | "smart";
 type KindFilterValue = "all" | Kind;
 type VisibilityFilterValue = "all" | "public" | "private";
@@ -464,7 +459,12 @@ const showList = computed(
           <RIcon icon="mdi-plus" size="16" />
           {{ t("collection.new-collection") }}
         </button>
-        <button v-if="canCreateCollection" type="button" class="r-missing-link" @click="showSmartPresets = true">
+        <button
+          v-if="canCreateCollection"
+          type="button"
+          class="r-missing-link"
+          @click="showSmartPresets = true"
+        >
           <RIcon icon="mdi-bookmark-multiple-outline" size="16" />
           {{ t("collection.preset-title") }}
         </button>
