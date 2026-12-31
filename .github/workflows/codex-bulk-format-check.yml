@@ -1,0 +1,20 @@
+name: Codex Bulk Format
+on:
+  push:
+    branches: [codex/bulk-editor-format]
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Format the changed files
+        run: |
+          python -m pip install black==26.12.0 isort==9.0.2
+          python -m isort backend/endpoints/roms/__init__.py
+          python -m black backend/endpoints/roms/__init__.py
+          npx --yes prettier@3.10.3 --write frontend/src/components/Gallery/BulkEditDialog.vue frontend/src/components/Gallery/bulkMetadata.test.ts frontend/src/components/Gallery/bulkMetadata.ts frontend/src/services/api/rom.ts frontend/src/utils/ageRatingItems.ts frontend/src/views/Guide.vue
+          git diff --no-color
