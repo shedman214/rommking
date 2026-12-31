@@ -33,6 +33,7 @@
   "action-rom-lock": "فیلدهای {n} بازی در {target} قفل شد | فیلدهای {n} بازی در {target} قفل شد",
   "action-rom-lock-selection": "فیلدهای {n} بازی قفل شد | فیلدهای {n} بازی قفل شد",
   "action-rom-match": "{target} را تطبیق داد",
+  "action-rom-metadata": "فراداده {target} تغییر کرد",
   "action-rom-play": "{target} را بازی کرد",
   "action-rom-player-load": "{target} را در پخش‌کننده بارگیری کرد",
   "action-rom-unlock": "قفل فیلدهای {n} بازی در {target} باز شد | قفل فیلدهای {n} بازی در {target} باز شد",

@@ -33,6 +33,7 @@
   "action-rom-lock": "Locked fields on {n} game in {target} | Locked fields on {n} games in {target}",
   "action-rom-lock-selection": "Locked fields on {n} game | Locked fields on {n} games",
   "action-rom-match": "Matched {target}",
+  "action-rom-metadata": "Changed the metadata of {target}",
   "action-rom-play": "Played {target}",
   "action-rom-player-load": "Loaded {target} into a player",
   "action-rom-unlock": "Unlocked fields on {n} game in {target} | Unlocked fields on {n} games in {target}",

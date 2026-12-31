@@ -33,6 +33,7 @@
   "action-rom-lock": "Zablokowano pola gier w {target}: {n} | Zablokowano pola gier w {target}: {n} | Zablokowano pola gier w {target}: {n}",
   "action-rom-lock-selection": "Zablokowano pola gier: {n} | Zablokowano pola gier: {n} | Zablokowano pola gier: {n}",
   "action-rom-match": "Dopasowano {target}",
+  "action-rom-metadata": "Zmieniono metadane {target}",
   "action-rom-play": "Zagrano w {target}",
   "action-rom-player-load": "Wczytano {target} do gry",
   "action-rom-unlock": "Odblokowano pola gier w {target}: {n} | Odblokowano pola gier w {target}: {n} | Odblokowano pola gier w {target}: {n}",

@@ -33,6 +33,7 @@
   "action-rom-lock": "Заблоковано поля ігор у {target}: {n} | Заблоковано поля ігор у {target}: {n} | Заблоковано поля ігор у {target}: {n}",
   "action-rom-lock-selection": "Заблоковано поля ігор: {n} | Заблоковано поля ігор: {n} | Заблоковано поля ігор: {n}",
   "action-rom-match": "Зіставлено {target}",
+  "action-rom-metadata": "Змінено метадані {target}",
   "action-rom-play": "Запущено гру {target}",
   "action-rom-player-load": "Завантажено {target} в емулятор",
   "action-rom-unlock": "Розблоковано поля ігор у {target}: {n} | Розблоковано поля ігор у {target}: {n} | Розблоковано поля ігор у {target}: {n}",

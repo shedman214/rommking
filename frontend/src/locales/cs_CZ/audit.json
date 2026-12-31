@@ -33,6 +33,7 @@
   "action-rom-lock": "Zamčena pole u her v {target}: {n} | Zamčena pole u her v {target}: {n} | Zamčena pole u her v {target}: {n} | Zamčena pole u her v {target}: {n}",
   "action-rom-lock-selection": "Zamčena pole u her: {n} | Zamčena pole u her: {n} | Zamčena pole u her: {n} | Zamčena pole u her: {n}",
   "action-rom-match": "Spárována hra {target}",
+  "action-rom-metadata": "Změněna metadata {target}",
   "action-rom-play": "Hraní hry {target}",
   "action-rom-player-load": "Hra {target} načtena k hraní",
   "action-rom-unlock": "Odemčena pole u her v {target}: {n} | Odemčena pole u her v {target}: {n} | Odemčena pole u her v {target}: {n} | Odemčena pole u her v {target}: {n}",

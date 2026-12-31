@@ -33,6 +33,7 @@
   "action-rom-lock": "「{target}」のゲーム{n}件の項目をロックしました | 「{target}」のゲーム{n}件の項目をロックしました",
   "action-rom-lock-selection": "ゲーム{n}件の項目をロックしました | ゲーム{n}件の項目をロックしました",
   "action-rom-match": "「{target}」をマッチしました",
+  "action-rom-metadata": "{target} のメタデータを変更しました",
   "action-rom-play": "「{target}」をプレイしました",
   "action-rom-player-load": "「{target}」をプレイ用に読み込みました",
   "action-rom-unlock": "「{target}」のゲーム{n}件の項目のロックを解除しました | 「{target}」のゲーム{n}件の項目のロックを解除しました",

@@ -33,6 +33,7 @@
   "action-rom-lock": "Låste fält i {n} spel i {target} | Låste fält i {n} spel i {target}",
   "action-rom-lock-selection": "Låste fält i {n} spel | Låste fält i {n} spel",
   "action-rom-match": "Matchade {target}",
+  "action-rom-metadata": "Ändrade metadata för {target}",
   "action-rom-play": "Spelade {target}",
   "action-rom-player-load": "Läste in {target} i en spelare",
   "action-rom-unlock": "Låste upp fält i {n} spel i {target} | Låste upp fält i {n} spel i {target}",

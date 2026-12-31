@@ -33,6 +33,7 @@
   "action-rom-lock": "Заключени полета в {n} игра от {target} | Заключени полета в {n} игри от {target}",
   "action-rom-lock-selection": "Заключени полета в {n} игра | Заключени полета в {n} игри",
   "action-rom-match": "Разпознаване на {target}",
+  "action-rom-metadata": "Променени метаданни на {target}",
   "action-rom-play": "Игра на {target}",
   "action-rom-player-load": "Зареждане на {target} за игра",
   "action-rom-unlock": "Отключени полета в {n} игра от {target} | Отключени полета в {n} игри от {target}",

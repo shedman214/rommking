@@ -2,7 +2,7 @@
 // LibraryManagement: v2-native rewrite. Uses the shared `RTabNav`
 // primitive for the underline tabs (same component Game Details uses)
 // and keeps the `?tab=` query param so deep links still work.
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import ConfigFileAlerts from "@/components/Settings/ConfigFileAlerts.vue";
 import DuplicatesSection from "@/components/Settings/DuplicatesSection.vue";
@@ -10,6 +10,7 @@ import ExcludedSection from "@/components/Settings/ExcludedSection.vue";
 import FolderMappingsSection from "@/components/Settings/FolderMappingsSection.vue";
 import LibraryHealthSection from "@/components/Settings/LibraryHealthSection.vue";
 import MetadataManagerSection from "@/components/Settings/MetadataManagerSection.vue";
+import MetadataToolsSection from "@/components/Settings/MetadataToolsSection.vue";
 import MissingFirmwareSection from "@/components/Settings/MissingFirmwareSection.vue";
 import MissingGamesSection from "@/components/Settings/MissingGamesSection.vue";
 import { useRouteQueryParam } from "@/composables/useRouteQueryParam";
@@ -38,6 +39,8 @@ const validTabs: readonly Tab[] = [
 ];
 
 const tab = useRouteQueryParam("tab", "mapping", validTabs);
+// Bumped when a metadata tool saves, so the missing-metadata counts reload.
+const metadataVersion = ref(0);
 
 const tabs = computed<RTabNavItem[]>(() => [
   {
@@ -103,9 +106,11 @@ const tabModel = computed<string>({
     <MissingGamesSection v-else-if="tab === 'missing'" />
     <MissingFirmwareSection v-else-if="tab === 'missing-firmware'" />
     <DuplicatesSection v-else-if="tab === 'duplicates'" />
-    <MetadataManagerSection
-      v-else-if="tab === 'metadata' && permissions.isAdmin"
-    />
+    <template v-else-if="tab === 'metadata' && permissions.isAdmin">
+      <MetadataManagerSection :key="metadataVersion" />
+      <!-- rommking: suggestions, history and undo, backup -->
+      <MetadataToolsSection @changed="metadataVersion++" />
+    </template>
     <LibraryHealthSection v-else-if="tab === 'health' || tab === 'metadata'" />
   </div>
 </template>

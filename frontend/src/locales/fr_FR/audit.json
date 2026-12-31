@@ -33,6 +33,7 @@
   "action-rom-lock": "Verrouillage de champs sur {n} jeu de {target} | Verrouillage de champs sur {n} jeux de {target}",
   "action-rom-lock-selection": "Verrouillage de champs sur {n} jeu | Verrouillage de champs sur {n} jeux",
   "action-rom-match": "Association de {target}",
+  "action-rom-metadata": "Métadonnées de {target} modifiées",
   "action-rom-play": "Partie de {target}",
   "action-rom-player-load": "Chargement de {target} pour jouer",
   "action-rom-unlock": "Déverrouillage de champs sur {n} jeu de {target} | Déverrouillage de champs sur {n} jeux de {target}",

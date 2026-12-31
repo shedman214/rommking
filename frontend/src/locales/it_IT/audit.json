@@ -33,6 +33,7 @@
   "action-rom-lock": "Ha bloccato campi su {n} gioco di {target} | Ha bloccato campi su {n} giochi di {target}",
   "action-rom-lock-selection": "Ha bloccato campi su {n} gioco | Ha bloccato campi su {n} giochi",
   "action-rom-match": "Ha associato {target}",
+  "action-rom-metadata": "Metadati di {target} modificati",
   "action-rom-play": "Ha giocato a {target}",
   "action-rom-player-load": "Ha caricato {target} per giocare",
   "action-rom-unlock": "Ha sbloccato campi su {n} gioco di {target} | Ha sbloccato campi su {n} giochi di {target}",

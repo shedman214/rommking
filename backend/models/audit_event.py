@@ -25,6 +25,8 @@ class AuditAction(enum.StrEnum):
     ROM_UPLOAD = "rom.upload"
     ROM_CREATE = "rom.create"
     ROM_EDIT = "rom.edit"
+    # rommking: a change to a game's own metadata, with the values before and after.
+    ROM_METADATA = "rom.metadata"
     ROM_MATCH = "rom.match"
     ROM_UNMATCH = "rom.unmatch"
     ROM_LOCK = "rom.lock"

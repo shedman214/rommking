@@ -56,6 +56,7 @@ from exceptions.fs_exceptions import (
     RomListedByPlaylistException,
 )
 from handler import roulette
+from handler.metadata_history import MetadataSource, record_metadata_change
 from handler.audit_handler import (
     AuditActor,
     AuditDraft,
@@ -2539,7 +2540,12 @@ def _validated_manual_metadata(
 
 
 def _save_manual_metadata(
-    request: Request, rom: Rom, manual: dict[str, Any]
+    request: Request,
+    rom: Rom,
+    manual: dict[str, Any],
+    *,
+    source: MetadataSource = "edit",
+    undo_of: int | None = None,
 ) -> DetailedRomSchema:
     try:
         db_rom_handler.update_rom(rom.id, {"manual_metadata": manual})
@@ -2554,6 +2560,9 @@ def _save_manual_metadata(
     if refreshed.min_age != rom.min_age:
         fire_and_forget(close_unplayable_games([rom.id]))
     _record_rom_update(request, rom, refreshed)
+    record_metadata_change(
+        request, rom.manual_metadata, refreshed, source=source, undo_of=undo_of
+    )
     db_rom_handler.invalidate_filter_values_cache()
     refresh_affected_smart_collections([rom.id])
     return DetailedRomSchema.from_orm_with_request(refreshed, request)
@@ -3005,6 +3014,8 @@ async def update_rom(
     if refreshed.min_age != rom.min_age:
         fire_and_forget(close_unplayable_games([id]))
     _record_rom_update(request, rom, refreshed, artwork=edits_media)
+    if manual is not None:
+        record_metadata_change(request, rom.manual_metadata, refreshed)
     rom = refreshed
 
     if meta_playmatch_handler.is_manual_match(form_data.model_fields_set):

@@ -33,6 +33,7 @@
   "action-rom-lock": "鎖定了 {target} 中 {n} 個遊戲的欄位 | 鎖定了 {target} 中 {n} 個遊戲的欄位",
   "action-rom-lock-selection": "鎖定了 {n} 個遊戲的欄位 | 鎖定了 {n} 個遊戲的欄位",
   "action-rom-match": "匹配了 {target}",
+  "action-rom-metadata": "變更了 {target} 的中繼資料",
   "action-rom-play": "遊玩了 {target}",
   "action-rom-player-load": "載入了 {target} 以遊玩",
   "action-rom-unlock": "解鎖了 {target} 中 {n} 個遊戲的欄位 | 解鎖了 {target} 中 {n} 個遊戲的欄位",

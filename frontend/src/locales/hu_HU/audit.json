@@ -33,6 +33,7 @@
   "action-rom-lock": "Mezőket zárolt {n} játékon itt: {target} | Mezőket zárolt {n} játékon itt: {target}",
   "action-rom-lock-selection": "Mezőket zárolt {n} játékon | Mezőket zárolt {n} játékon",
   "action-rom-match": "Egyeztette a(z) {target} játékot",
+  "action-rom-metadata": "{target} metaadatai módosítva",
   "action-rom-play": "Játszott a(z) {target} játékkal",
   "action-rom-player-load": "Játékra betöltötte a(z) {target} játékot",
   "action-rom-unlock": "Mezők zárolását feloldotta {n} játékon itt: {target} | Mezők zárolását feloldotta {n} játékon itt: {target}",

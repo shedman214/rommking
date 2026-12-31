@@ -33,6 +33,7 @@
   "action-rom-lock": "Заблокированы поля игр в {target}: {n} | Заблокированы поля игр в {target}: {n}",
   "action-rom-lock-selection": "Заблокированы поля игр: {n} | Заблокированы поля игр: {n}",
   "action-rom-match": "Сопоставлена игра {target}",
+  "action-rom-metadata": "Изменены метаданные {target}",
   "action-rom-play": "Игровая сессия: {target}",
   "action-rom-player-load": "Игра {target} загружена для запуска",
   "action-rom-unlock": "Разблокированы поля игр в {target}: {n} | Разблокированы поля игр в {target}: {n}",

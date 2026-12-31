@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-31.5",
+    "date": "2026-12-31",
+    "title": "Metadata tools: suggestions, history and backup",
+    "new": [
+      "Suggestions (admins): fill missing genres, franchises, developers, publishers, game modes or age ratings from the same game on another platform or from its series, then apply one or many.",
+      "History: see every metadata change with before and after values, and Undo it. Undo is refused if the game changed again since.",
+      "Backup: export every game's own metadata to a file and import it here or on another RomKing server, with a preview first."
+    ],
+    "changed": [
+      "Metadata changes now appear in the activity log as \"Changed the metadata of\" a game, with the fields that changed."
+    ]
+  },
+  {
     "id": "2026-12-31.4",
     "date": "2026-12-31",
     "title": "What's new popup and Metadata Manager",

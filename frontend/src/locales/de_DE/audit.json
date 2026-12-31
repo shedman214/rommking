@@ -33,6 +33,7 @@
   "action-rom-lock": "Felder bei {n} Spiel in {target} gesperrt | Felder bei {n} Spielen in {target} gesperrt",
   "action-rom-lock-selection": "Felder bei {n} Spiel gesperrt | Felder bei {n} Spielen gesperrt",
   "action-rom-match": "{target} zugeordnet",
+  "action-rom-metadata": "Metadaten von {target} geändert",
   "action-rom-play": "{target} gespielt",
   "action-rom-player-load": "{target} zum Spielen geladen",
   "action-rom-unlock": "Felder bei {n} Spiel in {target} entsperrt | Felder bei {n} Spielen in {target} entsperrt",

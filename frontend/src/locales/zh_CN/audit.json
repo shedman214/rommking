@@ -33,6 +33,7 @@
   "action-rom-lock": "锁定了 {target} 中 {n} 个游戏的字段 | 锁定了 {target} 中 {n} 个游戏的字段",
   "action-rom-lock-selection": "锁定了 {n} 个游戏的字段 | 锁定了 {n} 个游戏的字段",
   "action-rom-match": "匹配了 {target}",
+  "action-rom-metadata": "更改了 {target} 的元数据",
   "action-rom-play": "游玩了 {target}",
   "action-rom-player-load": "加载了 {target} 以游玩",
   "action-rom-unlock": "解锁了 {target} 中 {n} 个游戏的字段 | 解锁了 {target} 中 {n} 个游戏的字段",

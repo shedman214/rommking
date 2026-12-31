@@ -33,6 +33,7 @@
   "action-rom-lock": "{target} içindeki {n} oyunda alanları kilitledi | {target} içindeki {n} oyunda alanları kilitledi",
   "action-rom-lock-selection": "{n} oyunda alanları kilitledi | {n} oyunda alanları kilitledi",
   "action-rom-match": "{target} oyununu eşleştirdi",
+  "action-rom-metadata": "{target} meta verileri değiştirildi",
   "action-rom-play": "{target} oyununu oynadı",
   "action-rom-player-load": "{target} oyununu oynamak için yükledi",
   "action-rom-unlock": "{target} içindeki {n} oyunda alanların kilidini açtı | {target} içindeki {n} oyunda alanların kilidini açtı",

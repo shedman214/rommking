@@ -33,6 +33,7 @@
   "action-rom-lock": "Đã khóa trường trên {n} trò trong {target} | Đã khóa trường trên {n} trò trong {target}",
   "action-rom-lock-selection": "Đã khóa trường trên {n} trò | Đã khóa trường trên {n} trò",
   "action-rom-match": "Đã khớp {target}",
+  "action-rom-metadata": "Đã đổi siêu dữ liệu của {target}",
   "action-rom-play": "Đã chơi {target}",
   "action-rom-player-load": "Đã nạp {target} vào trình chơi",
   "action-rom-unlock": "Đã mở khóa trường trên {n} trò trong {target} | Đã mở khóa trường trên {n} trò trong {target}",

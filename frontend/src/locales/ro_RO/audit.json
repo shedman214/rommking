@@ -33,6 +33,7 @@
   "action-rom-lock": "A blocat câmpuri la {n} joc din {target} | A blocat câmpuri la {n} jocuri din {target}",
   "action-rom-lock-selection": "A blocat câmpuri la {n} joc | A blocat câmpuri la {n} jocuri",
   "action-rom-match": "A asociat {target}",
+  "action-rom-metadata": "A modificat metadatele pentru {target}",
   "action-rom-play": "A jucat {target}",
   "action-rom-player-load": "A încărcat {target} pentru a juca",
   "action-rom-unlock": "A deblocat câmpuri la {n} joc din {target} | A deblocat câmpuri la {n} jocuri din {target}",

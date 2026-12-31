@@ -233,6 +233,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           See <a href="#release-notes-popup">The What's new popup</a>.
         </li>
         <li>
+          <b>Metadata tools</b>: suggestions for missing metadata, change history
+          with Undo, and a metadata backup. See
+          <a href="#metadata-tools">Metadata tools</a>.
+        </li>
+        <li>
           <b>Metadata Manager</b>: find missing metadata and edit selected games
           from Library management. See
           <a href="#metadata-manager">Metadata Manager</a>.
@@ -1116,6 +1121,35 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         to update the counts. The list shows the first 60 games in each
         category. Nothing is automatically changed or deleted.
       </p>
+      <h3 id="metadata-tools">Metadata tools: suggestions, history, backup</h3>
+      <p>
+        Below the Metadata Manager, administrators get three more tools. Every
+        change they make goes through History, so it can be undone.
+      </p>
+      <ul class="r-guide__list">
+        <li>
+          <b>Suggestions</b>: pick a missing field, such as Genres. RomKing
+          offers values from the same game on another platform (Pocket Quest on
+          NES fills in from Pocket Quest on SNES) or from other games in its
+          series (Pocket Quest II from Pocket Quest). Age ratings only come from
+          the same game. Apply one, or select several and Apply selected.
+          Nothing is saved until you apply it.
+        </li>
+        <li>
+          <b>History</b>: recent metadata changes from the game editor, the bulk
+          editor, suggestions and imports, with what each field was before and
+          after. <b>Undo</b> puts back what a change replaced. If the game was
+          changed again since, Undo is refused so the newer change isn't lost.
+          History lasts as long as the activity log (90 days by default).
+        </li>
+        <li>
+          <b>Backup</b>: <b>Export backup</b> saves every game's own metadata
+          (the values you set, not the providers') to a JSON file. <b>Import
+          backup</b> reads such a file here or on another RomKing server,
+          matches games by platform folder and file name, and shows what will
+          change before you press Apply import.
+        </li>
+      </ul>
       <h3 id="bulk-game-editor">Bulk game editor</h3>
       <p>
         In Search, Platforms or Collections, select 2 to 100 games and press the

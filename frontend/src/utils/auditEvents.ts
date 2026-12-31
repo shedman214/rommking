@@ -11,6 +11,7 @@ import { ROUTES } from "@/plugins/routeNames";
 import { formatBytes, toBrowserLocale } from "@/utils";
 import { count, list, text } from "@/utils/eventData";
 import { joinNames } from "@/utils/lists";
+import { metadataFieldLabel } from "@/utils/metadataFields";
 import { METADATA_PROVIDERS } from "@/utils/metadataProviders";
 import { formatPlaytime } from "@/utils/time";
 
@@ -177,6 +178,17 @@ const DESCRIBERS: Record<AuditAction, Describer> = {
   }),
   "rom.create": simple("mdi-plus-box-outline", "audit.action-rom-create"),
   "rom.edit": edited("mdi-pencil-outline", "audit.action-rom-edit"),
+  // rommking: a Metadata Manager history entry; the fields it changed.
+  "rom.metadata": simple(
+    "mdi-database-edit-outline",
+    "audit.action-rom-metadata",
+    (event) =>
+      names(
+        list(event.data.fields).map((field) =>
+          metadataFieldLabel(field, (key, n) => t(key, n ?? 1)),
+        ),
+      ),
+  ),
   "rom.match": simple("mdi-link-variant", "audit.action-rom-match", (e) =>
     providers(e.data),
   ),
