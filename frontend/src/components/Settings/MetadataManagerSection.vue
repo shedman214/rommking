@@ -42,11 +42,27 @@ type Category =
   | "no_franchises";
 
 const categories: { id: Category; label: string; icon: string }[] = [
-  { id: "no_cover", label: "settings.health-no-cover", icon: "mdi-image-off-outline" },
-  { id: "no_summary", label: "settings.health-no-summary", icon: "mdi-text-box-remove-outline" },
+  {
+    id: "no_cover",
+    label: "settings.health-no-cover",
+    icon: "mdi-image-off-outline",
+  },
+  {
+    id: "no_summary",
+    label: "settings.health-no-summary",
+    icon: "mdi-text-box-remove-outline",
+  },
   { id: "no_genres", label: "rom.genres", icon: "mdi-shape-outline" },
-  { id: "no_age_ratings", label: "rom.age-ratings", icon: "mdi-shield-check-outline" },
-  { id: "no_game_modes", label: "rom.game-modes", icon: "mdi-gamepad-variant-outline" },
+  {
+    id: "no_age_ratings",
+    label: "rom.age-ratings",
+    icon: "mdi-shield-check-outline",
+  },
+  {
+    id: "no_game_modes",
+    label: "rom.game-modes",
+    icon: "mdi-gamepad-variant-outline",
+  },
   { id: "no_developers", label: "rom.developers", icon: "mdi-code-braces" },
   { id: "no_publishers", label: "rom.publishers", icon: "mdi-domain" },
   { id: "no_franchises", label: "rom.franchises", icon: "mdi-bookshelf" },
@@ -57,7 +73,6 @@ const selected = ref<number[]>([]);
 const bulkRoms = ref<SimpleRom[]>([]);
 const preparing = ref(false);
 const preparationError = ref(false);
-const userId = auth.user?.id;
 let disposed = false;
 onBeforeUnmount(() => (disposed = true));
 
@@ -86,6 +101,8 @@ watch(
   () => {
     selected.value = [];
     bulkRoms.value = [];
+    health.value = null;
+    if (permissions.isAdmin) void execute();
   },
 );
 
@@ -100,7 +117,9 @@ function selectAll() {
   if (!canBulk.value || preparing.value) return;
   selected.value = allSelected.value
     ? []
-    : (bucket.value?.items ?? []).map((game) => game.id).slice(0, BULK_EDIT_LIMIT);
+    : (bucket.value?.items ?? [])
+        .map((game) => game.id)
+        .slice(0, BULK_EDIT_LIMIT);
 }
 
 async function refresh() {
@@ -110,6 +129,7 @@ async function refresh() {
 }
 
 async function openBulk() {
+  const userId = auth.user?.id;
   if (
     !canBulk.value ||
     preparing.value ||
@@ -185,21 +205,27 @@ function lockBulk() {
         {{ t("settings.doctor-unavailable") }}
       </p>
       <template v-else>
-        <p><strong>{{ health.total }}</strong> {{ t("settings.health-games") }}</p>
+        <p>
+          <strong>{{ health.total }}</strong> {{ t("settings.health-games") }}
+        </p>
         <div class="r-metadata-manager__grid">
           <button
             v-for="category in categories"
             :key="category.id"
             type="button"
             class="r-metadata-manager__card"
-            :class="{ 'r-metadata-manager__card--active': active === category.id }"
+            :class="{
+              'r-metadata-manager__card--active': active === category.id,
+            }"
             :aria-pressed="active === category.id"
             :disabled="preparing || isLoading || !health[category.id]"
             @click="active = category.id"
           >
             <RIcon :icon="category.icon" size="20" />
             <span>{{ t(category.label, 2) }}</span>
-            <strong>{{ health[category.id]?.count ?? t("settings.doctor-unavailable") }}</strong>
+            <strong>{{
+              health[category.id]?.count ?? t("settings.doctor-unavailable")
+            }}</strong>
           </button>
         </div>
         <p>{{ t("settings.metadata-manager-hint") }}</p>
@@ -217,9 +243,17 @@ function lockBulk() {
               :disabled="preparing || isLoading"
               @click="selectAll"
             >
-              {{ t(allSelected ? "gallery.selection-deselect-all" : "gallery.selection-select-all") }}
+              {{
+                t(
+                  allSelected
+                    ? "gallery.selection-deselect-all"
+                    : "gallery.selection-select-all",
+                )
+              }}
             </RButton>
-            <span>{{ t("gallery.selection-n-selected", { n: selected.length }) }}</span>
+            <span>{{
+              t("gallery.selection-n-selected", { n: selected.length })
+            }}</span>
             <RButton
               variant="outlined"
               size="small"
@@ -259,7 +293,11 @@ function lockBulk() {
             </li>
           </ul>
           <p v-if="bucket.count > bucket.items.length">
-            {{ t("settings.health-more", { n: bucket.count - bucket.items.length }) }}
+            {{
+              t("settings.health-more", {
+                n: bucket.count - bucket.items.length,
+              })
+            }}
           </p>
         </template>
       </template>
