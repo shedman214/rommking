@@ -229,8 +229,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
-          <b>Game Discovery</b>: find games you might have missed in four new
-          Home rows. See <a href="#game-discovery">Game Discovery</a>.
+          <b>Game Discovery</b>: four new Home rows help you find games. See
+          <a href="#game-discovery">Game Discovery</a>.
         </li>
         <li>
           <b>Want to play in Cinema</b>: rotate your bookmarked games. See
@@ -1926,9 +1926,9 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       </p>
       <h3 id="game-discovery">Game Discovery</h3>
       <p>
-        Four rows help you find something to play from your own library.
-        Reorder them or turn them off together under <b>Reorder home rows</b>.
-        Each shows up to eight available games on supported platforms.
+        Four rows help you find games from your library. Move them or turn them
+        off under <b>Reorder home rows</b>. Each row shows up to eight available
+        games on supported platforms.
       </p>
       <ul class="r-guide__list">
         <li>
@@ -1936,16 +1936,16 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           recorded play history on your account.
         </li>
         <li>
-          <b>Forgotten Favorites</b>: favorites you played before but have
-          not touched in at least 30 days, oldest play date first.
+          <b>Forgotten Favorites</b>: favorites last played at least 30 days
+          ago, oldest play date first.
         </li>
         <li>
           <b>RetroAchievements Discovery</b>: a random sample of games whose
           files have a verified RetroAchievements hash and achievement set.
         </li>
         <li>
-          <b>Random ROM Hacks</b>: a random sample of games classified as
-          hacks in your library.
+          <b>Random ROM Hacks</b>: random games classified as hacks in your
+          library.
         </li>
       </ul>
       <p>
