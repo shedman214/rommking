@@ -1640,9 +1640,7 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           <b>Recently added</b>, <b>Recently played</b>, <b>A to Z</b> and
           <b>Top rated</b>.
         </li>
-        <li>
-          <b>Continue playing</b>: use your Continue playing row's order.
-        </li>
+        <li><b>Continue playing</b>: follow your Continue playing row.</li>
         <li>
           No wide picture for a game? A screenshot is shown sharp on the right
           instead. You can add your own background with
