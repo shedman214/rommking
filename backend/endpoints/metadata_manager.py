@@ -313,7 +313,9 @@ def _suggest(
     return len(found), found[:SUGGESTIONS_MAX]
 
 
-@protected_route(router.get, "/suggestions", [Scope.ROMS_WRITE], responses=errors(400, 403, 422))
+@protected_route(
+    router.get, "/suggestions", [Scope.ROMS_WRITE], responses=errors(400, 403, 422)
+)
 def metadata_suggestions(
     request: Request, field: str = Query("genres")
 ) -> dict[str, Any]:
@@ -337,7 +339,10 @@ class SuggestionApplyBody(BaseModel):
 
 
 @protected_route(
-    router.post, "/suggestions/apply", [Scope.ROMS_WRITE], responses=errors(400, 403, 422)
+    router.post,
+    "/suggestions/apply",
+    [Scope.ROMS_WRITE],
+    responses=errors(400, 403, 422),
 )
 def apply_metadata_suggestions(
     request: Request, body: SuggestionApplyBody
@@ -411,7 +416,9 @@ class ImportBody(BaseModel):
     games: list[ImportGame] = Field(max_length=IMPORT_GAMES_MAX)
 
 
-@protected_route(router.post, "/import", [Scope.ROMS_WRITE], responses=errors(400, 403, 422))
+@protected_route(
+    router.post, "/import", [Scope.ROMS_WRITE], responses=errors(400, 403, 422)
+)
 def import_metadata(
     request: Request,
     body: ImportBody,

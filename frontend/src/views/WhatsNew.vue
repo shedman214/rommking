@@ -83,7 +83,11 @@ function reload() {
           class="r-wn__status-icon"
         />
         <span>{{
-          t(newer ? "common.release-notes-newer" : "common.release-notes-latest")
+          t(
+            newer
+              ? "common.release-notes-newer"
+              : "common.release-notes-latest",
+          )
         }}</span>
         <RButton
           v-if="newer"
@@ -110,10 +114,7 @@ function reload() {
           </span>
         </h2>
         <template v-for="section in sections" :key="section.key">
-          <section
-            v-if="release[section.key]?.length"
-            class="r-wn__section"
-          >
+          <section v-if="release[section.key]?.length" class="r-wn__section">
             <h3>{{ t(section.label) }}</h3>
             <ul>
               <li v-for="(line, i) in release[section.key]" :key="i">
