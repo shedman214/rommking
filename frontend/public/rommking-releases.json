@@ -1,5 +1,21 @@
 [
   {
+    "id": "2026-12-31-game-journal",
+    "date": "2026-12-31",
+    "title": "Game Journal",
+    "emoji": "📓",
+    "new": [
+      "Create dated play-session notes, walkthrough reminders, milestones and personal reviews in each game's Notes tab.",
+      "Journal entries are private by default, saved to your account, and searchable. Journal only shows your own entries newest first; ordinary notes and community notes remain available."
+    ],
+    "links": [
+      {
+        "label": "Game Journal Guide",
+        "to": "/guide#game-journal"
+      }
+    ]
+  },
+  {
     "id": "2026-12-31-backlog",
     "date": "2026-12-31",
     "title": "Backlog Planner",

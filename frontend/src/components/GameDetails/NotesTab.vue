@@ -37,6 +37,7 @@ import storeAuth from "@/stores/auth";
 import type { DetailedRom } from "@/stores/roms";
 import { focusFromInput } from "@/utils/autofocus";
 import { withClock } from "@/utils/clock";
+import { filterGameNotes, JOURNAL_KINDS, journalKind, journalTag, nextJournalTitle, visibleGameNotes, type JournalKind } from "@/utils/gameJournal";
 import { syncQueryParam } from "@/utils/routeQuery";
 import { userAvatarUrl } from "@/utils/userAvatar";
 
@@ -59,8 +60,16 @@ const mdTheme = computed<"light" | "dark">(() =>
   isLightTheme.value ? "light" : "dark",
 );
 
-const allNotes = computed<UserNoteSchema[]>(
-  () => props.rom.all_user_notes ?? [],
+const allNotes = computed<UserNoteSchema[]>(() =>
+  visibleGameNotes(props.rom.all_user_notes ?? [], user.value?.id),
+);
+const search = ref("");
+const journalOnly = ref(false);
+const filteredNotes = computed(() =>
+  filterGameNotes(allNotes.value, user.value?.id, {
+    search: search.value,
+    journalOnly: journalOnly.value,
+  }),
 );
 
 function isOwn(note: UserNoteSchema): boolean {
@@ -68,17 +77,11 @@ function isOwn(note: UserNoteSchema): boolean {
 }
 
 const myNotes = computed<UserNoteSchema[]>(() =>
-  allNotes.value
-    .filter(isOwn)
-    .slice()
-    .sort((a, b) => a.title.localeCompare(b.title)),
+  filteredNotes.value.filter(isOwn),
 );
 
 const communityNotes = computed<UserNoteSchema[]>(() =>
-  allNotes.value
-    .filter((n) => !isOwn(n) && n.is_public)
-    .slice()
-    .sort((a, b) => a.title.localeCompare(b.title)),
+  filteredNotes.value.filter((n) => !isOwn(n) && n.is_public),
 );
 
 function noteAvatar(note: UserNoteSchema): string {
@@ -107,7 +110,7 @@ const noteNavItems = computed<NoteNavItem[]>(() => [
 ]);
 
 const hasAnyNotes = computed(
-  () => myNotes.value.length > 0 || communityNotes.value.length > 0,
+  () => allNotes.value.length > 0,
 );
 
 const canCreate = computed(() => Boolean(user.value?.id));
@@ -146,7 +149,7 @@ watch(
 
 const selectedNote = computed<UserNoteSchema | null>(() => {
   if (selectedNoteId.value === null) return null;
-  return allNotes.value.find((n) => n.id === selectedNoteId.value) ?? null;
+  return filteredNotes.value.find((n) => n.id === selectedNoteId.value) ?? null;
 });
 
 const isSelectedOwn = computed(() =>
@@ -159,10 +162,27 @@ interface EditForm {
   title: string;
   content: string;
   isPublic: boolean;
+  tags?: string[] | null;
 }
 
 const editForm = ref<EditForm | null>(null);
 const saving = ref(false);
+let scopeGeneration = 0;
+watch([() => props.rom.id, () => user.value?.id], () => {
+  scopeGeneration++;
+  editForm.value = null;
+  saving.value = false;
+  search.value = "";
+  journalOnly.value = false;
+  selectedNoteId.value = defaultSelection();
+}, { flush: "sync" });
+
+watch(filteredNotes, (notes) => {
+  if (editForm.value) return;
+  if (!notes.some((note) => note.id === selectedNoteId.value)) {
+    selectedNoteId.value = defaultSelection();
+  }
+});
 // RTextField forwards $attrs to the underlying VTextField; we focus the
 // inner <input> by reaching through .$el. Triggered when the form opens
 // (user just clicked "Add" / "Edit"), so it's never a surprise focus.
@@ -181,10 +201,8 @@ const titleErrors = computed<string[]>(() => {
   if (!form) return [];
   const trimmed = form.title.trim();
   if (!trimmed) return [];
-  // Title must be unique across all visible notes (own + community),
-  // matching v1's MultiNoteManager behaviour.
   const conflict = allNotes.value.some(
-    (n) => n.title === trimmed && n.id !== form.id,
+    (n) => isOwn(n) && n.title === trimmed && n.id !== form.id,
   );
   return conflict ? [t("rom.notes-title-exists")] : [];
 });
@@ -192,7 +210,7 @@ const titleErrors = computed<string[]>(() => {
 const canSave = computed(() => {
   const form = editForm.value;
   if (!form) return false;
-  if (!form.title.trim()) return false;
+  if (!form.title.trim() || form.title.trim().length > 400) return false;
   return titleErrors.value.length === 0;
 });
 
@@ -201,7 +219,25 @@ async function refreshRom() {
 }
 
 function startAdd() {
+  if (saving.value || !canCreate.value) return;
+  journalOnly.value = false;
+  search.value = "";
   editForm.value = { id: null, title: "", content: "", isPublic: false };
+}
+
+function startJournal(kind: JournalKind) {
+  if (!canCreate.value || saving.value || editForm.value) return;
+  const base = `${t(`rom.journal-${kind}`)} · ${new Date().toLocaleDateString()}`;
+  const title = nextJournalTitle(base, allNotes.value.filter(isOwn).map((note) => note.title));
+  search.value = "";
+  journalOnly.value = true;
+  editForm.value = {
+    id: null,
+    title,
+    content: t(`rom.journal-${kind}-template`),
+    isPublic: false,
+    tags: [journalTag(kind)],
+  };
 }
 
 function startEdit() {
@@ -211,22 +247,26 @@ function startEdit() {
     title: selectedNote.value.title,
     content: selectedNote.value.content,
     isPublic: selectedNote.value.is_public,
+    tags: selectedNote.value.tags,
   };
 }
 
 function cancelEdit() {
   editForm.value = null;
+  if (!selectedNote.value) selectedNoteId.value = defaultSelection();
 }
 
 async function saveEdit() {
   const form = editForm.value;
-  if (!form || !canSave.value) return;
+  if (!form || !canSave.value || saving.value || !canCreate.value) return;
+  const generation = scopeGeneration;
   saving.value = true;
   try {
     const payload = {
       title: form.title.trim(),
       content: form.content,
       is_public: form.isPublic,
+      ...(form.tags !== undefined ? { tags: form.tags } : {}),
     };
     if (form.id !== null) {
       await romApi.updateRomNote({
@@ -239,45 +279,54 @@ async function saveEdit() {
         romId: props.rom.id,
         noteData: payload,
       });
+      if (generation !== scopeGeneration) return;
       selectedNoteId.value = data.id;
     }
+    if (generation !== scopeGeneration) return;
     await refreshRom();
+    if (generation !== scopeGeneration) return;
     editForm.value = null;
     snackbar.success(t("rom.notes-saved"), { icon: "mdi-check-circle" });
   } catch (err) {
+    if (generation !== scopeGeneration) return;
     console.error("Note save failed:", err);
     snackbar.error(t("rom.notes-cant-save"), { icon: "mdi-close-circle" });
   } finally {
-    saving.value = false;
+    if (generation === scopeGeneration) saving.value = false;
   }
 }
 
 async function removeNote(note: UserNoteSchema) {
   if (!isOwn(note)) return;
+  const generation = scopeGeneration;
   const ok = await confirm({
     title: t("rom.notes-delete-title"),
     body: t("rom.notes-delete-body", { title: note.title }),
     confirmText: t("common.delete"),
     tone: "danger",
   });
-  if (!ok) return;
+  if (!ok || generation !== scopeGeneration || !isOwn(note)) return;
   try {
     await romApi.deleteRomNote({ romId: props.rom.id, noteId: note.id });
+    if (generation !== scopeGeneration) return;
     if (selectedNoteId.value === note.id) {
       selectedNoteId.value = null;
     }
     await refreshRom();
+    if (generation !== scopeGeneration) return;
     if (selectedNoteId.value === null) {
       selectedNoteId.value = defaultSelection();
     }
     snackbar.success(t("rom.notes-deleted"), { icon: "mdi-check-circle" });
   } catch (err) {
+    if (generation !== scopeGeneration) return;
     console.error("Note delete failed:", err);
     snackbar.error(t("rom.notes-cant-delete"), { icon: "mdi-close-circle" });
   }
 }
 
 function selectNote(id: number) {
+  if (saving.value) return;
   // Switching notes silently drops an unsaved draft: the user picked a
   // different note, so the intent is clear.
   if (editForm.value) editForm.value = null;
@@ -295,6 +344,26 @@ function fmtDate(iso: string): string {
 
 <template>
   <div class="r-notes">
+    <section v-if="canCreate" class="r-notes__journal">
+      <div class="r-notes__head">
+        <h3 class="r-notes__heading">{{ t("rom.journal-title") }}</h3>
+        <RButton
+          variant="outlined"
+          size="small"
+          :aria-pressed="journalOnly"
+          :color="journalOnly ? 'primary' : undefined"
+          :disabled="!!editForm || saving"
+          @click="journalOnly = !journalOnly"
+        >{{ t(journalOnly ? "common.all" : "rom.journal-only") }}</RButton>
+      </div>
+      <div class="r-notes__journal-actions">
+        <RButton v-for="kind in JOURNAL_KINDS" :key="kind" variant="outlined" size="small" :disabled="!!editForm || saving" @click="startJournal(kind)">
+          {{ t(`rom.journal-${kind}`) }}
+        </RButton>
+      </div>
+      <p class="r-notes__journal-hint">{{ t("rom.journal-hint") }}</p>
+    </section>
+    <RTextField v-if="hasAnyNotes" v-model="search" :label="t('common.search')" prepend-inner-icon="mdi-magnify" clearable hide-details :disabled="!!editForm || saving" />
     <REmptyState
       v-if="!hasAnyNotes && !editForm"
       icon="mdi-note-text-outline"
@@ -476,6 +545,9 @@ function fmtDate(iso: string): string {
                   inline
                 />
               </h3>
+              <div v-if="isSelectedOwn && journalKind(selectedNote)" class="r-notes__author">
+                {{ t(`rom.journal-${journalKind(selectedNote)}`) }} · {{ fmtDate(selectedNote.created_at) }}
+              </div>
               <div v-if="!isSelectedOwn" class="r-notes__author">
                 <RAvatar :image="noteAvatar(selectedNote)" size="20" />
                 <span>{{ selectedNote.username }}</span>
@@ -529,8 +601,8 @@ function fmtDate(iso: string): string {
           v-else
           size="small"
           icon="mdi-note-search-outline"
-          :title="t('rom.notes-pick-title')"
-          :hint="t('rom.notes-pick-hint')"
+          :title="t(search || journalOnly ? 'common.no-results' : 'rom.notes-pick-title')"
+          :hint="search || journalOnly ? undefined : t('rom.notes-pick-hint')"
         />
       </section>
     </div>
@@ -558,6 +630,28 @@ function fmtDate(iso: string): string {
   margin: 0;
 }
 
+.r-notes__journal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--r-space-2);
+  padding: var(--r-space-3);
+  border: 1px solid var(--r-color-border);
+  border-radius: var(--r-radius-card);
+  background: var(--r-color-bg-elevated);
+}
+.r-notes__journal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--r-space-2);
+}
+.r-notes__journal-hint {
+  margin: 0;
+  color: var(--r-color-fg-muted);
+  font-size: var(--r-font-size-sm);
+}
+html[data-bp~="xs"] .r-notes__journal-actions > * {
+  flex: 1 1 42%;
+}
 /* Two-column body. Index left, content right. */
 .r-notes__body {
   display: grid;
