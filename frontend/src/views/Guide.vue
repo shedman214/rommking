@@ -46,6 +46,12 @@ const SECTIONS: Section[] = [
   { id: "start", emoji: "👋", title: "Welcome", blurb: "What RomKing is" },
   { id: "new", emoji: "✨", title: "What's new", blurb: "Latest changes" },
   {
+    id: "cheat-vault",
+    emoji: "🎮",
+    title: "Cheat Vault",
+    blurb: "Private codes, shared references and fair play",
+  },
+  {
     id: "achievements",
     emoji: "🏆",
     title: "RetroAchievements",
@@ -223,8 +229,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3>December 2026</h3>
       <ul class="r-guide__list">
         <li>
-          <b>Cheat Vault guide</b>: step-by-step pictures, an example code and
-          the fair play disclosure. See <a href="#cheat-vault">Cheat Vault</a>.
+          <b>Cheat Vault guide</b>: its own Guide section with the fair play
+          disclosure, step-by-step pictures, an example, the shared catalog and
+          how to keep cheat saves separate. See
+          <a href="#cheat-vault">Cheat Vault</a>.
         </li>
         <li>
           <b>Game Series Tracker</b>: open Gamer profile and choose a franchise
@@ -630,40 +638,56 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       </ul>
     </section>
 
-    <section id="achievements" class="r-guide__section">
+    <section id="cheat-vault" class="r-guide__section">
       <header class="r-guide__section-head">
-        <h2><span aria-hidden="true">🏆</span> RetroAchievements</h2>
+        <h2><span aria-hidden="true">🎮</span> Cheat Vault</h2>
         <a href="#contents" class="r-guide__back">↑ Contents</a>
       </header>
-      <h3 id="cheat-vault">Cheat Vault</h3>
       <p>
-        Save private cheat references on any game page. Acknowledge the fair
-        play warning before opening the vault. Your codes and favorites follow
-        you across devices.
+        The Cheat Vault is a place to save and organize old-school cheat codes
+        and button combinations for individual games. It is a reference
+        library, not a cheat engine. Codes are not automatically supplied for
+        every game.
+      </p>
+      <h3 id="cheat-disclosure">RetroAchievements fair play disclosure</h3>
+      <p class="r-guide__tip">
+        <b>Before using a cheat:</b> disable RetroAchievements tracking in your
+        emulator entirely, not just Hardcore mode, and use a separate save or
+        memory card. Do not load a cheat-modified save when achievement tracking
+        is enabled again. Never use cheats to earn achievements or leaderboard
+        scores unfairly.
       </p>
       <p>
-        <b>Important:</b> the vault is a notebook, not a cheat engine. It does
-        not come filled with codes for every game, and RomKing never types a
-        code into the emulator for you. You add your own codes, or use shared
-        references an administrator has approved, then enter them in the
-        emulator yourself.
+        RomKing does not apply codes, turn off achievement tracking or isolate
+        saves for you. The acknowledgment only unlocks the reference list. Read
+        the
+        <a
+          href="https://docs.retroachievements.org/guidelines/users/global-leaderboard-and-achievement-hunting-rules"
+          target="_blank"
+          rel="noopener noreferrer"
+        >RetroAchievements fair play rules</a>
+        before using cheats.
       </p>
-      <ol class="r-guide__list">
+      <h3 id="cheat-private">Save a private code</h3>
+      <ol class="r-guide__steps">
         <li>
-          Open a game and choose the <b>Cheat Vault</b> tab. On a phone, swipe
-          the tabs sideways to find it.
+          Open a game's details page and select <b>Cheat Vault</b>, next to
+          Notes. On a narrow screen, scroll the game tabs.
         </li>
         <li>
-          Read the yellow fair play box and tick
-          <b>I understand and want to view my cheat codes</b>.
+          Read the warning and check <b>I understand and want to view my cheat
+          codes</b>.
         </li>
         <li>
-          Press <b>Add</b>. Give the code a name, a category, the game version
-          or code format, and the code itself.
+          Choose <b>Add</b>. Enter a name, optional category, optional game
+          version or code format, and the actual code or button combination.
+          Choose <b>Save</b>.
         </li>
         <li>
-          Press <b>Save</b>. Use the buttons on each code to copy it, mark it as
-          a favorite, edit it or delete it.
+          Use the star to favorite a reference, the copy icon to copy it, and
+          the pencil to edit it. Search and Favorites only help you find saved
+          references. Your private codes and favorites follow your account
+          across devices.
         </li>
       </ol>
       <figure>
@@ -712,8 +736,27 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         note the version when you save one.
       </p>
       <p>
-        Submit shared references with an exact scanned game-file SHA-1, code
-        format and source. Administrators review submissions before sharing.
+        Example: to organize a code for Final Fantasy VII, enter
+        <b>Infinite Gil (example)</b> as the name, <b>Money</b> as the
+        category, and <b>PS1 / USA / GameShark</b> as the version and format.
+        Paste a real code verified for your exact file in the code field.
+        This example is a label, not a working cheat code.
+      </p>
+      <p>
+        To use a saved reference, copy it and open your emulator's cheat menu
+        during a separate, non-achievement session. Check the emulator's
+        supported code format. Enter and enable the code manually. Before
+        returning to normal achievement play, turn off the cheats and load a
+        clean save. Not every emulator supports every cheat format.
+      </p>
+      <h3 id="cheat-shared">Shared cheat catalog</h3>
+      <p>
+        Approved shared references appear below your private codes when they
+        match an exact scanned game-file SHA-1. An empty catalog means no
+        matching shared references are available yet. Choose <b>Submit for
+        review</b> to share a reference, select the exact file and code format,
+        enter its name, source and attribution, then paste the code.
+        Administrators approve or reject submissions before sharing.
         Approval does not guarantee a code works.
       </p>
       <p>
@@ -731,15 +774,13 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
     { "title": "Example only", "code": "EXAMPLE", "format": "other" }
   ]
 }</pre>
-      <p>
-        <b>Disclosure:</b> RomKing never applies codes, disables achievements or
-        isolates saves. Before using cheats, turn achievement tracking (Hardcore
-        and softcore) off in the emulator and play on a separate save, so a
-        cheated save never mixes with your real progress. Never use cheats to
-        earn achievements unfairly: it breaks the RetroAchievements rules and
-        can get an account reset or banned. Shared references are approved by an
-        administrator, but approval does not guarantee a code works.
-      </p>
+    </section>
+
+    <section id="achievements" class="r-guide__section">
+      <header class="r-guide__section-head">
+        <h2><span aria-hidden="true">🏆</span> RetroAchievements</h2>
+        <a href="#contents" class="r-guide__back">↑ Contents</a>
+      </header>
       <h3 id="why-ra">Why use it?</h3>
       <ul class="r-guide__list">
         <li>
