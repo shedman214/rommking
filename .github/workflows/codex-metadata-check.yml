@@ -1,0 +1,31 @@
+name: Codex Metadata Check
+on:
+  push:
+    branches: [codex/metadata-manager-check]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Format targeted files
+        run: |
+          python -m pip install black==26.12.0 isort==9.0.2
+          python -m isort --settings-path .trunk/configs/.isort.cfg backend/endpoints/library_health.py backend/tests/endpoints/test_library_health.py
+          python -m black backend/endpoints/library_health.py backend/tests/endpoints/test_library_health.py
+          npx --yes prettier@3.10.3 --write frontend/src/components/Settings/MetadataManagerSection.vue frontend/src/components/Settings/MetadataManagerSection.test.ts frontend/src/services/api/libraryHealth.ts frontend/src/views/Settings/LibraryManagement.vue frontend/src/views/Guide.vue
+          git diff --no-color
+      - name: Set up frontend
+        uses: ./.github/actions/setup-frontend
+      - name: Lint templates and tests
+        working-directory: frontend
+        run: ./node_modules/.bin/eslint src/components/Settings/MetadataManagerSection.vue src/components/Settings/MetadataManagerSection.test.ts src/views/Settings/LibraryManagement.vue src/views/Guide.vue src/services/api/libraryHealth.ts
+      - name: Test Metadata Manager
+        working-directory: frontend
+        run: npm run test -- src/components/Settings/MetadataManagerSection.test.ts
+      - name: Type check
+        working-directory: frontend
+        run: npm run typecheck
