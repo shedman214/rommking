@@ -13,7 +13,7 @@ defineProps<{
 </script>
 
 <template>
-  <div class="r-bg">
+  <div class="r-bg" aria-hidden="true">
     <!-- Fallback art (no cover) comes from the CSS `background-image` on
          `.r-bg__layer` so Firefox can swap it for the static variant via
          `@-moz-document`; an inline style here would win over that override.
@@ -28,8 +28,8 @@ defineProps<{
       :class="{ 'r-bg__layer--active': activeLayer === 'b' }"
       :style="layerB ? { backgroundImage: `url('${layerB}')` } : {}"
     />
+    <div class="r-bg__overlay" />
   </div>
-  <div class="r-bg__overlay" />
 </template>
 
 <style scoped>
