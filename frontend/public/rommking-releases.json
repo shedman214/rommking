@@ -8,6 +8,12 @@
       "Play Next: prioritize up to 30 games from Want to play, plan this week, see verified RetroAchievements and HowLongToBeat main-story estimates, and launch the next unfinished game directly from Home.",
       "The planner is private to your account in this browser. Changes do not alter Want to play, progress or game files."
     ],
+    "images": [
+      {
+        "src": "/rommking-releases/backlog-planner.webp",
+        "alt": "Backlog Planner with three planned games, this week's count and Want to play below"
+      }
+    ],
     "links": [
       {
         "label": "Backlog Planner Guide",
