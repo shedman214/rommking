@@ -240,7 +240,7 @@ async function refresh() {
     const roms = data.items.filter((rom) => challenge.romIds.includes(rom.id));
     if (!roms.length) throw new Error("No visible games");
     const now = Date.now();
-    let count = 0;
+    let count: number;
     if (challenge.goal === "minutes") {
       const { data: sessions } = await api.get<PlaySessionSchema[]>(
         "/play-sessions",
