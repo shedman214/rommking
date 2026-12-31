@@ -11,20 +11,33 @@ import storeAuth from "@/stores/auth";
 import type { SimpleRom } from "@/stores/roms";
 import BacklogDialog from "./BacklogDialog.vue";
 import WidgetCard from "./WidgetCard.vue";
-import { loadBacklog, nextBacklogGame, readBacklog, type BacklogEntry } from "./backlog";
+import {
+  loadBacklog,
+  nextBacklogGame,
+  readBacklog,
+  type BacklogEntry,
+} from "./backlog";
 
 defineOptions({ inheritAttrs: false });
 
 const { t } = useI18n();
 const router = useRouter();
 const auth = storeAuth();
-const account = computed(() => auth.scopes.includes("roms.read") && auth.scopes.includes("roms.user.read") ? auth.user?.id ?? null : null);
+const account = computed(() =>
+  auth.scopes.includes("roms.read") && auth.scopes.includes("roms.user.read")
+    ? (auth.user?.id ?? null)
+    : null,
+);
 const open = ref(false);
 const entries = useUserLocalStorage<BacklogEntry[]>("home.backlog", [], {
   writeDefaults: false,
   serializer: {
     read: (value) => {
-      try { return readBacklog(JSON.parse(value)); } catch { return []; }
+      try {
+        return readBacklog(JSON.parse(value));
+      } catch {
+        return [];
+      }
     },
     write: (value) => JSON.stringify(readBacklog(value)),
   },
@@ -43,7 +56,8 @@ const next = computed(() => nextBacklogGame(roms.value));
 let controller: AbortController | null = null;
 
 function launch() {
-  if (account.value !== null && next.value) void router.push({ name: ROUTES.LAUNCH, params: { rom: next.value.id } });
+  if (account.value !== null && next.value)
+    void router.push({ name: ROUTES.LAUNCH, params: { rom: next.value.id } });
 }
 
 async function refresh() {
@@ -57,8 +71,13 @@ async function refresh() {
   controller = request;
   loading.value = true;
   try {
-    const games = await loadBacklog(readBacklog(entries.value), user, request.signal);
-    if (controller === request && account.value === user) fetchedRoms.value = games;
+    const games = await loadBacklog(
+      readBacklog(entries.value),
+      user,
+      request.signal,
+    );
+    if (controller === request && account.value === user)
+      fetchedRoms.value = games;
   } catch {
     if (controller === request && account.value === user) failed.value = true;
   } finally {
@@ -66,39 +85,103 @@ async function refresh() {
   }
 }
 
-watch(account, () => {
+watch(
+  account,
+  () => {
+    controller?.abort();
+    controller = null;
+    fetchedRoms.value = [];
+    loading.value = false;
+    failed.value = false;
+    open.value = false;
+    void nextTick(refresh);
+  },
+  { immediate: true, flush: "sync" },
+);
+watch(
+  () =>
+    entries.value
+      .map((entry) => entry.id)
+      .sort((a, b) => a - b)
+      .join(","),
+  () => void refresh(),
+);
+watch(open, () => void refresh());
+useVisiblePoll(
+  () => {
+    if (!open.value) void refresh();
+  },
+  60_000,
+  { immediate: false },
+);
+onBeforeUnmount(() => {
   controller?.abort();
   controller = null;
-  fetchedRoms.value = [];
-  loading.value = false;
-  failed.value = false;
-  open.value = false;
-  void nextTick(refresh);
-}, { immediate: true, flush: "sync" });
-watch(() => entries.value.map((entry) => entry.id).sort((a, b) => a - b).join(","), () => void refresh());
-watch(open, () => void refresh());
-useVisiblePoll(() => { if (!open.value) void refresh(); }, 60_000, { immediate: false });
-onBeforeUnmount(() => { controller?.abort(); controller = null; });
+});
 </script>
 
 <template>
-  <WidgetCard v-if="account !== null" :title="t('home.backlog-next')" :loading="loading && !open" width="240px">
+  <WidgetCard
+    v-if="account !== null"
+    :title="t('home.backlog-next')"
+    :loading="loading && !open"
+    width="240px"
+  >
     <template #action>
-      <RButton v-if="next" icon="mdi-play" size="small" variant="text" :aria-label="t('rom.play')" :tooltip="t('rom.play')" @click="launch" />
-      <RButton icon="mdi-playlist-edit" size="small" variant="text" :aria-label="t('home.backlog-title')" :tooltip="t('home.backlog-title')" @click="open = true" />
+      <RButton
+        v-if="next"
+        icon="mdi-play"
+        size="small"
+        variant="text"
+        :aria-label="t('rom.play')"
+        :tooltip="t('rom.play')"
+        @click="launch"
+      />
+      <RButton
+        icon="mdi-playlist-edit"
+        size="small"
+        variant="text"
+        :aria-label="t('home.backlog-title')"
+        :tooltip="t('home.backlog-title')"
+        @click="open = true"
+      />
     </template>
-    <router-link v-if="next" class="backlog-widget__game" :to="{ name: ROUTES.ROM, params: { rom: next.id } }">
-      <GameCover :rom="next" :title="next.name || next.fs_name" :identified="next.is_identified" class="backlog-widget__cover" responsive />
+    <router-link
+      v-if="next"
+      class="backlog-widget__game"
+      :to="{ name: ROUTES.ROM, params: { rom: next.id } }"
+    >
+      <GameCover
+        :rom="next"
+        :title="next.name || next.fs_name"
+        :identified="next.is_identified"
+        class="backlog-widget__cover"
+        responsive
+      />
       <div class="backlog-widget__info">
         <strong>{{ next.name || next.fs_name }}</strong>
         <span>{{ next.platform_display_name }}</span>
       </div>
     </router-link>
     <div v-else class="backlog-widget__empty">
-      <span>{{ failed ? t("home.backlog-error") : t("home.backlog-empty") }}</span>
-      <RButton size="small" variant="outlined" @click="open = true">{{ t("home.backlog-title") }}</RButton>
+      <span>{{
+        failed ? t("home.backlog-error") : t("home.backlog-empty")
+      }}</span>
+      <RButton size="small" variant="outlined" @click="open = true">{{
+        t("home.backlog-title")
+      }}</RButton>
     </div>
-    <BacklogDialog v-if="open && account !== null" :key="account" v-model="open" v-model:entries="entries" :account="account" :roms="roms" :loading="loading" :failed="failed" @refresh="refresh" />
+    <BacklogDialog
+      v-if="open && account !== null"
+      :key="account"
+      v-model="open"
+      v-model:entries="entries"
+      :account="account"
+      :roms="roms"
+      :loading="loading"
+      :failed="failed"
+      @refresh="refresh"
+    />
   </WidgetCard>
 </template>
 

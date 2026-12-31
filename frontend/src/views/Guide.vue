@@ -774,15 +774,15 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         Estimates use HowLongToBeat main-story times when available, not your
         remaining playtime. Finished and in-progress labels reflect your
         recorded game status and play history. Select a game's name to open its
-        page, or press Play in the queue or widget to use the normal game launch.
-        The widget picks the first unfinished game
-        in your priority order, skipping retired and unavailable games.
+        page, or press Play in the queue or widget to use the normal game
+        launch. The widget picks the first unfinished game in your priority
+        order, skipping retired and unavailable games.
       </p>
       <p>
         The queue and weekly selections are saved for your account in this
         browser only. Removing a game from the planner does not change Want to
-        play, your progress or your game files. Games no longer available can
-        be removed from the queue without exposing their details.
+        play, your progress or your game files. Games no longer available can be
+        removed from the queue without exposing their details.
       </p>
       <h3 id="hunt-planner">Achievement Hunt Planner</h3>
       <p>

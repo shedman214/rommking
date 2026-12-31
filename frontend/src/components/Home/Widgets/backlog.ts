@@ -19,11 +19,20 @@ export function readBacklog(raw: unknown): BacklogEntry[] {
     if (entries.length === BACKLOG_LIMIT) break;
     if (!item || typeof item !== "object") continue;
     const { id, week } = item as Partial<BacklogEntry>;
-    if (typeof id !== "number" || !Number.isSafeInteger(id) || id <= 0 || seen.has(id)) continue;
+    if (
+      typeof id !== "number" ||
+      !Number.isSafeInteger(id) ||
+      id <= 0 ||
+      seen.has(id)
+    )
+      continue;
     seen.add(id);
     entries.push({
       id,
-      week: typeof week === "string" && /^\d{4}-\d{2}-\d{2}$/.test(week) ? week : null,
+      week:
+        typeof week === "string" && /^\d{4}-\d{2}-\d{2}$/.test(week)
+          ? week
+          : null,
     });
   }
   return entries;
@@ -35,7 +44,12 @@ export function backlogWeek(now = new Date()): string {
   return date.toISOString().slice(0, 10);
 }
 
-export function moveBacklog(entries: BacklogEntry[], id: number, direction: -1 | 1, visibleIds: number[]): BacklogEntry[] {
+export function moveBacklog(
+  entries: BacklogEntry[],
+  id: number,
+  direction: -1 | 1,
+  visibleIds: number[],
+): BacklogEntry[] {
   const visible = visibleIds.indexOf(id);
   const other = visibleIds[visible + direction];
   if (visible < 0 || other === undefined) return entries;
@@ -48,10 +62,20 @@ export function moveBacklog(entries: BacklogEntry[], id: number, direction: -1 |
 }
 
 function available(rom: SimpleRom, account: number): boolean {
-  return isRomUserForAccount(rom.rom_user, account) && !rom.rom_user.hidden && rom.has_file_on_disk && !rom.missing_from_fs && !rom.is_metadata_only;
+  return (
+    isRomUserForAccount(rom.rom_user, account) &&
+    !rom.rom_user.hidden &&
+    rom.has_file_on_disk &&
+    !rom.missing_from_fs &&
+    !rom.is_metadata_only
+  );
 }
 
-export async function loadBacklog(entries: BacklogEntry[], account: number, signal: AbortSignal): Promise<SimpleRom[]> {
+export async function loadBacklog(
+  entries: BacklogEntry[],
+  account: number,
+  signal: AbortSignal,
+): Promise<SimpleRom[]> {
   if (!entries.length) return [];
   const { data } = await romApi.getRoms({
     romIds: entries.map((entry) => entry.id),
@@ -61,14 +85,24 @@ export async function loadBacklog(entries: BacklogEntry[], account: number, sign
     signal,
   });
   signal.throwIfAborted();
-  const byId = new Map(data.items.filter((rom) => available(rom, account)).map((rom) => [rom.id, rom]));
+  const byId = new Map(
+    data.items
+      .filter((rom) => available(rom, account))
+      .map((rom) => [rom.id, rom]),
+  );
   return entries.flatMap(({ id }) => {
     const rom = byId.get(id);
     return rom ? [rom] : [];
   });
 }
 
-export async function loadWishlist(account: number, query: string, achievements: boolean, offset: number, signal: AbortSignal) {
+export async function loadWishlist(
+  account: number,
+  query: string,
+  achievements: boolean,
+  offset: number,
+  signal: AbortSignal,
+) {
   const { data } = await romApi.getRoms({
     selectedStatuses: ["wishlist"],
     searchTerm: query || null,
@@ -86,7 +120,12 @@ export async function loadWishlist(account: number, query: string, achievements:
   });
   signal.throwIfAborted();
   return {
-    items: data.items.filter((rom) => available(rom, account) && rom.rom_user.wishlist === true && (!achievements || hasVerifiedRetroAchievements(rom))),
+    items: data.items.filter(
+      (rom) =>
+        available(rom, account) &&
+        rom.rom_user.wishlist === true &&
+        (!achievements || hasVerifiedRetroAchievements(rom)),
+    ),
     total: data.total ?? 0,
   };
 }
@@ -94,16 +133,32 @@ export async function loadWishlist(account: number, query: string, achievements:
 export function backlogStatus(rom: SimpleRom): string {
   if (seriesFinished(rom)) return "rom.status-finished";
   if (rom.rom_user.status === "retired") return "rom.status-retired";
-  if (rom.rom_user.status === "never_playing") return "rom.status-never-playing";
-  if (rom.rom_user.now_playing || rom.rom_user.last_played || rom.rom_user.completion > 0 || rom.rom_user.status === "incomplete") return "home.backlog-in-progress";
+  if (rom.rom_user.status === "never_playing")
+    return "rom.status-never-playing";
+  if (
+    rom.rom_user.now_playing ||
+    rom.rom_user.last_played ||
+    rom.rom_user.completion > 0 ||
+    rom.rom_user.status === "incomplete"
+  )
+    return "home.backlog-in-progress";
   return "home.backlog-planned";
 }
 
 export function nextBacklogGame(roms: SimpleRom[]): SimpleRom | null {
-  return roms.find((rom) => !seriesFinished(rom) && rom.rom_user.status !== "retired" && rom.rom_user.status !== "never_playing") ?? null;
+  return (
+    roms.find(
+      (rom) =>
+        !seriesFinished(rom) &&
+        rom.rom_user.status !== "retired" &&
+        rom.rom_user.status !== "never_playing",
+    ) ?? null
+  );
 }
 
 export function storyHours(rom: SimpleRom): number | null {
   const seconds = rom.hltb_metadata?.main_story;
-  return typeof seconds === "number" && Number.isFinite(seconds) && seconds > 0 ? seconds / 3600 : null;
+  return typeof seconds === "number" && Number.isFinite(seconds) && seconds > 0
+    ? seconds / 3600
+    : null;
 }

@@ -4,25 +4,55 @@ import { romFixture, romUserFixture } from "@/utils/rom.fixtures";
 import BacklogDialog from "./BacklogDialog.vue";
 import { backlogWeek } from "./backlog";
 
-const { getRoms, push } = vi.hoisted(() => ({ getRoms: vi.fn(), push: vi.fn() }));
-vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key, n: (value: number) => String(value) }) }));
+const { getRoms, push } = vi.hoisted(() => ({
+  getRoms: vi.fn(),
+  push: vi.fn(),
+}));
+vi.mock("vue-i18n", () => ({
+  useI18n: () => ({
+    t: (key: string) => key,
+    n: (value: number) => String(value),
+  }),
+}));
 vi.mock("vue-router", () => ({ useRouter: () => ({ push }) }));
-vi.mock("@/plugins/router", () => ({ ROUTES: { ROM: "rom", LAUNCH: "launch" } }));
-vi.mock("@/stores/auth", () => ({ default: () => ({ user: { id: 1 }, scopes: ["roms.read", "roms.user.read"] }) }));
+vi.mock("@/plugins/router", () => ({
+  ROUTES: { ROM: "rom", LAUNCH: "launch" },
+}));
+vi.mock("@/stores/auth", () => ({
+  default: () => ({ user: { id: 1 }, scopes: ["roms.read", "roms.user.read"] }),
+}));
 vi.mock("@/services/api/rom", () => ({
   default: { getRoms },
   hasVerifiedRetroAchievements: () => false,
 }));
 vi.mock("@/composables/useWantToPlay", () => ({
-  isRomUserForAccount: (user: { user_id: number }, account: number) => user.user_id === account,
+  isRomUserForAccount: (user: { user_id: number }, account: number) =>
+    user.user_id === account,
 }));
 
-const game = romFixture({ id: 1, name: "Queued game", has_file_on_disk: true, rom_user: romUserFixture({ wishlist: true }) });
-const candidate = romFixture({ id: 2, name: "Candidate game", has_file_on_disk: true, rom_user: romUserFixture({ rom_id: 2, wishlist: true }) });
+const game = romFixture({
+  id: 1,
+  name: "Queued game",
+  has_file_on_disk: true,
+  rom_user: romUserFixture({ wishlist: true }),
+});
+const candidate = romFixture({
+  id: 2,
+  name: "Candidate game",
+  has_file_on_disk: true,
+  rom_user: romUserFixture({ rom_id: 2, wishlist: true }),
+});
 
 function mountDialog() {
   return mount(BacklogDialog, {
-    props: { modelValue: true, entries: [{ id: 1, week: null }], account: 1, roms: [game], loading: false, failed: false },
+    props: {
+      modelValue: true,
+      entries: [{ id: 1, week: null }],
+      account: 1,
+      roms: [game],
+      loading: false,
+      failed: false,
+    },
     global: {
       stubs: {
         RDialog: { template: "<div><slot name='content' /></div>" },
@@ -48,7 +78,12 @@ describe("BacklogDialog", () => {
     await flushPromises();
     expect(wrapper.text()).toContain("Candidate game");
     await wrapper.get('[aria-label="common.add"]').trigger("click");
-    expect(wrapper.emitted("update:entries")?.[0]).toEqual([[{ id: 1, week: null }, { id: 2, week: null }]]);
+    expect(wrapper.emitted("update:entries")?.[0]).toEqual([
+      [
+        { id: 1, week: null },
+        { id: 2, week: null },
+      ],
+    ]);
     expect(getRoms).toHaveBeenCalledTimes(1);
     wrapper.unmount();
   });
@@ -57,7 +92,9 @@ describe("BacklogDialog", () => {
     const wrapper = mountDialog();
     await flushPromises();
     await wrapper.get('[aria-label="home.backlog-this-week"]').trigger("click");
-    expect(wrapper.emitted("update:entries")?.[0]).toEqual([[{ id: 1, week: backlogWeek() }]]);
+    expect(wrapper.emitted("update:entries")?.[0]).toEqual([
+      [{ id: 1, week: backlogWeek() }],
+    ]);
     await wrapper.get('[aria-label="rom.play"]').trigger("click");
     expect(push).toHaveBeenCalledWith({ name: "launch", params: { rom: 1 } });
     wrapper.unmount();
@@ -67,7 +104,9 @@ describe("BacklogDialog", () => {
     const wrapper = mountDialog();
     await flushPromises();
     getRoms.mockRejectedValue(new Error("offline"));
-    const filter = wrapper.findAll("button").find((button) => button.text() === "home.cinema-order-achievements")!;
+    const filter = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "home.cinema-order-achievements")!;
     await filter.trigger("click");
     await flushPromises();
     expect(wrapper.text()).not.toContain("Candidate game");
