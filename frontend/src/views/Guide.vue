@@ -778,6 +778,22 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         collections and game files are not changed. Only share recipes with
         names and filter values you are comfortable sharing.
       </p>
+      <h3 id="game-journal">Game Journal</h3>
+      <p>
+        Open a game's Notes tab and choose Play session, Walkthrough, Milestone
+        or Review. The journal starts a dated note with a few prompts to help
+        you remember where you stopped, track secrets, record progress or write
+        a personal review. Edit the title and text, then save. Entries start
+        private, just like regular notes. You can explicitly change visibility
+        in the editor.
+      </p>
+      <p>
+        Choose Journal only to show your own journal entries newest first, or
+        turn it off to return to ordinary notes and community notes. Search
+        matches the title and text of visible notes. Entries are saved with your
+        RomKing account, not just your browser. No game files, saves or
+        achievement data are changed.
+      </p>
       <h3 id="backlog-planner">Backlog Planner</h3>
       <p>
         Open the Play Next widget on Home. Search your Want to play list, or
