@@ -37,7 +37,7 @@ const order = ref("mix");
 const { getCinemaRoms } = vi.hoisted(() => ({ getCinemaRoms: vi.fn() }));
 vi.mock("@/services/api/rom", () => ({
   default: { getCinemaRoms },
-  CINEMA_ORDERS: ["mix", "random", "release-old", "achievements"],
+  CINEMA_ORDERS: ["mix", "random", "release-old", "achievements", "favorites"],
 }));
 vi.mock("@/composables/useUserLocalStorage", () => ({
   useUserLocalStorage: (key: string) =>
@@ -175,6 +175,47 @@ describe("HomeCinema", () => {
     expect(wrapper.get('[role="status"]').text()).toBe(
       "home.cinema-achievements-unavailable",
     );
+    wrapper.unmount();
+  });
+
+  it("rotates favorites without falling back to unrelated games", async () => {
+    cinema.value = true;
+    order.value = "favorites";
+    getCinemaRoms.mockResolvedValueOnce([
+      romFixture({ id: 41, name: "Favorite first" }),
+      romFixture({ id: 42, name: "Favorite second" }),
+    ]);
+    const wrapper = mountCinema();
+    expect(wrapper.find(".r-home-cinema__hero").exists()).toBe(false);
+    expect(wrapper.get('[role="status"]').text()).toBe("common.loading");
+    await flushPromises();
+    expect(getCinemaRoms).toHaveBeenCalledWith(
+      "favorites",
+      expect.any(AbortSignal),
+    );
+    expect(wrapper.get("h2").text()).toBe("Favorite first");
+    await wrapper.findAll("button")[5]!.trigger("click");
+    expect(wrapper.get("h2").text()).toBe("Favorite second");
+
+    order.value = "mix";
+    await nextTick();
+    expect(wrapper.get("h2").text()).toBe("First");
+    getCinemaRoms.mockResolvedValueOnce([]);
+    order.value = "favorites";
+    await flushPromises();
+    expect(wrapper.find(".r-home-cinema__hero").exists()).toBe(false);
+    expect(wrapper.get('[role="status"]').text()).toBe("common.no-results");
+    wrapper.unmount();
+  });
+
+  it("keeps the banner empty if favorites cannot load", async () => {
+    cinema.value = true;
+    order.value = "favorites";
+    getCinemaRoms.mockRejectedValueOnce(new Error("offline"));
+    const wrapper = mountCinema();
+    await flushPromises();
+    expect(wrapper.find(".r-home-cinema__hero").exists()).toBe(false);
+    expect(wrapper.get('[role="status"]').text()).toBe("common.unknown-error");
     wrapper.unmount();
   });
 
