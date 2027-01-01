@@ -12,6 +12,7 @@
   "days-played": "Días jugados",
   "empty-body": "Juega algo en RomKing y aparecerá aquí.",
   "empty-title": "Aún no hay tiempo de juego aquí",
+  "export-csv": "Descargar CSV",
   "games-played": "Juegos jugados",
   "hours-played": "Horas jugadas",
   "load-error": "No se pudo cargar tu tiempo de juego: {error}",

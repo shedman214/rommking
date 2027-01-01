@@ -12,6 +12,7 @@
   "days-played": "游玩天数",
   "empty-body": "在 RomKing 中玩一款游戏，它就会显示在这里。",
   "empty-title": "这里还没有游玩记录",
+  "export-csv": "下载 CSV",
   "games-played": "游玩游戏数",
   "hours-played": "游玩时长",
   "load-error": "无法加载你的游玩时长：{error}",

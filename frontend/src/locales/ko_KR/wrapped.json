@@ -12,6 +12,7 @@
   "days-played": "플레이한 날",
   "empty-body": "RomKing에서 게임을 하면 여기에 표시됩니다.",
   "empty-title": "아직 플레이 기록이 없어요",
+  "export-csv": "CSV 다운로드",
   "games-played": "플레이한 게임",
   "hours-played": "플레이 시간",
   "load-error": "플레이 시간을 불러올 수 없습니다: {error}",

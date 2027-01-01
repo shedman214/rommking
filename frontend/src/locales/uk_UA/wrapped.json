@@ -12,6 +12,7 @@
   "days-played": "Днів у грі",
   "empty-body": "Запустіть будь-яку гру в RomKing, і вона з'явиться тут.",
   "empty-title": "Часу в грі ще немає",
+  "export-csv": "Завантажити CSV",
   "games-played": "Ігор запущено",
   "hours-played": "Годин у грі",
   "load-error": "Не вдалося завантажити ваш час у грі: {error}",

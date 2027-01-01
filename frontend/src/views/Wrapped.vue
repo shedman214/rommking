@@ -5,15 +5,19 @@
 // Stats center additions: average session, current streak, a day-by-day
 // activity calendar and a time-of-day chart.
 // Stacks to one column on phones; bars are plain divs (no chart library).
+import { useObjectUrl } from "@vueuse/core";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import ActivityCalendar from "@/components/Wrapped/ActivityCalendar.vue";
+import { useFetchState } from "@/composables/useFetchState";
 import { usePageTitle } from "@/composables/usePageTitle";
-import { REmptyState, RSelect, RSpinner } from "@/lib";
+import { RButton, REmptyState, RSelect, RSpinner } from "@/lib";
 import { ROUTES } from "@/plugins/router";
 import wrappedApi, { type Wrapped } from "@/services/api/wrapped";
+import storeAuth from "@/stores/auth";
 import { withClock } from "@/utils/clock";
 import { toError } from "@/utils/toError";
+import { wrappedCsv, wrappedCsvFilename } from "@/utils/wrappedCsv";
 
 const { t, locale } = useI18n();
 usePageTitle(() => t("wrapped.title"));
@@ -21,25 +25,59 @@ usePageTitle(() => t("wrapped.title"));
 const thisYear = new Date().getUTCFullYear();
 const year = ref(thisYear);
 const month = ref(0);
-const data = ref<Wrapped | null>(null);
-const loading = ref(false);
+const auth = storeAuth();
+const owner = computed(() =>
+  auth.scopes.includes("roms.user.read") ? auth.user?.id ?? null : null,
+);
 const error = ref("");
+const { state, isLoading: loading, execute } = useFetchState<
+  { owner: number; report: Wrapped } | null,
+  [number, number, number | null]
+>(
+  async (y: number, m: number, id: number | null) =>
+    id === null ? null : { owner: id, report: await wrappedApi.getWrapped(y, m) },
+  null,
+  {
+    immediate: false,
+    onError: (e) => {
+      error.value = t("wrapped.load-error", { error: toError(e).message });
+    },
+  },
+);
+watch(
+  [year, month, owner],
+  ([y, m, id]) => {
+    error.value = "";
+    void execute(y, m, id);
+  },
+  { immediate: true, flush: "sync" },
+);
 
-async function load() {
-  loading.value = true;
-  error.value = "";
-  try {
-    data.value = await wrappedApi.getWrapped(year.value, month.value);
-  } catch (e) {
-    error.value = t("wrapped.load-error", { error: toError(e).message });
-  } finally {
-    loading.value = false;
-  }
-}
-watch([year, month], load, { immediate: true });
+const ownerReport = computed(() =>
+  state.value && state.value.owner === owner.value ? state.value.report : null,
+);
+const data = computed(() => {
+  const report = ownerReport.value;
+  return report?.year === year.value && report.month === month.value
+    ? report
+    : null;
+});
+const exportBlob = computed(() =>
+  data.value && !loading.value && !error.value
+    ? new Blob([wrappedCsv(data.value)], { type: "text/csv;charset=utf-8" })
+    : undefined,
+);
+const exportUrl = useObjectUrl(exportBlob);
+const exportFilename = computed(() =>
+  data.value ? wrappedCsvFilename(data.value) : undefined,
+);
 
 const yearItems = computed(() => {
-  const ys = new Set<number>([thisYear, ...(data.value?.years ?? [])]);
+  const ys = new Set<number>([
+    thisYear,
+    year.value,
+    ...(ownerReport.value?.years ?? []),
+  ]);
   return [...ys]
     .sort((a, b) => b - a)
     .map((y) => ({ title: String(y), value: y }));
@@ -117,23 +155,34 @@ const hourMax = computed(() => Math.max(0, ...(data.value?.hour_ms ?? [])));
         <h1>{{ t("wrapped.title") }}</h1>
         <p class="r-wr__sub">{{ t("wrapped.subtitle") }}</p>
       </div>
-      <div class="r-wr__pick">
-        <RSelect
-          v-model="year"
-          :items="yearItems"
-          :label="t('wrapped.year')"
+      <div class="r-wr__controls">
+        <div class="r-wr__pick">
+          <RSelect
+            v-model="year"
+            :items="yearItems"
+            :label="t('wrapped.year')"
+            variant="outlined"
+            density="comfortable"
+            hide-details
+          />
+          <RSelect
+            v-model="month"
+            :items="monthItems"
+            :label="t('wrapped.month')"
+            variant="outlined"
+            density="comfortable"
+            hide-details
+          />
+        </div>
+        <RButton
           variant="outlined"
-          density="comfortable"
-          hide-details
-        />
-        <RSelect
-          v-model="month"
-          :items="monthItems"
-          :label="t('wrapped.month')"
-          variant="outlined"
-          density="comfortable"
-          hide-details
-        />
+          prepend-icon="mdi-download"
+          :href="exportUrl"
+          :download="exportFilename"
+          :disabled="!exportBlob || !exportUrl"
+        >
+          {{ t("wrapped.export-csv") }}
+        </RButton>
       </div>
     </header>
 
@@ -360,6 +409,12 @@ const hourMax = computed(() => Math.max(0, ...(data.value?.hour_ms ?? [])));
 .r-wr__sub {
   margin: 4px 0 0;
   color: var(--r-color-fg-secondary);
+}
+.r-wr__controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
 }
 .r-wr__pick {
   display: flex;
@@ -607,6 +662,9 @@ html[data-bp~="sm-and-down"] .r-wr {
 }
 html[data-bp~="sm-and-down"] .r-wr__head {
   flex-direction: column;
+  align-items: stretch;
+}
+html[data-bp~="sm-and-down"] .r-wr__controls {
   align-items: stretch;
 }
 html[data-bp~="sm-and-down"] .r-wr__pick {

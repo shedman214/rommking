@@ -1,5 +1,31 @@
 [
   {
+    "id": "2027-01-01-stats-csv",
+    "date": "2027-01-01",
+    "title": "Gaming stats CSV export",
+    "emoji": "📊",
+    "new": [
+      "Download your selected month or year from Stats Center as a CSV, with exact playtime, session counts, streaks, top games and platforms, and UTC activity breakdowns.",
+      "The export uses your own visible stats only. Rapid date changes no longer let an older result overwrite the selected period."
+    ],
+    "images": [
+      {
+        "src": "/rommking-releases/stats-csv.webp",
+        "alt": "Stats Center with the Download CSV button next to the month and year picker"
+      }
+    ],
+    "links": [
+      {
+        "label": "Stats Center",
+        "to": "/wrapped"
+      },
+      {
+        "label": "Stats Guide",
+        "to": "/guide#find"
+      }
+    ]
+  },
+  {
     "id": "2027-01-01-cheat-sharing",
     "date": "2027-01-01",
     "title": "Import whole GameFAQs cheat pages and share cheats",
