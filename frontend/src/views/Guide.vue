@@ -806,10 +806,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <p>
         Open Collections and select Smart Collection presets. Choose a
         collection you own or a public smart collection, then export its recipe.
-        Copy the JSON to share it or paste a recipe from another RomKing
-        library. The recipe contains the name and filter rules, not games,
-        account identifiers or artwork. Review the rules, edit the name and
-        press Create to make a new private collection.
+        Press Copy recipe to put the JSON on your clipboard and share it, or
+        paste a recipe from another RomKing library. The recipe contains the
+        name and filter rules, not games, account identifiers or artwork. A
+        pasted recipe is shown as readable rules (platforms, genres, ratings
+        and so on) so you can check it before you press Create to make a new
+        private collection.
       </p>
       <p>
         Platform filters use folder names to match the destination library. A

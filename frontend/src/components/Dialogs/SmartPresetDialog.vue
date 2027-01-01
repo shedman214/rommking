@@ -3,20 +3,27 @@ import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { useBreakpoint } from "@/composables/useBreakpoint";
+import { useClipboard } from "@/composables/useClipboard";
 import { useSnackbar } from "@/composables/useSnackbar";
-import { RButton, RDialog, RSelect, RTextField } from "@/lib";
+import { RButton, RChip, RDialog, RIcon, RSelect, RTextField } from "@/lib";
 import { ROUTES } from "@/plugins/router";
 import collectionApi from "@/services/api/collection";
 import storeAuth from "@/stores/auth";
 import storeCollections, { type SmartCollection } from "@/stores/collections";
 import storePlatforms, { type Platform } from "@/stores/platforms";
+import { toBrowserLocale } from "@/utils";
+import {
+  summarizeSmartFilterCriteria,
+  type SmartFilterCriteria,
+} from "@/utils/smartCollectionCriteria";
 import {
   exportSmartPreset,
   importSmartPreset,
 } from "@/utils/smartCollectionPreset";
 
 const show = defineModel<boolean>({ required: true });
-const { t } = useI18n();
+const { t, locale } = useI18n();
+const clipboard = useClipboard();
 const { mdAndUp } = useBreakpoint();
 const auth = storeAuth();
 const collections = storeCollections();
@@ -44,6 +51,38 @@ const parsed = computed(() => {
     return null;
   }
 });
+// Readable rules for the recipe being imported. Rules the shared summary
+// does not know are still listed (key and value) so nothing is hidden.
+const summary = computed(() => {
+  const criteria = parsed.value?.filter_criteria;
+  if (!criteria) return [];
+  const rows = summarizeSmartFilterCriteria(
+    criteria as SmartFilterCriteria,
+    t,
+    (id) => platforms.value.find((p) => p.id === id)?.display_name ?? null,
+    toBrowserLocale(locale.value),
+  ).map((row) => ({ ...row, values: row.values ?? [] }));
+  const shown = new Set(rows.map((row) => row.key));
+  for (const [key, value] of Object.entries(criteria)) {
+    if (shown.has(key) || key.endsWith("_logic")) continue;
+    rows.push({
+      key,
+      icon: "mdi-filter-outline",
+      label: key.replace(/_/g, " "),
+      values: [Array.isArray(value) ? value.join(", ") : String(value)],
+      logic: undefined,
+    });
+  }
+  return rows;
+});
+async function copyRecipe() {
+  if (!recipe.value.trim()) return;
+  await clipboard.copy(recipe.value, {
+    successMessage: t("common.clipboard-copied", {
+      label: t("collection.preset-json"),
+    }),
+  });
+}
 watch(parsed, (next) => {
   name.value = next?.name ?? "";
 });
@@ -151,13 +190,22 @@ async function create() {
           hide-details
           :disabled="loading || saving || !ready"
         />
-        <RButton
-          variant="outlined"
-          prepend-icon="mdi-code-json"
-          :disabled="!selection || !ready || saving"
-          @click="makeRecipe"
-          >{{ t("collection.preset-export") }}</RButton
-        >
+        <div class="r-preset__actions">
+          <RButton
+            variant="outlined"
+            prepend-icon="mdi-code-json"
+            :disabled="!selection || !ready || saving"
+            @click="makeRecipe"
+            >{{ t("collection.preset-export") }}</RButton
+          >
+          <RButton
+            variant="outlined"
+            prepend-icon="mdi-content-copy"
+            :disabled="!recipe.trim() || !clipboard.isSupported"
+            @click="copyRecipe"
+            >{{ t("collection.preset-copy") }}</RButton
+          >
+        </div>
         <RTextField
           v-model="recipe"
           :label="t('collection.preset-json')"
@@ -181,9 +229,29 @@ async function create() {
           <p>
             {{ t("common.private") }} · {{ t("collection.current-filters") }}
           </p>
-          <pre class="r-preset__preview">{{
-            JSON.stringify(parsed.filter_criteria, null, 2)
-          }}</pre>
+          <ul
+            class="r-preset__rules"
+            :aria-label="t('collection.preset-rules')"
+          >
+            <li v-for="row in summary" :key="row.key">
+              <span class="r-preset__rule">
+                <RIcon :icon="row.icon" size="14" />
+                <span>{{ row.label }}</span>
+                <span v-if="row.logic" class="r-preset__logic">{{
+                  row.logic
+                }}</span>
+              </span>
+              <span v-if="row.values.length" class="r-preset__values">
+                <RChip
+                  v-for="(value, i) in row.values"
+                  :key="`${row.key}-${i}`"
+                  size="x-small"
+                  variant="translucent"
+                  >{{ value }}</RChip
+                >
+              </span>
+            </li>
+          </ul>
         </template>
       </div>
     </template>
@@ -210,10 +278,49 @@ async function create() {
   gap: var(--r-space-3);
   min-width: 0;
 }
-.r-preset__preview {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  max-height: 12rem;
+.r-preset__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--r-space-2);
+}
+.r-preset__rules {
+  list-style: none;
+  margin: 0;
+  padding: var(--r-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--r-space-2);
+  max-height: 16rem;
   overflow: auto;
+  border: 1px solid var(--r-color-border);
+  border-radius: var(--r-radius-md);
+  background: var(--r-color-bg-elevated);
+}
+.r-preset__rules li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.r-preset__rule {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--r-color-fg-secondary);
+  font-size: var(--r-font-size-sm);
+  font-weight: var(--r-font-weight-semibold);
+}
+.r-preset__logic {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--r-color-brand-primary);
+}
+.r-preset__values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-left: 20px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 </style>

@@ -1,5 +1,27 @@
 [
   {
+    "id": "2026-12-31-preset-copy",
+    "date": "2026-12-31",
+    "title": "Easier Smart Collection recipes",
+    "emoji": "🧾",
+    "new": [
+      "Copy recipe puts an exported Smart Collection recipe on your clipboard in one press, ready to share.",
+      "A pasted recipe now shows readable rules (platforms, genres, ratings and more) instead of raw JSON, so you can check it before creating the collection."
+    ],
+    "images": [
+      {
+        "src": "/rommking-releases/preset-copy.webp",
+        "alt": "Smart Collection presets with Copy recipe and a pasted recipe shown as readable rules"
+      }
+    ],
+    "links": [
+      {
+        "label": "Smart Collection presets Guide",
+        "to": "/guide#smart-collection-presets"
+      }
+    ]
+  },
+  {
     "id": "2026-12-31-cheat-paste",
     "date": "2026-12-31",
     "title": "Paste cheats from GameFAQs",
