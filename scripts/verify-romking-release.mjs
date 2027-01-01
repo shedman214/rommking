@@ -23,12 +23,17 @@ function run(command, args) {
 }
 
 export async function verifyRelease({ sha, container, baseUrl }, deps = {}) {
-  if (!/^[a-f0-9]{40}$/.test(sha)) throw new Error("Expected a full 40-character commit SHA.");
+  if (!/^[a-f0-9]{40}$/.test(sha))
+    throw new Error("Expected a full 40-character commit SHA.");
   if (!/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(container)) {
     throw new Error("Expected a Docker container name or ID.");
   }
   const base = new URL(baseUrl);
-  if (!["http:", "https:"].includes(base.protocol) || base.username || base.password) {
+  if (
+    !["http:", "https:"].includes(base.protocol) ||
+    base.username ||
+    base.password
+  ) {
     throw new Error("Expected an HTTP(S) base URL without credentials.");
   }
 
@@ -47,13 +52,20 @@ export async function verifyRelease({ sha, container, baseUrl }, deps = {}) {
     const branchRef = "refs/heads/master";
     const tagRef = `refs/tags/${tag}`;
     const lines = command("git", [
-      "ls-remote", REPO_URL, branchRef, tagRef, `${tagRef}^{}`,
+      "ls-remote",
+      REPO_URL,
+      branchRef,
+      tagRef,
+      `${tagRef}^{}`,
     ]);
     const refs = new Map(
-      lines.split("\n").filter(Boolean).map((line) => {
-        const [id, ref] = line.trim().split(/\s+/);
-        return [ref, id];
-      }),
+      lines
+        .split("\n")
+        .filter(Boolean)
+        .map((line) => {
+          const [id, ref] = line.trim().split(/\s+/);
+          return [ref, id];
+        }),
     );
     const master = refs.get(branchRef);
     const tagged = refs.get(`${tagRef}^{}`) ?? refs.get(tagRef);
@@ -65,31 +77,57 @@ export async function verifyRelease({ sha, container, baseUrl }, deps = {}) {
   }
 
   try {
-    const release = JSON.parse(command("gh", [
-      "api", "--method", "GET", `repos/${REPO}/releases/tags/${tag}`,
-    ]));
+    const release = JSON.parse(
+      command("gh", [
+        "api",
+        "--method",
+        "GET",
+        `repos/${REPO}/releases/tags/${tag}`,
+      ]),
+    );
     const published =
       release.tag_name === tag &&
       release.draft === false &&
       release.prerelease === false &&
       typeof release.published_at === "string";
-    record("GitHub Release", published, published ? tag : "Release is draft, prerelease or mismatched");
+    record(
+      "GitHub Release",
+      published,
+      published ? tag : "Release is draft, prerelease or mismatched",
+    );
   } catch {
     record("GitHub Release", false, "Release missing or GitHub request failed");
   }
 
   try {
-    const manifest = JSON.parse(command("docker", ["manifest", "inspect", image]));
-    const published = !!manifest && typeof manifest === "object" && manifest.schemaVersion === 2;
-    record("Registry image", published, published ? image : "Registry manifest missing or invalid");
+    const manifest = JSON.parse(
+      command("docker", ["manifest", "inspect", image]),
+    );
+    const published = manifest?.schemaVersion === 2;
+    record(
+      "Registry image",
+      published,
+      published ? image : "Registry manifest missing or invalid",
+    );
   } catch {
     record("Registry image", false, "Could not inspect the published image");
   }
 
   try {
-    const localId = command("docker", ["image", "inspect", "--format", "{{.Id}}", image]);
+    const localId = command("docker", [
+      "image",
+      "inspect",
+      "--format",
+      "{{.Id}}",
+      image,
+    ]);
     const output = command("docker", [
-      "inspect", "--type", "container", "--format", CONTAINER_FIELDS, container,
+      "inspect",
+      "--type",
+      "container",
+      "--format",
+      CONTAINER_FIELDS,
+      container,
     ]);
     const [ref, id, state, health] = output.split("|");
     const matching =
@@ -97,9 +135,21 @@ export async function verifyRelease({ sha, container, baseUrl }, deps = {}) {
       !!localId &&
       id === localId &&
       state === "running";
-    record("Running image", matching, matching ? image : "Container is stopped or does not use the expected local image");
+    record(
+      "Running image",
+      matching,
+      matching
+        ? image
+        : "Container is stopped or does not use the expected local image",
+    );
     const healthy = health === "healthy" || health === "not-configured";
-    record("Docker health", healthy, health === "not-configured" ? "No healthcheck; heartbeat required" : health || "Unknown");
+    record(
+      "Docker health",
+      healthy,
+      health === "not-configured"
+        ? "No healthcheck; heartbeat required"
+        : health || "Unknown",
+    );
   } catch {
     record("Running image", false, "Could not inspect local image/container");
     record("Docker health", false, "Could not inspect container health");
@@ -111,7 +161,11 @@ export async function verifyRelease({ sha, container, baseUrl }, deps = {}) {
       signal: AbortSignal.timeout(10_000),
     });
     const heartbeat = response.ok ? await response.json() : null;
-    record("App heartbeat", response.ok && heartbeat?.status === "ok", `HTTP ${response.status}`);
+    record(
+      "App heartbeat",
+      response.ok && heartbeat?.status === "ok",
+      `HTTP ${response.status}`,
+    );
   } catch {
     record("App heartbeat", false, "Heartbeat request failed");
   }
@@ -130,7 +184,9 @@ async function main(args) {
   }
   try {
     const result = await verifyRelease({
-      sha: args[0], container: args[1], baseUrl: args[2],
+      sha: args[0],
+      container: args[1],
+      baseUrl: args[2],
     });
     for (const { name, ok, detail } of result.checks) {
       console.log(`${ok ? "PASS" : "FAIL"} ${name}: ${detail}`);
@@ -142,6 +198,7 @@ async function main(args) {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+const entry = process.argv[1];
+if (entry && import.meta.url === pathToFileURL(entry).href) {
   process.exitCode = await main(process.argv.slice(2));
 }
