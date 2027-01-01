@@ -156,6 +156,11 @@ def test_shared_cheats_respect_game_visibility(
     client: TestClient, admin_user: User, editor_user: User, rom: Rom
 ):
     url = f"/api/roms/{rom.id}/cheat-codes"
-    client.post(url, json=PAYLOAD | {"is_public": True}, headers=user_headers(admin_user))
+    client.post(
+        url, json=PAYLOAD | {"is_public": True}, headers=user_headers(admin_user)
+    )
     hide(PermEntity.ROMS, rom.id, user_id=editor_user.id)
-    assert client.get(f"{url}/shared", headers=user_headers(editor_user)).status_code == 404
+    assert (
+        client.get(f"{url}/shared", headers=user_headers(editor_user)).status_code
+        == 404
+    )
