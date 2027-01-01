@@ -8,7 +8,10 @@ export function playerPath(romId: number, slug: PlayerSlug): string {
 
 export type PlayTarget = "auto" | "local" | "stream";
 
-export type PlayerAvailability = Record<PlayerSlug, { readonly value: boolean }>;
+export type PlayerAvailability = Record<
+  PlayerSlug,
+  { readonly value: boolean }
+>;
 
 export function selectPlayerSlug(
   available: PlayerAvailability,

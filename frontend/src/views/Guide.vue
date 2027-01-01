@@ -1474,8 +1474,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           loading="lazy"
         />
         <figcaption>
-          Set up a Manual parser once, then add many RomKing games
-          from your exported files.
+          Set up a Manual parser once, then add many RomKing games from your
+          exported files.
         </figcaption>
       </figure>
       <h3>Export games from your PC</h3>
@@ -1504,20 +1504,21 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
             href="https://github.com/SteamGridDB/steam-rom-manager/releases/latest"
             target="_blank"
             rel="noopener noreferrer"
-          >Steam ROM Manager</a>
+            >Steam ROM Manager</a
+          >
           on your Windows PC. Exit Steam completely before saving changes.
         </li>
         <li>
-          Create a parser, select the <b>Manual</b> parser type, name it RomKing,
-          and point its Manifests Directory to your dedicated JSON folder.
-          Choose your local Steam installation and account if prompted. You
-          can assign the Steam category RomKing in the parser settings.
+          Create a parser, select the <b>Manual</b> parser type, name it
+          RomKing, and point its Manifests Directory to your dedicated JSON
+          folder. Choose your local Steam installation and account if prompted.
+          You can assign the Steam category RomKing in the parser settings.
         </li>
         <li>
           Save and test the parser, then open Add Games, select the RomKing
           parser and generate the preview. Check game names and choose the
-          artwork Steam ROM Manager finds through SteamGridDB. Save the
-          reviewed entries to Steam.
+          artwork Steam ROM Manager finds through SteamGridDB. Save the reviewed
+          entries to Steam.
         </li>
         <li>
           Reopen Steam, choose a non-Steam game and launch it. Sign in to
@@ -1540,11 +1541,13 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       </p>
       <p>
         If you prefer not to use Steam ROM Manager, the
-        <a href="/romking-steam-import.mjs" download>Windows command-line importer</a>
+        <a href="/romking-steam-import.mjs" download
+          >Windows command-line importer</a
+        >
         also accepts JSON exports of up to 1,000 games. It requires Node.js 22.2
-        or newer.
-        Run <code>node</code> followed by <code>romking-steam-import.mjs</code>
-        and the JSON filename. Preview first, then add <code>--apply</code>
+        or newer. Run <code>node</code> followed by
+        <code>romking-steam-import.mjs</code> and the JSON filename. Preview
+        first, then add <code>--apply</code>
         only after closing Steam. It backs up existing shortcuts and skips
         duplicate player addresses.
       </p>

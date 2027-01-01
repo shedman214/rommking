@@ -39,10 +39,3 @@ jobs:
 
       - name: Test Steam shortcut importer
         run: node --test scripts/steam-import.test.mjs
-
-      - name: Report formatting diff
-        if: always()
-        shell: bash
-        run: |
-          npx --yes prettier@3.10.3 --write frontend/src/utils/playerPath.ts frontend/src/composables/useGameActions/index.ts frontend/src/composables/useSteamShortcutBulk/index.ts frontend/src/components/Gallery/SelectionBar.vue frontend/src/components/Gallery/SelectionBar.test.ts frontend/src/composables/useSteamShortcutBulk/index.test.ts frontend/src/utils/steamShortcut.ts frontend/src/utils/steamShortcut.test.ts frontend/public/romking-steam-import.mjs scripts/steam-import.test.mjs frontend/src/composables/useSteamExportDesktop/index.ts frontend/src/composables/useSteamExportDesktop/index.test.ts frontend/src/components/GameActions/GameActionsList.vue frontend/src/components/GameActions/GameActionsList.test.ts frontend/src/views/Guide.vue frontend/public/rommking-releases.json
-          git diff -- frontend/src/utils/playerPath.ts frontend/src/composables/useGameActions/index.ts frontend/src/composables/useSteamShortcutBulk/index.ts frontend/src/components/Gallery/SelectionBar.vue frontend/src/components/Gallery/SelectionBar.test.ts frontend/src/composables/useSteamShortcutBulk/index.test.ts frontend/src/utils/steamShortcut.ts frontend/src/utils/steamShortcut.test.ts frontend/public/romking-steam-import.mjs scripts/steam-import.test.mjs frontend/src/composables/useSteamExportDesktop/index.ts frontend/src/composables/useSteamExportDesktop/index.test.ts frontend/src/components/GameActions/GameActionsList.vue frontend/src/components/GameActions/GameActionsList.test.ts frontend/src/views/Guide.vue frontend/public/rommking-releases.json

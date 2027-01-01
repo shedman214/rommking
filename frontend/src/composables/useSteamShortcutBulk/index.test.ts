@@ -23,7 +23,9 @@ vi.mock("@/composables/useCanPlay", () => ({
     canPlayEJS: computed(
       () => allowed.value && getRom()?.platform_slug === "snes",
     ),
-    canPlayStream: computed(() => allowed.value && getRom()?.platform_slug === "ps2"),
+    canPlayStream: computed(
+      () => allowed.value && getRom()?.platform_slug === "ps2",
+    ),
     canPlayJsDos: { value: false },
     canPlayPico8: { value: false },
     canPlayEasyRpg: { value: false },
@@ -40,7 +42,6 @@ describe("bulk Steam shortcut export", () => {
   beforeEach(() => {
     allowed.value = true;
     connected.value = true;
-    vi.clearAllMocks();
   });
 
   const roms = [

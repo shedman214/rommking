@@ -33,7 +33,11 @@ import {
   removeOfflineGame,
 } from "@/utils/offline/offlineGames";
 import { offlineSupported } from "@/utils/offline/serviceWorker";
-import { playerPath, selectPlayerSlug, type PlayTarget } from "@/utils/playerPath";
+import {
+  playerPath,
+  selectPlayerSlug,
+  type PlayTarget,
+} from "@/utils/playerPath";
 import {
   createSteamShortcutManifest,
   downloadSteamShortcutManifest,

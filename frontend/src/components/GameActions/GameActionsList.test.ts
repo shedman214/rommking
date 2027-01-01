@@ -1,11 +1,12 @@
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ref } from "vue";
 import { romFixture } from "@/utils/rom.fixtures";
 import GameActionsList from "./GameActionsList.vue";
 
 vi.mock("vue-i18n");
 
-const steamDesktop = { value: true };
+const steamDesktop = ref(true);
 vi.mock("@/composables/useSteamExportDesktop", () => ({
   useSteamExportDesktop: () => steamDesktop,
 }));

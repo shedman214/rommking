@@ -19,7 +19,8 @@ describe("Steam ROM Manager Manual parser export", () => {
     expect(createSteamShortcutManifest(rom, "/rom/7/ejs", origin)).toEqual([
       {
         title: "Chrono Trigger (SNES)",
-        target: "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+        target:
+          "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
         startIn: "C:\\Program Files (x86)\\Microsoft\\Edge\\Application",
         launchOptions: "--app=https://romking.example/rom/7/ejs",
         appendArgsToExecutable: false,
@@ -28,11 +29,16 @@ describe("Steam ROM Manager Manual parser export", () => {
   });
 
   it("selects standard Windows Chrome paths when requested", () => {
-    expect(preferredSteamBrowser("Windows NT 10.0 Chrome/140.0")).toBe("chrome");
-    expect(preferredSteamBrowser("Windows NT 10.0 Chrome/140.0 Edg/140.0")).toBe("edge");
-    expect(createSteamShortcutManifest(rom, "/rom/7/ejs", origin, "chrome")[0]?.target).toBe(
-      "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    expect(preferredSteamBrowser("Windows NT 10.0 Chrome/140.0")).toBe(
+      "chrome",
     );
+    expect(
+      preferredSteamBrowser("Windows NT 10.0 Chrome/140.0 Edg/140.0"),
+    ).toBe("edge");
+    expect(
+      createSteamShortcutManifest(rom, "/rom/7/ejs", origin, "chrome")[0]
+        ?.target,
+    ).toBe("C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe");
   });
 
   it("exports multiple games and separates matching titles", () => {

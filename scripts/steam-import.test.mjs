@@ -146,6 +146,15 @@ test("fallback accepts SRM Manual arrays but ignores their executable target", (
   assert.equal(shortcut.get("appname"), entry.title);
   assert.equal(shortcut.get("exe"), '"' + browser + '"');
   assert.equal(shortcut.get("launchoptions"), entry.launchOptions);
-  assert.throws(() => validateManifest([{ ...entry, launchOptions: "--app=https://romking.example/rom/1/ejs?token=secret" }]));
-  assert.throws(() => validateManifest([{ ...entry, appendArgsToExecutable: true }]));
+  assert.throws(() =>
+    validateManifest([
+      {
+        ...entry,
+        launchOptions: "--app=https://romking.example/rom/1/ejs?token=secret",
+      },
+    ]),
+  );
+  assert.throws(() =>
+    validateManifest([{ ...entry, appendArgsToExecutable: true }]),
+  );
 });

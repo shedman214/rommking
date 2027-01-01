@@ -506,17 +506,23 @@ describe("SelectionBar Steam export", () => {
     steamExport.mockReturnValue({ exported: 2, skipped: 0 });
     try {
       select(rom(1), rom(2));
-      const wrapper = mountBar({}, {
-        RMenu: { template: "<div><slot /><slot name='activator' :props='{}' /></div>" },
-        RMenuItem: {
-          props: ["label"],
-          emits: ["click"],
-          template: "<button @click=\"$emit('click')\">{{ label }}</button>",
+      const wrapper = mountBar(
+        {},
+        {
+          RMenu: {
+            template:
+              "<div><slot /><slot name='activator' :props='{}' /></div>",
+          },
+          RMenuItem: {
+            props: ["label"],
+            emits: ["click"],
+            template: "<button @click=\"$emit('click')\">{{ label }}</button>",
+          },
         },
-      });
-      const item = wrapper.findAll("button").find(
-        (button) => button.text() === "rom.export-steam-shortcuts",
       );
+      const item = wrapper
+        .findAll("button")
+        .find((button) => button.text() === "rom.export-steam-shortcuts");
       expect(item).toBeDefined();
       await item!.trigger("click");
       expect(steamExport).toHaveBeenCalledTimes(1);

@@ -53,10 +53,13 @@ function createSteamShortcut(
   )
     throw new Error("Invalid RomKing player address");
   const name =
-    clean(rom.name || rom.fs_name_no_ext || rom.fs_name, 300) || `Game ${rom.id}`;
+    clean(rom.name || rom.fs_name_no_ext || rom.fs_name, 300) ||
+    `Game ${rom.id}`;
   const platform =
     clean(
-      rom.platform_custom_name || rom.platform_display_name || rom.platform_slug,
+      rom.platform_custom_name ||
+        rom.platform_display_name ||
+        rom.platform_slug,
       100,
     ) || "RomKing";
   return {

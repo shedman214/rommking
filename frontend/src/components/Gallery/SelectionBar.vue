@@ -402,7 +402,9 @@ function bulkDownload() {
 function bulkSteamExport() {
   if (selectingAll.value) return;
   if (selection.count > STEAM_SHORTCUT_LIMIT) {
-    snackbar.warning(t("rom.steam-shortcuts-limit", { n: STEAM_SHORTCUT_LIMIT }));
+    snackbar.warning(
+      t("rom.steam-shortcuts-limit", { n: STEAM_SHORTCUT_LIMIT }),
+    );
     return;
   }
   try {
@@ -533,7 +535,9 @@ function clear() {
            consistent hover hint and gamepad users see the label,
            the v2 visual vocabulary for icon-only buttons. -->
       <RMenu
-        v-if="steamDesktop && steam.canExport.value && !hideDownload && canDownload"
+        v-if="
+          steamDesktop && steam.canExport.value && !hideDownload && canDownload
+        "
         location="top"
         :offset="8"
       >
@@ -574,7 +578,9 @@ function clear() {
       </RTooltip>
 
       <RTooltip
-        v-if="steamDesktop && steam.canExport.value && !hideDownload && !canDownload"
+        v-if="
+          steamDesktop && steam.canExport.value && !hideDownload && !canDownload
+        "
         :text="t('rom.export-steam-shortcuts')"
       >
         <template #activator="{ props: tipProps }">
