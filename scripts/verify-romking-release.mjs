@@ -3,6 +3,15 @@ import { pathToFileURL } from "node:url";
 
 const REPO = "shedman214/rommking";
 const REPO_URL = `https://github.com/${REPO}.git`;
+const SHA256 = /^sha256:[a-f0-9]{64}$/;
+const CONFIG_TYPES = new Set([
+  "application/vnd.docker.container.image.v1+json",
+  "application/vnd.oci.image.config.v1+json",
+]);
+const MANIFEST_TYPES = new Set([
+  "application/vnd.docker.distribution.manifest.v2+json",
+  "application/vnd.oci.image.manifest.v1+json",
+]);
 const CONTAINER_FIELDS =
   "{{.Config.Image}}|{{.Image}}|{{.State.Status}}|{{if .State.Health}}{{.State.Health.Status}}{{else}}not-configured{{end}}";
 
@@ -10,7 +19,8 @@ const usage = `Usage: node scripts/verify-romking-release.mjs <full-commit-sha> 
 
 Run on the Docker host, with git, gh (authenticated), Docker and Node installed.
 The base URL must reach the container's own RomKing HTTP service.
-This command reads remote refs, the Release, Docker metadata and /api/heartbeat/live.
+This command reads remote refs, the Release, Docker manifests and /api/heartbeat/live.
+It checks the registry image configuration digest against the running image.
 It does not merge, tag, publish, pull, restart or deploy anything.`;
 
 function run(command, args) {
@@ -20,6 +30,42 @@ function run(command, args) {
     maxBuffer: 4 * 1024 * 1024,
     stdio: ["ignore", "pipe", "pipe"],
   }).trim();
+}
+
+function configDigest(manifest) {
+  if (
+    manifest?.schemaVersion === 2 &&
+    CONFIG_TYPES.has(manifest.config?.mediaType) &&
+    SHA256.test(manifest.config?.digest)
+  ) {
+    return manifest.config.digest;
+  }
+  return null;
+}
+
+function registryMatches(manifest, local, command) {
+  if (!SHA256.test(local.id)) return false;
+  if (configDigest(manifest) === local.id) return true;
+  if (manifest?.schemaVersion !== 2 || !Array.isArray(manifest.manifests)) {
+    return false;
+  }
+
+  if (!local.os || !local.arch) return false;
+  const candidates = manifest.manifests.filter(
+    (entry) =>
+      MANIFEST_TYPES.has(entry?.mediaType) &&
+      SHA256.test(entry.digest) &&
+      entry.platform?.os === local.os &&
+      entry.platform?.architecture === local.arch,
+  );
+  if (candidates.length > 8) return false;
+  for (const { digest } of candidates) {
+    const child = JSON.parse(
+      command("docker", ["manifest", "inspect", `${REPO}@${digest}`]),
+    );
+    if (configDigest(child) === local.id) return true;
+  }
+  return false;
 }
 
 export async function verifyRelease({ sha, container, baseUrl }, deps = {}) {
@@ -99,11 +145,14 @@ export async function verifyRelease({ sha, container, baseUrl }, deps = {}) {
     record("GitHub Release", false, "Release missing or GitHub request failed");
   }
 
+  let manifest;
   try {
-    const manifest = JSON.parse(
-      command("docker", ["manifest", "inspect", image]),
-    );
-    const published = manifest?.schemaVersion === 2;
+    manifest = JSON.parse(command("docker", ["manifest", "inspect", image]));
+    const published =
+      !!configDigest(manifest) ||
+      (manifest?.schemaVersion === 2 &&
+        Array.isArray(manifest.manifests) &&
+        manifest.manifests.length > 0);
     record(
       "Registry image",
       published,
@@ -113,14 +162,15 @@ export async function verifyRelease({ sha, container, baseUrl }, deps = {}) {
     record("Registry image", false, "Could not inspect the published image");
   }
 
+  let local;
   try {
-    const localId = command("docker", [
+    const [localId, os, arch] = command("docker", [
       "image",
       "inspect",
       "--format",
-      "{{.Id}}",
+      "{{.Id}}|{{.Os}}|{{.Architecture}}",
       image,
-    ]);
+    ]).split("|");
     const output = command("docker", [
       "inspect",
       "--type",
@@ -132,9 +182,10 @@ export async function verifyRelease({ sha, container, baseUrl }, deps = {}) {
     const [ref, id, state, health] = output.split("|");
     const matching =
       (ref === image || ref === `docker.io/${image}`) &&
-      !!localId &&
+      SHA256.test(localId) &&
       id === localId &&
       state === "running";
+    if (matching) local = { id, os, arch };
     record(
       "Running image",
       matching,
@@ -153,6 +204,21 @@ export async function verifyRelease({ sha, container, baseUrl }, deps = {}) {
   } catch {
     record("Running image", false, "Could not inspect local image/container");
     record("Docker health", false, "Could not inspect container health");
+  }
+
+  try {
+    const matching = !!local && registryMatches(manifest, local, command);
+    record(
+      "Published image digest",
+      matching,
+      matching ? local.id : "Running image does not match a registry manifest",
+    );
+  } catch {
+    record(
+      "Published image digest",
+      false,
+      "Could not resolve registry digest",
+    );
   }
 
   try {
