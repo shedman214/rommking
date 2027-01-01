@@ -5,16 +5,24 @@ import AppNav from "./AppNav.vue";
 
 vi.mock("vue-i18n");
 
+const nav = vi.hoisted(() => ({
+  destinations: [] as { id: string; label: string }[],
+  mdAndDown: false,
+}));
+
 vi.mock("@/composables/useNavDestinations", () => ({
   PHONE_HIDDEN: ["stats"],
   useNavDestinations: () => ({
-    destinations: computed(() => []),
+    destinations: computed(() => nav.destinations),
     activeId: computed(() => "home"),
   }),
 }));
 
 vi.mock("@/composables/useBreakpoint", () => ({
-  useBreakpoint: () => ({ smAndDown: ref(false), mdAndDown: ref(false) }),
+  useBreakpoint: () => ({
+    smAndDown: ref(false),
+    mdAndDown: ref(nav.mdAndDown),
+  }),
 }));
 
 vi.mock("@/islands/conversion/components/ConvertingIndicator.vue", () => ({
@@ -78,5 +86,32 @@ describe("AppNav glass", () => {
     await nextTick();
 
     expect(wrapper.classes()).toContain(SCROLLED);
+  });
+});
+
+describe("AppNav tabs", () => {
+  afterEach(() => {
+    nav.destinations = [];
+    nav.mdAndDown = false;
+  });
+
+  it("keeps every tab at laptop widths so the bar scrolls instead of dropping them", () => {
+    nav.destinations = [
+      { id: "home", label: "Home" },
+      { id: "missing", label: "Missing files" },
+      { id: "stats", label: "Stats" },
+      { id: "guide", label: "Guide" },
+    ];
+    nav.mdAndDown = true;
+    const wrapper = mountNav();
+    const items = wrapper
+      .findComponent({ name: "RSegmentedControl" })
+      .props("items") as { id: string }[];
+    expect(items.map((i) => i.id)).toEqual([
+      "home",
+      "missing",
+      "stats",
+      "guide",
+    ]);
   });
 });
