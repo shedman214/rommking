@@ -35,6 +35,12 @@
       "Recommend a game to another player with an optional private message and an in-app notification.",
       "Accept a recommendation to add it to Want to play, then mark it as playing or completed."
     ],
+    "images": [
+      {
+        "src": "/rommking-releases/game-gifts.webp",
+        "alt": "Game Gifts page with received recommendations marked Declined and Completed"
+      }
+    ],
     "links": [
       {
         "label": "Game Gifts",

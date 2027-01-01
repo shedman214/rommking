@@ -97,6 +97,7 @@ def _schema(gift: GameGift, name: str, sender: str, recipient: str) -> GameGiftS
 def get_gift_recipients(
     request: Request, rom_id: int, response: Response
 ) -> list[GiftRecipientSchema]:
+    """List players who can see this game and can receive a recommendation."""
     response.headers["Cache-Control"] = "no-store"
     with sync_session.begin() as session:
         rom = visible_rom_or_404(request, session.get(Rom, rom_id), rom_id)
@@ -118,6 +119,7 @@ def get_gift_recipients(
 
 @protected_route(router.get, "", SCOPES)
 def list_game_gifts(request: Request, response: Response) -> list[GameGiftSchema]:
+    """List recommendations the caller sent or received, newest first."""
     response.headers["Cache-Control"] = "no-store"
     sender = aliased(User)
     recipient = aliased(User)
@@ -180,6 +182,7 @@ async def _notify_recipient(user_id: int) -> None:
     },
 )
 async def create_game_gift(request: Request, data: GameGiftCreate) -> GameGiftSchema:
+    """Recommend a visible game to another eligible player and notify them."""
     if data.recipient_id == request.user.id:
         raise _not_found()
     try:
@@ -234,6 +237,7 @@ def _accept(session: Session, gift: GameGift) -> None:
 def update_game_gift(
     request: Request, gift_id: int, data: GameGiftUpdate
 ) -> GameGiftSchema:
+    """Accept, decline or update the progress of a received recommendation."""
     try:
         with sync_session.begin() as session:
             gift = session.scalar(

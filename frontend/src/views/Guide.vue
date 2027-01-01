@@ -895,6 +895,14 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         view recommendations, and games hidden by library permissions are not
         shown. No game files, saves or ownership are transferred.
       </p>
+      <figure>
+        <img
+          :src="img('game-gifts')"
+          alt="Game Gifts page with received recommendations marked Declined and Completed"
+          loading="lazy"
+        />
+        <figcaption>Received recommendations in Game Gifts.</figcaption>
+      </figure>
       <h3 id="backlog-planner">Backlog Planner</h3>
       <p>
         Open the Play Next widget on Home. Search your Want to play list, or
