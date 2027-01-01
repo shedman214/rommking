@@ -92,3 +92,21 @@ class SharedCheatCodeSchema(BaseModel):
             version=entry.version,
             owner=owner,
         )
+
+
+# rommking: libretro cheat files for a game, and one file's content.
+class LibretroCheatsSchema(BaseModel):
+    system: str | None
+    matches: list[str]
+    name: str | None
+    content: str | None
+
+
+class CheatPagePayload(BaseModel):
+    url: Annotated[str, StringConstraints(strip_whitespace=True, max_length=2048)]
+
+
+# rommking: one cheat page read by the server for the caller.
+class CheatPageSchema(BaseModel):
+    url: str
+    html: str

@@ -1,11 +1,25 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from "vue";
+import { isAxiosError } from "axios";
+import { computed, nextTick, onBeforeUnmount, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { CheatCodePayload } from "@/__generated__";
-import { RButton, RCheckbox, RDropzone, RSwitch, RTextField } from "@/lib";
+import {
+  RButton,
+  RCheckbox,
+  RDropzone,
+  RSelect,
+  RSwitch,
+  RTextField,
+} from "@/lib";
+import cheatCodes from "@/services/api/cheatCodes";
+import { focusFromInput } from "@/utils/autofocus";
 import {
   CHEAT_PROVIDERS,
+  directImportHost,
+  LIBRETRO_LIMITS,
   MAX_CHEAT_FILE_BYTES,
+  MAX_DIRECT_IMPORT,
+  MAX_CHEAT_IMPORT,
   parseCheatFile,
   parseCheatPaste,
   pastedSource,
@@ -15,6 +29,7 @@ import {
 } from "./cheatFinder";
 
 const props = defineProps<{
+  romId: number;
   game: string;
   platform: string;
   region: string;
@@ -39,6 +54,17 @@ const isPublic = ref(props.publicDefault ?? false);
 // Set once a cheat page was opened from the link field, to point at the paste box.
 const opened = ref(false);
 const pasteBox = ref<HTMLElement | null>(null);
+const directHost = computed(() =>
+  validLink.value ? directImportHost(validLink.value) : null,
+);
+// rommking: reading a page on the server, or a status line about it.
+const importing = ref(false);
+const importNote = ref("");
+// libretro's cheat database: the files for this game and the one shown.
+const libretroMatches = ref<string[]>([]);
+const libretroName = ref("");
+const libretroLoading = ref(false);
+const libretroNote = ref("");
 const available = computed(() =>
   candidates.value.filter((entry) => !props.existingCodes.includes(entry.code)),
 );
@@ -69,8 +95,51 @@ async function pick(files: File[]) {
 
 const pasted = ref("");
 
-function usePasted(html: string, text: string) {
-  if (props.disabled) return;
+function clearCandidates() {
+  invalid.value = false;
+  pasteInvalid.value = false;
+  candidates.value = [];
+  selection.value = [];
+  confirmed.value = false;
+  fileName.value = "";
+}
+
+function stem(name: string) {
+  return name.replace(/\.[^.]+$/, "");
+}
+
+async function findLibretro(name?: string) {
+  if (props.disabled || libretroLoading.value) return;
+  libretroLoading.value = true;
+  libretroNote.value = "";
+  clearCandidates();
+  try {
+    const { data } = await cheatCodes.libretro(props.romId, name);
+    libretroMatches.value = data.matches;
+    libretroName.value = data.name ?? "";
+    if (!data.name || !data.content) {
+      libretroNote.value = t("rom.cheat-libretro-none");
+      return;
+    }
+    candidates.value = parseCheatFile(data.name, data.content, LIBRETRO_LIMITS);
+    version.value = stem(data.name).slice(0, 120);
+    libretroNote.value = t("rom.cheat-libretro-count", {
+      n: candidates.value.length,
+    });
+  } catch {
+    libretroNote.value = t("rom.cheat-libretro-error");
+  } finally {
+    libretroLoading.value = false;
+  }
+}
+
+function usePasted(
+  html: string,
+  text: string,
+  source?: string,
+  maxCount = MAX_CHEAT_IMPORT,
+) {
+  if (props.disabled) return false;
   invalid.value = false;
   pasteInvalid.value = false;
   candidates.value = [];
@@ -78,11 +147,15 @@ function usePasted(html: string, text: string) {
   confirmed.value = false;
   fileName.value = "";
   try {
-    const format = pastedSource(html) ?? t("rom.cheat-finder-pasted");
-    candidates.value = parseCheatPaste(html, text, format);
-    selection.value = available.value.map((entry) => entry.code);
+    const format = source ?? pastedSource(html) ?? t("rom.cheat-finder-pasted");
+    candidates.value = parseCheatPaste(html, text, format, maxCount);
+    selection.value = available.value
+      .slice(0, MAX_CHEAT_IMPORT)
+      .map((entry) => entry.code);
+    return true;
   } catch {
     pasteInvalid.value = true;
+    return false;
   }
 }
 
@@ -103,17 +176,104 @@ function toggle(code: string, enabled: boolean) {
     : selection.value.filter((value) => value !== code);
 }
 
-// GameFAQs and most cheat sites refuse server requests, so the page opens in
-// the user's browser and its copied text is pasted back here.
+// Sites that allow it are read by the server, one page per click. Others
+// (GameFAQs) refuse servers: the page opens in the user's browser, and when
+// they come back after copying it, the clipboard is read (desktop browsers
+// ask once for permission); the paste box stays as the fallback.
 async function openForImport() {
   const url = validLink.value;
-  if (!url || props.disabled) return;
+  if (!url || props.disabled || importing.value) return;
+  importNote.value = "";
+  const host = directHost.value;
+  if (host) {
+    importing.value = true;
+    clearCandidates();
+    try {
+      const { data } = await cheatCodes.page(url);
+      const source =
+        CHEAT_PROVIDERS.find((provider) => provider.host === host)?.name ??
+        host;
+      if (usePasted(data.html, "", source, MAX_DIRECT_IMPORT)) {
+        importNote.value = t("rom.cheat-finder-direct-done", {
+          n: available.value.length,
+        });
+        return;
+      }
+      // Read, but no code list on it (an article page): copy it by hand.
+      pasteInvalid.value = false;
+      importNote.value = t("rom.cheat-finder-direct-failed");
+    } catch (error) {
+      if (isAxiosError(error) && error.response?.status === 429) {
+        const wait = Number(error.response.headers["retry-after"]) || 30;
+        importNote.value = t("rom.cheat-finder-busy", { n: wait });
+        return;
+      }
+      importNote.value = t("rom.cheat-finder-direct-failed");
+    } finally {
+      importing.value = false;
+    }
+  }
   window.open(url, "_blank", "noopener,noreferrer");
   opened.value = true;
+  watchClipboard();
   await nextTick();
-  pasteBox.value?.querySelector("textarea")?.focus({ preventScroll: true });
+  focusFromInput(pasteBox.value?.querySelector("textarea"), {
+    preventScroll: true,
+  });
   pasteBox.value?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
+
+let watching = false;
+
+function stopClipboard() {
+  if (!watching) return;
+  watching = false;
+  window.removeEventListener("focus", onReturn);
+  document.removeEventListener("visibilitychange", onReturn);
+}
+
+function watchClipboard() {
+  if (watching || typeof navigator.clipboard?.read !== "function") return;
+  watching = true;
+  window.addEventListener("focus", onReturn);
+  document.addEventListener("visibilitychange", onReturn);
+}
+
+function onReturn() {
+  void readClipboard();
+}
+
+async function readClipboard() {
+  if (document.visibilityState !== "visible" || !document.hasFocus()) return;
+  if (!opened.value || candidates.value.length || props.disabled) return;
+  try {
+    let html = "";
+    let text = "";
+    for (const item of await navigator.clipboard.read()) {
+      if (!html && item.types.includes("text/html"))
+        html = await (await item.getType("text/html")).text();
+      if (!text && item.types.includes("text/plain"))
+        text = await (await item.getType("text/plain")).text();
+    }
+    if (!html && !text) return;
+    // An unrelated clipboard (copied before the page) reads as no cheats;
+    // stay quiet and keep waiting for the copied page.
+    const before = pasteInvalid.value;
+    if (usePasted(html, text)) {
+      pasted.value = text.slice(0, 20000);
+      importNote.value = t("rom.cheat-finder-clipboard-read", {
+        n: available.value.length,
+      });
+      stopClipboard();
+    } else {
+      pasteInvalid.value = before;
+    }
+  } catch {
+    // Not focused yet, or permission refused: the paste box still works.
+  }
+}
+
+onBeforeUnmount(stopClipboard);
 
 function saveLink() {
   const url = validLink.value;
@@ -150,6 +310,33 @@ function saveSelected() {
   <section class="r-cheat-finder">
     <h3>{{ t("rom.cheat-finder") }}</h3>
     <p>{{ t("rom.cheat-finder-info") }}</p>
+    <div class="r-cheat-finder__libretro" data-test="cheat-libretro">
+      <h4>{{ t("rom.cheat-libretro") }}</h4>
+      <p>{{ t("rom.cheat-libretro-info") }}</p>
+      <div class="r-cheat-finder__actions">
+        <RButton
+          color="primary"
+          prepend-icon="mdi-auto-fix"
+          :disabled="disabled"
+          :loading="libretroLoading"
+          @click="findLibretro()"
+        >
+          {{ t("rom.cheat-libretro-find") }}
+        </RButton>
+        <RSelect
+          v-if="libretroMatches.length > 1"
+          :model-value="libretroName"
+          :items="
+            libretroMatches.map((name) => ({ title: stem(name), value: name }))
+          "
+          :label="t('rom.cheat-libretro-version')"
+          :disabled="disabled || libretroLoading"
+          hide-details
+          @update:model-value="findLibretro(String($event))"
+        />
+      </div>
+      <p v-if="libretroNote" role="status">{{ libretroNote }}</p>
+    </div>
     <div class="r-cheat-finder__actions">
       <RButton
         v-for="provider in CHEAT_PROVIDERS"
@@ -174,9 +361,14 @@ function saveSelected() {
         color="primary"
         prepend-icon="mdi-download-box-outline"
         :disabled="disabled || !validLink"
+        :loading="importing"
         @click="openForImport"
       >
-        {{ t("rom.cheat-finder-open-import") }}
+        {{
+          directHost
+            ? t("rom.cheat-finder-import-direct")
+            : t("rom.cheat-finder-open-import")
+        }}
       </RButton>
       <RButton
         variant="text"
@@ -186,7 +378,10 @@ function saveSelected() {
         {{ t("rom.cheat-finder-link-only") }}
       </RButton>
     </div>
-    <p v-if="opened" class="r-cheat-finder__opened" role="status">
+    <p v-if="importNote" class="r-cheat-finder__opened" role="status">
+      {{ importNote }}
+    </p>
+    <p v-else-if="opened" class="r-cheat-finder__opened" role="status">
       {{ t("rom.cheat-finder-open-info") }}
     </p>
     <h4>{{ t("rom.cheat-finder-import") }}</h4>
@@ -238,7 +433,11 @@ function saveSelected() {
       <div class="r-cheat-finder__actions">
         <RButton
           variant="text"
-          @click="selection = available.map((entry) => entry.code)"
+          @click="
+            selection = available
+              .slice(0, MAX_CHEAT_IMPORT)
+              .map((entry) => entry.code)
+          "
         >
           {{ t("rom.cheat-finder-select-all") }}
         </RButton>
@@ -263,10 +462,17 @@ function saveSelected() {
         "
       />
       <RCheckbox v-model="confirmed" :label="t('rom.cheat-finder-confirm')" />
+      <p v-if="selected.length > MAX_CHEAT_IMPORT" role="alert">
+        {{ t("rom.cheat-finder-save-limit", { n: MAX_CHEAT_IMPORT }) }}
+      </p>
       <RButton
         color="primary"
         :disabled="
-          disabled || !confirmed || !version.trim() || !selected.length
+          disabled ||
+          !confirmed ||
+          !version.trim() ||
+          !selected.length ||
+          selected.length > MAX_CHEAT_IMPORT
         "
         @click="saveSelected"
       >
@@ -305,6 +511,16 @@ function saveSelected() {
   border-radius: var(--r-radius-md);
   background: var(--r-color-bg-muted, var(--r-color-surface));
   border: 1px solid var(--r-color-brand-primary);
+}
+.r-cheat-finder__libretro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--r-space-2);
+  padding-bottom: var(--r-space-3);
+  border-bottom: 1px solid var(--r-color-border);
+}
+.r-cheat-finder__libretro :deep(.r-select) {
+  min-width: min(100%, 320px);
 }
 .r-cheat-finder pre {
   margin: 0;

@@ -1,5 +1,33 @@
 [
   {
+    "id": "2027-01-01-cheat-auto",
+    "date": "2027-01-01",
+    "title": "Automatic cheat import",
+    "emoji": "🪄",
+    "new": [
+      "Find cheats for this version: one button in Cheat Finder reads the RetroArch cheat database file made for your exact ROM file (Rev A, Beta or the first release) and lists every code, no link needed.",
+      "GameHacking.org and CheatCC links now have Import from this page: RomKing reads that one page and lists its codes with the device (Game Genie, GameShark, Action Replay) as the format.",
+      "For GameFAQs and sites that block servers, RomKing now reads the page you copied as soon as you come back to the tab (computers, after allowing clipboard access). Phones keep the paste box.",
+      "The top menu now scrolls sideways when the window is narrow, so Stats, Guide and What's new stay reachable at half screen."
+    ],
+    "images": [
+      {
+        "src": "/rommking-releases/cheat-auto.webp",
+        "alt": "Cheat Finder listing codes read from the RetroArch cheat database for the exact ROM version"
+      }
+    ],
+    "links": [
+      {
+        "label": "Automatic import Guide",
+        "to": "/guide#cheat-auto"
+      },
+      {
+        "label": "Paste import Guide",
+        "to": "/guide#cheat-paste"
+      }
+    ]
+  },
+  {
     "id": "2027-01-01-stats-csv",
     "date": "2027-01-01",
     "title": "Gaming stats CSV export",

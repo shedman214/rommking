@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  directImportHost,
+  LIBRETRO_LIMITS,
   parseCheatFile,
   parseCheatPaste,
   pastedSource,
@@ -60,6 +62,73 @@ describe("cheat finder", () => {
         'cheat0_desc = "Lives"\ncheat0_code = "EXAMPLE"\ncheat0_enable = true\ncheat1_desc = "Duplicate"\ncheat1_code = "EXAMPLE"',
       ),
     ).toEqual([{ title: "Lives", code: "EXAMPLE", format: "RetroArch" }]);
+  });
+
+  it("reads big libretro-database files with their own limits", () => {
+    const content = Array.from(
+      { length: 300 },
+      (_, i) => `cheat${i}_desc = "Code ${i}"\ncheat${i}_code = "C${i}"`,
+    ).join("\n");
+    expect(() => parseCheatFile("big.cht", content)).toThrow();
+    const entries = parseCheatFile("big.cht", content, LIBRETRO_LIMITS);
+    expect(entries).toHaveLength(300);
+    expect(entries[0]).toEqual({
+      title: "Code 0",
+      code: "C0",
+      format: "libretro",
+    });
+  });
+
+  it("only offers direct import for sites that allow it", () => {
+    expect(directImportHost("https://www.gamehacking.org/game/1")).toBe(
+      "gamehacking.org",
+    );
+    expect(directImportHost("https://www.cheatcc.com/genesis/x.html")).toBe(
+      "cheatcc.com",
+    );
+    // Neoseeker refuses servers (403) and SuperCheats pages are prose:
+    // search links and copy/paste only.
+    expect(directImportHost("https://www.supercheats.com/x.htm")).toBeNull();
+    expect(directImportHost("https://www.neoseeker.com/x/cheats/")).toBeNull();
+    expect(directImportHost("https://gamefaqs.gamespot.com/x")).toBeNull();
+    expect(directImportHost("not a url")).toBeNull();
+  });
+
+  it("reads a GameHacking.org code list", () => {
+    const row = (
+      id: number,
+      title: string,
+      by: string,
+      device: string,
+      code: string,
+    ) => `
+      <tr><td><div class="row">
+        <div class="codID col-sm-5 col-md-6">
+          <label for="code${id}"><input id="code${id}" type="checkbox" value="${id}" name="codID[]"/> ${title} </label>
+          <small>by <a href="/hackers/${by}">${by}</a></small>
+        </div>
+        <div class="col-sm-3"><small> ${device} </small></div>
+        <div class="col-sm-4 col-md-3"><pre>${code}</pre></div>
+      </div></td></tr>`;
+    const html = `<a href="https://gamehacking.org/">GameHacking.org</a><table class="table">${row(
+      1,
+      "Infinite lives",
+      "Galoob",
+      "Game Genie",
+      "003-83F-3BE",
+    )}${row(2, "Max rings", "InterAct", "Action Replay", "FFFE20:00FF\nFFFE21:00FF")}</table>`;
+    expect(parseCheatPaste(html, "", "GameHacking.org")).toEqual([
+      {
+        title: "Infinite lives",
+        code: "003-83F-3BE",
+        format: "GameHacking.org Game Genie",
+      },
+      {
+        title: "Max rings",
+        code: "FFFE20:00FF\nFFFE21:00FF",
+        format: "GameHacking.org Action Replay",
+      },
+    ]);
   });
 
   it("groups PCSX2 patch references without executing them", () => {
@@ -129,9 +198,9 @@ describe("cheat finder", () => {
     expect(() => parseCheatPaste("<p>No cheats</p>", "hello", "x")).toThrow(
       "empty",
     );
-    expect(() => parseCheatPaste("", "a".repeat(4 * 1024 * 1024 + 1), "x")).toThrow(
-      "size",
-    );
+    expect(() =>
+      parseCheatPaste("", "a".repeat(4 * 1024 * 1024 + 1), "x"),
+    ).toThrow("size");
   });
 
   it("caps a paste at the import limit", () => {

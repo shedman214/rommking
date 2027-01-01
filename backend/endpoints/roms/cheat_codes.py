@@ -9,12 +9,23 @@ from decorators.auth import protected_route
 from endpoints.responses.cheat_code import (
     CheatCodePayload,
     CheatCodeSchema,
+    CheatPagePayload,
+    CheatPageSchema,
     CheatSharingPayload,
     CheatSharingSchema,
+    LibretroCheatsSchema,
     SharedCheatCodeSchema,
 )
 from handler.auth.constants import Scope
 from handler.auth.dependencies import get_rom_visibility_filter, visible_rom_or_404
+from handler.cheat_sources import (
+    CheatSourceBusy,
+    CheatSourceError,
+    fetch_cheat_page,
+    libretro_file,
+    libretro_listing,
+    libretro_matches,
+)
 from handler.database import db_rom_handler
 from handler.database.cheat_codes_handler import db_cheat_codes_handler
 from models.cheat_code import CHEAT_CODES_PER_ROM
@@ -41,6 +52,101 @@ async def set_cheat_sharing(
         db_cheat_codes_handler.set_all_sharing, request.user.id, payload.is_public
     )
     return CheatSharingSchema(updated=updated)
+
+
+@protected_route(
+    router.post,
+    "/cheat-codes/page",
+    [Scope.ROMS_USER_WRITE],
+    responses={
+        422: {"description": "The link is not on a supported cheat site."},
+        429: {"description": "The site asked for a pause; retry later."},
+        502: {"description": "The cheat page could not be read."},
+    },
+)
+async def read_cheat_page(
+    request: Request, payload: CheatPagePayload, response: Response
+) -> CheatPageSchema:
+    """Read one page of a supported cheat site for the caller.
+
+    The browser reads the cheats out of the returned page. Only sites whose
+    robots.txt allows it are read, one page at a time, with RomM's own
+    User-Agent and a pause between requests to the same site.
+    """
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        url, html = await fetch_cheat_page(payload.url)
+    except CheatSourceBusy as exc:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=str(exc),
+            headers={"Retry-After": str(exc.seconds)},
+        ) from exc
+    except CheatSourceError as exc:
+        unsupported = "not supported" in str(exc)
+        raise HTTPException(
+            status_code=(
+                status.HTTP_422_UNPROCESSABLE_CONTENT
+                if unsupported
+                else status.HTTP_502_BAD_GATEWAY
+            ),
+            detail=str(exc),
+        ) from exc
+    except Exception as exc:  # noqa: BLE001 - network errors are shown plainly
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="The cheat page could not be read",
+        ) from exc
+    return CheatPageSchema(url=url, html=html)
+
+
+@protected_route(
+    router.get,
+    "/{id}/cheat-codes/libretro",
+    [Scope.ROMS_READ],
+    responses={
+        404: {"description": "No visible ROM has this ID."},
+        502: {"description": "The libretro cheat database could not be read."},
+    },
+)
+async def get_libretro_cheats(
+    request: Request,
+    id: RomIdPath,
+    response: Response,
+    name: str | None = None,
+) -> LibretroCheatsSchema:
+    """Find libretro's cheat files for this game's exact version.
+
+    Lists the matching .cht files, the exact version first, and returns the
+    content of `name` (or of the best match when `name` is left out).
+    """
+    await _visible(request, id)
+    response.headers["Cache-Control"] = "no-store"
+    rom = await asyncio.to_thread(db_rom_handler.get_rom, id)
+    if rom is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=NOT_FOUND)
+    from handler.metadata import meta_libretro_handler
+
+    system = meta_libretro_handler.get_platform(rom.platform_slug)["libretro_slug"]
+    if not system:
+        return LibretroCheatsSchema(system=None, matches=[], name=None, content=None)
+    try:
+        listing = await libretro_listing(system)
+        matches = libretro_matches(rom.fs_name, listing)
+        chosen = name if name in listing else (matches[0] if matches else None)
+        content = await libretro_file(system, chosen, listing) if chosen else None
+    except CheatSourceError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)
+        ) from exc
+    except Exception as exc:  # noqa: BLE001 - network errors are shown plainly
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="The libretro cheat database could not be read",
+        ) from exc
+    return LibretroCheatsSchema(
+        system=system, matches=matches, name=chosen, content=content
+    )
 
 
 @protected_route(

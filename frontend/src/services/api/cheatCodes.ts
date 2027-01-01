@@ -1,7 +1,9 @@
 import type {
   CheatCodePayload,
+  CheatPageSchema,
   CheatCodeSchema,
   CheatSharingSchema,
+  LibretroCheatsSchema,
   SharedCheatCodeSchema,
 } from "@/__generated__";
 import api from "@/services/api";
@@ -27,6 +29,19 @@ export default {
   },
   remove(romId: number, id: number) {
     return api.delete(`/roms/${romId}/cheat-codes/${id}`);
+  },
+  /** libretro's cheat files for this game's version; `name` picks another. */
+  libretro(romId: number, name?: string) {
+    return api.get<LibretroCheatsSchema>(
+      `/roms/${romId}/cheat-codes/libretro`,
+      {
+        params: name ? { name } : {},
+      },
+    );
+  },
+  /** One page of a supported cheat site, read by the server. */
+  page(url: string) {
+    return api.post<CheatPageSchema>("/roms/cheat-codes/page", { url });
   },
   /** Share or unshare every cheat the user owns, on every game. */
   setSharing(isPublic: boolean) {

@@ -164,3 +164,95 @@ def test_shared_cheats_respect_game_visibility(
         client.get(f"{url}/shared", headers=user_headers(editor_user)).status_code
         == 404
     )
+
+
+def test_libretro_cheats_pick_the_exact_version(
+    client: TestClient, editor_user: User, rom: Rom, monkeypatch
+):
+    from endpoints.roms import cheat_codes as module
+    from handler.metadata import meta_libretro_handler
+
+    listing = ["test_rom (World).cht", "test_rom.cht", "other.cht"]
+
+    async def fake_listing(system):
+        assert system == "Sega - Mega Drive - Genesis"
+        return listing
+
+    async def fake_file(system, name, names):
+        assert name in names
+        return f'cheats = 1\ncheat0_desc = "{name}"\ncheat0_code = "AAAA-BBBB"\n'
+
+    monkeypatch.setattr(
+        meta_libretro_handler,
+        "get_platform",
+        lambda slug: {"slug": slug, "libretro_slug": "Sega - Mega Drive - Genesis"},
+    )
+    monkeypatch.setattr(module, "libretro_listing", fake_listing)
+    monkeypatch.setattr(module, "libretro_file", fake_file)
+    url = f"/api/roms/{rom.id}/cheat-codes/libretro"
+    headers = user_headers(editor_user)
+    found = client.get(url, headers=headers)
+    assert found.status_code == 200, found.text
+    body = found.json()
+    assert body["matches"][0] == "test_rom.cht"
+    assert body["name"] == "test_rom.cht"
+    assert 'cheat0_desc = "test_rom.cht"' in body["content"]
+    other = client.get(url, params={"name": "test_rom (World).cht"}, headers=headers)
+    assert other.json()["name"] == "test_rom (World).cht"
+    # A name outside the listing falls back to the best match.
+    odd = client.get(url, params={"name": "../x.cht"}, headers=headers)
+    assert odd.json()["name"] == "test_rom.cht"
+    hide(PermEntity.ROMS, rom.id, user_id=editor_user.id)
+    assert client.get(url, headers=user_headers(editor_user)).status_code == 404
+
+
+def test_libretro_cheats_without_a_libretro_system(
+    client: TestClient, editor_user: User, rom: Rom
+):
+    url = f"/api/roms/{rom.id}/cheat-codes/libretro"
+    body = client.get(url, headers=user_headers(editor_user)).json()
+    assert body == {"system": None, "matches": [], "name": None, "content": None}
+
+
+def test_cheat_page_import_statuses(client: TestClient, editor_user: User, monkeypatch):
+    from endpoints.roms import cheat_codes as module
+    from handler.cheat_sources import CheatSourceBusy, CheatSourceError
+
+    url = "/api/roms/cheat-codes/page"
+    headers = user_headers(editor_user)
+    unsupported = client.post(
+        url, json={"url": "https://gamefaqs.gamespot.com/pc/1/cheats"}, headers=headers
+    )
+    assert unsupported.status_code == 422
+
+    async def ok(link):
+        return link, "<html><h3>Debug</h3></html>"
+
+    monkeypatch.setattr(module, "fetch_cheat_page", ok)
+    page = client.post(
+        url, json={"url": "https://www.cheatcc.com/a.html"}, headers=headers
+    )
+    assert page.status_code == 200
+    assert page.json() == {
+        "url": "https://www.cheatcc.com/a.html",
+        "html": "<html><h3>Debug</h3></html>",
+    }
+
+    async def busy(link):
+        raise CheatSourceBusy(12)
+
+    monkeypatch.setattr(module, "fetch_cheat_page", busy)
+    waited = client.post(
+        url, json={"url": "https://gamehacking.org/game/1"}, headers=headers
+    )
+    assert waited.status_code == 429
+    assert waited.headers["retry-after"] == "12"
+
+    async def broken(link):
+        raise CheatSourceError("The site answered 503")
+
+    monkeypatch.setattr(module, "fetch_cheat_page", broken)
+    failed = client.post(
+        url, json={"url": "https://gamehacking.org/game/1"}, headers=headers
+    )
+    assert failed.status_code == 502

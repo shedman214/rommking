@@ -335,7 +335,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <li>
           After acknowledging the disclosure, select a provider in Cheat Finder.
           RomKing searches by game title, platform and region. Links open the
-          external site; no provider is scraped or automatically downloaded.
+          external site. RomKing only reads a site when you import a link from
+          it (see Import cheats automatically below).
         </li>
         <li>
           Paste a supported HTTPS source URL and choose Save. Your source is
@@ -396,6 +397,57 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         works. Automatic remote synchronization is not enabled for sources
         without verified permission.
       </p>
+      <h3 id="cheat-auto">Import cheats automatically</h3>
+      <ol class="r-guide__steps">
+        <li>
+          In Cheat Finder, choose Find cheats for this version under RetroArch
+          cheat database. RomKing looks up the libretro cheat file made for your
+          exact ROM file (for example Rev A rather than the first release) and
+          lists every code in it. No link is needed.
+          <figure>
+            <img
+              :src="img('cheat-auto-libretro')"
+              alt="RetroArch cheat database in Cheat Finder: the Find cheats for this version button, the Cheat file version picker and the list of codes read from the file"
+              loading="lazy"
+            />
+            <figcaption>
+              Step 1: codes from the cheat file for this version.
+            </figcaption>
+          </figure>
+        </li>
+        <li>
+          If the database has several versions of the game, pick another one in
+          Cheat file version. Nothing is ticked for you: tick the codes you want
+          (up to 50 per save), check the version, confirm and choose Save.
+        </li>
+        <li>
+          For a GameHacking.org or CheatCC page, paste its link into Source link
+          and choose Import from this page. RomKing reads that one page for you
+          and lists its codes, with the device (Game Genie, GameShark, Action
+          Replay) kept as the format. GameHacking.org asks for 30 seconds
+          between reads, so a second import may ask you to wait.
+          <figure>
+            <img
+              :src="img('cheat-auto-direct')"
+              alt="A GameHacking.org link in Source link with Import from this page, and the codes read from it with their Game Genie and GameShark formats"
+              loading="lazy"
+            />
+            <figcaption>Step 3: one page read, codes ready to tick.</figcaption>
+          </figure>
+        </li>
+        <li>
+          GameFAQs, SuperCheats and Neoseeker do not allow servers to read them,
+          so their links open in a new tab instead. Copy the page there (Ctrl+A,
+          Ctrl+C) and come back: on a computer RomKing reads the copied page by
+          itself once you allow clipboard access. On a phone, paste it as shown
+          in the next section.
+        </li>
+      </ol>
+      <p class="r-guide__tip">
+        RomKing reads a site only when you press the button, one page at a time,
+        and only sites whose rules allow it. If a page has no code list (an
+        article), it opens in a tab so you can copy it by hand.
+      </p>
       <h3 id="cheat-paste">Paste cheats from GameFAQs and other sites</h3>
       <ol class="r-guide__steps">
         <li>
@@ -408,7 +460,9 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
               alt="Cheat Finder with a GameFAQs Sonic the Hedgehog 2 cheats link, the Open and import cheats button and the note on what to do next"
               loading="lazy"
             />
-            <figcaption>Step 1: link pasted, Open and import cheats pressed.</figcaption>
+            <figcaption>
+              Step 1: link pasted, Open and import cheats pressed.
+            </figcaption>
           </figure>
         </li>
         <li>
@@ -417,7 +471,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           just one cheats table also works.
         </li>
         <li>
-          Back in RomKing, paste into Paste cheats here. RomKing finds every
+          Back in RomKing, paste into Paste cheats here (on a computer RomKing
+          may already have read the copied page for you). RomKing finds every
           cheat on the page: for entries like "All 7 Chaos Emeralds" the title,
           platform tag (GEN, 3DS, iOS) and description are kept, with the
           contributor's name as credit. Tables with a Code or Password column
@@ -428,7 +483,9 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
               alt="Pasted Sonic the Hedgehog 2 page read into a list of cheats with checkboxes and contributor credits; the 3DS cheat is unticked, Private is selected and Save (2) is ready"
               loading="lazy"
             />
-            <figcaption>Step 3: the pasted page as a list. The 3DS cheat is unticked.</figcaption>
+            <figcaption>
+              Step 3: the pasted page as a list. The 3DS cheat is unticked.
+            </figcaption>
           </figure>
         </li>
         <li>
@@ -449,7 +506,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <p class="r-guide__tip">
         GameFAQs and most cheat sites block servers from reading their pages, so
         RomKing never fetches them. The copy happens in your own browser and the
-        paste is read on your device; only the cheats you save are stored.
+        paste (or the clipboard read) happens on your device; only the cheats
+        you save are stored.
       </p>
       <h3 id="cheat-sharing">Share cheats with other players</h3>
       <p>
@@ -1162,11 +1220,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           <b>activity calendar</b> has one square per day, darker the longer you
           played; hold or hover a square for that day's time. On a phone the
           year calendar scrolls sideways and starts at today's date in the
-          current year. Only your own play counts, and days follow UTC.
-          Select <b>Download CSV</b> to export the selected period's summary,
-          top games and platforms, and chart data. Times are in milliseconds
-          and dates are in UTC; current streak covers all your play history.
-          The file contains only your own visible stats, not individual sessions.
+          current year. Only your own play counts, and days follow UTC. Select
+          <b>Download CSV</b> to export the selected period's summary, top games
+          and platforms, and chart data. Times are in milliseconds and dates are
+          in UTC; current streak covers all your play history. The file contains
+          only your own visible stats, not individual sessions.
         </li>
         <li>
           <b>24-hour clock</b>: prefer 19:56 to 7:56 PM (military time)? Turn on

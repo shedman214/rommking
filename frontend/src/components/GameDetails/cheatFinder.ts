@@ -5,7 +5,29 @@ export const CHEAT_PROVIDERS = [
   { name: "SuperCheats", host: "supercheats.com" },
   { name: "Libretro", host: "github.com" },
   { name: "GameShark", host: "gameshark.com" },
+  { name: "CheatCC", host: "cheatcc.com" },
+  { name: "Neoseeker", host: "neoseeker.com" },
 ] as const;
+
+// rommking: sites RomKing's server may read one page of (their robots.txt
+// allows it). Keep in step with PAGE_SITES in backend/handler/cheat_sources.py.
+export const DIRECT_IMPORT_HOSTS = ["gamehacking.org", "cheatcc.com"] as const;
+
+// A page read by the server can list more codes than a paste; the user
+// still saves at most MAX_CHEAT_IMPORT at a time.
+export const MAX_DIRECT_IMPORT = 500;
+
+/** The host of a link RomKing can import directly, without copy and paste. */
+export function directImportHost(url: string): string | null {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./, "");
+    return (DIRECT_IMPORT_HOSTS as readonly string[]).includes(host)
+      ? host
+      : null;
+  } catch {
+    return null;
+  }
+}
 
 export function providerSearch(
   host: string,
@@ -51,9 +73,22 @@ export type ImportedCheat = {
 
 export const MAX_CHEAT_FILE_BYTES = 128 * 1024;
 export const MAX_CHEAT_IMPORT = 50;
+// A libretro file can hold hundreds of codes; the list shows them all and
+// the user ticks the ones to save (still MAX_CHEAT_IMPORT per save).
+export const LIBRETRO_LIMITS = {
+  maxBytes: 512 * 1024,
+  maxCount: 500,
+  format: "libretro",
+};
 
-export function parseCheatFile(name: string, content: string): ImportedCheat[] {
-  if (new TextEncoder().encode(content).byteLength > MAX_CHEAT_FILE_BYTES)
+export function parseCheatFile(
+  name: string,
+  content: string,
+  limits: { maxBytes?: number; maxCount?: number; format?: string } = {},
+): ImportedCheat[] {
+  const maxBytes = limits.maxBytes ?? MAX_CHEAT_FILE_BYTES;
+  const maxCount = limits.maxCount ?? MAX_CHEAT_IMPORT;
+  if (new TextEncoder().encode(content).byteLength > maxBytes)
     throw new Error("size");
   const results: ImportedCheat[] = [];
   const seen = new Set<string>();
@@ -63,7 +98,7 @@ export function parseCheatFile(name: string, content: string): ImportedCheat[] {
     if (!title || title.length > 120 || !code || code.length > 4096)
       throw new Error("entry");
     if (seen.has(code)) return;
-    if (results.length >= MAX_CHEAT_IMPORT) throw new Error("count");
+    if (results.length >= maxCount) throw new Error("count");
     seen.add(code);
     results.push({ title, code, format });
   }
@@ -84,7 +119,11 @@ export function parseCheatFile(name: string, content: string): ImportedCheat[] {
     }
     for (const record of records.values()) {
       if (record.desc && record.code)
-        add(record.desc, record.code, "RetroArch");
+        add(
+          record.desc.slice(0, 120),
+          record.code,
+          limits.format ?? "RetroArch",
+        );
     }
   } else if (/\.pnach$/i.test(name)) {
     let title = "";
@@ -188,6 +227,28 @@ function isHeading(el: Element): boolean {
   return /^H[1-6]$/.test(el.tagName);
 }
 
+// GameHacking.org lists each code as a checkbox row: the label is the
+// title, then the device (Game Genie, Action Replay...) and the code in <pre>.
+function gameHackingFromDom(doc: Document): RawEntry[] {
+  const found: RawEntry[] = [];
+  for (const box of Array.from(
+    doc.querySelectorAll<HTMLInputElement>('input[name="codID[]"]'),
+  )) {
+    const row = box.closest(".row");
+    const label = box.labels?.[0] ?? box.closest("label");
+    const code = row?.querySelector("pre");
+    if (!row || !label || !code) continue;
+    found.push({
+      title: clean(label.textContent ?? ""),
+      code: cellText(code),
+      tag: clean(row.querySelector(".col-sm-3")?.textContent ?? ""),
+      // No credit line: these codes are copied straight into an emulator.
+      by: "",
+    });
+  }
+  return found;
+}
+
 function contributedFromDom(doc: Document): RawEntry[] {
   const found: RawEntry[] = [];
   const marks = Array.from(doc.body.querySelectorAll("*")).filter(
@@ -289,6 +350,7 @@ export function parseCheatPaste(
   html: string,
   text: string,
   format: string,
+  maxCount: number = MAX_CHEAT_IMPORT,
 ): ImportedCheat[] {
   const size = new TextEncoder().encode(html + text).byteLength;
   if (size > MAX_CHEAT_PASTE_BYTES) throw new Error("size");
@@ -300,7 +362,7 @@ export function parseCheatPaste(
     // The credit stays after a blank line, which clean() would remove.
     if (code && credit) code += `\n\n${credit}`;
     if (!title || !code || code.length > 4096 || seen.has(code)) return;
-    if (results.length >= MAX_CHEAT_IMPORT) return;
+    if (results.length >= maxCount) return;
     seen.add(code);
     results.push({ title, code, format: entryFormat.slice(0, 80) });
   }
@@ -334,6 +396,7 @@ export function parseCheatPaste(
       }
     }
   }
+  if (!results.length && doc) addEntries(gameHackingFromDom(doc));
   if (!results.length && doc) addEntries(contributedFromDom(doc));
   if (!results.length) {
     let cols: { code: number; title: number } | null = null;

@@ -327,6 +327,7 @@ async function remove(entry: CheatEntry) {
       <CheatFinderPanel
         v-if="gameName"
         :key="`${romId}:${auth.user?.id}`"
+        :rom-id="romId"
         :game="gameName"
         :platform="platformName || ''"
         :region="gameRegion || ''"
@@ -433,7 +434,9 @@ async function remove(entry: CheatEntry) {
             :tone="entry.is_public ? 'brand' : 'neutral'"
             :prepend-icon="entry.is_public ? 'mdi-earth' : 'mdi-lock-outline'"
           >
-            {{ entry.is_public ? t("rom.cheat-public") : t("rom.cheat-private") }}
+            {{
+              entry.is_public ? t("rom.cheat-public") : t("rom.cheat-private")
+            }}
           </RTag>
           <RButton
             icon="mdi-star-outline"
