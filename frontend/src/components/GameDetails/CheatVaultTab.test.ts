@@ -268,8 +268,7 @@ describe("CheatVaultTab", () => {
     await wrapper.get('input[type="checkbox"]').setValue(true);
     await flushPromises();
     expect(wrapper.text()).toContain("rom.cheat-private");
-    const toggle = wrapper.get('.r-cheat-vault__sharing input[type="checkbox"]');
-    await toggle.setValue(true);
+    await wrapper.get('.r-cheat-vault__sharing [role="switch"]').trigger("click");
     await flushPromises();
     expect(setSharing).toHaveBeenCalledWith(true);
     expect(shareCheats.value).toBe(true);

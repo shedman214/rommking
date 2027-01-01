@@ -129,7 +129,7 @@ describe("cheat finder", () => {
     expect(() => parseCheatPaste("<p>No cheats</p>", "hello", "x")).toThrow(
       "empty",
     );
-    expect(() => parseCheatPaste("", "a".repeat(1024 * 1024 + 1), "x")).toThrow(
+    expect(() => parseCheatPaste("", "a".repeat(4 * 1024 * 1024 + 1), "x")).toThrow(
       "size",
     );
   });

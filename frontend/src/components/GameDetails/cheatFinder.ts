@@ -294,9 +294,11 @@ export function parseCheatPaste(
   if (size > MAX_CHEAT_PASTE_BYTES) throw new Error("size");
   const results: ImportedCheat[] = [];
   const seen = new Set<string>();
-  function add(title: string, code: string, entryFormat = format) {
+  function add(title: string, code: string, entryFormat = format, credit = "") {
     title = clean(title).replace(/\n/g, " ").slice(0, 120).trim();
     code = clean(code);
+    // The credit stays after a blank line, which clean() would remove.
+    if (code && credit) code += `\n\n${credit}`;
     if (!title || !code || code.length > 4096 || seen.has(code)) return;
     if (results.length >= MAX_CHEAT_IMPORT) return;
     seen.add(code);
@@ -304,11 +306,11 @@ export function parseCheatPaste(
   }
   function addEntries(entries: RawEntry[]) {
     for (const entry of entries) {
-      const credit = entry.by ? `\n\nContributed by ${entry.by}` : "";
       add(
         entry.title,
-        entry.code ? entry.code + credit : "",
+        entry.code,
         entry.tag ? `${format} ${entry.tag}` : format,
+        entry.by ? `Contributed by ${entry.by}` : "",
       );
     }
   }

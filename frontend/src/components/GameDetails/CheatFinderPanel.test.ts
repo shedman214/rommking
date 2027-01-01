@@ -61,6 +61,7 @@ describe("CheatFinderPanel paste import", () => {
         category: "GameFAQs",
         version: "1.0.0",
         favorite: false,
+        is_public: false,
       },
     ]);
   });
