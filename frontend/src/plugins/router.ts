@@ -431,6 +431,12 @@ const routes = [
         component: routeComponent(ROUTES.WRAPPED),
       },
       {
+        path: "game-gifts",
+        name: ROUTES.GAME_GIFTS,
+        meta: { title: "gifts.title" },
+        component: routeComponent(ROUTES.GAME_GIFTS),
+      },
+      {
         path: "memories",
         name: ROUTES.MEMORIES,
         meta: { title: "memories.title" },
@@ -489,6 +495,9 @@ function checkRoutePermissions(route: string, user: User | null): boolean {
   // No user, no access
   if (!user) return false;
 
+  if (route === ROUTES.GAME_GIFTS) {
+    return user.oauth_scopes.includes("roms.read") && user.oauth_scopes.includes("roms.user.write");
+  }
   const scopes = ROUTE_SCOPES[route as RouteName];
   return !scopes || scopes.some((scope) => user.oauth_scopes.includes(scope));
 }

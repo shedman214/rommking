@@ -1,5 +1,25 @@
 [
   {
+    "id": "2027-01-01-game-gifts",
+    "date": "2027-01-01",
+    "title": "Game Gift Exchange",
+    "emoji": "🎁",
+    "new": [
+      "Recommend a game to another player with an optional private message and an in-app notification.",
+      "Accept a recommendation to add it to Want to play, then mark it as playing or completed."
+    ],
+    "links": [
+      {
+        "label": "Game Gifts",
+        "to": "/game-gifts"
+      },
+      {
+        "label": "Game Gifts Guide",
+        "to": "/guide#game-gifts"
+      }
+    ]
+  },
+  {
     "id": "2026-12-31-preset-copy",
     "date": "2026-12-31",
     "title": "Easier Smart Collection recipes",

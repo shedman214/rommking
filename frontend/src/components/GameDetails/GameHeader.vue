@@ -13,6 +13,7 @@
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import GameActions from "@/components/GameActions/GameActions.vue";
+import GameGiftDialog from "@/components/GameDetails/GameGiftDialog.vue";
 import GameReadinessPreflight from "@/components/GameDetails/GameReadinessPreflight.vue";
 import MainSiblingToggle from "@/components/GameDetails/MainSiblingToggle.vue";
 import PrevNextNav from "@/components/GameDetails/PrevNextNav.vue";
@@ -23,6 +24,7 @@ import { useBreakpoint } from "@/composables/useBreakpoint";
 import { useGameActions } from "@/composables/useGameActions";
 import { useUISettings } from "@/composables/useUISettings";
 import { RButton, RIcon, RTag, RTooltip } from "@/lib";
+import storeAuth from "@/stores/auth";
 import type { DetailedRom } from "@/stores/roms";
 import { artworkSlotUrl } from "@/utils/pinnedMedia";
 import { isRomHack } from "@/utils/romHack";
@@ -51,6 +53,9 @@ const actions = useGameActions(() => props.rom);
 const hack = computed(() => isRomHack(props.rom));
 // rommking: Game Version Comparison for this game's versions.
 const showCompare = ref(false);
+const showGift = ref(false);
+const auth = storeAuth();
+const canGift = computed(() => auth.scopes.includes("roms.read") && auth.scopes.includes("roms.user.write"));
 const shownTags = computed(() =>
   hack.value
     ? props.tags.filter((tag) => !/^hack(ed)?$/i.test(tag))
@@ -224,6 +229,10 @@ function onLogoLoad(event: Event) {
 
     <GameReadinessPreflight :rom="rom" />
     <GameActions :rom="rom" />
+    <RButton v-if="canGift" variant="outlined" size="small" prepend-icon="mdi-gift-outline" @click="showGift = true">
+      {{ t("gifts.send") }}
+    </RButton>
+    <GameGiftDialog v-if="canGift" v-model="showGift" :rom-id="rom.id" />
   </div>
 </template>
 

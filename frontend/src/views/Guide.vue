@@ -855,6 +855,20 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         your default version. Press Open to go to another copy. Nothing in your
         library is changed.
       </p>
+      <h3 id="game-gifts">Game Gift Exchange</h3>
+      <p>
+        Open a game and choose Recommend game. Select another player who has
+        access to it, write an optional personal message, and send it. The
+        player receives an in-app notification and can open Game Gifts from
+        their user menu to see the recommendation.
+      </p>
+      <p>
+        Accept adds the game to your Want to play collection. You can then mark
+        the recommendation as playing or completed, or decline a pending one.
+        Your progress in Game Gifts is manual. Only the sender and recipient
+        can view recommendations, and games hidden by library permissions are
+        not shown. No game files, saves or ownership are transferred.
+      </p>
       <h3 id="backlog-planner">Backlog Planner</h3>
       <p>
         Open the Play Next widget on Home. Search your Want to play list, or
