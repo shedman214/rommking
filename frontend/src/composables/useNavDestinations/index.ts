@@ -63,8 +63,8 @@ const NAV_META: Record<NavDestinationId, { labelKey: string; icon: string }> = {
   whatsnew: { labelKey: "common.release-notes", icon: "mdi-party-popper" },
 };
 
-/** Left out of the phone tab bar and the laptop-width top bar, which are
- * full; those screens reach them from the user menu instead. */
+/** Left out of the phone tab bar, which is full; phones reach them from the
+ * user menu instead. The top bar keeps every tab and scrolls when narrow. */
 export const PHONE_HIDDEN: readonly NavDestinationId[] = [
   "stats",
   "guide",

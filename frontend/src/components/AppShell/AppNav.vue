@@ -27,10 +27,7 @@ import UserMenu from "@/components/AppShell/UserMenu.vue";
 import RommLogo from "@/components/shared/RommLogo.vue";
 import { useBreakpoint } from "@/composables/useBreakpoint";
 import { useInstalledApp } from "@/composables/useInstalledApp";
-import {
-  PHONE_HIDDEN,
-  useNavDestinations,
-} from "@/composables/useNavDestinations";
+import { useNavDestinations } from "@/composables/useNavDestinations";
 import { useNavGlass } from "@/composables/useNavGlass";
 import { useNavTitle } from "@/composables/useNavTitle";
 import ConvertingIndicator from "@/islands/conversion/components/ConvertingIndicator.vue";
@@ -58,6 +55,7 @@ function revealActiveTab() {
   const active = box?.querySelector<HTMLElement>(
     ".r-segmented-control__btn--active",
   );
+  updateOverflow();
   if (!box || !active || box.scrollWidth <= box.clientWidth) return;
   const boxRect = box.getBoundingClientRect();
   const tab = active.getBoundingClientRect();
@@ -65,6 +63,26 @@ function revealActiveTab() {
   if (tab.left < boxRect.left) box.scrollLeft -= boxRect.left - tab.left + 8;
   else if (tab.right > boxRect.right)
     box.scrollLeft += tab.right - boxRect.right + 8;
+}
+// Which ends of the pill have tabs scrolled out of view; each gets a fade
+// so a narrow window shows that the bar scrolls.
+const moreLeft = ref(false);
+const moreRight = ref(false);
+function updateOverflow() {
+  const box = centerEl.value;
+  if (!box) return;
+  const max = box.scrollWidth - box.clientWidth;
+  moreLeft.value = max > 1 && box.scrollLeft > 1;
+  moreRight.value = max > 1 && box.scrollLeft < max - 1;
+}
+// A plain mouse wheel scrolls the pill sideways when it overflows.
+function onWheel(event: WheelEvent) {
+  const box = centerEl.value;
+  if (!box || box.scrollWidth <= box.clientWidth) return;
+  if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+  event.preventDefault();
+  box.scrollLeft += event.deltaY;
+  updateOverflow();
 }
 watch(
   activeTab,
@@ -83,13 +101,9 @@ onMounted(() => {
   }
 });
 onBeforeUnmount(() => navResize?.disconnect());
-// Laptop widths have no room for every tab beside the logo: the extra ones
-// (Stats) stay in the user menu there, as on phones.
-const tabs = computed(() =>
-  mdAndDown.value
-    ? allTabs.value.filter((d) => !PHONE_HIDDEN.includes(d.id))
-    : allTabs.value,
-);
+// Every tab stays in the top bar; when the window is too narrow for all of
+// them the pill scrolls sideways (fades mark the hidden ends).
+const tabs = allTabs;
 
 // At the top of the page the navbar is fully transparent so the page
 // bg / cover art reads cleanly. Once the user scrolls, a `::before`
@@ -185,7 +199,16 @@ function reload() {
         <span class="r-nav__title-text">{{ collapsedTitle }}</span>
       </span>
 
-      <div ref="centerEl" class="r-nav__center">
+      <div
+        ref="centerEl"
+        class="r-nav__center"
+        :class="{
+          'r-nav__center--more-left': moreLeft,
+          'r-nav__center--more-right': moreRight,
+        }"
+        @scroll.passive="updateOverflow"
+        @wheel="onWheel"
+      >
         <RSegmentedControl
           :model-value="activeTab"
           :items="tabs"
@@ -382,6 +405,21 @@ html[data-bp~="xs"] .r-nav__left {
   /* margin: auto centres the pill when it fits, and keeps its start
      reachable when it overflows (justify-content: center would not). */
   margin: 0 auto;
+}
+.r-nav__center--more-right {
+  mask-image: linear-gradient(to right, black calc(100% - 48px), transparent);
+}
+.r-nav__center--more-left {
+  mask-image: linear-gradient(to left, black calc(100% - 48px), transparent);
+}
+.r-nav__center--more-left.r-nav__center--more-right {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 48px,
+    black calc(100% - 48px),
+    transparent
+  );
 }
 .r-nav__center::-webkit-scrollbar {
   height: 6px;
