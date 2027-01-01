@@ -582,6 +582,7 @@ onMounted(async () => {
   const romResponse = await romApi.getRom({
     romId,
   });
+  if (!isAlive.value || exit.departing.value) return;
   rom.value = romResponse.data;
 
   // Firmware whose file is gone can't be served, so it isn't a BIOS choice.
@@ -589,6 +590,7 @@ onMounted(async () => {
     platformId: romResponse.data.platform_id,
     missing: false,
   });
+  if (!isAlive.value || exit.departing.value) return;
   firmwareOptions.value = firmwareResponse.data;
 
   const platformSlug = rom.value.platform_slug;
@@ -642,11 +644,15 @@ onMounted(async () => {
     const query = { ...route.query };
     delete query[STEAM_AUTO_LAUNCH_QUERY];
     await router.replace({ query });
+    if (!isAlive.value || exit.departing.value) return;
     // Leave ambiguous discs and newer progress for the user to review.
     if (
       selectedCore.value &&
       bootableRomFiles.value.length === 1 &&
       rom.value.has_file_on_disk &&
+      (rom.value.user_states.length === 0 ||
+        resume.value.save ||
+        resume.value.state) &&
       !newerAsset.value
     ) {
       await nextTick();
