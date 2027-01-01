@@ -1,20 +1,9 @@
+import type { GameGiftSchema, GameGiftUpdate, GiftRecipientSchema } from "@/__generated__";
 import api, { isOfflineAnswer } from "@/services/api";
 
-export type GiftStatus = "pending" | "accepted" | "playing" | "completed" | "declined";
-export type GiftAction = Exclude<GiftStatus, "pending">;
-export type GiftRecipient = { id: number; username: string };
-export type GameGift = {
-  id: number;
-  rom_id: number;
-  name: string;
-  sender_id: number;
-  sender_name: string;
-  recipient_id: number;
-  recipient_name: string;
-  message: string;
-  status: GiftStatus;
-  created_at: string;
-};
+export type GameGift = GameGiftSchema;
+export type GiftAction = GameGiftUpdate["status"];
+export type GiftRecipient = GiftRecipientSchema;
 
 export async function giftRecipients(romId: number): Promise<GiftRecipient[]> {
   const response = await api.get<GiftRecipient[]>(`/game-gifts/recipients/${romId}`);

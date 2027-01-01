@@ -1,11 +1,11 @@
 """Private, visibility-scoped recommendations between library users."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Literal, cast
 
 from fastapi import HTTPException, Request, Response
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select, update
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, aliased
 
@@ -14,14 +14,14 @@ from endpoints.responses.notification import NotificationSchema
 from handler.auth.constants import Scope
 from handler.auth.dependencies import get_rom_visibility_filter, visible_rom_or_404
 from handler.auth.permissions import compute_oauth_scopes, resolve_permissions
-from handler.database import db_notification_handler
+from handler.database import db_notification_handler, db_rom_handler
 from handler.database.base_handler import sync_session
 from handler.notification_handler import NOTIFICATIONS_NEW_EVENT
 from handler.socket_handler import socket_handler
 from logger.logger import log
 from models.game_gift import GameGift
 from models.notification import Notification, NotificationKind, NotificationLevel
-from models.rom import Rom, RomUser
+from models.rom import Rom
 from models.user import User
 from utils.rommking_responses import errors
 from utils.router import APIRouter
@@ -149,8 +149,8 @@ async def _notify_recipient(user_id: int) -> None:
             NotificationSchema.model_validate(row).model_dump(mode="json"),
             scope=Scope.ME_READ,
         )
-    except Exception as exc:
-        log.warning(f"Game gift notification could not be delivered: {exc}")
+    except Exception as exc:  # noqa: BLE001
+        log.warning(f"Game gift notification could not be delivered: {type(exc).__name__}")
 
 
 @protected_route(router.post, "", SCOPES, responses={**errors(404, 409), 429: {"description": "Daily recommendation limit reached."}})
@@ -168,7 +168,7 @@ async def create_game_gift(request: Request, data: GameGiftCreate) -> GameGiftSc
             count = session.scalar(
                 select(func.count(GameGift.id)).where(
                     GameGift.sender_id == request.user.id,
-                    GameGift.created_at >= datetime.now(timezone.utc) - timedelta(days=1),
+                    GameGift.created_at >= datetime.now(UTC) - timedelta(days=1),
                 )
             )
             if (count or 0) >= 20:
@@ -190,15 +190,16 @@ async def create_game_gift(request: Request, data: GameGiftCreate) -> GameGiftSc
 
 
 def _accept(session: Session, gift: GameGift) -> None:
-    rom_user_id = session.scalar(
-        select(RomUser.id).where(
-            RomUser.rom_id == gift.rom_id, RomUser.user_id == gift.recipient_id
-        ).with_for_update()
+    # Reuse the standard mutation helpers with this transaction, including their
+    # cache invalidation and concurrent RomUser creation handling.
+    rom_user = db_rom_handler.get_rom_user(
+        gift.rom_id, gift.recipient_id, session=session
+    ) or db_rom_handler.add_rom_user(
+        gift.rom_id, gift.recipient_id, session=session
     )
-    if rom_user_id is None:
-        session.add(RomUser(rom_id=gift.rom_id, user_id=gift.recipient_id, wishlist=True))
-    else:
-        session.execute(update(RomUser).where(RomUser.id == rom_user_id).values(wishlist=True))
+    db_rom_handler.update_rom_user(
+        rom_user.id, {"wishlist": True}, session=session
+    )
 
 
 @protected_route(router.patch, "/{gift_id}", SCOPES, responses=errors(404, 409))
