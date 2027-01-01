@@ -77,13 +77,14 @@ export function validateManifest(value) {
       !["http:", "https:"].includes(url.protocol) ||
       url.username ||
       url.password ||
-      url.search ||
+      (url.search &&
+        (url.search !== "?steam=1" || !url.pathname.endsWith("/ejs"))) ||
       url.hash ||
       !/^\/rom\/[1-9]\d*\/(?:ejs|jsdos|pico8|easyrpg|parchment|ruffle|stream)$/.test(
         url.pathname,
       )
     ) {
-      throw new Error("Only plain RomKing player URLs are supported");
+      throw new Error("Only RomKing player URLs are supported");
     }
     return {
       name: text(game.name, "game name", 300),
