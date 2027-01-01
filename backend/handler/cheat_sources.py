@@ -243,7 +243,7 @@ async def fetch_cheat_page(url: str) -> tuple[str, str]:
         raise CheatSourceError("This site is not supported for direct import")
     hit = _cached(f"page:{url}")
     if isinstance(hit, tuple):
-        return hit  # type: ignore[return-value]
+        return hit
 
     current = url
     for _ in range(4):
