@@ -1,5 +1,31 @@
 [
   {
+    "id": "2027-01-01-nav-scroll",
+    "date": "2027-01-01",
+    "title": "Every tab in the top bar",
+    "emoji": "🧭",
+    "new": [
+      "On laptop-sized windows the top bar no longer drops Stats, Guide and What's new. Every tab stays in the bar; when they do not all fit, the bar scrolls sideways (the mouse wheel works too) and a soft fade shows there is more.",
+      "Phones and tablets keep the bottom tab bar as before."
+    ],
+    "images": [
+      {
+        "src": "/rommking-releases/nav-scroll.webp",
+        "alt": "Top bar at a laptop width showing Home to What's new, then scrolled to the end"
+      }
+    ],
+    "links": [
+      {
+        "label": "Stats",
+        "to": "/wrapped"
+      },
+      {
+        "label": "Guide",
+        "to": "/guide"
+      }
+    ]
+  },
+  {
     "id": "2027-01-01-cheat-condense",
     "date": "2027-01-01",
     "title": "Tidier cheat lists",
