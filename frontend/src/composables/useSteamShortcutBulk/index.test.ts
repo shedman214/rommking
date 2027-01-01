@@ -57,7 +57,7 @@ describe("bulk Steam shortcut export", () => {
     expect(downloadSteamShortcutManifest).toHaveBeenCalledWith(
       [
         expect.objectContaining({
-          launchOptions: expect.stringMatching(/\/rom\/1\/ejs$/),
+          launchOptions: expect.stringMatching(/\/rom\/1\/ejs\?steam=1$/),
         }),
         expect.objectContaining({
           launchOptions: expect.stringMatching(/\/rom\/2\/stream$/),
