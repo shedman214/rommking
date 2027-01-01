@@ -12,5 +12,7 @@ export type SharedCheatCodeSchema = {
     category: string;
     version: string;
     owner: string;
+    description?: string;
+    buttons?: string;
 };
 

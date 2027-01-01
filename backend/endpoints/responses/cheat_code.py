@@ -5,8 +5,10 @@ from pydantic import StringConstraints
 from endpoints.responses.base import BaseModel
 from handler.database.cheat_codes_handler import CheatCodeValues
 from models.cheat_code import (
+    CHEAT_BUTTONS_MAX_LENGTH,
     CHEAT_CATEGORY_MAX_LENGTH,
     CHEAT_CODE_MAX_LENGTH,
+    CHEAT_DESCRIPTION_MAX_LENGTH,
     CHEAT_TITLE_MAX_LENGTH,
     CHEAT_VERSION_MAX_LENGTH,
     CheatCode,
@@ -36,6 +38,16 @@ class CheatCodePayload(BaseModel):
     ] = ""
     favorite: bool = False
     is_public: bool = False
+    description: Annotated[
+        str,
+        StringConstraints(
+            strip_whitespace=True, max_length=CHEAT_DESCRIPTION_MAX_LENGTH
+        ),
+    ] = ""
+    buttons: Annotated[
+        str,
+        StringConstraints(strip_whitespace=True, max_length=CHEAT_BUTTONS_MAX_LENGTH),
+    ] = ""
 
     def values(self) -> CheatCodeValues:
         return {
@@ -45,6 +57,8 @@ class CheatCodePayload(BaseModel):
             "version": self.version,
             "favorite": self.favorite,
             "is_public": self.is_public,
+            "description": self.description,
+            "buttons": self.buttons,
         }
 
 
@@ -69,6 +83,8 @@ class CheatCodeSchema(CheatCodePayload):
             version=entry.version,
             favorite=entry.favorite,
             is_public=entry.is_public,
+            description=entry.description or "",
+            buttons=entry.buttons or "",
         )
 
 
@@ -81,6 +97,8 @@ class SharedCheatCodeSchema(BaseModel):
     category: str
     version: str
     owner: str
+    description: str = ""
+    buttons: str = ""
 
     @classmethod
     def from_row(cls, entry: CheatCode, owner: str) -> "SharedCheatCodeSchema":
@@ -91,6 +109,8 @@ class SharedCheatCodeSchema(BaseModel):
             category=entry.category,
             version=entry.version,
             owner=owner,
+            description=entry.description or "",
+            buttons=entry.buttons or "",
         )
 
 

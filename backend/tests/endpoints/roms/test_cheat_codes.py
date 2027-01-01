@@ -2,7 +2,11 @@ import pytest
 from fastapi.testclient import TestClient
 from tests.auth_helpers import hide, user_headers
 
-from models.cheat_code import CHEAT_CODE_MAX_LENGTH
+from models.cheat_code import (
+    CHEAT_BUTTONS_MAX_LENGTH,
+    CHEAT_CODE_MAX_LENGTH,
+    CHEAT_DESCRIPTION_MAX_LENGTH,
+)
 from models.permission import PermEntity
 from models.rom import Rom
 from models.user import User
@@ -14,6 +18,8 @@ PAYLOAD = {
     "version": "US",
     "favorite": False,
     "is_public": False,
+    "description": "",
+    "buttons": "",
 }
 
 
@@ -69,6 +75,8 @@ def test_hidden_rom_rejects_all_cheat_routes(
         {"title": " "},
         {"code": ""},
         {"code": "a" * (CHEAT_CODE_MAX_LENGTH + 1)},
+        {"description": "a" * (CHEAT_DESCRIPTION_MAX_LENGTH + 1)},
+        {"buttons": "a" * (CHEAT_BUTTONS_MAX_LENGTH + 1)},
     ],
 )
 def test_cheat_payload_validation(
@@ -106,6 +114,8 @@ def test_cheats_start_private_and_shared_ones_list_for_other_users(
             "category": PAYLOAD["category"],
             "version": PAYLOAD["version"],
             "owner": editor_user.username,
+            "description": "",
+            "buttons": "",
         }
     ]
     # The owner sees their own codes in their vault, not in the shared list.
@@ -256,3 +266,27 @@ def test_cheat_page_import_statuses(client: TestClient, editor_user: User, monke
         url, json={"url": "https://gamehacking.org/game/1"}, headers=headers
     )
     assert failed.status_code == 502
+
+
+def test_cheats_keep_what_they_do_and_their_buttons(
+    client: TestClient, admin_user: User, editor_user: User, rom: Rom
+):
+    url = f"/api/roms/{rom.id}/cheat-codes"
+    owner = user_headers(editor_user)
+    # Older clients leave both out; they start empty.
+    legacy = {k: v for k, v in PAYLOAD.items() if k not in ("description", "buttons")}
+    plain = client.post(url, json=legacy, headers=owner).json()
+    assert (plain["description"], plain["buttons"]) == ("", "")
+
+    explained = PAYLOAD | {
+        "description": "  Full life all the time.  ",
+        "buttons": " Up, Down, Square ",
+        "is_public": True,
+    }
+    entry = client.post(url, json=explained, headers=owner).json()
+    assert entry["description"] == "Full life all the time."
+    assert entry["buttons"] == "Up, Down, Square"
+    shared = client.get(f"{url}/shared", headers=user_headers(admin_user)).json()
+    assert [(c["description"], c["buttons"]) for c in shared] == [
+        ("Full life all the time.", "Up, Down, Square")
+    ]

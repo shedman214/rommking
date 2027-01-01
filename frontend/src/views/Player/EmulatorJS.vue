@@ -124,6 +124,7 @@ import {
   createBezelButton,
   exitEmulatorOnce,
 } from "@/views/Player/emulatorJSRuntime";
+import { vaultCheatsForPlayer } from "@/views/Player/vaultCheats";
 import { rememberCore, resolveRememberedCore } from "./coreStorage";
 import {
   isLaunchIntent,
@@ -376,6 +377,8 @@ async function onPlay() {
   }
 
   await loadEmulatorJSShaders();
+  // rommking: the player's Cheats menu lists the vault's codes, unticked.
+  window.EJS_cheats = await vaultCheatsForPlayer(rom.value?.id);
   try {
     // The loader reads the EJS_* globals and the #game element as it runs, and
     // both only exist once the player has mounted.

@@ -175,6 +175,8 @@ describe("CheatVaultTab", () => {
       code: "EXAMPLE-SECOND",
       favorite: false,
       is_public: false,
+      description: "",
+      buttons: "",
     });
     expect(wrapper.text()).toContain("EXAMPLE-SECOND");
     await wrapper.setProps({ romId: 24 });
@@ -262,6 +264,10 @@ describe("CheatVaultTab", () => {
     await flushPromises();
     await wrapper.get('[aria-label="rom.cheat-copy"]').trigger("click");
     expect(copy).toHaveBeenCalledWith("EXAMPLE-CODE");
+    // Each cheat says what it does and how to turn it on.
+    const help = wrapper.get('[data-test="cheat-help"]').text();
+    expect(help).toContain("rom.cheat-what");
+    expect(help).toContain("rom.cheat-how-menu");
     await wrapper.get('[aria-label="rom.favorite"]').trigger("click");
     await flushPromises();
     const favorite = wrapper.get('[aria-label="rom.remove-favorite"]');
@@ -273,6 +279,8 @@ describe("CheatVaultTab", () => {
       code: "EXAMPLE-CODE",
       favorite: true,
       is_public: false,
+      description: "",
+      buttons: "",
     });
     wrapper.unmount();
   });
@@ -309,6 +317,8 @@ describe("CheatVaultTab", () => {
       version: "",
       favorite: false,
       is_public: false,
+      description: "",
+      buttons: "",
     });
     wrapper.unmount();
   });
