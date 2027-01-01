@@ -12,6 +12,7 @@
   "days-played": "Days played",
   "empty-body": "Play something in RomKing and it will show up here.",
   "empty-title": "No playtime here yet",
+  "export-csv": "Download CSV",
   "games-played": "Games played",
   "hours-played": "Hours played",
   "load-error": "Couldn't load your playtime: {error}",

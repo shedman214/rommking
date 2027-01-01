@@ -12,6 +12,7 @@
   "days-played": "Játszott napok",
   "empty-body": "Indíts el valamit a RomKing alkalmazásban, és itt meg fog jelenni.",
   "empty-title": "Még nincs játékidő",
+  "export-csv": "CSV letöltése",
   "games-played": "Játszott játékok",
   "hours-played": "Játszott órák",
   "load-error": "A játékidő nem tölthető be: {error}",

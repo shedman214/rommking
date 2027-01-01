@@ -12,6 +12,7 @@
   "days-played": "遊玩天數",
   "empty-body": "在 RomM 玩些遊戲，紀錄就會顯示在這裡。",
   "empty-title": "這裡還沒有遊玩時數",
+  "export-csv": "下載 CSV",
   "games-played": "遊玩遊戲數",
   "hours-played": "遊玩時數",
   "load-error": "無法載入你的遊玩時數：{error}",

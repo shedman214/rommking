@@ -12,6 +12,7 @@
   "days-played": "روزهای بازی",
   "empty-body": "در RomKing بازی کنید تا اینجا نمایش داده شود.",
   "empty-title": "هنوز زمان بازی‌ای ثبت نشده",
+  "export-csv": "دانلود CSV",
   "games-played": "بازی‌های انجام‌شده",
   "hours-played": "ساعت بازی",
   "load-error": "بارگذاری زمان بازی شما ناموفق بود: {error}",

@@ -1099,6 +1099,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           played; hold or hover a square for that day's time. On a phone the
           year calendar scrolls sideways and starts at today's date in the
           current year. Only your own play counts, and days follow UTC.
+          Select <b>Download CSV</b> to export the selected period's summary,
+          top games and platforms, and chart data. Times are in milliseconds
+          and dates are in UTC; current streak covers all your play history.
+          The file contains only your own visible stats, not individual sessions.
         </li>
         <li>
           <b>24-hour clock</b>: prefer 19:56 to 7:56 PM (military time)? Turn on

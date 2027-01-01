@@ -12,6 +12,7 @@
   "days-played": "Zile jucate",
   "empty-body": "Joacă ceva în RomKing și va apărea aici.",
   "empty-title": "Încă nu există timp de joc aici",
+  "export-csv": "Descarcă CSV",
   "games-played": "Jocuri jucate",
   "hours-played": "Ore jucate",
   "load-error": "Nu s-a putut încărca timpul de joc: {error}",

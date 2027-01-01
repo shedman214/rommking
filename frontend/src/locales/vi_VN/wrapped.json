@@ -12,6 +12,7 @@
   "days-played": "Số ngày đã chơi",
   "empty-body": "Hãy chơi một trò trong RomKing và thông tin sẽ xuất hiện tại đây.",
   "empty-title": "Chưa có thời gian chơi",
+  "export-csv": "Tải CSV",
   "games-played": "Trò chơi đã chơi",
   "hours-played": "Số giờ chơi",
   "load-error": "Không thể tải thời gian chơi của bạn: {error}",

@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-31-stats-csv",
+    "date": "2026-12-31",
+    "title": "Gaming stats CSV export",
+    "emoji": "📊",
+    "new": [
+      "Download your selected month or year from Stats Center as a CSV, with exact playtime, session counts, streaks, top games and platforms, and UTC activity breakdowns.",
+      "The export uses your own visible stats only. Rapid date changes no longer let an older result overwrite the selected period."
+    ]
+  },
+  {
     "id": "2026-12-31-preset-copy",
     "date": "2026-12-31",
     "title": "Easier Smart Collection recipes",

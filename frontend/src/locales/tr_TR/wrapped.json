@@ -12,6 +12,7 @@
   "days-played": "Oynanan gün",
   "empty-body": "RomKing'de bir oyun oynayın, burada görünsün.",
   "empty-title": "Henüz oyun süresi yok",
+  "export-csv": "CSV indir",
   "games-played": "Oynanan oyun",
   "hours-played": "Oynanan saat",
   "load-error": "Oyun süreniz yüklenemedi: {error}",

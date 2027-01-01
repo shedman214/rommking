@@ -12,6 +12,7 @@
   "days-played": "Spelade dagar",
   "empty-body": "Spela något i RomKing så visas det här.",
   "empty-title": "Ingen speltid här ännu",
+  "export-csv": "Ladda ner CSV",
   "games-played": "Spelade spel",
   "hours-played": "Spelade timmar",
   "load-error": "Det gick inte att läsa in din speltid: {error}",

@@ -12,6 +12,7 @@
   "days-played": "Дни с игра",
   "empty-body": "Пусни нещо в RomKing и то ще се появи тук.",
   "empty-title": "Все още няма игрово време",
+  "export-csv": "Изтегляне на CSV",
   "games-played": "Изиграни игри",
   "hours-played": "Изиграни часове",
   "load-error": "Времето за игра не можа да се зареди: {error}",

@@ -12,6 +12,7 @@
   "days-played": "Dny hraní",
   "empty-body": "Spusťte něco v RomKing a zobrazí se to tady.",
   "empty-title": "Zatím žádný herní čas",
+  "export-csv": "Stáhnout CSV",
   "games-played": "Odehrané hry",
   "hours-played": "Odehrané hodiny",
   "load-error": "Herní čas se nepodařilo načíst: {error}",
