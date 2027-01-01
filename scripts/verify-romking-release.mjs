@@ -15,12 +15,20 @@ const MANIFEST_TYPES = new Set([
 const CONTAINER_FIELDS =
   "{{.Config.Image}}|{{.Image}}|{{.State.Status}}|{{if .State.Health}}{{.State.Health.Status}}{{else}}not-configured{{end}}";
 
-const usage = `Usage: node scripts/verify-romking-release.mjs <full-commit-sha> <container-name> <base-url>
+const usage = `Usage: node scripts/verify-romking-release.mjs <full-commit-sha> <container-name> <base-url> [options]
 
-Run on the Docker host, with git, gh (authenticated), Docker and Node installed.
+Options:
+  --skip-registry         Skip registry checks for docker save/load deployments.
+  --skip-github-release   Skip public GitHub Release lookup.
+  --expected-image-id ID  Verify the Docker image ID recorded on the build host.
+
+Run on the Docker host, with Git, Docker and Node installed. The public GitHub
+API needs no token. Run from an up-to-date checkout for local ancestry checks.
 The base URL must reach the container's own RomKing HTTP service.
 This command reads remote refs, the Release, Docker manifests and /api/heartbeat/live.
-It checks the registry image configuration digest against the running image.
+It checks the registry image configuration digest against the running image
+unless skipped. A supplied build image ID is checked even when registry checks
+are skipped. Skipped checks are reported separately.
 It does not merge, tag, publish, pull, restart or deploy anything.`;
 
 function run(command, args) {
@@ -30,6 +38,36 @@ function run(command, args) {
     maxBuffer: 4 * 1024 * 1024,
     stdio: ["ignore", "pipe", "pipe"],
   }).trim();
+}
+
+const GITHUB_API = `https://api.github.com/repos/${REPO}`;
+
+async function githubJson(request, path) {
+  const response = await request(`${GITHUB_API}/${path}`, {
+    headers: {
+      Accept: "application/vnd.github+json",
+      "User-Agent": "RomKing-release-verifier",
+    },
+    redirect: "error",
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) throw new Error("GitHub request failed");
+  return response.json();
+}
+
+async function masterIncludes(command, request, sha, master) {
+  if (!master || !/^[a-f0-9]{40}$/.test(master)) return false;
+  if (master === sha) return true;
+  try {
+    command("git", ["merge-base", "--is-ancestor", sha, master]);
+    return true;
+  } catch {
+    // A shallow checkout may not contain enough history to prove ancestry.
+  }
+  const comparison = await githubJson(request, `compare/${sha}...${master}`);
+  return (
+    comparison.status === "ahead" && comparison.merge_base_commit?.sha === sha
+  );
 }
 
 function configDigest(manifest) {
@@ -68,11 +106,24 @@ function registryMatches(manifest, local, command) {
   return false;
 }
 
-export async function verifyRelease({ sha, container, baseUrl }, deps = {}) {
+export async function verifyRelease(
+  {
+    sha,
+    container,
+    baseUrl,
+    skipRegistry = false,
+    skipGitHubRelease = false,
+    expectedImageId,
+  },
+  deps = {},
+) {
   if (!/^[a-f0-9]{40}$/.test(sha))
     throw new Error("Expected a full 40-character commit SHA.");
   if (!/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(container)) {
     throw new Error("Expected a Docker container name or ID.");
+  }
+  if (expectedImageId !== undefined && !SHA256.test(expectedImageId)) {
+    throw new Error("Expected a full sha256 Docker image ID.");
   }
   const base = new URL(baseUrl);
   if (
@@ -115,51 +166,68 @@ export async function verifyRelease({ sha, container, baseUrl }, deps = {}) {
     );
     const master = refs.get(branchRef);
     const tagged = refs.get(`${tagRef}^{}`) ?? refs.get(tagRef);
-    record("Master", master === sha, master || "Master ref not found");
+    let included = false;
+    try {
+      included = await masterIncludes(command, request, sha, master);
+    } catch {
+      // Missing objects and an unavailable API cannot prove ancestry.
+    }
+    record(
+      "Master ancestry",
+      included,
+      included
+        ? master
+        : "Commit not found in master history or ancestry lookup failed",
+    );
     record("Git tag", tagged === sha, tagged || `${tag} not found`);
   } catch {
-    record("Master", false, "Could not read remote Git refs");
+    record("Master ancestry", false, "Could not read remote Git refs");
     record("Git tag", false, "Could not read remote Git refs");
   }
 
-  try {
-    const release = JSON.parse(
-      command("gh", [
-        "api",
-        "--method",
-        "GET",
-        `repos/${REPO}/releases/tags/${tag}`,
-      ]),
-    );
-    const published =
-      release.tag_name === tag &&
-      release.draft === false &&
-      release.prerelease === false &&
-      typeof release.published_at === "string";
-    record(
-      "GitHub Release",
-      published,
-      published ? tag : "Release is draft, prerelease or mismatched",
-    );
-  } catch {
-    record("GitHub Release", false, "Release missing or GitHub request failed");
+  if (skipGitHubRelease) {
+    record("GitHub Release", null, "Skipped by --skip-github-release");
+  } else {
+    try {
+      const release = await githubJson(request, `releases/tags/${tag}`);
+      const published =
+        release.tag_name === tag &&
+        release.draft === false &&
+        release.prerelease === false &&
+        typeof release.published_at === "string";
+      record(
+        "GitHub Release",
+        published,
+        published ? tag : "Release is draft, prerelease or mismatched",
+      );
+    } catch {
+      record(
+        "GitHub Release",
+        false,
+        "Release missing or GitHub request failed",
+      );
+    }
   }
 
   let manifest;
-  try {
-    manifest = JSON.parse(command("docker", ["manifest", "inspect", image]));
-    const published =
-      !!configDigest(manifest) ||
-      (manifest?.schemaVersion === 2 &&
-        Array.isArray(manifest.manifests) &&
-        manifest.manifests.length > 0);
-    record(
-      "Registry image",
-      published,
-      published ? image : "Registry manifest missing or invalid",
-    );
-  } catch {
-    record("Registry image", false, "Could not inspect the published image");
+  if (skipRegistry) {
+    record("Registry image", null, "Skipped by --skip-registry");
+  } else {
+    try {
+      manifest = JSON.parse(command("docker", ["manifest", "inspect", image]));
+      const published =
+        !!configDigest(manifest) ||
+        (manifest?.schemaVersion === 2 &&
+          Array.isArray(manifest.manifests) &&
+          manifest.manifests.length > 0);
+      record(
+        "Registry image",
+        published,
+        published ? image : "Registry manifest missing or invalid",
+      );
+    } catch {
+      record("Registry image", false, "Could not inspect the published image");
+    }
   }
 
   let local;
@@ -206,18 +274,33 @@ export async function verifyRelease({ sha, container, baseUrl }, deps = {}) {
     record("Docker health", false, "Could not inspect container health");
   }
 
-  try {
-    const matching = !!local && registryMatches(manifest, local, command);
+  if (skipRegistry) {
+    record("Published image digest", null, "Skipped by --skip-registry");
+  } else {
+    try {
+      const matching = !!local && registryMatches(manifest, local, command);
+      record(
+        "Published image digest",
+        matching,
+        matching
+          ? local.id
+          : "Running image does not match a registry manifest",
+      );
+    } catch {
+      record(
+        "Published image digest",
+        false,
+        "Could not resolve registry digest",
+      );
+    }
+  }
+
+  if (expectedImageId !== undefined) {
+    const matching = local?.id === expectedImageId;
     record(
-      "Published image digest",
+      "Build image digest",
       matching,
-      matching ? local.id : "Running image does not match a registry manifest",
-    );
-  } catch {
-    record(
-      "Published image digest",
-      false,
-      "Could not resolve registry digest",
+      matching ? expectedImageId : "Running image differs from build image ID",
     );
   }
 
@@ -236,7 +319,37 @@ export async function verifyRelease({ sha, container, baseUrl }, deps = {}) {
     record("App heartbeat", false, "Heartbeat request failed");
   }
 
-  return { tag, image, checks, ok: checks.every((check) => check.ok) };
+  return {
+    tag,
+    image,
+    checks,
+    ok: checks.every((check) => check.ok === true || check.ok === null),
+  };
+}
+
+export function parseArgs(args) {
+  const [sha, container, baseUrl, ...options] = args;
+  if (!sha || !container || !baseUrl) throw new Error(usage);
+  const input = { sha, container, baseUrl };
+  for (let i = 0; i < options.length; i++) {
+    switch (options[i]) {
+      case "--skip-registry":
+        input.skipRegistry = true;
+        break;
+      case "--skip-github-release":
+        input.skipGitHubRelease = true;
+        break;
+      case "--expected-image-id":
+        if (!SHA256.test(options[i + 1])) {
+          throw new Error("Expected a full sha256 Docker image ID.");
+        }
+        input.expectedImageId = options[++i];
+        break;
+      default:
+        throw new Error(`Unknown option: ${options[i]}`);
+    }
+  }
+  return input;
 }
 
 async function main(args) {
@@ -244,18 +357,11 @@ async function main(args) {
     console.log(usage);
     return 0;
   }
-  if (args.length !== 3) {
-    console.error(usage);
-    return 2;
-  }
   try {
-    const result = await verifyRelease({
-      sha: args[0],
-      container: args[1],
-      baseUrl: args[2],
-    });
+    const result = await verifyRelease(parseArgs(args));
     for (const { name, ok, detail } of result.checks) {
-      console.log(`${ok ? "PASS" : "FAIL"} ${name}: ${detail}`);
+      const status = ok === null ? "SKIP" : ok ? "PASS" : "FAIL";
+      console.log(`${status} ${name}: ${detail}`);
     }
     return result.ok ? 0 : 1;
   } catch (error) {
