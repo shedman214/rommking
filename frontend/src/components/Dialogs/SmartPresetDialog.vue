@@ -51,6 +51,14 @@ const parsed = computed(() => {
     return null;
   }
 });
+// Recipe rules the shared summary has no label for.
+const EXTRA_RULES: Record<string, string> = {
+  group_by_meta_id: "collection.preset-rule-group",
+  hltb_main_max_hours: "collection.preset-rule-hltb-max",
+  last_played: "collection.preset-rule-played",
+  metadata_only: "collection.preset-rule-metadata-only",
+  statuses: "collection.preset-rule-status",
+};
 // Readable rules for the recipe being imported. Rules the shared summary
 // does not know are still listed (key and value) so nothing is hidden.
 const summary = computed(() => {
@@ -65,11 +73,16 @@ const summary = computed(() => {
   const shown = new Set(rows.map((row) => row.key));
   for (const [key, value] of Object.entries(criteria)) {
     if (shown.has(key) || key.endsWith("_logic")) continue;
+    const labelKey = EXTRA_RULES[key];
+    let values: string[] = [];
+    if (value === false) values = [t("collection.preset-rule-no")];
+    else if (Array.isArray(value)) values = value.map(String);
+    else if (value !== true) values = [String(value)];
     rows.push({
       key,
       icon: "mdi-filter-outline",
-      label: key.replace(/_/g, " "),
-      values: [Array.isArray(value) ? value.join(", ") : String(value)],
+      label: labelKey ? t(labelKey) : key.replace(/_/g, " "),
+      values,
       logic: undefined,
     });
   }

@@ -114,7 +114,7 @@ describe("SmartPresetDialog", () => {
         platform_slugs: ["nes"],
         genres: ["Platform", "Action"],
         genres_logic: "all",
-        last_played: true,
+        last_played: false,
       },
     });
     await wrapper
@@ -128,8 +128,9 @@ describe("SmartPresetDialog", () => {
     expect(chips).toEqual(expect.arrayContaining(["Platform", "Action"]));
     expect(rules.text()).toContain("all");
     // last_played has no label in the shared summary but is still listed.
-    expect(rules.text()).toContain("last played");
-    expect(chips).toContain("true");
+    expect(rules.text()).toContain("collection.preset-rule-played");
+    expect(chips).not.toContain("true");
+    expect(chips).toContain("collection.preset-rule-no");
     expect(wrapper.find("pre").exists()).toBe(false);
   });
 

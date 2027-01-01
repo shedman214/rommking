@@ -46,7 +46,10 @@ def test_wrapped_adds_calendar_hours_average_and_streaks(
         if s.year == now.year
     ]
     assert data["sessions"] == len(year_starts)
-    assert data["avg_session_ms"] == data["total_ms"] // len(year_starts)
+    # Just after New Year (UTC) every sample can fall in last year.
+    assert data["avg_session_ms"] == (
+        data["total_ms"] // len(year_starts) if year_starts else 0
+    )
     assert len(data["hour_ms"]) == 24
     assert sum(data["hour_ms"]) == data["total_ms"]
     assert sum(d["ms"] for d in data["daily_ms"]) == data["total_ms"]
