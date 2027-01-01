@@ -1,5 +1,34 @@
 [
   {
+    "id": "2027-01-01-cheat-condense",
+    "date": "2027-01-01",
+    "title": "Tidier cheat lists",
+    "emoji": "🗂️",
+    "new": [
+      "Saved cheats are grouped by where they came from and the game version, with Favorites on top. Groups with more than six codes start folded, and the count shows how many are inside.",
+      "Search opens every group and shows only matching codes. Long codes show two lines; tap one to see all of it.",
+      "libretro codes joined with plus signs (800615D0+0200+...) now show one address and value per line, the way a GameShark or Game Buster code is printed. Copy still gives the original text.",
+      "Cheat Finder lists longer than twelve codes scroll in their own box with a Filter codes field, so a 200-code file is no longer one endless page.",
+      "Game Gifts uses the same page heading as the rest of RomKing on phones and computers."
+    ],
+    "images": [
+      {
+        "src": "/rommking-releases/cheat-condense.webp",
+        "alt": "Cheat Vault with a Favorites group and a folded libretro group of 45 codes, above Cheat Finder filtered to ring codes"
+      }
+    ],
+    "links": [
+      {
+        "label": "Long cheat lists Guide",
+        "to": "/guide#cheat-groups"
+      },
+      {
+        "label": "Game Gifts",
+        "to": "/game-gifts"
+      }
+    ]
+  },
+  {
     "id": "2027-01-01-cheat-auto",
     "date": "2027-01-01",
     "title": "Automatic cheat import",

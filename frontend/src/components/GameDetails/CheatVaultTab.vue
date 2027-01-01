@@ -807,6 +807,10 @@ async function remove(entry: CheatEntry) {
 .r-cheat-vault__name > .r-btn {
   align-self: flex-start;
 }
+/* Phones: the buttons move under the text instead of squeezing it. */
+.r-cheat-vault__row > .r-cheat-vault__name {
+  flex: 1 1 16rem;
+}
 .r-cheat-vault__row-actions {
   display: flex;
   align-items: center;
