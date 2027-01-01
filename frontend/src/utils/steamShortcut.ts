@@ -1,4 +1,5 @@
 import type { SimpleRom } from "@/stores/roms";
+import { STEAM_AUTO_LAUNCH_QUERY } from "./playerPath";
 
 function clean(value: string, limit: number): string {
   return [...value]
@@ -52,6 +53,9 @@ function createSteamShortcut(
     )
   )
     throw new Error("Invalid RomKing player address");
+  if (url.pathname.endsWith("/ejs")) {
+    url.searchParams.set(STEAM_AUTO_LAUNCH_QUERY, "1");
+  }
   const name =
     clean(rom.name || rom.fs_name_no_ext || rom.fs_name, 300) ||
     `Game ${rom.id}`;
