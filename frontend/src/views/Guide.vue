@@ -402,6 +402,14 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           In Cheat Finder, paste the game's cheats link (for example a GameFAQs
           Cheats page) into Source link and choose Open and import cheats, or
           choose GameFAQs to search for the page. It opens in a new tab.
+          <figure>
+            <img
+              :src="img('cheat-paste-open')"
+              alt="Cheat Finder with a GameFAQs Sonic the Hedgehog 2 cheats link, the Open and import cheats button and the note on what to do next"
+              loading="lazy"
+            />
+            <figcaption>Step 1: link pasted, Open and import cheats pressed.</figcaption>
+          </figure>
         </li>
         <li>
           On that page press Ctrl+A, then Ctrl+C to copy the whole page. On a
@@ -414,24 +422,30 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           platform tag (GEN, 3DS, iOS) and description are kept, with the
           contributor's name as credit. Tables with a Code or Password column
           are read too. Menus, the sidebar and votes are ignored.
+          <figure>
+            <img
+              :src="img('cheat-paste-pick')"
+              alt="Pasted Sonic the Hedgehog 2 page read into a list of cheats with checkboxes and contributor credits; the 3DS cheat is unticked, Private is selected and Save (2) is ready"
+              loading="lazy"
+            />
+            <figcaption>Step 3: the pasted page as a list. The 3DS cheat is unticked.</figcaption>
+          </figure>
         </li>
         <li>
           Untick anything you do not want, enter the game version, choose
           Private or Public, confirm and choose Save. The cheats are saved in
           your vault, not as a link. Codes already in your vault are skipped,
           and up to 50 are read per paste. Save link only keeps just the link.
+          <figure>
+            <img
+              :src="img('cheat-paste-saved')"
+              alt="Two saved Sonic the Hedgehog 2 cheats in the Cheat Vault, each marked Private with its description and contributor credit"
+              loading="lazy"
+            />
+            <figcaption>Step 4: the cheats saved in your vault.</figcaption>
+          </figure>
         </li>
       </ol>
-      <figure>
-        <img
-          :src="img('cheat-paste')"
-          alt="Cheats pasted from a GameFAQs table listed with checkboxes, the game version field, the confirm checkbox and Save"
-          loading="lazy"
-        />
-        <figcaption>
-          A pasted GameFAQs Mystery Gift table, ready to save.
-        </figcaption>
-      </figure>
       <p class="r-guide__tip">
         GameFAQs and most cheat sites block servers from reading their pages, so
         RomKing never fetches them. The copy happens in your own browser and the
