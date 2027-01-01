@@ -444,10 +444,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         Each cheat card shows Public or Private.
       </p>
       <p>
-        To decide for every game at once, use Share all my cheats on every
-        game at the top of Cheat Vault. On makes every cheat you own public and
-        new cheats start public; off makes them all private. You can still
-        change any single cheat afterwards.
+        To decide for every game at once, use Share all my cheats on every game
+        at the top of Cheat Vault. On makes every cheat you own public and new
+        cheats start public; off makes them all private. You can still change
+        any single cheat afterwards.
       </p>
       <p>
         Cheats other players shared appear under Shared by other players with
@@ -460,7 +460,9 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           alt="Cheat Vault with the Share all my cheats switch, Public and Private labels on cheats, and a cheat shared by another player with Save to my vault"
           loading="lazy"
         />
-        <figcaption>Sharing choices and a cheat shared by another player.</figcaption>
+        <figcaption>
+          Sharing choices and a cheat shared by another player.
+        </figcaption>
       </figure>
       <h3 id="cheat-shared">Shared cheat catalog</h3>
       <p>
