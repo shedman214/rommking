@@ -11,7 +11,15 @@
 // destinations: they live in the user menu's Library group, keeping the
 // primary nav focused on browsing destinations.
 import { useWindowScroll } from "@vueuse/core";
-import { computed, defineAsyncComponent, nextTick, ref, watch } from "vue";
+import {
+  computed,
+  defineAsyncComponent,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+} from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import ScanningIndicator from "@/components/AppShell/ScanningIndicator.vue";
@@ -45,17 +53,36 @@ const { destinations: allTabs, activeId: activeTab } = useNavDestinations();
 // rommking: in a narrow window the tab pill scrolls sideways; keep the
 // current page's tab in view.
 const centerEl = ref<HTMLElement | null>(null);
+function revealActiveTab() {
+  const box = centerEl.value;
+  const active = box?.querySelector<HTMLElement>(
+    ".r-segmented-control__btn--active",
+  );
+  if (!box || !active || box.scrollWidth <= box.clientWidth) return;
+  const boxRect = box.getBoundingClientRect();
+  const tab = active.getBoundingClientRect();
+  // Scroll only the pill (never the page) so the whole tab shows.
+  if (tab.left < boxRect.left) box.scrollLeft -= boxRect.left - tab.left + 8;
+  else if (tab.right > boxRect.right)
+    box.scrollLeft += tab.right - boxRect.right + 8;
+}
 watch(
   activeTab,
   async () => {
     await nextTick();
-    const active = centerEl.value?.querySelector<HTMLElement>(
-      ".r-segmented-control__btn--active",
-    );
-    active?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    revealActiveTab();
   },
-  { flush: "post" },
+  { flush: "post", immediate: true },
 );
+let navResize: ResizeObserver | null = null;
+onMounted(() => {
+  void document.fonts?.ready.then(revealActiveTab);
+  if (centerEl.value && typeof ResizeObserver !== "undefined") {
+    navResize = new ResizeObserver(() => revealActiveTab());
+    navResize.observe(centerEl.value);
+  }
+});
+onBeforeUnmount(() => navResize?.disconnect());
 // Laptop widths have no room for every tab beside the logo: the extra ones
 // (Stats) stay in the user menu there, as on phones.
 const tabs = computed(() =>
@@ -248,8 +275,11 @@ function reload() {
   height: 100%;
   width: 100%;
   display: grid;
-  /* The tab pill may shrink (and scroll) so the side controls keep room. */
-  grid-template-columns: 1fr minmax(0, auto) 1fr;
+  /* The tab pill may shrink (and scroll) so the side controls keep their
+     full width; with room to spare the equal sides keep the pill centred. */
+  grid-template-columns:
+    minmax(max-content, 1fr) minmax(0, auto)
+    minmax(max-content, 1fr);
   align-items: center;
   padding: 0 var(--r-row-pad);
   gap: 0;

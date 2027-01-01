@@ -50,9 +50,7 @@ function report(month: number, games = 1): Wrapped {
 function setup() {
   const pinia = createPinia();
   const auth = storeAuth(pinia);
-  auth.setCurrentUser(
-    userFixture({ id: 1, oauth_scopes: ["roms.user.read"] }),
-  );
+  auth.setCurrentUser(userFixture({ id: 1, oauth_scopes: ["roms.user.read"] }));
   const wrapper = shallowMount(WrappedView, {
     global: { plugins: [pinia], renderStubDefaultSlot: true },
   });
@@ -68,7 +66,11 @@ describe("Wrapped export", () => {
     let resolveOld!: (value: Wrapped) => void;
     vi.mocked(wrappedApi.getWrapped)
       .mockResolvedValueOnce(report(0))
-      .mockReturnValueOnce(new Promise((resolve) => { resolveOld = resolve; }))
+      .mockReturnValueOnce(
+        new Promise((resolve) => {
+          resolveOld = resolve;
+        }),
+      )
       .mockResolvedValueOnce(report(2, 2));
     const { wrapper } = setup();
     await flushPromises();
@@ -76,7 +78,7 @@ describe("Wrapped export", () => {
     expect(button.props("download")).toBe(`romking-stats-${year}.csv`);
     expect(button.props("disabled")).toBe(false);
 
-    const month = wrapper.findAllComponents(RSelect)[1];
+    const month = wrapper.findAllComponents(RSelect)[1]!;
     month.vm.$emit("update:modelValue", 1);
     await flushPromises();
     expect(button.props("disabled")).toBe(true);
@@ -95,8 +97,11 @@ describe("Wrapped export", () => {
 
   it("clears an outstanding export after the account changes", async () => {
     let resolveOld!: (value: Wrapped) => void;
-    vi.mocked(wrappedApi.getWrapped)
-      .mockReturnValueOnce(new Promise((resolve) => { resolveOld = resolve; }));
+    vi.mocked(wrappedApi.getWrapped).mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveOld = resolve;
+      }),
+    );
     const { auth, wrapper } = setup();
     auth.setCurrentUser(userFixture({ id: 2, oauth_scopes: [] }));
     resolveOld(report(0));
@@ -114,7 +119,7 @@ describe("Wrapped export", () => {
     const { wrapper } = setup();
     await flushPromises();
     expect(wrapper.findComponent(RButton).props("disabled")).toBe(false);
-    wrapper.findAllComponents(RSelect)[1].vm.$emit("update:modelValue", 1);
+    wrapper.findAllComponents(RSelect)[1]!.vm.$emit("update:modelValue", 1);
     await flushPromises();
     expect(wrapper.findComponent(RButton).props("disabled")).toBe(true);
     wrapper.unmount();
