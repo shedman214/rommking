@@ -465,7 +465,7 @@ describe("EmulatorJS boot", () => {
     arrive();
     await vi.waitFor(() => expect(mocks.loadScript).toHaveBeenCalledOnce());
     expect(gameWasMounted).toBe(true);
-    expect(mocks.listCheats).toHaveBeenCalledWith(7);
+    expect(mocks.listCheats).toHaveBeenCalledWith(7, expect.any(AbortSignal));
     expect(cheatsAtInjection).toEqual([["Example", "00112233"]]);
     wrapper.unmount();
   });

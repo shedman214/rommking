@@ -9,8 +9,11 @@ import type {
 import api from "@/services/api";
 
 export default {
-  list(romId: number) {
-    return api.get<CheatCodeSchema[]>(`/roms/${romId}/cheat-codes`);
+  list(romId: number, signal?: AbortSignal) {
+    return api.get<CheatCodeSchema[]>(
+      `/roms/${romId}/cheat-codes`,
+      signal ? { signal } : undefined,
+    );
   },
   /** Cheats other users chose to share for this game. */
   shared(romId: number) {
