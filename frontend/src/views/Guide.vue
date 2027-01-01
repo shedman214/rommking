@@ -1522,7 +1522,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         </li>
         <li>
           Reopen Steam, choose a non-Steam game and launch it. Sign in to
-          RomKing in your browser if prompted, then press Play.
+          RomKing in your browser if prompted. EmulatorJS shortcuts start the
+          game automatically when there is one bootable file, using the
+          normal resume selection. Other players or games needing setup
+          still show the Play screen. If fullscreen is blocked by the
+          browser, use the in-game fullscreen control.
         </li>
       </ol>
       <p>
