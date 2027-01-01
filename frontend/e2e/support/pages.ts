@@ -5,14 +5,14 @@ import {
   type RouteName,
 } from "../../src/plugins/routeNames";
 import {
-  clickThroughToFirstRom,
   gotoFirstPlatform,
   gotoHydrated,
   gotoOwnProfile,
+  openFirstRomFromGallery,
 } from "./navigation";
 import { expect } from "./test";
 
-/** Opened by URL, or by clicking through when the URL holds an id. */
+/** Opened by URL, or through the UI when the URL holds an id. */
 export type Opener = string | ((page: Page) => Promise<void>);
 
 export type PageDef = { open: Opener } | { skip: string };
@@ -51,7 +51,7 @@ export const PAGES: Record<RouteName, PageDef> = {
   [ROUTES.GAME_GIFTS]: { open: "/game-gifts" },
   [ROUTES.HUNT_PLANNER]: { open: "/achievements/hunt" },
   [ROUTES.GAMER_PROFILE]: { open: "/gamer-profile" },
-  [ROUTES.ROM]: { open: clickThroughToFirstRom },
+  [ROUTES.ROM]: { open: openFirstRomFromGallery },
   [ROUTES.LAUNCH]: { skip: "redirects at once to a player or game page" },
   [ROUTES.SCAN]: { open: "/scan" },
   [ROUTES.UPLOAD]: { open: "/upload" },

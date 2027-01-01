@@ -48,13 +48,16 @@ export async function gotoFirstPlatform(page: Page) {
   await expect(page).toHaveURL(/\/platform\/\d+/);
 }
 
-/** Click through to the first game of the first platform. */
-export async function clickThroughToFirstRom(page: Page) {
+/** Open the first game's details from the platform gallery. */
+export async function openFirstRomFromGallery(page: Page) {
   await gotoFirstPlatform(page);
   const game = page.locator("a[data-rom-id]").first();
   await expect(game, "The first platform shows no games").toBeVisible();
-  await game.click();
-  await expect(page).toHaveURL(/\/rom\/\d+/);
+  await expect(game).toHaveAttribute("href", /^\/rom\/\d+$/);
+  const path = await game.getAttribute("href");
+  // A pointer click at the card's center hits the hover overlay's Play button.
+  await game.press("Enter");
+  await expect(page).toHaveURL((url) => url.pathname === path);
 }
 
 /** Open the game library.setup.ts found, by its URL. */
