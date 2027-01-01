@@ -31,7 +31,8 @@ declare global {
     EJS_backgroundBlur: boolean;
     EJS_gameUrl: string;
     EJS_loadStateURL: string | null;
-    EJS_cheats: string;
+    /** [name, code] pairs EmulatorJS lists, unticked, in its Cheats menu. */
+    EJS_cheats: [string, string][];
     EJS_gameParentUrl: string;
     EJS_gamePatchUrl: string;
     EJS_netplayServer: string;

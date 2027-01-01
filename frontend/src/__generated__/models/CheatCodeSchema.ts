@@ -9,6 +9,8 @@ export type CheatCodeSchema = {
     version?: string;
     favorite?: boolean;
     is_public?: boolean;
+    description?: string;
+    buttons?: string;
     id: number;
 };
 

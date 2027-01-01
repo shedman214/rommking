@@ -15,7 +15,9 @@ import cheatCodes from "@/services/api/cheatCodes";
 import storeAuth from "@/stores/auth";
 import CheatCatalogPanel from "./CheatCatalogPanel.vue";
 import CheatFinderPanel from "./CheatFinderPanel.vue";
+import CheatHelpLine from "./CheatHelpLine.vue";
 import { MAX_CHEAT_IMPORT, readableCode, sourceLink } from "./cheatFinder";
+import { explainCheat } from "./cheatHelp";
 
 type CheatEntry = Required<CheatCodeSchema>;
 type CheatDraft = Required<CheatCodePayload> & { id: number | null };
@@ -56,6 +58,8 @@ function normalize(entry: CheatCodeSchema): CheatEntry {
     version: entry.version ?? "",
     favorite: entry.favorite ?? false,
     is_public: entry.is_public ?? false,
+    description: entry.description ?? "",
+    buttons: entry.buttons ?? "",
   };
 }
 
@@ -203,8 +207,17 @@ function add() {
     version: "",
     favorite: false,
     is_public: Boolean(shareCheats.value),
+    description: "",
+    buttons: "",
   };
 }
+
+// The editor shows what the vault would say on its own, as a placeholder.
+const draftGuess = computed(() => {
+  const value = draft.value;
+  if (!value?.title.trim()) return "";
+  return explainCheat({ title: value.title, code: value.code }).what;
+});
 
 function payload(value: CheatDraft): CheatCodePayload {
   return {
@@ -214,6 +227,8 @@ function payload(value: CheatDraft): CheatCodePayload {
     version: value.version.trim(),
     favorite: value.favorite,
     is_public: value.is_public,
+    description: value.description.trim(),
+    buttons: value.buttons.trim(),
   };
 }
 
@@ -311,6 +326,8 @@ async function saveShared(entry: SharedCheatCodeSchema) {
       version: entry.version,
       favorite: false,
       is_public: false,
+      description: entry.description ?? "",
+      buttons: entry.buttons ?? "",
     },
   ]);
 }
@@ -454,6 +471,19 @@ async function remove(entry: CheatEntry) {
           multiline
           mono
         />
+        <RTextField
+          v-model="draft.description"
+          :label="t('rom.cheat-what')"
+          :placeholder="draftGuess"
+          :maxlength="500"
+          multiline
+        />
+        <RTextField
+          v-model="draft.buttons"
+          :label="t('rom.cheat-buttons')"
+          :hint="t('rom.cheat-buttons-hint')"
+          :maxlength="120"
+        />
         <RSwitch
           v-model="draft.is_public"
           :label="
@@ -543,6 +573,10 @@ async function remove(entry: CheatEntry) {
                 @keydown.enter.prevent="toggleCode(entry.id)"
                 @keydown.space.prevent="toggleCode(entry.id)"
                 >{{ readableCode(entry.code) }}</pre>
+              <CheatHelpLine
+                v-if="!sourceLink(entry.code)"
+                :help="explainCheat(entry)"
+              />
             </div>
             <div class="r-cheat-vault__row-actions">
               <RTag
@@ -637,6 +671,10 @@ async function remove(entry: CheatEntry) {
           <pre v-else class="r-cheat-vault__code">{{
             readableCode(entry.code)
           }}</pre>
+          <CheatHelpLine
+            v-if="!sourceLink(entry.code)"
+            :help="explainCheat(entry)"
+          />
           <div class="r-cheat-vault__actions">
             <RButton
               icon="mdi-content-copy"

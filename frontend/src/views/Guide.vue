@@ -238,8 +238,9 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         a game or corrupt saves.
       </p>
       <p>
-        RomKing does not apply codes, turn off achievement tracking or isolate
-        saves for you. The acknowledgment only unlocks the reference list. Read
+        RomKing never turns a cheat on by itself: your codes wait, unticked, in
+        the player's Cheats menu. It does not turn off achievement tracking or
+        isolate saves for you. The acknowledgment only unlocks the list. Read
         the
         <a
           href="https://docs.retroachievements.org/guidelines/users/global-leaderboard-and-achievement-hunting-rules"
@@ -543,6 +544,83 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           and tick only those.
         </li>
       </ol>
+      <h3 id="cheat-help">What a cheat does and how to use it</h3>
+      <p>
+        Under every saved cheat, Cheat Vault explains it in up to four short
+        lines.
+      </p>
+      <ul>
+        <li>
+          <b>What it does</b> says the effect in plain words, like Your health
+          stays full all the time. When nobody wrote a description, it is worked
+          out from the cheat's name and marked (worked out from the name), so
+          check a vaguely named code before relying on it.
+        </li>
+        <li>
+          <b>How to use</b> says how to turn it on. Buttons to press or hold are
+          drawn as controller keys: arrows for the D-pad, A and B, Start and
+          Select, and the PlayStation shapes. A › between keys means press them
+          one after another.
+        </li>
+        <li>
+          <b>Pick a value</b> appears on codes that choose something, like a
+          shop item or a wild Pokemon. The digits to change are highlighted;
+          look the number up in a list for the game.
+        </li>
+        <li>
+          A warning appears where a code can get the game stuck, like walking
+          through walls. Save first.
+        </li>
+      </ul>
+      <figure>
+        <img
+          :src="img('cheat-help')"
+          alt="Cheat Vault on a phone with What it does, How to use and button keys under each cheat"
+          loading="lazy"
+        />
+        <figcaption>
+          Each cheat explains itself; button presses show as keys.
+        </figcaption>
+      </figure>
+      <h4>Write your own explanation</h4>
+      <ol class="r-guide__steps">
+        <li>Choose the pencil on a cheat, or Add for a new one.</li>
+        <li>
+          Fill in <b>What it does</b>, for example Full life all the time.
+        </li>
+        <li>
+          Fill in <b>Buttons to press</b>, for example Hold B, Select+Up, or Up,
+          Down, Left, Right, Square, Triangle for a sequence. Commas mean one
+          after another; a plus sign means together.
+        </li>
+        <li>Choose Save. What you write replaces the automatic text.</li>
+      </ol>
+      <h4>Turn a cheat on while playing</h4>
+      <ol class="r-guide__steps">
+        <li>Start the game in RomKing.</li>
+        <li>
+          Open <b>Cheats</b> in the bottom bar of the player. Your vault's codes
+          are already listed there, unticked, with favorites first.
+        </li>
+        <li>
+          Tick the cheat. It works right away. If its How to use line shows
+          buttons, press or hold them in the game.
+        </li>
+        <li>
+          Untick it to stop. Some cheats need a restart of the game to switch
+          off fully.
+        </li>
+      </ol>
+      <figure>
+        <img
+          :src="img('cheat-player')"
+          alt="The player's Cheats menu listing the vault's cheats with on and off switches"
+          loading="lazy"
+        />
+        <figcaption>
+          The player's Cheats menu, filled from your vault.
+        </figcaption>
+      </figure>
       <h3 id="cheat-sharing">Share cheats with other players</h3>
       <p>
         Cheats are private unless you choose otherwise. Turn on Public when

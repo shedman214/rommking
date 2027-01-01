@@ -19,6 +19,8 @@ class CheatCodeValues(TypedDict):
     version: str
     favorite: bool
     is_public: bool
+    description: str
+    buttons: str
 
 
 SHARED_CHEAT_CODES_LIMIT = 200
