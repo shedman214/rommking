@@ -39,3 +39,9 @@ jobs:
 
       - name: Test Steam shortcut importer
         run: node --test scripts/steam-import.test.mjs
+
+      - name: Report formatting diff
+        shell: bash
+        run: |
+          npx --yes prettier@3.10.3 --write frontend/public/romking-steam-import.mjs scripts/steam-import.test.mjs frontend/src/views/Guide.vue
+          git diff -- frontend/public/romking-steam-import.mjs scripts/steam-import.test.mjs frontend/src/views/Guide.vue
