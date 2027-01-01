@@ -5,8 +5,8 @@
     "title": "RomKing games in your Steam library",
     "emoji": "🎮",
     "new": [
-      "Export a playable game as a non-Steam shortcut, then use the Windows importer to preview and add it to Steam. The importer preserves existing shortcuts, skips duplicates and makes a backup before writing.",
-      "Shortcuts open the RomKing player in Edge or Chrome; your games and saves remain in RomKing."
+      "Export playable RomKing games from a desktop game menu or select a collection, platform or search result. Import the JSON through Steam ROM Manager's Manual parser, preview the games, and choose artwork from SteamGridDB before saving to Steam.",
+      "The same JSON works with the optional Windows command-line importer. Your games and saves remain in RomKing, and no passwords or session tokens are exported."
     ],
     "links": [
       {

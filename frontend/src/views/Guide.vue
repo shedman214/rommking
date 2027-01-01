@@ -1460,46 +1460,93 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
     <section id="steam-shortcuts" class="r-guide__section">
       <header class="r-guide__section-head">
         <h2><span aria-hidden="true">🎮</span> Steam shortcuts</h2>
+        <a href="#contents" class="r-guide__back">↑ Contents</a>
       </header>
       <p>
-        Add a playable RomKing game to your Windows Steam library as a non-Steam
-        shortcut. It opens the RomKing player in Edge or Chrome. Your games and
-        saves stay in RomKing; this does not grant a Steam game license.
+        Add playable RomKing games to your Windows Steam library as non-Steam
+        shortcuts using Steam ROM Manager (SRM). No Node.js or Steam login is
+        required in RomKing. Your games and saves stay in RomKing.
       </p>
+      <figure>
+        <img
+          src="/rommking-guide/steam-shortcuts.png"
+          alt="Diagram: export a JSON file, select the Manual parser, preview and choose artwork, then save to Steam"
+          loading="lazy"
+        />
+        <figcaption>
+          Set up a Manual parser once, then add many RomKing games
+          from your exported files.
+        </figcaption>
+      </figure>
+      <h3>Export games from your PC</h3>
       <ol>
         <li>
-          Open a game's More menu and choose <b>Export Steam shortcut</b>.
+          On a desktop-sized window, open a game's More menu and choose
+          <b>Export Steam shortcut</b>.
         </li>
         <li>
-          Download the
-          <a href="/romking-steam-import.mjs" download
-            >Steam shortcut importer</a
-          >
-          into the same folder. It requires Node.js 22.2 or newer on Windows.
+          To export a collection, platform or search result, select games (or
+          choose Select all). Open the selection download menu and choose
+          <b>Export Steam shortcuts</b>. Select up to 10,000 games at a time.
+          Unplayable games are skipped.
         </li>
         <li>
-          Open PowerShell in that folder. Run <code>node</code>, followed by
-          <code>romking-steam-import.mjs</code> and the downloaded JSON
-          filename. The importer previews the changes without writing anything.
+          Save the JSON files in a dedicated folder, such as
+          <code>C:\RomKingSteam</code>. Replace an older export of the same
+          selection instead of keeping multiple duplicate files in that folder.
+        </li>
+      </ol>
+      <h3>Set up Steam ROM Manager</h3>
+      <ol>
+        <li>
+          Download
+          <a
+            href="https://github.com/SteamGridDB/steam-rom-manager/releases/latest"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Steam ROM Manager</a>
+          on your Windows PC. Exit Steam completely before saving changes.
         </li>
         <li>
-          Check the account and game names. If multiple Steam accounts are
-          found, use <code>--account</code> with the account number shown.
+          Create a parser, select the <b>Manual</b> parser type, name it RomKing,
+          and point its Manifests Directory to your dedicated JSON folder.
+          Choose your local Steam installation and account if prompted. You
+          can assign the Steam category RomKing in the parser settings.
         </li>
         <li>
-          Fully exit Steam, then repeat the command with <code>--apply</code>.
-          Existing shortcuts are preserved, duplicates are skipped and an
-          existing shortcut file is backed up before changes are made.
+          Save and test the parser, then open Add Games, select the RomKing
+          parser and generate the preview. Check game names and choose the
+          artwork Steam ROM Manager finds through SteamGridDB. Save the
+          reviewed entries to Steam.
         </li>
         <li>
-          Open Steam again and find the game in your library. Sign in to RomKing
-          in the chosen browser if prompted, then press Play.
+          Reopen Steam, choose a non-Steam game and launch it. Sign in to
+          RomKing in your browser if prompted, then press Play.
         </li>
       </ol>
       <p>
-        The file contains only game names, platforms and player addresses. No
-        passwords or session tokens are exported. You can remove a shortcut from
-        Steam without deleting the RomKing game.
+        The export defaults to the standard Windows installation of Edge, or
+        Chrome if you exported from Chrome on Windows. If your browser lives
+        elsewhere, edit the JSON file's <code>target</code> and
+        <code>startIn</code> fields to its executable and containing folder.
+        Keep <code>launchOptions</code> separate. The files contain only game
+        titles, browser paths and player addresses, never credentials.
+      </p>
+      <h3>Controller input and fallback</h3>
+      <p>
+        If a controller sends double inputs, open the Steam shortcut's
+        controller settings and try disabling Steam Input for that shortcut.
+        Restart the game after changing the setting.
+      </p>
+      <p>
+        If you prefer not to use Steam ROM Manager, the
+        <a href="/romking-steam-import.mjs" download>Windows command-line importer</a>
+        also accepts JSON exports of up to 1,000 games. It requires Node.js 22.2
+        or newer.
+        Run <code>node</code> followed by <code>romking-steam-import.mjs</code>
+        and the JSON filename. Preview first, then add <code>--apply</code>
+        only after closing Steam. It backs up existing shortcuts and skips
+        duplicate player addresses.
       </p>
     </section>
 

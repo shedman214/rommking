@@ -33,8 +33,12 @@ import {
   removeOfflineGame,
 } from "@/utils/offline/offlineGames";
 import { offlineSupported } from "@/utils/offline/serviceWorker";
-import { playerPath, type PlayerSlug } from "@/utils/playerPath";
-import { createSteamShortcutManifest } from "@/utils/steamShortcut";
+import { playerPath, selectPlayerSlug, type PlayTarget } from "@/utils/playerPath";
+import {
+  createSteamShortcutManifest,
+  downloadSteamShortcutManifest,
+  preferredSteamBrowser,
+} from "@/utils/steamShortcut";
 
 export interface GameActionsOptions {
   /** Resolver for the cover element to morph from when `play()` navigates to
@@ -47,7 +51,7 @@ export interface GameActionsOptions {
 }
 
 /** Which player a launch is asking for. "auto" lets availability decide. */
-export type PlayTarget = "auto" | "local" | "stream";
+export type { PlayTarget } from "@/utils/playerPath";
 
 // A conversion can take a while on large discs; stop polling after about an hour.
 const FORMAT_POLL_SECONDS = 30;
@@ -398,17 +402,19 @@ export function useGameActions(
   function playPath(player: PlayTarget = "auto"): string | null {
     const rom = getRom();
     if (!rom) return null;
-    let slug: PlayerSlug | null = null;
-    if (player === "stream") slug = canPlayStream.value ? "stream" : null;
-    // rommking: a stream needs the server, so offline Play opens the browser player.
-    else if (player === "auto" && canPlayStream.value && heartbeat.connected)
-      slug = "stream";
-    else if (canPlayJsDos.value) slug = "jsdos";
-    else if (canPlayEJS.value) slug = "ejs";
-    else if (canPlayPico8.value) slug = "pico8";
-    else if (canPlayEasyRpg.value) slug = "easyrpg";
-    else if (canPlayParchment.value) slug = "parchment";
-    else if (canPlayRuffle.value) slug = "ruffle";
+    const slug = selectPlayerSlug(
+      {
+        stream: canPlayStream,
+        jsdos: canPlayJsDos,
+        ejs: canPlayEJS,
+        pico8: canPlayPico8,
+        easyrpg: canPlayEasyRpg,
+        parchment: canPlayParchment,
+        ruffle: canPlayRuffle,
+      },
+      player,
+      heartbeat.connected,
+    );
     return slug ? playerPath(rom.id, slug) : null;
   }
 
@@ -620,13 +626,9 @@ export function useGameActions(
       rom,
       path,
       window.location.origin,
+      preferredSteamBrowser(navigator.userAgent),
     );
-    const blob = new Blob([JSON.stringify(manifest, null, 2)], {
-      type: "application/json",
-    });
-    const url = URL.createObjectURL(blob);
-    clickLink(url, `romking-steam-${rom.id}.json`);
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadSteamShortcutManifest(manifest, `romking-srm-${rom.id}.json`);
     snackbar.info(t("rom.steam-shortcut-exported"), { icon: "mdi-steam" });
   }
 

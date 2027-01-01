@@ -5,6 +5,11 @@ import GameActionsList from "./GameActionsList.vue";
 
 vi.mock("vue-i18n");
 
+const steamDesktop = { value: true };
+vi.mock("@/composables/useSteamExportDesktop", () => ({
+  useSteamExportDesktop: () => steamDesktop,
+}));
+
 type Flags = {
   canPlayInBrowser: boolean;
   canPlayStream: boolean;
@@ -304,6 +309,18 @@ describe("GameActionsList: offline play", () => {
 });
 
 describe("GameActionsList: Steam shortcuts", () => {
+  it("hides the export on phones and tablets", () => {
+    steamDesktop.value = false;
+    try {
+      expect(labels(mountList({ canExportSteamShortcut: true }))).not.toContain(
+        "rom.export-steam-shortcut",
+      );
+    } finally {
+      steamDesktop.value = true;
+      flags.canExportSteamShortcut = false;
+    }
+  });
+
   it("offers a shortcut even without a matched Steam game", () => {
     const wrapper = mountList({
       canOpenInSteam: false,

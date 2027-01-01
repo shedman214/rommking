@@ -132,3 +132,20 @@ test("backs up and replaces only an unchanged closed Steam file", () => {
     rmSync(folder, { recursive: true, force: true });
   }
 });
+
+test("fallback accepts SRM Manual arrays but ignores their executable target", () => {
+  const entry = {
+    title: "Example Game (Game Boy)",
+    target: "C:\\not-used.exe",
+    startIn: "C:\\not-used",
+    launchOptions: "--app=" + game.url,
+    appendArgsToExecutable: false,
+  };
+  const result = appendShortcuts(null, [entry], browser);
+  const shortcut = readShortcuts(result.buffer).entries.get("0");
+  assert.equal(shortcut.get("appname"), entry.title);
+  assert.equal(shortcut.get("exe"), '"' + browser + '"');
+  assert.equal(shortcut.get("launchoptions"), entry.launchOptions);
+  assert.throws(() => validateManifest([{ ...entry, launchOptions: "--app=https://romking.example/rom/1/ejs?token=secret" }]));
+  assert.throws(() => validateManifest([{ ...entry, appendArgsToExecutable: true }]));
+});

@@ -20,6 +20,8 @@ const {
   getSmartCollections,
   removeRomsFromCollection,
   selectAll,
+  steamExport,
+  steamAvailable,
   snackbarError,
   snackbarSuccess,
   snackbarWarning,
@@ -31,6 +33,8 @@ const {
   getSmartCollections: vi.fn(),
   removeRomsFromCollection: vi.fn(),
   selectAll: vi.fn(),
+  steamExport: vi.fn(),
+  steamAvailable: { value: false },
   snackbarError: vi.fn(),
   snackbarSuccess: vi.fn(),
   snackbarWarning: vi.fn(),
@@ -82,6 +86,17 @@ vi.mock("@/composables/useSnackbar", () => ({
     error: snackbarError,
     warning: snackbarWarning,
     info: vi.fn(),
+  }),
+}));
+
+vi.mock("@/composables/useSteamExportDesktop", () => ({
+  useSteamExportDesktop: () => ref(true),
+}));
+
+vi.mock("@/composables/useSteamShortcutBulk", () => ({
+  useSteamShortcutBulk: () => ({
+    canExport: steamAvailable,
+    exportSelected: steamExport,
   }),
 }));
 
@@ -482,5 +497,32 @@ describe("SelectionBar bulk edit", () => {
     expect(dialog.props("roms").map((game: SimpleRom) => game.id)).toEqual([
       1, 2,
     ]);
+  });
+});
+
+describe("SelectionBar Steam export", () => {
+  it("offers bulk export in the download menu and keeps the selection", async () => {
+    steamAvailable.value = true;
+    steamExport.mockReturnValue({ exported: 2, skipped: 0 });
+    try {
+      select(rom(1), rom(2));
+      const wrapper = mountBar({}, {
+        RMenu: { template: "<div><slot /><slot name='activator' :props='{}' /></div>" },
+        RMenuItem: {
+          props: ["label"],
+          emits: ["click"],
+          template: "<button @click=\"$emit('click')\">{{ label }}</button>",
+        },
+      });
+      const item = wrapper.findAll("button").find(
+        (button) => button.text() === "rom.export-steam-shortcuts",
+      );
+      expect(item).toBeDefined();
+      await item!.trigger("click");
+      expect(steamExport).toHaveBeenCalledTimes(1);
+      expect(storeGallerySelection().count).toBe(2);
+    } finally {
+      steamAvailable.value = false;
+    }
   });
 });

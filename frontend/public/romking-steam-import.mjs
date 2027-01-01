@@ -40,6 +40,23 @@ function text(value, label, limit) {
 }
 
 export function validateManifest(value) {
+  // SRM export is the primary flow. Only its title and RomKing URL are used;
+  // the fallback independently chooses a local browser.
+  if (Array.isArray(value)) {
+    if (!value.length || value.length > 1000) throw new Error("Invalid SRM manifest");
+    return value.map((entry) => {
+      const title = text(entry?.title, "shortcut title", 430);
+      const argument = text(entry?.launchOptions, "launch options", 2054);
+      if (entry.appendArgsToExecutable !== false || !argument.startsWith("--app=")) {
+        throw new Error("Only RomKing SRM Manual entries are supported");
+      }
+      const [game] = validateManifest({
+        version: 1,
+        games: [{ name: "RomKing", platform: "RomKing", url: argument.slice(6) }],
+      });
+      return { ...game, displayName: title };
+    });
+  }
   if (
     value?.version !== 1 ||
     !Array.isArray(value.games) ||
@@ -204,7 +221,7 @@ export function appendShortcuts(existing, manifest, browser) {
       skipped.push(game);
       continue;
     }
-    let name = game.name + " (" + game.platform + ")";
+    let name = game.displayName ?? game.name + " (" + game.platform + ")";
     const appId = () =>
       (crc32(Buffer.from(quotedExe + name)) | 0x80000000) >>> 0;
     let id = appId();
@@ -360,8 +377,8 @@ function main(args) {
   const original = existingShortcuts(target);
   const plan = appendShortcuts(original, manifest, browser);
   console.log("Steam account:", account, "\nShortcut file:", target);
-  for (const game of plan.added) console.log("ADD", game.name, game.url);
-  for (const game of plan.skipped) console.log("SKIP", game.name, game.url);
+  for (const game of plan.added) console.log("ADD", game.displayName ?? game.name, game.url);
+  for (const game of plan.skipped) console.log("SKIP", game.displayName ?? game.name, game.url);
   if (!plan.added.length) return;
   if (!options.apply) {
     console.log(
