@@ -809,9 +809,9 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         Press Copy recipe to put the JSON on your clipboard and share it, or
         paste a recipe from another RomKing library. The recipe contains the
         name and filter rules, not games, account identifiers or artwork. A
-        pasted recipe is shown as readable rules (platforms, genres, ratings
-        and so on) so you can check it before you press Create to make a new
-        private collection.
+        pasted recipe is shown as readable rules (platforms, genres, ratings and
+        so on) so you can check it before you press Create to make a new private
+        collection.
       </p>
       <p>
         Platform filters use folder names to match the destination library. A

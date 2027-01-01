@@ -272,18 +272,18 @@ onBeforeUnmount(() => {
         "
       >
         <div class="r-home-cinema__steps">
-        <RButton
-          icon="mdi-chevron-left"
-          variant="text"
-          :aria-label="t('home.widget-anniversaries-prev')"
-          @click="step(-1)"
-        />
-        <RButton
-          icon="mdi-chevron-right"
-          variant="text"
-          :aria-label="t('home.widget-anniversaries-next')"
-          @click="step(1)"
-        />
+          <RButton
+            icon="mdi-chevron-left"
+            variant="text"
+            :aria-label="t('home.widget-anniversaries-prev')"
+            @click="step(-1)"
+          />
+          <RButton
+            icon="mdi-chevron-right"
+            variant="text"
+            :aria-label="t('home.widget-anniversaries-next')"
+            @click="step(1)"
+          />
         </div>
       </template>
       <div

@@ -109,6 +109,7 @@ function drop(index: number) {
 /* Phones: tools line up on the left under the layout grid. */
 html[data-bp~="xs"] .r-home-row-order {
   justify-content: flex-start;
+  gap: var(--r-space-1) var(--r-space-2);
 }
 
 .r-home-row-order__options {
