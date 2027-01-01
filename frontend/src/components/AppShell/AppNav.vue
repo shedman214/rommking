@@ -11,7 +11,7 @@
 // destinations: they live in the user menu's Library group, keeping the
 // primary nav focused on browsing destinations.
 import { useWindowScroll } from "@vueuse/core";
-import { computed, defineAsyncComponent, ref, watch } from "vue";
+import { computed, defineAsyncComponent, nextTick, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import ScanningIndicator from "@/components/AppShell/ScanningIndicator.vue";
@@ -41,6 +41,21 @@ const quickControlsOpen = ref(false);
 
 // Primary destinations + active-tab logic shared with BottomNav.
 const { destinations: allTabs, activeId: activeTab } = useNavDestinations();
+
+// rommking: in a narrow window the tab pill scrolls sideways; keep the
+// current page's tab in view.
+const centerEl = ref<HTMLElement | null>(null);
+watch(
+  activeTab,
+  async () => {
+    await nextTick();
+    const active = centerEl.value?.querySelector<HTMLElement>(
+      ".r-segmented-control__btn--active",
+    );
+    active?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  },
+  { flush: "post" },
+);
 // Laptop widths have no room for every tab beside the logo: the extra ones
 // (Stats) stay in the user menu there, as on phones.
 const tabs = computed(() =>
@@ -143,7 +158,7 @@ function reload() {
         <span class="r-nav__title-text">{{ collapsedTitle }}</span>
       </span>
 
-      <div class="r-nav__center">
+      <div ref="centerEl" class="r-nav__center">
         <RSegmentedControl
           :model-value="activeTab"
           :items="tabs"
@@ -233,7 +248,8 @@ function reload() {
   height: 100%;
   width: 100%;
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  /* The tab pill may shrink (and scroll) so the side controls keep room. */
+  grid-template-columns: 1fr minmax(0, auto) 1fr;
   align-items: center;
   padding: 0 var(--r-row-pad);
   gap: 0;
@@ -322,7 +338,27 @@ html[data-bp~="xs"] .r-nav__left {
 
 .r-nav__center {
   display: flex;
-  justify-content: center;
+  min-width: 0;
+  max-width: 100%;
+  /* Wider than the window: scroll sideways with a thin visible bar. */
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--r-color-border) transparent;
+  overscroll-behavior-x: contain;
+}
+.r-nav__center > :deep(.r-segmented-control) {
+  flex: none;
+  /* margin: auto centres the pill when it fits, and keeps its start
+     reachable when it overflows (justify-content: center would not). */
+  margin: 0 auto;
+}
+.r-nav__center::-webkit-scrollbar {
+  height: 6px;
+}
+.r-nav__center::-webkit-scrollbar-thumb {
+  background: var(--r-color-border);
+  border-radius: 3px;
 }
 
 .r-nav__center :deep(.r-segmented-control__indicator) {
