@@ -1,6 +1,8 @@
 export type PlayerSlug =
   "stream" | "jsdos" | "ejs" | "pico8" | "easyrpg" | "parchment" | "ruffle";
 
+export const STEAM_AUTO_LAUNCH_QUERY = "steam";
+
 /** The route of a ROM's player. */
 export function playerPath(romId: number, slug: PlayerSlug): string {
   return `/rom/${romId}/${slug}`;
