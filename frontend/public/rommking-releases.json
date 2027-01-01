@@ -1,5 +1,20 @@
 [
   {
+    "id": "2027-01-01-cheat-preload-timeout",
+    "date": "2027-01-01",
+    "title": "Faster game launches when cheats are slow",
+    "emoji": "⚡",
+    "fixed": [
+      "If the Cheat Vault is slow to respond, the player waits up to three seconds for its optional cheats, then continues launching the game without them. Your saved cheats are not changed."
+    ],
+    "links": [
+      {
+        "label": "Cheat explanations Guide",
+        "to": "/guide#cheat-help"
+      }
+    ]
+  },
+  {
     "id": "2027-01-01-cheat-help",
     "date": "2027-01-01",
     "title": "Cheats that explain themselves",

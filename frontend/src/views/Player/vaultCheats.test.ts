@@ -48,7 +48,7 @@ describe("vaultCheatsForPlayer", () => {
       ["★ Example B", "00112233"],
       ["Example A", "01234567+89ABCDEF"],
     ]);
-    expect(list).toHaveBeenCalledExactlyOnceWith(23);
+    expect(list).toHaveBeenCalledExactlyOnceWith(23, expect.any(AbortSignal));
     expect(shared).not.toHaveBeenCalled();
   });
 
@@ -61,15 +61,63 @@ describe("vaultCheatsForPlayer", () => {
 
     expect(await vaultCheatsForPlayer(23)).toEqual([["Example", "00112233"]]);
     expect(await vaultCheatsForPlayer(24)).toEqual([]);
-    expect(list).toHaveBeenNthCalledWith(1, 23);
-    expect(list).toHaveBeenNthCalledWith(2, 24);
+    expect(list).toHaveBeenNthCalledWith(1, 23, expect.any(AbortSignal));
+    expect(list).toHaveBeenNthCalledWith(2, 24, expect.any(AbortSignal));
   });
 
   it("falls back to an empty list if the vault lookup fails", async () => {
     list.mockRejectedValue(new Error("Vault unavailable"));
 
     expect(await vaultCheatsForPlayer(23)).toEqual([]);
-    expect(list).toHaveBeenCalledExactlyOnceWith(23);
+    expect(list).toHaveBeenCalledExactlyOnceWith(23, expect.any(AbortSignal));
     expect(shared).not.toHaveBeenCalled();
+  });
+
+  it("cancels a slow preload and returns an empty list after three seconds", async () => {
+    vi.useFakeTimers();
+    try {
+      let finish = () => {};
+      list.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            finish = () =>
+              resolve({ data: [{ title: "Late", code: "00112233" }] });
+          }),
+      );
+      const settled = vi.fn();
+      const result = vaultCheatsForPlayer(23);
+      const signal = list.mock.calls[0]?.[1] as AbortSignal;
+      void result.then(settled);
+
+      await vi.advanceTimersByTimeAsync(2999);
+      expect(settled).not.toHaveBeenCalled();
+      expect(signal.aborted).toBe(false);
+
+      await vi.advanceTimersByTimeAsync(1);
+      expect(await result).toEqual([]);
+      expect(signal.aborted).toBe(true);
+
+      // A late response cannot populate the next game's cheat menu.
+      finish();
+      list.mockResolvedValueOnce({ data: [] });
+      expect(await vaultCheatsForPlayer(24)).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("clears the deadline after a successful lookup", async () => {
+    vi.useFakeTimers();
+    try {
+      list.mockResolvedValue({
+        data: [{ title: "Example", code: "00112233" }],
+      });
+      expect(await vaultCheatsForPlayer(23)).toEqual([["Example", "00112233"]]);
+      const signal = list.mock.calls[0]?.[1] as AbortSignal;
+      await vi.advanceTimersByTimeAsync(3000);
+      expect(signal.aborted).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
