@@ -420,3 +420,28 @@ export function parseCheatPaste(
   if (!results.length) throw new Error("empty");
   return results;
 }
+
+const HEX_ADDRESS = /^[0-9A-F?]{8}$/i;
+const HEX_VALUE = /^[0-9A-F?]{4}$/i;
+
+/**
+ * rommking: libretro's cheat files join every part of a cheat with "+", so a
+ * GameShark code reads "800615D0+0200+800344E0+1D80". Show it the way the code
+ * is printed, one "address value" pair (or one code) per line. The saved text
+ * is unchanged, so copying still gives what RetroArch reads.
+ */
+export function readableCode(code: string): string {
+  if (!code.includes("+") || /\s/.test(code)) return code;
+  const parts = code.split("+").filter(Boolean);
+  const paired =
+    parts.length % 2 === 0 &&
+    parts.every((part, i) =>
+      i % 2 ? HEX_VALUE.test(part) : HEX_ADDRESS.test(part),
+    );
+  if (!paired) return parts.join("\n");
+  const lines: string[] = [];
+  for (let i = 0; i < parts.length; i += 2) {
+    lines.push(`${parts[i]} ${parts[i + 1]}`);
+  }
+  return lines.join("\n");
+}

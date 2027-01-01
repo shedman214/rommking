@@ -24,6 +24,7 @@ import {
   parseCheatPaste,
   pastedSource,
   providerSearch,
+  readableCode,
   sourceLink,
   type ImportedCheat,
 } from "./cheatFinder";
@@ -493,7 +494,7 @@ function saveSelected() {
             :label="entry.title"
             @update:model-value="toggle(entry.code, Boolean($event))"
           />
-          <pre>{{ entry.code }}</pre>
+          <pre>{{ readableCode(entry.code) }}</pre>
         </div>
         <p v-if="!shown.length" class="r-cheat-finder__none">
           {{ t("rom.cheat-finder-filter-none") }}

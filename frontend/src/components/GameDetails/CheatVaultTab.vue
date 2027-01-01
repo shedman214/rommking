@@ -15,7 +15,7 @@ import cheatCodes from "@/services/api/cheatCodes";
 import storeAuth from "@/stores/auth";
 import CheatCatalogPanel from "./CheatCatalogPanel.vue";
 import CheatFinderPanel from "./CheatFinderPanel.vue";
-import { MAX_CHEAT_IMPORT, sourceLink } from "./cheatFinder";
+import { MAX_CHEAT_IMPORT, readableCode, sourceLink } from "./cheatFinder";
 
 type CheatEntry = Required<CheatCodeSchema>;
 type CheatDraft = Required<CheatCodePayload> & { id: number | null };
@@ -110,6 +110,11 @@ watch(
 );
 onBeforeUnmount(() => generation++);
 
+// "Level 2" before "Level 10".
+const naturalOrder = new Intl.Collator(undefined, {
+  numeric: true,
+  sensitivity: "base",
+});
 const visibleEntries = computed(() => {
   const search = query.value.trim().toLocaleLowerCase();
   return entries.value
@@ -123,8 +128,11 @@ const visibleEntries = computed(() => {
     .sort(
       (a, b) =>
         Number(b.favorite) - Number(a.favorite) ||
-        a.category.localeCompare(b.category) ||
-        a.title.localeCompare(b.title),
+        // Uncategorised codes ("Other codes") go after the named groups.
+        Number(!a.category) - Number(!b.category) ||
+        naturalOrder.compare(a.category, b.category) ||
+        naturalOrder.compare(a.version, b.version) ||
+        naturalOrder.compare(a.title, b.title),
     );
 });
 
@@ -534,7 +542,7 @@ async function remove(entry: CheatEntry) {
                 @click="toggleCode(entry.id)"
                 @keydown.enter.prevent="toggleCode(entry.id)"
                 @keydown.space.prevent="toggleCode(entry.id)"
-                >{{ entry.code }}</pre>
+                >{{ readableCode(entry.code) }}</pre>
             </div>
             <div class="r-cheat-vault__row-actions">
               <RTag
@@ -626,7 +634,9 @@ async function remove(entry: CheatEntry) {
           >
             {{ t("rom.cheat-finder-link") }}
           </RButton>
-          <pre v-else class="r-cheat-vault__code">{{ entry.code }}</pre>
+          <pre v-else class="r-cheat-vault__code">{{
+            readableCode(entry.code)
+          }}</pre>
           <div class="r-cheat-vault__actions">
             <RButton
               icon="mdi-content-copy"

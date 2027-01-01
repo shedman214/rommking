@@ -234,6 +234,28 @@ describe("CheatVaultTab", () => {
     wrapper.unmount();
   });
 
+  it("orders groups and codes naturally with uncategorised codes last", async () => {
+    list.mockResolvedValue({
+      data: [
+        { ...entry, id: 20, title: "Moon jump", category: "", version: "" },
+        { ...entry, id: 21, title: "Level 10", category: "Levels" },
+        { ...entry, id: 22, title: "Level 2", category: "Levels" },
+      ],
+    });
+    const wrapper = open();
+    await wrapper.get('input[type="checkbox"]').setValue(true);
+    await flushPromises();
+    const heads = wrapper.findAll(".r-cheat-vault__group-head");
+    expect(heads.map((head) => head.text())).toEqual([
+      expect.stringContaining("Levels · US"),
+      expect.stringContaining("rom.cheat-group-other"),
+    ]);
+    expect(
+      wrapper.findAll(".r-cheat-vault__row strong").map((row) => row.text()),
+    ).toEqual(["Level 2", "Level 10", "Moon jump"]);
+    wrapper.unmount();
+  });
+
   it("copies text and updates a favorite on the server", async () => {
     const wrapper = open();
     await wrapper.get('input[type="checkbox"]').setValue(true);

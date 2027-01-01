@@ -6,6 +6,7 @@ import {
   parseCheatPaste,
   pastedSource,
   providerSearch,
+  readableCode,
   sourceLink,
 } from "./cheatFinder";
 
@@ -302,5 +303,24 @@ describe("cheat finder", () => {
     expect(parseCheatPaste(html, "", "GameFAQs")).toEqual([
       { title: "Pawmot", code: "Y0AS0B1R1B1R1R1", format: "GameFAQs" },
     ]);
+  });
+});
+
+describe("readableCode", () => {
+  it("puts libretro address and value pairs on their own lines", () => {
+    expect(readableCode("800615D0+0200+800344E0+1D80")).toBe(
+      "800615D0 0200\n800344E0 1D80",
+    );
+    expect(readableCode("D005E400+????")).toBe("D005E400 ????");
+  });
+
+  it("splits other joined codes one per line and leaves the rest alone", () => {
+    expect(readableCode("FFFE12:0009+FFFE18:0009")).toBe(
+      "FFFE12:0009\nFFFE18:0009",
+    );
+    expect(readableCode("AXST-AA3A")).toBe("AXST-AA3A");
+    expect(readableCode("800615D0 0200\n800344E0 1D80")).toBe(
+      "800615D0 0200\n800344E0 1D80",
+    );
   });
 });
