@@ -227,6 +227,15 @@ async function onLogout() {
         @click="open = false"
       />
       <RMenuItem
+        v-if="
+          scopes.includes('roms.read') && scopes.includes('roms.user.write')
+        "
+        :to="{ name: ROUTES.GAME_GIFTS }"
+        icon="mdi-gift-outline"
+        :label="t('gifts.title')"
+        @click="open = false"
+      />
+      <RMenuItem
         :to="{ name: ROUTES.MEMORIES }"
         icon="mdi-image-multiple-outline"
         :label="t('memories.title')"

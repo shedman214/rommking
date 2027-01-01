@@ -45,6 +45,7 @@ export const ROUTES = {
   WRAPPED: "wrapped",
   // rommking: every screenshot you took, across the library.
   MEMORIES: "memories",
+  GAME_GIFTS: "game-gifts",
   HUNT_PLANNER: "hunt-planner",
   GAMER_PROFILE: "gamer-profile",
   MISSING_GAMES: "missing-games",
@@ -61,6 +62,7 @@ export type RouteName = (typeof ROUTES)[keyof typeof ROUTES];
 
 /** Scopes that open a route; the router sends a user with none of them to the 404 page. */
 export const ROUTE_SCOPES: Partial<Record<RouteName, readonly string[]>> = {
+  [ROUTES.GAME_GIFTS]: ["roms.user.write"],
   [ROUTES.GAMER_PROFILE]: ["roms.read", "roms.user.read"],
   [ROUTES.MAGAZINE]: ["me.read"],
   [ROUTES.CLIENT_API_TOKENS]: ["me.write"],

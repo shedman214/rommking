@@ -25,6 +25,7 @@ class NotificationKind(enum.StrEnum):
     """What happened, translated by the client; any other kind shows its own title and body."""
 
     CUSTOM = "custom"
+    GAME_GIFT = "game_gift"
     SCAN_COMPLETED = "scan_completed"
     SCAN_FAILED = "scan_failed"
     TASK_COMPLETED = "task_completed"

@@ -105,6 +105,13 @@ const DESCRIBERS: Record<
   Exclude<NotificationKind, "custom">,
   (data: NotificationData) => NotificationView
 > = {
+  game_gift: () => ({
+    icon: "mdi-gift-outline",
+    title: t("gifts.title"),
+    body: t("gifts.new-recommendation"),
+    to: { name: ROUTES.GAME_GIFTS },
+    toast: true,
+  }),
   scan_completed: (data) => {
     const newRoms = count(data.new_roms);
     return {

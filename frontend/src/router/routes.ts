@@ -66,6 +66,7 @@ export const routeComponents: Partial<Record<RouteName, RouteViewLoader>> = {
   [ROUTES.COLLECTIONS_INDEX]: () => import("@/views/CollectionsIndex.vue"),
   [ROUTES.MISSING_FROM_LIBRARY]: () => import("@/views/MissingFromLibrary.vue"),
   [ROUTES.WRAPPED]: () => import("@/views/Wrapped.vue"),
+  [ROUTES.GAME_GIFTS]: () => import("@/views/GameGifts.vue"),
   [ROUTES.MEMORIES]: () => import("@/views/Memories.vue"),
   [ROUTES.HUNT_PLANNER]: () => import("@/views/HuntPlanner.vue"),
   [ROUTES.GAMER_PROFILE]: () => import("@/views/GamerProfile.vue"),

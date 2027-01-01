@@ -1,15 +1,15 @@
 """RomKing: let users share a cheat code with other users.
 
-Revision ID: 0184_rommking_cheat_sharing
-Revises: 0183_rommking_cheat_catalog
+Revision ID: 0185_rommking_cheat_sharing
+Revises: 0184_rommking_game_gifts
 Create Date: 2027-01-01 00:00:00.000000
 """
 
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0184_rommking_cheat_sharing"
-down_revision = "0183_rommking_cheat_catalog"
+revision = "0185_rommking_cheat_sharing"
+down_revision = "0184_rommking_game_gifts"
 branch_labels = None
 depends_on = None
 
