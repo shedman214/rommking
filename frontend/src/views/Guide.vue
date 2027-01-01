@@ -512,11 +512,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3 id="cheat-groups">Find your way around a long cheat list</h3>
       <ol class="r-guide__steps">
         <li>
-          Saved cheats are grouped by where they came from and the game
-          version, for example libretro and the cheat file name. Favorites sit
-          in their own group at the top. A group with more than six codes starts
-          folded: tap its heading to open or close it. The number on the right
-          is how many codes it holds.
+          Saved cheats are grouped by where they came from and the game version,
+          for example libretro and the cheat file name. Favorites sit in their
+          own group at the top. A group with more than six codes starts folded:
+          tap its heading to open or close it. The number on the right is how
+          many codes it holds.
           <figure>
             <img
               :src="img('cheat-groups')"
@@ -533,14 +533,14 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         </li>
         <li>
           libretro files join every part of a code with a plus sign. RomKing
-          shows each address and value on its own line (800615D0 0200), the
-          way a GameShark or Game Buster code is printed. Copy still gives the
+          shows each address and value on its own line (800615D0 0200), the way
+          a GameShark or Game Buster code is printed. Copy still gives the
           original text, which RetroArch reads as is.
         </li>
         <li>
           In Cheat Finder, a list longer than twelve codes scrolls inside its
-          own box and gets a Filter codes field, so you can type lives or
-          level and tick only those.
+          own box and gets a Filter codes field, so you can type lives or level
+          and tick only those.
         </li>
       </ol>
       <h3 id="cheat-sharing">Share cheats with other players</h3>
