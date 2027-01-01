@@ -90,7 +90,11 @@ test("rejects corrupt existing data instead of overwriting it", () => {
     appendShortcuts(Buffer.from("not VDF"), manifest(game), browser),
   );
   assert.throws(() =>
-    appendShortcuts(Buffer.concat([good, Buffer.from([0])]), manifest(game), browser),
+    appendShortcuts(
+      Buffer.concat([good, Buffer.from([0])]),
+      manifest(game),
+      browser,
+    ),
   );
 });
 

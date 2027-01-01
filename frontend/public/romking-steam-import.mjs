@@ -176,7 +176,9 @@ export function appendShortcuts(existing, manifest, browser) {
     !win32.isAbsolute(browser) ||
     browser.includes('"') ||
     browser.includes("\0") ||
-    !["msedge.exe", "chrome.exe"].includes(win32.basename(browser).toLowerCase())
+    !["msedge.exe", "chrome.exe"].includes(
+      win32.basename(browser).toLowerCase(),
+    )
   ) {
     throw new Error("Choose an absolute path to Edge or Chrome");
   }
@@ -343,7 +345,8 @@ function main(args) {
         existsSync(join(userRoot, entry.name, "config")),
     )
     .map((entry) => entry.name);
-  const account = options.account ?? (accounts.length === 1 ? accounts[0] : null);
+  const account =
+    options.account ?? (accounts.length === 1 ? accounts[0] : null);
   if (!account || !accounts.includes(account)) {
     throw new Error("Choose --account from: " + accounts.join(", "));
   }

@@ -1479,12 +1479,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         </li>
         <li>
           Open PowerShell in that folder. Run <code>node</code>, followed by
-          <code>romking-steam-import.mjs</code> and the downloaded JSON filename.
-          The importer previews the changes without writing anything.
+          <code>romking-steam-import.mjs</code> and the downloaded JSON
+          filename. The importer previews the changes without writing anything.
         </li>
         <li>
-          Check the account and game names. If multiple Steam accounts are found,
-          use <code>--account</code> with the account number shown.
+          Check the account and game names. If multiple Steam accounts are
+          found, use <code>--account</code> with the account number shown.
         </li>
         <li>
           Fully exit Steam, then repeat the command with <code>--apply</code>.
@@ -1497,9 +1497,9 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         </li>
       </ol>
       <p>
-        The file contains only game names, platforms and player addresses.
-        No passwords or session tokens are exported. You can remove a shortcut
-        from Steam without deleting the RomKing game.
+        The file contains only game names, platforms and player addresses. No
+        passwords or session tokens are exported. You can remove a shortcut from
+        Steam without deleting the RomKing game.
       </p>
     </section>
 
