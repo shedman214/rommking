@@ -11,7 +11,7 @@ const { t } = useI18n();
 
 <template>
   <div class="r-cheat-help" data-test="cheat-help">
-    <p class="r-cheat-help__line">
+    <p v-if="help.what" class="r-cheat-help__line">
       <RIcon icon="mdi-information-outline" size="16" />
       <span>
         <b>{{ t("rom.cheat-what") }}:</b> {{ help.what }}
@@ -66,6 +66,12 @@ const { t } = useI18n();
         >
         {{ help.valueHint }}
       </span>
+    </p>
+    <p v-if="help.tip" class="r-cheat-help__line">
+      <RIcon icon="mdi-lightbulb-outline" size="16" />
+      <span
+        ><b>{{ t("rom.cheat-tip") }}:</b> {{ help.tip }}</span
+      >
     </p>
     <p v-if="help.caution" class="r-cheat-help__line r-cheat-help__caution">
       <RIcon icon="mdi-alert-outline" size="16" />

@@ -6,6 +6,7 @@
     "emoji": "🕹️",
     "new": [
       "Every cheat in Cheat Vault now says what it does in plain words, like Your health stays full all the time. When nobody wrote a description, it is worked out from the cheat's name and marked that way.",
+      "When a cheat's name already says what it does, the vault doesn't repeat it. Notes in the name, like (Switch off the code before M. Bison beats you!), show as a Tip, and codes that need another code say which one.",
       "How to use shows the buttons to press or hold as controller keys: arrows, A and B, Start and Select, and the PlayStation shapes. A › between keys means one after another.",
       "Codes that pick something, like a shop item or a wild Pokemon, highlight the digits to change, and risky codes like Walk Through Walls warn you to save first.",
       "Editing a cheat has two new fields, What it does and Buttons to press, so you can write your own.",

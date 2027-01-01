@@ -16,8 +16,11 @@ export interface CheatButton {
 }
 
 export interface CheatHelp {
-  /** What the cheat does, in one sentence. */
-  what: string;
+  /**
+   * What the cheat does, in one sentence. Null when the cheat's own name
+   * already says it, so the vault doesn't just repeat the name.
+   */
+  what: string | null;
   /** True when `what` was worked out from the name, not written by a player. */
   guessed: boolean;
   /** Button presses, in order; each inner list is pressed together. */
@@ -30,6 +33,8 @@ export interface CheatHelp {
   valueDigits: { before: string; value: string; after: string } | null;
   /** A warning worth reading first, like saving before walking through walls. */
   caution: string | null;
+  /** A note from the cheat's name, like "(Switch off before the boss)". */
+  tip: string | null;
 }
 
 interface Rule {
@@ -141,6 +146,14 @@ const RULES: Rule[] = [
   {
     test: /(music|sound|bgm|song)\s*(modifier|select|test|change)|buzz\s*music/,
     what: "Changes the background music.",
+  },
+  {
+    test: /(advance|skip|go|warp)\w*\s*(you\s*)?(to\s*)?(the\s*)?next\s*(level|stage|round|area|world)|level\s*skip|skip\s*(level|stage)/,
+    what: "Skips ahead to the next level or stage.",
+  },
+  {
+    test: /same\s*character|same\s*fighter|mirror\s*match/,
+    what: "Both players can pick the same character.",
   },
   {
     test: /(master|enable|must\s*be\s*on|activator|required)\b|\(m\)/,
@@ -312,18 +325,45 @@ export function explainCheat(input: {
       : "This code picks a value. Change the value part of the code to the number of what you want; a list for this game has the numbers.";
   }
 
+  const { tip, partner } = notesFromTitle(title);
   return {
-    what:
-      written ||
-      rule?.what ||
-      `Turns on "${title.replace(/\s*[([][^)\]]*[)\]]\s*$/, "") || title}".`,
+    what: written || rule?.what || partner || null,
     guessed: !written,
     combos,
     press,
     valueHint,
     valueDigits: digits,
     caution: rule?.caution ?? null,
+    tip,
   };
+}
+
+const NOT_A_NOTE =
+  /^(v?\d[\d.]*|rev\s*\w+|usa|us|eu|europe|japan|jp|world|[a-z]{2}(,\s*[a-z]{2})*|m|master|hold\b.*|press\b.*|[^a-z]*)$/i;
+
+/**
+ * Notes a cheat's name carries: a trailing "(Switch off before the boss)"
+ * becomes a tip, and "Add to X code" says which other code it needs.
+ */
+function notesFromTitle(title: string): {
+  tip: string | null;
+  partner: string | null;
+} {
+  let tip: string | null = null;
+  const note = title.match(/[([]([^()[\]]{3,})[)\]]?\s*$/);
+  if (note) {
+    const text = note[1]!.trim();
+    if (!NOT_A_NOTE.test(text) && text.split(/\s+/).length >= 3) {
+      tip = /[.!?]$/.test(text) ? text : `${text}.`;
+    }
+  }
+  const add = title.match(
+    /^(?:add|use)\s+(?:this\s+)?(?:to|with)\s+(?:the\s+)?(.+?)\s+codes?\b/i,
+  );
+  const partner = add
+    ? `Works together with the ${add[1]} code: turn both on.`
+    : null;
+  return { tip, partner };
 }
 
 /**
