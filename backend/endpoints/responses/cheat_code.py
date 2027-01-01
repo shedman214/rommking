@@ -35,6 +35,7 @@ class CheatCodePayload(BaseModel):
         StringConstraints(strip_whitespace=True, max_length=CHEAT_VERSION_MAX_LENGTH),
     ] = ""
     favorite: bool = False
+    is_public: bool = False
 
     def values(self) -> CheatCodeValues:
         return {
@@ -43,7 +44,16 @@ class CheatCodePayload(BaseModel):
             "category": self.category,
             "version": self.version,
             "favorite": self.favorite,
+            "is_public": self.is_public,
         }
+
+
+class CheatSharingPayload(BaseModel):
+    is_public: bool
+
+
+class CheatSharingSchema(BaseModel):
+    updated: int
 
 
 class CheatCodeSchema(CheatCodePayload):
@@ -58,4 +68,27 @@ class CheatCodeSchema(CheatCodePayload):
             category=entry.category,
             version=entry.version,
             favorite=entry.favorite,
+            is_public=entry.is_public,
+        )
+
+
+class SharedCheatCodeSchema(BaseModel):
+    """A cheat another user shared for the game; read-only for the caller."""
+
+    id: int
+    title: str
+    code: str
+    category: str
+    version: str
+    owner: str
+
+    @classmethod
+    def from_row(cls, entry: CheatCode, owner: str) -> "SharedCheatCodeSchema":
+        return cls(
+            id=entry.id,
+            title=entry.title,
+            code=entry.code,
+            category=entry.category,
+            version=entry.version,
+            owner=owner,
         )

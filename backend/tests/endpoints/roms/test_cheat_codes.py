@@ -13,6 +13,7 @@ PAYLOAD = {
     "category": "Lives",
     "version": "US",
     "favorite": False,
+    "is_public": False,
 }
 
 
@@ -79,3 +80,82 @@ def test_cheat_payload_validation(
         headers=user_headers(editor_user),
     )
     assert response.status_code == 422
+
+
+def test_cheats_start_private_and_shared_ones_list_for_other_users(
+    client: TestClient, admin_user: User, editor_user: User, rom: Rom
+):
+    url = f"/api/roms/{rom.id}/cheat-codes"
+    owner = user_headers(editor_user)
+    other = user_headers(admin_user)
+    default = {k: v for k, v in PAYLOAD.items() if k != "is_public"}
+    private = client.post(url, json=default, headers=owner).json()
+    assert private["is_public"] is False
+    shared = client.post(
+        url, json=PAYLOAD | {"code": "SHARED", "is_public": True}, headers=owner
+    ).json()
+
+    listed = client.get(f"{url}/shared", headers=other)
+    assert listed.status_code == 200
+    assert listed.headers["cache-control"] == "no-store"
+    assert listed.json() == [
+        {
+            "id": shared["id"],
+            "title": PAYLOAD["title"],
+            "code": "SHARED",
+            "category": PAYLOAD["category"],
+            "version": PAYLOAD["version"],
+            "owner": editor_user.username,
+        }
+    ]
+    # The owner sees their own codes in their vault, not in the shared list.
+    assert client.get(f"{url}/shared", headers=owner).json() == []
+
+    # Unsharing one code takes it off the shared list.
+    item = f"{url}/{shared['id']}"
+    client.put(item, json=PAYLOAD | {"code": "SHARED"}, headers=owner)
+    assert client.get(f"{url}/shared", headers=other).json() == []
+
+
+def test_sharing_switch_covers_every_game_and_only_the_callers_codes(
+    client: TestClient, admin_user: User, editor_user: User, rom: Rom, second_rom: Rom
+):
+    owner = user_headers(editor_user)
+    other = user_headers(admin_user)
+    for game in (rom, second_rom):
+        client.post(f"/api/roms/{game.id}/cheat-codes", json=PAYLOAD, headers=owner)
+    client.post(f"/api/roms/{rom.id}/cheat-codes", json=PAYLOAD, headers=other)
+
+    shared = client.put(
+        "/api/roms/cheat-codes/sharing", json={"is_public": True}, headers=owner
+    )
+    assert shared.status_code == 200
+    assert shared.json() == {"updated": 2}
+    for game in (rom, second_rom):
+        codes = client.get(f"/api/roms/{game.id}/cheat-codes", headers=owner).json()
+        assert [code["is_public"] for code in codes] == [True]
+        listed = client.get(f"/api/roms/{game.id}/cheat-codes/shared", headers=other)
+        assert [code["owner"] for code in listed.json()] == [editor_user.username]
+    # The other user's code was not touched.
+    mine = client.get(f"/api/roms/{rom.id}/cheat-codes", headers=other).json()
+    assert [code["is_public"] for code in mine] == [False]
+
+    again = client.put(
+        "/api/roms/cheat-codes/sharing", json={"is_public": True}, headers=owner
+    )
+    assert again.json() == {"updated": 0}
+    off = client.put(
+        "/api/roms/cheat-codes/sharing", json={"is_public": False}, headers=owner
+    )
+    assert off.json() == {"updated": 2}
+    listed = client.get(f"/api/roms/{rom.id}/cheat-codes/shared", headers=other)
+    assert listed.json() == []
+
+
+def test_shared_cheats_respect_game_visibility(
+    client: TestClient, admin_user: User, editor_user: User, rom: Rom
+):
+    url = f"/api/roms/{rom.id}/cheat-codes"
+    client.post(url, json=PAYLOAD | {"is_public": True}, headers=user_headers(admin_user))
+    hide(PermEntity.ROMS, rom.id, user_id=editor_user.id)
+    assert client.get(f"{url}/shared", headers=user_headers(editor_user)).status_code == 404

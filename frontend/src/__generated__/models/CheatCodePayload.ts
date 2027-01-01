@@ -8,5 +8,6 @@ export type CheatCodePayload = {
     category?: string;
     version?: string;
     favorite?: boolean;
+    is_public?: boolean;
 };
 

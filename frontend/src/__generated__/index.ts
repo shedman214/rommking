@@ -102,6 +102,8 @@ export type { CheatCatalogReview } from './models/CheatCatalogReview';
 export type { CheatCatalogSchema } from './models/CheatCatalogSchema';
 export type { CheatCodePayload } from './models/CheatCodePayload';
 export type { CheatCodeSchema } from './models/CheatCodeSchema';
+export type { CheatSharingPayload } from './models/CheatSharingPayload';
+export type { CheatSharingSchema } from './models/CheatSharingSchema';
 export type { ChecklistIn } from './models/ChecklistIn';
 export type { ChecklistOut } from './models/ChecklistOut';
 export type { ClaimStreamingSessionRequest } from './models/ClaimStreamingSessionRequest';
@@ -386,6 +388,7 @@ export type { SessionTerminationSchema } from './models/SessionTerminationSchema
 export type { SetupExistingPlatform } from './models/SetupExistingPlatform';
 export type { SetupLibraryResponse } from './models/SetupLibraryResponse';
 export type { SetupPlatformsResponse } from './models/SetupPlatformsResponse';
+export type { SharedCheatCodeSchema } from './models/SharedCheatCodeSchema';
 export type { ShareTarget } from './models/ShareTarget';
 export type { SiblingRomSchema } from './models/SiblingRomSchema';
 export type { SimilarityReasonSchema } from './models/SimilarityReasonSchema';

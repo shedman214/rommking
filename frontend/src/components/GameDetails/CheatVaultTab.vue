@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import type { CheatCodePayload, CheatCodeSchema } from "@/__generated__";
+import type {
+  CheatCodePayload,
+  CheatCodeSchema,
+  SharedCheatCodeSchema,
+} from "@/__generated__";
 import { useClipboard } from "@/composables/useClipboard";
 import { useConfirm } from "@/composables/useConfirm";
 import { useSnackbar } from "@/composables/useSnackbar";
-import { RButton, RCheckbox, RIcon, RTextField } from "@/lib";
+import { useUISettings } from "@/composables/useUISettings";
+import { RButton, RCheckbox, RIcon, RSwitch, RTag, RTextField } from "@/lib";
 import cheatCodes from "@/services/api/cheatCodes";
 import storeAuth from "@/stores/auth";
 import CheatCatalogPanel from "./CheatCatalogPanel.vue";
@@ -26,6 +31,10 @@ const auth = storeAuth();
 const confirm = useConfirm();
 const clipboard = useClipboard();
 const snackbar = useSnackbar();
+// Account-wide: share every cheat on every game, and start new ones public.
+const { shareCheats } = useUISettings();
+const shared = ref<SharedCheatCodeSchema[]>([]);
+const sharing = ref(false);
 const acknowledged = ref(false);
 const favoritesOnly = ref(false);
 const query = ref("");
@@ -46,6 +55,7 @@ function normalize(entry: CheatCodeSchema): CheatEntry {
     category: entry.category ?? "",
     version: entry.version ?? "",
     favorite: entry.favorite ?? false,
+    is_public: entry.is_public ?? false,
   };
 }
 
@@ -59,8 +69,14 @@ async function load() {
   loading.value = true;
   failed.value = false;
   try {
-    const { data } = await cheatCodes.list(props.romId);
-    if (isCurrent(token)) entries.value = data.map(normalize);
+    const [mine, others] = await Promise.all([
+      cheatCodes.list(props.romId),
+      cheatCodes.shared(props.romId),
+    ]);
+    if (isCurrent(token)) {
+      entries.value = mine.data.map(normalize);
+      shared.value = others.data;
+    }
   } catch {
     if (isCurrent(token)) failed.value = true;
   } finally {
@@ -83,6 +99,7 @@ watch(
   (allowed) => {
     generation++;
     entries.value = [];
+    shared.value = [];
     draft.value = null;
     busy.value = false;
     loading.value = false;
@@ -119,6 +136,7 @@ function add() {
     category: "",
     version: "",
     favorite: false,
+    is_public: Boolean(shareCheats.value),
   };
 }
 
@@ -129,6 +147,7 @@ function payload(value: CheatDraft): CheatCodePayload {
     category: value.category.trim(),
     version: value.version.trim(),
     favorite: value.favorite,
+    is_public: value.is_public,
   };
 }
 
@@ -193,6 +212,41 @@ async function saveReferences(references: CheatCodePayload[]) {
   } finally {
     if (isCurrent(token)) busy.value = false;
   }
+}
+
+// Applies to every game: flips all of the user's cheats and sets the default.
+async function setShareAll(value: boolean) {
+  if (!unlocked.value || !canWrite.value || sharing.value) return;
+  const token = generation;
+  sharing.value = true;
+  try {
+    const { data } = await cheatCodes.setSharing(value);
+    shareCheats.value = value;
+    if (isCurrent(token)) {
+      entries.value = entries.value.map((entry) => ({
+        ...entry,
+        is_public: value,
+      }));
+      snackbar.success(t("rom.cheat-share-updated", { n: data.updated }));
+    }
+  } catch {
+    if (isCurrent(token)) snackbar.error(t("common.unknown-error"));
+  } finally {
+    sharing.value = false;
+  }
+}
+
+async function saveShared(entry: SharedCheatCodeSchema) {
+  await saveReferences([
+    {
+      title: entry.title,
+      code: entry.code,
+      category: entry.category,
+      version: entry.version,
+      favorite: false,
+      is_public: false,
+    },
+  ]);
 }
 
 async function toggleFavorite(entry: CheatEntry) {
@@ -261,6 +315,15 @@ async function remove(entry: CheatEntry) {
 
     <template v-if="unlocked">
       <p class="r-cheat-vault__storage">{{ t("rom.cheat-storage") }}</p>
+      <div class="r-cheat-vault__sharing">
+        <RSwitch
+          :model-value="Boolean(shareCheats)"
+          :label="t('rom.cheat-share-all')"
+          :disabled="sharing || !canWrite || loading || failed"
+          @update:model-value="setShareAll(Boolean($event))"
+        />
+        <p>{{ t("rom.cheat-share-all-info") }}</p>
+      </div>
       <CheatFinderPanel
         v-if="gameName"
         :key="`${romId}:${auth.user?.id}`"
@@ -269,6 +332,7 @@ async function remove(entry: CheatEntry) {
         :region="gameRegion || ''"
         :disabled="busy || loading || failed || !canWrite || draft !== null"
         :existing-codes="entries.map((entry) => entry.code)"
+        :public-default="Boolean(shareCheats)"
         @save="saveReferences"
       />
       <p v-if="loading" role="status">{{ t("common.loading-ellipsis") }}</p>
@@ -323,6 +387,14 @@ async function remove(entry: CheatEntry) {
           multiline
           mono
         />
+        <RSwitch
+          v-model="draft.is_public"
+          :label="
+            draft.is_public
+              ? t('rom.cheat-public-label')
+              : t('rom.cheat-private-label')
+          "
+        />
         <div class="r-cheat-vault__actions">
           <RButton variant="text" :disabled="busy" @click="draft = null">
             {{ t("common.cancel") }}
@@ -356,6 +428,13 @@ async function remove(entry: CheatEntry) {
               {{ [entry.category, entry.version].filter(Boolean).join(" · ") }}
             </span>
           </div>
+          <RTag
+            size="x-small"
+            :tone="entry.is_public ? 'brand' : 'neutral'"
+            :prepend-icon="entry.is_public ? 'mdi-earth' : 'mdi-lock-outline'"
+          >
+            {{ entry.is_public ? t("rom.cheat-public") : t("rom.cheat-private") }}
+          </RTag>
           <RButton
             icon="mdi-star-outline"
             :active="entry.favorite"
@@ -402,6 +481,67 @@ async function remove(entry: CheatEntry) {
           />
         </div>
       </article>
+      <section class="r-cheat-vault__shared" data-test="cheat-shared">
+        <h4>
+          <RIcon icon="mdi-account-group-outline" size="18" />
+          {{ t("rom.cheat-shared") }}
+        </h4>
+        <p v-if="!shared.length" class="r-cheat-vault__storage">
+          {{ t("rom.cheat-shared-empty") }}
+        </p>
+        <article
+          v-for="entry in shared"
+          :key="`shared-${entry.id}`"
+          class="r-cheat-vault__entry"
+        >
+          <div class="r-cheat-vault__name">
+            <strong>{{ entry.title }}</strong>
+            <span>
+              {{
+                [
+                  t("rom.cheat-shared-by", { name: entry.owner }),
+                  entry.category,
+                  entry.version,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")
+              }}
+            </span>
+          </div>
+          <RButton
+            v-if="sourceLink(entry.code)"
+            :href="sourceLink(entry.code) || undefined"
+            target="_blank"
+            rel="noopener noreferrer"
+            variant="outlined"
+            prepend-icon="mdi-open-in-new"
+          >
+            {{ t("rom.cheat-finder-link") }}
+          </RButton>
+          <pre v-else class="r-cheat-vault__code">{{ entry.code }}</pre>
+          <div class="r-cheat-vault__actions">
+            <RButton
+              icon="mdi-content-copy"
+              :aria-label="t('rom.cheat-copy')"
+              :tooltip="t('rom.cheat-copy')"
+              variant="text"
+              @click="clipboard.copy(entry.code)"
+            />
+            <RButton
+              variant="outlined"
+              prepend-icon="mdi-content-save-outline"
+              :disabled="
+                busy ||
+                !canWrite ||
+                entries.some((mine) => mine.code === entry.code)
+              "
+              @click="saveShared(entry)"
+            >
+              {{ t("rom.cheat-save-mine") }}
+            </RButton>
+          </div>
+        </article>
+      </section>
       <CheatCatalogPanel :key="`${romId}:${auth.user?.id}`" :rom-id="romId" />
     </template>
   </section>
@@ -461,6 +601,29 @@ async function remove(entry: CheatEntry) {
 }
 .r-cheat-vault__actions {
   justify-content: flex-end;
+}
+.r-cheat-vault__sharing,
+.r-cheat-vault__shared {
+  display: flex;
+  flex-direction: column;
+  gap: var(--r-space-2);
+}
+.r-cheat-vault__sharing {
+  padding: var(--r-space-3) var(--r-space-4);
+  border: 1px solid var(--r-color-border);
+  border-radius: var(--r-radius-lg);
+  background: var(--r-color-bg-elevated);
+}
+.r-cheat-vault__sharing p {
+  margin: 0;
+  color: var(--r-color-fg-secondary);
+  font-size: var(--r-font-size-sm);
+}
+.r-cheat-vault__shared h4 {
+  display: flex;
+  align-items: center;
+  gap: var(--r-space-2);
+  margin: 0;
 }
 .r-cheat-vault__code {
   margin: 0;

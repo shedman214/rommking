@@ -1,5 +1,32 @@
 [
   {
+    "id": "2027-01-01-cheat-sharing",
+    "date": "2027-01-01",
+    "title": "Import whole GameFAQs cheat pages and share cheats",
+    "emoji": "🤝",
+    "new": [
+      "Paste a GameFAQs cheats link and choose Open and import cheats: copy the page (Ctrl+A, Ctrl+C), paste it back, and every cheat is listed with its title, platform and description, ready to save as real cheats.",
+      "Cheats stay private by default. Make any cheat Public, or use Share all my cheats on every game to share them all at once.",
+      "Shared by other players lists cheats others shared for the game, with Save to my vault."
+    ],
+    "images": [
+      {
+        "src": "/rommking-releases/cheat-sharing.webp",
+        "alt": "Cheat Vault with sharing choices and a cheat shared by another player"
+      }
+    ],
+    "links": [
+      {
+        "label": "Import cheats Guide",
+        "to": "/guide#cheat-paste"
+      },
+      {
+        "label": "Share cheats Guide",
+        "to": "/guide#cheat-sharing"
+      }
+    ]
+  },
+  {
     "id": "2026-12-31-preset-copy",
     "date": "2026-12-31",
     "title": "Easier Smart Collection recipes",

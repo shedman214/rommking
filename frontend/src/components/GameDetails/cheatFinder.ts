@@ -118,7 +118,8 @@ export function parseCheatFile(name: string, content: string): ImportedCheat[] {
 // pastes it here. The clipboard's HTML keeps the tables (Effect | Code);
 // plain text keeps them as tab-separated rows. Only text is read: the pasted
 // HTML is parsed in an inert document and never rendered or stored.
-export const MAX_CHEAT_PASTE_BYTES = 1024 * 1024;
+// A whole copied page (Ctrl+A) is larger than a selected table.
+export const MAX_CHEAT_PASTE_BYTES = 4 * 1024 * 1024;
 const CODE_HEADER = /\b(codes?|passwords?|passcodes?)\b/i;
 const TITLE_HEADER = /effect|description|unlock|reward|item|cheat|name|result/i;
 
@@ -157,6 +158,133 @@ export function pastedSource(html: string): string | null {
   return provider?.name ?? null;
 }
 
+// GameFAQs lists many cheats as a title with a platform tag, a description
+// and a "Contributed By" line, not as a table.
+const CONTRIBUTED = /^contributed by\b\s*:?\s*(.*)$/i;
+const VOTES = /^[\s\d\u2191\u2193+-]*$/;
+const PLATFORM_TAGS = new Set(
+  "GEN SMS GG SCD 32X SAT DC NES SNES N64 GC WII WIIU NS SWITCH GB GBC GBA DS 3DS PSP VITA PS PS1 PS2 PS3 PS4 PS5 XBOX X360 XONE XBSX PC MAC LIN IOS AND MOB ARC ATARI LYNX TG16 NEO".split(
+    " ",
+  ),
+);
+const SECTION_TITLES =
+  /^(codes|cheats|secrets|unlockables|easter eggs|glitches|hints|tips|achievements|trophies)$/i;
+
+type RawEntry = { title: string; code: string; tag: string; by: string };
+
+function contributor(line: string): string {
+  const match = CONTRIBUTED.exec(line.trim());
+  return (match?.[1] ?? "").replace(/[\s\d\u2191\u2193]+$/, "").trim();
+}
+
+function splitTag(title: string): { title: string; tag: string } {
+  const match = /^(.*\S)\s+([A-Za-z0-9]{2,6})$/.exec(title.trim());
+  if (match?.[1] && match[2] && PLATFORM_TAGS.has(match[2].toUpperCase()))
+    return { title: match[1], tag: match[2].toUpperCase() };
+  return { title: title.trim(), tag: "" };
+}
+
+function isHeading(el: Element): boolean {
+  return /^H[1-6]$/.test(el.tagName);
+}
+
+function contributedFromDom(doc: Document): RawEntry[] {
+  const found: RawEntry[] = [];
+  const marks = Array.from(doc.body.querySelectorAll("*")).filter(
+    (el) =>
+      CONTRIBUTED.test(cellText(el)) &&
+      !Array.from(el.children).some((child) =>
+        CONTRIBUTED.test(cellText(child)),
+      ),
+  );
+  for (const mark of marks) {
+    let anchor: Element = mark;
+    while (anchor.parentElement && !anchor.previousElementSibling)
+      anchor = anchor.parentElement;
+    let sibling = anchor.previousElementSibling;
+    let heading: Element | null = null;
+    const parts: string[] = [];
+    while (sibling && !CONTRIBUTED.test(cellText(sibling))) {
+      if (isHeading(sibling)) {
+        heading = sibling;
+        break;
+      }
+      const first = sibling.firstElementChild;
+      if (first && isHeading(first)) {
+        // A wrapper holding the title and its description.
+        heading = first;
+        parts.unshift(
+          ...Array.from(sibling.children)
+            .slice(1)
+            .map((child) => cellText(child)),
+        );
+        break;
+      }
+      parts.unshift(cellText(sibling));
+      sibling = sibling.previousElementSibling;
+    }
+    if (!heading && parts.length < 2) continue;
+    let title = heading ? cellText(heading) : (parts.shift() ?? "");
+    let tag = "";
+    const last = heading?.lastElementChild;
+    const lastText = last ? cellText(last) : "";
+    if (last && PLATFORM_TAGS.has(lastText.toUpperCase())) {
+      tag = lastText.toUpperCase();
+      title = title.slice(0, title.lastIndexOf(lastText)).trim();
+    } else {
+      ({ title, tag } = splitTag(title));
+    }
+    found.push({
+      title,
+      tag,
+      code: parts.filter(Boolean).join("\n"),
+      by: contributor(cellText(mark)),
+    });
+  }
+  return found;
+}
+
+function contributedFromText(text: string): RawEntry[] {
+  const lines = text
+    .split(/\r?\n/)
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .filter((line) => line && !VOTES.test(line));
+  const found: RawEntry[] = [];
+  let start = 0;
+  lines.forEach((line, index) => {
+    if (!CONTRIBUTED.test(line)) return;
+    const chunk = lines.slice(start, index);
+    const first = start === 0;
+    start = index + 1;
+    let at = -1;
+    for (let i = chunk.length - 1; i >= 0; i--) {
+      const here = chunk[i] ?? "";
+      const next = chunk[i + 1] ?? "";
+      if (
+        (splitTag(here).tag || PLATFORM_TAGS.has(next.toUpperCase())) &&
+        here.length <= 120 &&
+        i < chunk.length - 1
+      ) {
+        at = i;
+        break;
+      }
+    }
+    if (at < 0) {
+      if (first) at = chunk.length - 2;
+      else at = chunk[0] && SECTION_TITLES.test(chunk[0]) ? 1 : 0;
+    }
+    if (at < 0 || at >= chunk.length - 1) return;
+    let { title, tag } = splitTag(chunk[at] ?? "");
+    let body = chunk.slice(at + 1);
+    if (!tag && body[0] && PLATFORM_TAGS.has(body[0].toUpperCase())) {
+      tag = body[0].toUpperCase();
+      body = body.slice(1);
+    }
+    found.push({ title, tag, code: body.join("\n"), by: contributor(line) });
+  });
+  return found;
+}
+
 export function parseCheatPaste(
   html: string,
   text: string,
@@ -166,17 +294,28 @@ export function parseCheatPaste(
   if (size > MAX_CHEAT_PASTE_BYTES) throw new Error("size");
   const results: ImportedCheat[] = [];
   const seen = new Set<string>();
-  function add(title: string, code: string) {
+  function add(title: string, code: string, entryFormat = format) {
     title = clean(title).replace(/\n/g, " ").slice(0, 120).trim();
     code = clean(code);
     if (!title || !code || code.length > 4096 || seen.has(code)) return;
     if (results.length >= MAX_CHEAT_IMPORT) return;
     seen.add(code);
-    results.push({ title, code, format });
+    results.push({ title, code, format: entryFormat.slice(0, 80) });
   }
+  function addEntries(entries: RawEntry[]) {
+    for (const entry of entries) {
+      const credit = entry.by ? `\n\nContributed by ${entry.by}` : "";
+      add(
+        entry.title,
+        entry.code ? entry.code + credit : "",
+        entry.tag ? `${format} ${entry.tag}` : format,
+      );
+    }
+  }
+  let doc: Document | null = null;
 
   if (html.trim()) {
-    const doc = new DOMParser().parseFromString(html, "text/html");
+    doc = new DOMParser().parseFromString(html, "text/html");
     for (const table of Array.from(doc.querySelectorAll("table"))) {
       const rows = Array.from(table.querySelectorAll("tr"));
       const [head, ...body] = rows;
@@ -193,6 +332,7 @@ export function parseCheatPaste(
       }
     }
   }
+  if (!results.length && doc) addEntries(contributedFromDom(doc));
   if (!results.length) {
     let cols: { code: number; title: number } | null = null;
     for (const line of text.split(/\r?\n/)) {
@@ -209,6 +349,7 @@ export function parseCheatPaste(
       if (cols) add(cells[cols.title] ?? "", cells[cols.code] ?? "");
     }
   }
+  if (!results.length) addEntries(contributedFromText(text));
   if (!results.length) throw new Error("empty");
   return results;
 }

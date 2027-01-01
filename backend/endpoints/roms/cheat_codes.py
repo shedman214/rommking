@@ -6,7 +6,13 @@ from fastapi import Path as PathVar
 from fastapi import Request, Response, status
 
 from decorators.auth import protected_route
-from endpoints.responses.cheat_code import CheatCodePayload, CheatCodeSchema
+from endpoints.responses.cheat_code import (
+    CheatCodePayload,
+    CheatCodeSchema,
+    CheatSharingPayload,
+    CheatSharingSchema,
+    SharedCheatCodeSchema,
+)
 from handler.auth.constants import Scope
 from handler.auth.dependencies import get_rom_visibility_filter, visible_rom_or_404
 from handler.database import db_rom_handler
@@ -23,6 +29,18 @@ CodeId = Annotated[int, PathVar(ge=1, description="Cheat code ID.")]
 async def _visible(request: Request, rom_id: int) -> None:
     rom = await asyncio.to_thread(db_rom_handler.get_rom_visibility, rom_id)
     visible_rom_or_404(request, rom, rom_id)
+
+
+# Registered before the /{id}/ routes so "cheat-codes" is never read as an ID.
+@protected_route(router.put, "/cheat-codes/sharing", [Scope.ROMS_USER_WRITE])
+async def set_cheat_sharing(
+    request: Request, payload: CheatSharingPayload
+) -> CheatSharingSchema:
+    """Share or unshare all of the caller's cheat codes, on every game."""
+    updated = await asyncio.to_thread(
+        db_cheat_codes_handler.set_all_sharing, request.user.id, payload.is_public
+    )
+    return CheatSharingSchema(updated=updated)
 
 
 @protected_route(
@@ -44,6 +62,27 @@ async def list_cheat_codes(
         get_rom_visibility_filter(request),
     )
     return [CheatCodeSchema.from_code(code) for code in codes]
+
+
+@protected_route(
+    router.get,
+    "/{id}/cheat-codes/shared",
+    [Scope.ROMS_READ],
+    responses={404: {"description": "No visible ROM has this ID."}},
+)
+async def list_shared_cheat_codes(
+    request: Request, id: RomIdPath, response: Response
+) -> list[SharedCheatCodeSchema]:
+    """List cheats other users chose to share for a game."""
+    await _visible(request, id)
+    response.headers["Cache-Control"] = "no-store"
+    rows = await asyncio.to_thread(
+        db_cheat_codes_handler.list_shared_codes,
+        request.user.id,
+        id,
+        get_rom_visibility_filter(request),
+    )
+    return [SharedCheatCodeSchema.from_row(code, owner) for code, owner in rows]
 
 
 @protected_route(

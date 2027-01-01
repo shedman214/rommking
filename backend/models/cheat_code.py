@@ -26,3 +26,5 @@ class CheatCode(BaseModel):
     category: Mapped[str] = mapped_column(String(CHEAT_CATEGORY_MAX_LENGTH))
     version: Mapped[str] = mapped_column(String(CHEAT_VERSION_MAX_LENGTH))
     favorite: Mapped[bool] = mapped_column(Boolean(), default=False)
+    # Shared with other users who can see the game (rommking).
+    is_public: Mapped[bool] = mapped_column(Boolean(), default=False)

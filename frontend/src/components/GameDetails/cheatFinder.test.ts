@@ -143,4 +143,95 @@ describe("cheat finder", () => {
     );
     expect(cheats).toHaveLength(50);
   });
+
+  // Recreated from the GameFAQs Sonic the Hedgehog 2 cheats page layout: each
+  // cheat is a title with a platform tag, a description and a credit line.
+  const SONIC_HTML = `
+  <nav><a>Boards</a><a>News</a></nav>
+  <h1>Sonic the Hedgehog 2 - Cheats</h1>
+  <div class="pod"><h2>Codes</h2>
+    <div class="cheat">
+      <h3>All 7 Chaos Emeralds <span class="tag">3DS</span></h3>
+      <p>Go to Sound Test and play 04, 01, 02, 06.</p>
+    </div>
+    <div class="contrib">Contributed By: <a>mtpfreak</a> <span>74</span> <span>43</span></div>
+    <h3>Change Tails' name to Miles in game above lives <span>GEN</span></h3>
+    <p>Press up, up, up, down, down, down, up at the title screen</p>
+    <div class="contrib">Contributed By: <a>Ness_</a> 85 49</div>
+    <h3>Debug Mode</h3>
+    <p>Enter the level select code first.</p>
+    <p>Then play 1, 9, 9, 2, 1, 1, 2, 4.</p>
+    <div class="contrib">Contributed By: <a>mtpfreak</a></div>
+  </div>
+  <aside><h2>Games You May Like</h2><p>Sonic the Hedgehog</p></aside>
+  <a href="https://gamefaqs.gamespot.com/pc/618790-sonic-the-hedgehog-2/cheats">x</a>`;
+
+  it("reads a whole copied GameFAQs page laid out as credited entries", () => {
+    const cheats = parseCheatPaste(SONIC_HTML, "", "GameFAQs");
+    expect(cheats).toEqual([
+      {
+        title: "All 7 Chaos Emeralds",
+        code: "Go to Sound Test and play 04, 01, 02, 06.\n\nContributed by mtpfreak",
+        format: "GameFAQs 3DS",
+      },
+      {
+        title: "Change Tails' name to Miles in game above lives",
+        code: "Press up, up, up, down, down, down, up at the title screen\n\nContributed by Ness_",
+        format: "GameFAQs GEN",
+      },
+      {
+        title: "Debug Mode",
+        code: "Enter the level select code first.\nThen play 1, 9, 9, 2, 1, 1, 2, 4.\n\nContributed by mtpfreak",
+        format: "GameFAQs",
+      },
+    ]);
+  });
+
+  it("reads the same page when only plain text was copied", () => {
+    const text = [
+      "Boards News Q&A",
+      "Sonic the Hedgehog 2 - Cheats",
+      "Codes",
+      "All 7 Chaos Emeralds 3DS",
+      "Go to Sound Test and play 04, 01, 02, 06.",
+      "Contributed By: mtpfreak",
+      "74",
+      "43",
+      "All Emeralds",
+      "IOS",
+      "Access the level select, then play 04, 01, 02, 06.",
+      "Contributed By: RibShark ↑ 98 ↓ 53",
+      "Unlockables",
+      "Debug Mode",
+      "Enter the level select code first.",
+      "Contributed By: mtpfreak",
+      "Games You May Like",
+    ].join("\n");
+    expect(parseCheatPaste("", text, "Pasted")).toEqual([
+      {
+        title: "All 7 Chaos Emeralds",
+        code: "Go to Sound Test and play 04, 01, 02, 06.\n\nContributed by mtpfreak",
+        format: "Pasted 3DS",
+      },
+      {
+        title: "All Emeralds",
+        code: "Access the level select, then play 04, 01, 02, 06.\n\nContributed by RibShark",
+        format: "Pasted IOS",
+      },
+      {
+        title: "Debug Mode",
+        code: "Enter the level select code first.\n\nContributed by mtpfreak",
+        format: "Pasted",
+      },
+    ]);
+  });
+
+  it("prefers a Code table when the page has one", () => {
+    const html = `<h3>Mystery Gift</h3><table><tr><th>Effect</th><th>Code</th></tr>
+      <tr><td>Pawmot</td><td>Y0AS0B1R1B1R1R1</td></tr></table>
+      <div>Contributed By: someone</div>`;
+    expect(parseCheatPaste(html, "", "GameFAQs")).toEqual([
+      { title: "Pawmot", code: "Y0AS0B1R1B1R1R1", format: "GameFAQs" },
+    ]);
+  });
 });

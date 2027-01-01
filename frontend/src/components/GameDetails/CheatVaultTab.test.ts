@@ -15,24 +15,38 @@ vi.mock("./CheatFinderPanel.vue", () => ({
     template: '<div data-testid="cheat-finder" />',
   },
 }));
-const { copy, confirm, list, create, update, remove, error } = vi.hoisted(
-  () => ({
+const {
+  copy,
+  confirm,
+  list,
+  shared,
+  setSharing,
+  create,
+  update,
+  remove,
+  error,
+  success,
+  shareCheats,
+} = vi.hoisted(() => ({
     copy: vi.fn().mockResolvedValue(true),
     confirm: vi.fn().mockResolvedValue(true),
     list: vi.fn(),
+    shared: vi.fn(),
+    setSharing: vi.fn(),
+    success: vi.fn(),
+    shareCheats: { value: false },
     create: vi.fn(),
     update: vi.fn(),
     remove: vi.fn(),
     error: vi.fn(),
-  }),
-);
+}));
 vi.mock("@/stores/auth", async () => {
   const { reactive } = await import("vue");
   const auth = reactive({ user: { id: 1, oauth_scopes: ["roms.user.write"] } });
   return { default: () => auth };
 });
 vi.mock("@/services/api/cheatCodes", () => ({
-  default: { list, create, update, remove },
+  default: { list, shared, setSharing, create, update, remove },
 }));
 vi.mock("@/composables/useClipboard", () => ({
   useClipboard: () => ({ copy }),
@@ -41,8 +55,23 @@ vi.mock("@/composables/useConfirm", () => ({
   useConfirm: () => confirm,
 }));
 vi.mock("@/composables/useSnackbar", () => ({
-  useSnackbar: () => ({ error }),
+  useSnackbar: () => ({ error, success }),
 }));
+vi.mock("@/composables/useUISettings", async () => {
+  const { ref } = await import("vue");
+  const setting = ref(false);
+  return {
+    useUISettings: () => {
+      // Tests read and set the account-wide choice through `shareCheats`.
+      Object.defineProperty(shareCheats, "value", {
+        get: () => setting.value,
+        set: (v: boolean) => (setting.value = v),
+        configurable: true,
+      });
+      return { shareCheats: setting };
+    },
+  };
+});
 
 const auth = storeAuth();
 const entry: CheatCodeSchema = {
@@ -52,6 +81,7 @@ const entry: CheatCodeSchema = {
   version: "US",
   code: "EXAMPLE-CODE",
   favorite: false,
+  is_public: false,
 };
 
 function open() {
@@ -72,6 +102,9 @@ describe("CheatVaultTab", () => {
         Promise.resolve({ data: { ...data, id } }),
     );
     remove.mockResolvedValue({});
+    shared.mockResolvedValue({ data: [] });
+    setSharing.mockResolvedValue({ data: { updated: 1 } });
+    shareCheats.value = false;
   });
 
   it("does not fetch until the disclosure is acknowledged", async () => {
@@ -141,6 +174,7 @@ describe("CheatVaultTab", () => {
       version: "EU",
       code: "EXAMPLE-SECOND",
       favorite: false,
+      is_public: false,
     });
     expect(wrapper.text()).toContain("EXAMPLE-SECOND");
     await wrapper.setProps({ romId: 24 });
@@ -188,7 +222,74 @@ describe("CheatVaultTab", () => {
       version: "US",
       code: "EXAMPLE-CODE",
       favorite: true,
+      is_public: false,
     });
+    wrapper.unmount();
+  });
+
+  it("lists cheats other users shared and saves a private copy", async () => {
+    shared.mockResolvedValue({
+      data: [
+        {
+          id: 9,
+          title: "Debug Mode",
+          code: "SHARED-CODE",
+          category: "GameFAQs GEN",
+          version: "",
+          owner: "player2",
+        },
+      ],
+    });
+    const wrapper = open();
+    await wrapper.get('input[type="checkbox"]').setValue(true);
+    await flushPromises();
+    expect(shared).toHaveBeenCalledWith(23);
+    const section = wrapper.get('[data-test="cheat-shared"]');
+    expect(section.text()).toContain("SHARED-CODE");
+    expect(section.text()).toContain('rom.cheat-shared-by:{"name":"player2"}');
+    const save = section
+      .findAll("button")
+      .find((item) => item.text() === "rom.cheat-save-mine")!;
+    await save.trigger("click");
+    await flushPromises();
+    expect(create).toHaveBeenCalledWith(23, {
+      title: "Debug Mode",
+      code: "SHARED-CODE",
+      category: "GameFAQs GEN",
+      version: "",
+      favorite: false,
+      is_public: false,
+    });
+    wrapper.unmount();
+  });
+
+  it("shares every cheat on every game and starts new ones public", async () => {
+    const wrapper = open();
+    await wrapper.get('input[type="checkbox"]').setValue(true);
+    await flushPromises();
+    expect(wrapper.text()).toContain("rom.cheat-private");
+    const toggle = wrapper.get('.r-cheat-vault__sharing input[type="checkbox"]');
+    await toggle.setValue(true);
+    await flushPromises();
+    expect(setSharing).toHaveBeenCalledWith(true);
+    expect(shareCheats.value).toBe(true);
+    expect(success).toHaveBeenCalled();
+    expect(wrapper.find(".r-cheat-vault__entry").text()).toContain(
+      "rom.cheat-public",
+    );
+
+    const button = (label: string) =>
+      wrapper.findAll("button").find((item) => item.text() === label)!;
+    await button("common.add").trigger("click");
+    const fields = wrapper.findAll(".r-cheat-vault__entry input");
+    await fields[0]!.setValue("Moon jump");
+    await wrapper.get(".r-cheat-vault__entry textarea").setValue("MOON");
+    await button("common.save").trigger("click");
+    await flushPromises();
+    expect(create).toHaveBeenCalledWith(
+      23,
+      expect.objectContaining({ title: "Moon jump", is_public: true }),
+    );
     wrapper.unmount();
   });
 });

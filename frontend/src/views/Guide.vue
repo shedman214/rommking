@@ -399,26 +399,27 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3 id="cheat-paste">Paste cheats from GameFAQs and other sites</h3>
       <ol class="r-guide__steps">
         <li>
-          In Cheat Finder, choose GameFAQs (or another provider) to open the
-          game's cheats page in a new tab.
+          In Cheat Finder, paste the game's cheats link (for example a GameFAQs
+          Cheats page) into Source link and choose Open and import cheats, or
+          choose GameFAQs to search for the page. It opens in a new tab.
         </li>
         <li>
-          On that page, select a cheats table from its Effect heading down to
-          the last code, and copy it (Ctrl+C, or long-press and Copy on a phone
-          or tablet).
+          On that page press Ctrl+A, then Ctrl+C to copy the whole page. On a
+          phone or tablet, long-press, choose Select all, then Copy. Copying
+          just one cheats table also works.
         </li>
         <li>
-          Back in RomKing, paste into Paste cheats here. Every row of a table
-          with a Code or Password column becomes a cheat: the Effect or
-          Description column is its title, and notes such as an expiry date stay
-          with the code. Text copied as Effect, a tab, then the code also works:
-          choose Read pasted text.
+          Back in RomKing, paste into Paste cheats here. RomKing finds every
+          cheat on the page: for entries like "All 7 Chaos Emeralds" the title,
+          platform tag (GEN, 3DS, iOS) and description are kept, with the
+          contributor's name as credit. Tables with a Code or Password column
+          are read too. Menus, the sidebar and votes are ignored.
         </li>
         <li>
-          Untick anything you do not want, enter the exact game version, confirm
-          and choose Save. Codes already in your vault are skipped, and up to 50
-          are read per paste. Saved cheats are labelled with the site they came
-          from.
+          Untick anything you do not want, enter the game version, choose
+          Private or Public, confirm and choose Save. The cheats are saved in
+          your vault, not as a link. Codes already in your vault are skipped,
+          and up to 50 are read per paste. Save link only keeps just the link.
         </li>
       </ol>
       <figure>
@@ -436,6 +437,31 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         RomKing never fetches them. The copy happens in your own browser and the
         paste is read on your device; only the cheats you save are stored.
       </p>
+      <h3 id="cheat-sharing">Share cheats with other players</h3>
+      <p>
+        Cheats are private unless you choose otherwise. Turn on Public when
+        saving or importing, or open a cheat with Edit and switch it to Public.
+        Each cheat card shows Public or Private.
+      </p>
+      <p>
+        To decide for every game at once, use Share all my cheats on every
+        game at the top of Cheat Vault. On makes every cheat you own public and
+        new cheats start public; off makes them all private. You can still
+        change any single cheat afterwards.
+      </p>
+      <p>
+        Cheats other players shared appear under Shared by other players with
+        their name. Choose Save to my vault to keep a private copy. Only people
+        who can see the game can see its shared cheats.
+      </p>
+      <figure>
+        <img
+          :src="img('cheat-sharing')"
+          alt="Cheat Vault with the Share all my cheats switch, Public and Private labels on cheats, and a cheat shared by another player with Save to my vault"
+          loading="lazy"
+        />
+        <figcaption>Sharing choices and a cheat shared by another player.</figcaption>
+      </figure>
       <h3 id="cheat-shared">Shared cheat catalog</h3>
       <p>
         Approved shared references appear below your private codes when they

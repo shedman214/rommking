@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, nextTick, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { CheatCodePayload } from "@/__generated__";
-import { RButton, RCheckbox, RDropzone, RTextField } from "@/lib";
+import { RButton, RCheckbox, RDropzone, RSwitch, RTextField } from "@/lib";
 import {
   CHEAT_PROVIDERS,
   MAX_CHEAT_FILE_BYTES,
@@ -20,6 +20,8 @@ const props = defineProps<{
   region: string;
   disabled: boolean;
   existingCodes: string[];
+  /** Whether saved cheats start public (the account's sharing choice). */
+  publicDefault?: boolean;
 }>();
 const emit = defineEmits<{ save: [entries: CheatCodePayload[]] }>();
 const { t } = useI18n();
@@ -33,6 +35,10 @@ const invalid = ref(false);
 const pasteInvalid = ref(false);
 const reading = ref(false);
 const fileName = ref("");
+const isPublic = ref(props.publicDefault ?? false);
+// Set once a cheat page was opened from the link field, to point at the paste box.
+const opened = ref(false);
+const pasteBox = ref<HTMLElement | null>(null);
 const available = computed(() =>
   candidates.value.filter((entry) => !props.existingCodes.includes(entry.code)),
 );
@@ -97,6 +103,18 @@ function toggle(code: string, enabled: boolean) {
     : selection.value.filter((value) => value !== code);
 }
 
+// GameFAQs and most cheat sites refuse server requests, so the page opens in
+// the user's browser and its copied text is pasted back here.
+async function openForImport() {
+  const url = validLink.value;
+  if (!url || props.disabled) return;
+  window.open(url, "_blank", "noopener,noreferrer");
+  opened.value = true;
+  await nextTick();
+  pasteBox.value?.querySelector("textarea")?.focus({ preventScroll: true });
+  pasteBox.value?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
 function saveLink() {
   const url = validLink.value;
   if (!url || props.disabled || props.existingCodes.includes(url)) return;
@@ -107,6 +125,7 @@ function saveLink() {
       version: "",
       code: url,
       favorite: false,
+      is_public: isPublic.value,
     },
   ]);
 }
@@ -121,6 +140,7 @@ function saveSelected() {
       category: entry.format,
       version: version.value.trim(),
       favorite: false,
+      is_public: isPublic.value,
     })),
   );
 }
@@ -151,12 +171,24 @@ function saveSelected() {
         clearable
       />
       <RButton
+        color="primary"
+        prepend-icon="mdi-download-box-outline"
+        :disabled="disabled || !validLink"
+        @click="openForImport"
+      >
+        {{ t("rom.cheat-finder-open-import") }}
+      </RButton>
+      <RButton
+        variant="text"
         :disabled="disabled || !validLink || existingCodes.includes(validLink)"
         @click="saveLink"
       >
-        {{ t("common.save") }}
+        {{ t("rom.cheat-finder-link-only") }}
       </RButton>
     </div>
+    <p v-if="opened" class="r-cheat-finder__opened" role="status">
+      {{ t("rom.cheat-finder-open-info") }}
+    </p>
     <h4>{{ t("rom.cheat-finder-import") }}</h4>
     <p>{{ t("rom.cheat-finder-import-info") }}</p>
     <RDropzone
@@ -172,7 +204,7 @@ function saveSelected() {
     <h4>{{ t("rom.cheat-finder-paste") }}</h4>
     <p>{{ t("rom.cheat-finder-paste-info") }}</p>
     <!-- The paste event bubbles up from the field's textarea. -->
-    <div class="r-cheat-finder__paste" @paste="onPaste">
+    <div ref="pasteBox" class="r-cheat-finder__paste" @paste="onPaste">
       <RTextField
         v-model="pasted"
         :label="t('rom.cheat-finder-paste-label')"
@@ -222,6 +254,14 @@ function saveSelected() {
         />
         <pre>{{ entry.code }}</pre>
       </div>
+      <RSwitch
+        v-model="isPublic"
+        :label="
+          isPublic
+            ? t('rom.cheat-finder-public-on')
+            : t('rom.cheat-finder-public-off')
+        "
+      />
       <RCheckbox v-model="confirmed" :label="t('rom.cheat-finder-confirm')" />
       <RButton
         color="primary"
@@ -259,6 +299,12 @@ function saveSelected() {
 }
 .r-cheat-finder__actions > :first-child {
   min-width: 0;
+}
+.r-cheat-finder__opened {
+  padding: var(--r-space-2) var(--r-space-3);
+  border-radius: var(--r-radius-md);
+  background: var(--r-color-bg-muted, var(--r-color-surface));
+  border: 1px solid var(--r-color-brand-primary);
 }
 .r-cheat-finder pre {
   margin: 0;
