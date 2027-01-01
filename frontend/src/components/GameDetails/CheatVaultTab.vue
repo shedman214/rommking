@@ -128,6 +128,64 @@ const visibleEntries = computed(() => {
     );
 });
 
+// rommking: a big import (a whole libretro file) would be a wall of cards.
+// Saved codes are grouped by source and version; favourites come first and
+// big groups start folded. Searching opens every group with a match.
+const GROUP_OPEN_MAX = 6;
+type CheatGroup = {
+  key: string;
+  label: string;
+  entries: CheatEntry[];
+  favorites: boolean;
+};
+const openGroups = ref<Record<string, boolean>>({});
+const openCodes = ref<Set<number>>(new Set());
+const groups = computed<CheatGroup[]>(() => {
+  const favorites = visibleEntries.value.filter((entry) => entry.favorite);
+  const byKey = new Map<string, CheatGroup>();
+  for (const entry of visibleEntries.value) {
+    if (entry.favorite) continue;
+    const key = `${entry.category}\u0000${entry.version}`;
+    let group = byKey.get(key);
+    if (!group) {
+      const label = [entry.category, entry.version].filter(Boolean).join(" · ");
+      group = {
+        key,
+        label: label || t("rom.cheat-group-other"),
+        entries: [],
+        favorites: false,
+      };
+      byKey.set(key, group);
+    }
+    group.entries.push(entry);
+  }
+  const list = [...byKey.values()];
+  if (favorites.length)
+    list.unshift({
+      key: "\u0000favorites",
+      label: t("rom.cheat-group-favorites"),
+      entries: favorites,
+      favorites: true,
+    });
+  return list;
+});
+function groupOpen(group: CheatGroup): boolean {
+  if (query.value.trim()) return true;
+  return (
+    openGroups.value[group.key] ??
+    (group.favorites || group.entries.length <= GROUP_OPEN_MAX)
+  );
+}
+function toggleGroup(group: CheatGroup) {
+  openGroups.value = { ...openGroups.value, [group.key]: !groupOpen(group) };
+}
+function toggleCode(id: number) {
+  const next = new Set(openCodes.value);
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
+  openCodes.value = next;
+}
+
 function add() {
   draft.value = {
     id: null,
@@ -417,73 +475,115 @@ async function remove(entry: CheatEntry) {
       >
         {{ t("rom.cheat-empty") }}
       </p>
-      <article
-        v-for="entry in visibleEntries"
-        :key="entry.id"
-        class="r-cheat-vault__entry"
+      <section
+        v-for="group in groups"
+        :key="group.key"
+        class="r-cheat-vault__group"
+        data-test="cheat-group"
       >
-        <div class="r-cheat-vault__header">
-          <div class="r-cheat-vault__name">
-            <strong>{{ entry.title }}</strong>
-            <span v-if="entry.category || entry.version">
-              {{ [entry.category, entry.version].filter(Boolean).join(" · ") }}
-            </span>
-          </div>
-          <RTag
-            size="x-small"
-            :tone="entry.is_public ? 'brand' : 'neutral'"
-            :prepend-icon="entry.is_public ? 'mdi-earth' : 'mdi-lock-outline'"
-          >
-            {{
-              entry.is_public ? t("rom.cheat-public") : t("rom.cheat-private")
-            }}
-          </RTag>
-          <RButton
-            icon="mdi-star-outline"
-            :active="entry.favorite"
-            :aria-label="
-              t(entry.favorite ? 'rom.remove-favorite' : 'rom.favorite')
-            "
-            variant="text"
-            :disabled="busy || !canWrite || draft !== null"
-            @click="toggleFavorite(entry)"
-          />
-        </div>
-        <RButton
-          v-if="sourceLink(entry.code)"
-          :href="sourceLink(entry.code) || undefined"
-          target="_blank"
-          rel="noopener noreferrer"
-          variant="outlined"
-          prepend-icon="mdi-open-in-new"
+        <button
+          type="button"
+          class="r-cheat-vault__group-head"
+          :aria-expanded="groupOpen(group)"
+          @click="toggleGroup(group)"
         >
-          {{ t("rom.cheat-finder-link") }}
-        </RButton>
-        <pre v-else class="r-cheat-vault__code">{{ entry.code }}</pre>
-        <div class="r-cheat-vault__actions">
-          <RButton
-            icon="mdi-content-copy"
-            :aria-label="t('rom.cheat-copy')"
-            :tooltip="t('rom.cheat-copy')"
-            variant="text"
-            @click="clipboard.copy(entry.code)"
+          <RIcon
+            :icon="groupOpen(group) ? 'mdi-chevron-down' : 'mdi-chevron-right'"
+            size="20"
           />
-          <RButton
-            icon="mdi-pencil-outline"
-            :aria-label="t('common.edit')"
-            :disabled="draft !== null || busy || !canWrite"
-            variant="text"
-            @click="draft = { ...entry }"
-          />
-          <RButton
-            icon="mdi-delete-outline"
-            :aria-label="t('common.delete')"
-            variant="text"
-            :disabled="busy || !canWrite"
-            @click="remove(entry)"
-          />
-        </div>
-      </article>
+          <RIcon v-if="group.favorites" icon="mdi-star" size="16" />
+          <span class="r-cheat-vault__group-label">{{ group.label }}</span>
+          <span class="r-cheat-vault__group-count">{{
+            group.entries.length
+          }}</span>
+        </button>
+        <template v-if="groupOpen(group)">
+          <article
+            v-for="entry in group.entries"
+            :key="entry.id"
+            class="r-cheat-vault__entry r-cheat-vault__row"
+          >
+            <div class="r-cheat-vault__name">
+              <strong>{{ entry.title }}</strong>
+              <span
+                v-if="group.favorites && (entry.category || entry.version)"
+              >
+                {{
+                  [entry.category, entry.version].filter(Boolean).join(" · ")
+                }}
+              </span>
+              <RButton
+                v-if="sourceLink(entry.code)"
+                :href="sourceLink(entry.code) || undefined"
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="text"
+                size="small"
+                prepend-icon="mdi-open-in-new"
+              >
+                {{ t("rom.cheat-finder-link") }}
+              </RButton>
+              <pre
+                v-else
+                class="r-cheat-vault__code r-cheat-vault__code--row"
+                :class="{ 'r-cheat-vault__code--open': openCodes.has(entry.id) }"
+                :title="t('rom.cheat-code-toggle')"
+                @click="toggleCode(entry.id)"
+              >{{ entry.code }}</pre>
+            </div>
+            <div class="r-cheat-vault__row-actions">
+              <RTag
+                size="x-small"
+                :tone="entry.is_public ? 'brand' : 'neutral'"
+                :prepend-icon="
+                  entry.is_public ? 'mdi-earth' : 'mdi-lock-outline'
+                "
+              >
+                {{
+                  entry.is_public
+                    ? t("rom.cheat-public")
+                    : t("rom.cheat-private")
+                }}
+              </RTag>
+              <RButton
+                icon="mdi-star-outline"
+                :active="entry.favorite"
+                :aria-label="
+                  t(entry.favorite ? 'rom.remove-favorite' : 'rom.favorite')
+                "
+                variant="text"
+                size="small"
+                :disabled="busy || !canWrite || draft !== null"
+                @click="toggleFavorite(entry)"
+              />
+              <RButton
+                icon="mdi-content-copy"
+                :aria-label="t('rom.cheat-copy')"
+                :tooltip="t('rom.cheat-copy')"
+                variant="text"
+                size="small"
+                @click="clipboard.copy(entry.code)"
+              />
+              <RButton
+                icon="mdi-pencil-outline"
+                :aria-label="t('common.edit')"
+                :disabled="draft !== null || busy || !canWrite"
+                variant="text"
+                size="small"
+                @click="draft = { ...entry }"
+              />
+              <RButton
+                icon="mdi-delete-outline"
+                :aria-label="t('common.delete')"
+                variant="text"
+                size="small"
+                :disabled="busy || !canWrite"
+                @click="remove(entry)"
+              />
+            </div>
+          </article>
+        </template>
+      </section>
       <section class="r-cheat-vault__shared" data-test="cheat-shared">
         <h4>
           <RIcon icon="mdi-account-group-outline" size="18" />
@@ -636,6 +736,81 @@ async function remove(entry: CheatEntry) {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   user-select: text;
+}
+.r-cheat-vault__group {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--r-color-border);
+  border-radius: var(--r-radius-lg);
+  background: var(--r-color-bg-elevated);
+  overflow: hidden;
+}
+.r-cheat-vault__group-head {
+  display: flex;
+  align-items: center;
+  gap: var(--r-space-2);
+  width: 100%;
+  padding: var(--r-space-2) var(--r-space-3);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+.r-cheat-vault__group-head:hover {
+  background: color-mix(in srgb, var(--r-color-fg) 5%, transparent);
+}
+.r-cheat-vault__group-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.r-cheat-vault__group-count {
+  padding: 0 var(--r-space-2);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--r-color-fg) 10%, transparent);
+  font-size: var(--r-font-size-sm);
+  font-weight: 500;
+}
+/* One compact row per saved code inside a group. */
+.r-cheat-vault__row {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--r-space-1) var(--r-space-2);
+  padding: var(--r-space-2) var(--r-space-3);
+  border: 0;
+  border-top: 1px solid var(--r-color-border);
+  border-radius: 0;
+  background: none;
+}
+.r-cheat-vault__name {
+  gap: 2px;
+}
+.r-cheat-vault__name > .r-btn {
+  align-self: flex-start;
+}
+.r-cheat-vault__row-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+.r-cheat-vault__code--row {
+  padding: 0;
+  border: 0;
+  color: var(--r-color-fg-secondary);
+  font-size: var(--r-font-size-sm);
+  cursor: pointer;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.r-cheat-vault__code--open {
+  display: block;
 }
 html[data-bp~="xs"] .r-cheat-vault__toolbar > :first-child {
   flex-basis: 100%;

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { isAxiosError } from "axios";
-import { computed, nextTick, onBeforeUnmount, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { CheatCodePayload } from "@/__generated__";
 import {
@@ -79,6 +79,19 @@ const available = computed(() =>
 const selected = computed(() =>
   available.value.filter((entry) => selection.value.includes(entry.code)),
 );
+// A long list (a libretro file can hold hundreds of codes) gets a filter and
+// scrolls inside its own box instead of stretching the page.
+const LONG_LIST = 12;
+const filter = ref("");
+// A new list starts unfiltered.
+watch(candidates, () => (filter.value = ""));
+const shown = computed(() => {
+  const words = filter.value.trim().toLocaleLowerCase();
+  if (!words) return available.value;
+  return available.value.filter((entry) =>
+    `${entry.title}\n${entry.code}`.toLocaleLowerCase().includes(words),
+  );
+});
 
 async function pick(files: File[]) {
   const file = files[0];
@@ -457,13 +470,34 @@ function saveSelected() {
           {{ t("common.cancel") }}
         </RButton>
       </div>
-      <div v-for="entry in available" :key="entry.code">
-        <RCheckbox
-          :model-value="selection.includes(entry.code)"
-          :label="entry.title"
-          @update:model-value="toggle(entry.code, Boolean($event))"
-        />
-        <pre>{{ entry.code }}</pre>
+      <RTextField
+        v-if="available.length > LONG_LIST"
+        v-model="filter"
+        :label="t('rom.cheat-finder-filter')"
+        prepend-inner-icon="mdi-magnify"
+        clearable
+        hide-details
+      />
+      <div
+        class="r-cheat-finder__list"
+        :class="{ 'r-cheat-finder__list--long': available.length > LONG_LIST }"
+        data-test="cheat-finder-list"
+      >
+        <div
+          v-for="entry in shown"
+          :key="entry.code"
+          class="r-cheat-finder__item"
+        >
+          <RCheckbox
+            :model-value="selection.includes(entry.code)"
+            :label="entry.title"
+            @update:model-value="toggle(entry.code, Boolean($event))"
+          />
+          <pre>{{ entry.code }}</pre>
+        </div>
+        <p v-if="!shown.length" class="r-cheat-finder__none">
+          {{ t("rom.cheat-finder-filter-none") }}
+        </p>
       </div>
       <RSwitch
         v-model="isPublic"
@@ -495,6 +529,46 @@ function saveSelected() {
 </template>
 
 <style scoped>
+.r-cheat-finder__list {
+  display: flex;
+  flex-direction: column;
+}
+.r-cheat-finder__list--long {
+  max-height: min(60vh, 440px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--r-space-1) var(--r-space-2);
+  border: 1px solid var(--r-color-border);
+  border-radius: var(--r-radius-md);
+}
+.r-cheat-finder__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--r-space-3);
+  padding: 2px 0;
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--r-color-border) 50%, transparent);
+}
+.r-cheat-finder__item:last-child {
+  border-bottom: 0;
+}
+.r-cheat-finder__item pre {
+  margin: 0 0 0 auto;
+  max-width: 100%;
+  font-size: var(--r-font-size-sm);
+  color: var(--r-color-fg-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.r-cheat-finder__none {
+  margin: var(--r-space-2) 0;
+  color: var(--r-color-fg-secondary);
+}
 .r-cheat-finder__list-start {
   /* Clear the fixed top bar when scrolled to. */
   scroll-margin-top: 96px;
