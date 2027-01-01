@@ -28,6 +28,7 @@ const mocks = vi.hoisted(() => ({
   snackbarError: vi.fn(),
   loadPlayerChunk: vi.fn<() => Promise<void>>(),
   loadScript: vi.fn(),
+  isJsResource: vi.fn(),
   listCheats: vi.fn(),
 }));
 
@@ -44,7 +45,7 @@ vi.mock("@/components/Player/EmulatorJSPlayer.vue", async () => {
 });
 
 vi.mock("@/utils/scriptLoader", () => ({
-  isJsResource: () => Promise.resolve(true),
+  isJsResource: mocks.isJsResource,
   loadScript: mocks.loadScript,
 }));
 
@@ -417,6 +418,8 @@ describe("EmulatorJS boot", () => {
   beforeEach(() => {
     mocks.loadScript.mockReset();
     mocks.loadPlayerChunk.mockReset();
+    mocks.isJsResource.mockReset();
+    mocks.isJsResource.mockResolvedValue(true);
   });
 
   it("returns to the launch screen when the player fails to load", async () => {
@@ -468,5 +471,52 @@ describe("EmulatorJS boot", () => {
     expect(mocks.listCheats).toHaveBeenCalledWith(7, expect.any(AbortSignal));
     expect(cheatsAtInjection).toEqual([["Example", "00112233"]]);
     wrapper.unmount();
+  });
+
+  it("does not publish cheats after leaving during the vault request", async () => {
+    const currentCheats: [string, string][] = [["Current", "00112233"]];
+    window.EJS_cheats = currentCheats;
+    let finish = () => {};
+    mocks.listCheats.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = () =>
+          resolve({ data: [{ title: "Abandoned", code: "44556677" }] });
+      }),
+    );
+
+    const wrapper = await play();
+    expect(mocks.listCheats).toHaveBeenCalledWith(7, expect.any(AbortSignal));
+    expect(mocks.loadScript).not.toHaveBeenCalled();
+    wrapper.unmount();
+
+    finish();
+    await flushPromises();
+    expect(window.EJS_cheats).toBe(currentCheats);
+    expect(mocks.isJsResource).not.toHaveBeenCalled();
+    expect(mocks.loadScript).not.toHaveBeenCalled();
+  });
+
+  it("does not inject the loader after leaving during the resource check", async () => {
+    const currentCheats: [string, string][] = [["Current", "00112233"]];
+    window.EJS_cheats = currentCheats;
+    mocks.listCheats.mockResolvedValueOnce({
+      data: [{ title: "Abandoned", code: "44556677" }],
+    });
+    let finish = () => {};
+    mocks.isJsResource.mockReturnValueOnce(
+      new Promise<boolean>((resolve) => {
+        finish = () => resolve(true);
+      }),
+    );
+
+    const wrapper = await play();
+    await vi.waitFor(() => expect(mocks.isJsResource).toHaveBeenCalledOnce());
+    expect(mocks.loadScript).not.toHaveBeenCalled();
+    wrapper.unmount();
+
+    finish();
+    await flushPromises();
+    expect(window.EJS_cheats).toBe(currentCheats);
+    expect(mocks.loadScript).not.toHaveBeenCalled();
   });
 });

@@ -1,5 +1,14 @@
 [
   {
+    "id": "2027-01-01-player-abandoned-launch",
+    "date": "2027-01-01",
+    "title": "Safer game launch cancellation",
+    "emoji": "🎮",
+    "fixed": [
+      "Leaving a game while its cheat list or emulator loader is still loading no longer lets the abandoned launch inject the emulator or replace another game’s preloaded cheats."
+    ]
+  },
+  {
     "id": "2027-01-01-cheat-preload-timeout",
     "date": "2027-01-01",
     "title": "Faster game launches when cheats are slow",

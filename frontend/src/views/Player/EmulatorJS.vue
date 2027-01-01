@@ -36,6 +36,7 @@ import { useEmitterEvent } from "@/composables/useEmitterEvent";
 import { useFullscreenFallback } from "@/composables/useFullscreenFallback";
 import { useFullscreenPref } from "@/composables/useFullscreenPref";
 import { BEZEL_OFF, useGameBezels } from "@/composables/useGameBezels";
+import { useIsAlive } from "@/composables/useIsAlive";
 import {
   hasSharedArrayBuffer,
   useIsolatedLaunch,
@@ -152,6 +153,7 @@ const heartbeatStore = storeHeartbeat();
 const { fullscreenOnPlay } = useFullscreenPref();
 useFullscreenFallback();
 const playSession = usePlaySession();
+const isAlive = useIsAlive();
 
 const rom = ref<DetailedRom | null>(null);
 const firmwareOptions = ref<FirmwareSchema[]>([]);
@@ -332,6 +334,9 @@ useEventListener(document, "fullscreenchange", () => {
 });
 
 async function onPlay() {
+  const launchActive = () => isAlive.value && !exit.departing.value;
+  if (!launchActive()) return;
+  const launchRomId = rom.value?.id;
   if (rom.value) {
     rememberCore(romId, rom.value.platform_slug, selectedCore.value);
     rememberDisc(romId, selectedDisc.value);
@@ -358,6 +363,7 @@ async function onPlay() {
     await new Promise((resolve) => setTimeout(resolve, insertMs));
   }
 
+  if (!launchActive()) return;
   gameRunning.value = true;
   window.EJS_fullscreenOnLoaded = fullscreenOnPlay.value;
 
@@ -366,31 +372,40 @@ async function onPlay() {
   const LOCAL_PATH = "/assets/emulatorjs/data";
   const CDN_PATH = `https://cdn.emulatorjs.org/${EMULATORJS_VERSION}/data`;
 
-  async function attemptLoad(path: string) {
+  async function attemptLoad(path: string, cheats: [string, string][]) {
     const loaderUrl = `${path}/loader.js`;
-    if (!(await isJsResource(loaderUrl))) {
+    const available = await isJsResource(loaderUrl);
+    if (!launchActive()) return;
+    if (!available) {
       throw new Error(`Loader at ${loaderUrl} did not return JavaScript`);
     }
     window.EJS_pathtodata = path;
+    // Publish the vault only when this launch actually injects the runtime.
+    window.EJS_cheats = cheats;
     runtimeInjected = true;
     await loadScript(loaderUrl);
   }
 
-  await loadEmulatorJSShaders();
-  // rommking: the player's Cheats menu lists the vault's codes, unticked.
-  window.EJS_cheats = await vaultCheatsForPlayer(rom.value?.id);
   try {
+    await loadEmulatorJSShaders();
+    if (!launchActive()) return;
+    const cheats = await vaultCheatsForPlayer(launchRomId);
+    if (!launchActive()) return;
     // The loader reads the EJS_* globals and the #game element as it runs, and
     // both only exist once the player has mounted.
     await loadPlayer();
-    await until(playerRef).toBeTruthy();
+    if (!launchActive()) return;
+    await until(() => playerRef.value !== null || !launchActive()).toBeTruthy();
+    if (!launchActive()) return;
     try {
-      await attemptLoad(EJS_NETPLAY_ENABLED ? CDN_PATH : LOCAL_PATH);
+      await attemptLoad(EJS_NETPLAY_ENABLED ? CDN_PATH : LOCAL_PATH, cheats);
     } catch (e) {
+      if (!launchActive()) return;
       console.warn("[Play] Local loader failed, trying CDN", e);
-      await attemptLoad(EJS_NETPLAY_ENABLED ? LOCAL_PATH : CDN_PATH);
+      await attemptLoad(EJS_NETPLAY_ENABLED ? LOCAL_PATH : CDN_PATH, cheats);
     }
   } catch (err) {
+    if (!launchActive()) return;
     console.error("[Play] Emulator load failure:", err);
     // No emulator booted, so drop back to the config screen instead of
     // leaving the unload guard and the input mute armed.
