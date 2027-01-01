@@ -266,8 +266,9 @@ describe("CheatVaultTab", () => {
     expect(copy).toHaveBeenCalledWith("EXAMPLE-CODE");
     // Each cheat says what it does and how to turn it on.
     const help = wrapper.get('[data-test="cheat-help"]').text();
-    expect(help).toContain("rom.cheat-what");
     expect(help).toContain("rom.cheat-how-menu");
+    // "Extra lives" already says what it does, so it is not repeated.
+    expect(help).not.toContain("rom.cheat-what");
     await wrapper.get('[aria-label="rom.favorite"]').trigger("click");
     await flushPromises();
     const favorite = wrapper.get('[aria-label="rom.remove-favorite"]');

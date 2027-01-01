@@ -65,11 +65,49 @@ describe("explainCheat", () => {
     expect(labels(help.combos)).toBe("↑, ↓, ←, →, □, △");
   });
 
-  it("falls back to the name when the wording is unknown", () => {
-    const help = explainCheat({ title: "Purple Sky (v1.1)", code: "ABC" });
-    expect(help.what).toBe('Turns on "Purple Sky".');
+  it("does not repeat a name that already says what the cheat does", () => {
+    const help = explainCheat({
+      title: "All Of The World Warriors Can Bounce Off The Wall",
+      code: "4A6C-6D69",
+    });
+    expect(help.what).toBeNull();
     expect(help.guessed).toBe(true);
+    expect(help.tip).toBeNull();
     expect(help.combos).toEqual([]);
+  });
+
+  it("turns notes in the name into a tip and names a partner code", () => {
+    const next = explainCheat({
+      title:
+        "Advances You To The Next Level (Switch Off The Code Before M. Bison Beats You!)",
+      code: "6DCF-D764",
+    });
+    expect(next.what).toBe("Skips ahead to the next level or stage.");
+    expect(next.tip).toBe("Switch Off The Code Before M. Bison Beats You!");
+    const boss = explainCheat({
+      title: "Add To Original Boss Code To Play M.Bison Vs. M.Bison",
+      code: "7E0CD108",
+    });
+    expect(boss.what).toBe(
+      "Works together with the Original Boss code: turn both on.",
+    );
+    // Regions, versions and button hints are not tips.
+    expect(
+      explainCheat({ title: "Moon Jump (USA)", code: "X" }).tip,
+    ).toBeNull();
+    expect(
+      explainCheat({ title: "Walk Through Walls (Hold B)", code: "X" }).tip,
+    ).toBeNull();
+    expect(
+      explainCheat({
+        title:
+          "Allows Players To Be The Same Character (Try This With The Codes For Both",
+        code: "7E0BF220",
+      }),
+    ).toMatchObject({
+      what: "Both players can pick the same character.",
+      tip: "Try This With The Codes For Both.",
+    });
   });
 });
 

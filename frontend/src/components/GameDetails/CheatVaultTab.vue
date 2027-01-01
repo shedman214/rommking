@@ -216,7 +216,7 @@ function add() {
 const draftGuess = computed(() => {
   const value = draft.value;
   if (!value?.title.trim()) return "";
-  return explainCheat({ title: value.title, code: value.code }).what;
+  return explainCheat({ title: value.title, code: value.code }).what ?? "";
 });
 
 function payload(value: CheatDraft): CheatCodePayload {
