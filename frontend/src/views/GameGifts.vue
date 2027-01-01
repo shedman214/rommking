@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import PageHeader from "@/components/shared/PageHeader.vue";
 import { usePageTitle } from "@/composables/usePageTitle";
 import { useRomSync } from "@/composables/useRomSync";
 import { RButton, RTag } from "@/lib";
@@ -90,9 +91,9 @@ async function change(gift: GameGift, status: GiftAction) {
 
 <template>
   <main class="r-gifts">
-    <header class="r-gifts__header">
-      <div>
-        <h1>{{ t("gifts.title") }}</h1>
+    <div class="r-gifts__header">
+      <div class="r-gifts__intro">
+        <PageHeader :title="t('gifts.title')" class="r-gifts__title" />
         <p>{{ t("gifts.description") }}</p>
       </div>
       <RButton
@@ -103,7 +104,7 @@ async function change(gift: GameGift, status: GiftAction) {
       >
         {{ t("gifts.refresh") }}
       </RButton>
-    </header>
+    </div>
     <p v-if="loading">{{ t("common.loading") }}</p>
     <p v-if="failed" role="alert">{{ t("gifts.error") }}</p>
     <div v-if="!loading" class="r-gifts__columns">
@@ -162,6 +163,18 @@ async function change(gift: GameGift, status: GiftAction) {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+.r-gifts__intro {
+  flex: 1 1 240px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.r-gifts__intro .r-gifts__title {
+  padding-bottom: var(--r-space-1);
+}
+.r-gifts__intro p {
+  color: var(--r-color-fg-secondary);
+  line-height: var(--r-line-height-normal);
 }
 .r-gifts__columns {
   display: grid;
