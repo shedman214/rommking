@@ -28,17 +28,17 @@ const {
   success,
   shareCheats,
 } = vi.hoisted(() => ({
-    copy: vi.fn().mockResolvedValue(true),
-    confirm: vi.fn().mockResolvedValue(true),
-    list: vi.fn(),
-    shared: vi.fn(),
-    setSharing: vi.fn(),
-    success: vi.fn(),
-    shareCheats: { value: false },
-    create: vi.fn(),
-    update: vi.fn(),
-    remove: vi.fn(),
-    error: vi.fn(),
+  copy: vi.fn().mockResolvedValue(true),
+  confirm: vi.fn().mockResolvedValue(true),
+  list: vi.fn(),
+  shared: vi.fn(),
+  setSharing: vi.fn(),
+  success: vi.fn(),
+  shareCheats: { value: false },
+  create: vi.fn(),
+  update: vi.fn(),
+  remove: vi.fn(),
+  error: vi.fn(),
 }));
 vi.mock("@/stores/auth", async () => {
   const { reactive } = await import("vue");
@@ -206,6 +206,34 @@ describe("CheatVaultTab", () => {
     wrapper.unmount();
   });
 
+  it("folds long groups and toggles a code from the keyboard", async () => {
+    const many = Array.from({ length: 7 }, (_, i) => ({
+      ...entry,
+      id: 10 + i,
+      title: `Code ${i}`,
+      code: `CODE-${i}`,
+    }));
+    list.mockResolvedValue({ data: many });
+    const wrapper = open();
+    await wrapper.get('input[type="checkbox"]').setValue(true);
+    await flushPromises();
+    const head = wrapper.get(".r-cheat-vault__group-head");
+    expect(head.attributes("aria-expanded")).toBe("false");
+    expect(head.text()).toContain("Lives · US");
+    expect(wrapper.findAll(".r-cheat-vault__row")).toHaveLength(0);
+    await head.trigger("click");
+    expect(wrapper.findAll(".r-cheat-vault__row")).toHaveLength(7);
+    const code = wrapper.get(".r-cheat-vault__code--row");
+    expect(code.attributes("role")).toBe("button");
+    expect(code.attributes("aria-expanded")).toBe("false");
+    await code.trigger("keydown", { key: "Enter" });
+    expect(code.classes()).toContain("r-cheat-vault__code--open");
+    expect(code.attributes("aria-expanded")).toBe("true");
+    await code.trigger("keydown", { key: " " });
+    expect(code.classes()).not.toContain("r-cheat-vault__code--open");
+    wrapper.unmount();
+  });
+
   it("copies text and updates a favorite on the server", async () => {
     const wrapper = open();
     await wrapper.get('input[type="checkbox"]').setValue(true);
@@ -268,7 +296,9 @@ describe("CheatVaultTab", () => {
     await wrapper.get('input[type="checkbox"]').setValue(true);
     await flushPromises();
     expect(wrapper.text()).toContain("rom.cheat-private");
-    await wrapper.get('.r-cheat-vault__sharing [role="switch"]').trigger("click");
+    await wrapper
+      .get('.r-cheat-vault__sharing [role="switch"]')
+      .trigger("click");
     await flushPromises();
     expect(setSharing).toHaveBeenCalledWith(true);
     expect(shareCheats.value).toBe(true);

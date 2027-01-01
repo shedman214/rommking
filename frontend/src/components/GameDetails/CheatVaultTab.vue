@@ -505,9 +505,7 @@ async function remove(entry: CheatEntry) {
           >
             <div class="r-cheat-vault__name">
               <strong>{{ entry.title }}</strong>
-              <span
-                v-if="group.favorites && (entry.category || entry.version)"
-              >
+              <span v-if="group.favorites && (entry.category || entry.version)">
                 {{
                   [entry.category, entry.version].filter(Boolean).join(" · ")
                 }}
@@ -526,10 +524,17 @@ async function remove(entry: CheatEntry) {
               <pre
                 v-else
                 class="r-cheat-vault__code r-cheat-vault__code--row"
-                :class="{ 'r-cheat-vault__code--open': openCodes.has(entry.id) }"
+                :class="{
+                  'r-cheat-vault__code--open': openCodes.has(entry.id),
+                }"
+                role="button"
+                tabindex="0"
+                :aria-expanded="openCodes.has(entry.id)"
                 :title="t('rom.cheat-code-toggle')"
                 @click="toggleCode(entry.id)"
-              >{{ entry.code }}</pre>
+                @keydown.enter.prevent="toggleCode(entry.id)"
+                @keydown.space.prevent="toggleCode(entry.id)"
+                >{{ entry.code }}</pre>
             </div>
             <div class="r-cheat-vault__row-actions">
               <RTag
@@ -808,6 +813,10 @@ async function remove(entry: CheatEntry) {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+.r-cheat-vault__code--row:focus-visible {
+  outline: 2px solid var(--r-color-brand-primary);
+  outline-offset: 2px;
 }
 .r-cheat-vault__code--open {
   display: block;
