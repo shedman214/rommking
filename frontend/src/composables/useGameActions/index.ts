@@ -34,6 +34,7 @@ import {
 } from "@/utils/offline/offlineGames";
 import { offlineSupported } from "@/utils/offline/serviceWorker";
 import { playerPath, type PlayerSlug } from "@/utils/playerPath";
+import { createSteamShortcutManifest } from "@/utils/steamShortcut";
 
 export interface GameActionsOptions {
   /** Resolver for the cover element to morph from when `play()` navigates to
@@ -326,6 +327,10 @@ export function useGameActions(
   });
 
   const canOpenInSteam = computed(() => isSteamAppId(getRom()?.steam_id));
+  const steamShortcutPath = computed(() =>
+    getRom()?.has_file_on_disk ? (playPath("local") ?? playPath("auto")) : null,
+  );
+  const canExportSteamShortcut = computed(() => !!steamShortcutPath.value);
 
   // Launching a game the user deliberately shelved asks first. `retired` /
   // `never_playing` encode an opt-in "don't play" intent; the prompt is
@@ -607,6 +612,24 @@ export function useGameActions(
     clickLink(`steam://run/${rom.steam_id}`);
   }
 
+  function exportSteamShortcut() {
+    const rom = getRom();
+    const path = steamShortcutPath.value;
+    if (!rom || !path) return;
+    const manifest = createSteamShortcutManifest(
+      rom,
+      path,
+      window.location.origin,
+    );
+    const blob = new Blob([JSON.stringify(manifest, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    clickLink(url, `romking-steam-${rom.id}.json`);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    snackbar.info(t("rom.steam-shortcut-exported"), { icon: "mdi-steam" });
+  }
+
   async function playInApp() {
     const rom = getRom();
     if (!rom || !canPlayInApp.value) return;
@@ -725,6 +748,7 @@ export function useGameActions(
     canInstallOnDevice,
     canOpenInFlashpoint,
     canOpenInSteam,
+    canExportSteamShortcut,
     canDownload,
     downloadFormats,
     canPlay,
@@ -767,6 +791,7 @@ export function useGameActions(
     installOnDevice,
     openInFlashpoint,
     openInSteam,
+    exportSteamShortcut,
     copyDownloadLink,
     manageCollections,
     refreshMetadata,

@@ -12,6 +12,7 @@ type Flags = {
   canShareQR: boolean;
   canOpenInFlashpoint: boolean;
   canOpenInSteam: boolean;
+  canExportSteamShortcut: boolean;
   canManageCollections: boolean;
   canRemoveFromContinuePlaying: boolean;
   canMatch: boolean;
@@ -39,6 +40,7 @@ const flags: Flags = {
   canShareQR: false,
   canOpenInFlashpoint: false,
   canOpenInSteam: false,
+  canExportSteamShortcut: false,
   canManageCollections: true,
   canRemoveFromContinuePlaying: false,
   canMatch: true,
@@ -298,5 +300,17 @@ describe("GameActionsList: offline play", () => {
   it("offers nothing when the game can't go offline", () => {
     const shown = labels(mountList());
     expect(shown.some((label) => label.startsWith("rom.offline"))).toBe(false);
+  });
+});
+
+describe("GameActionsList: Steam shortcuts", () => {
+  it("offers a shortcut even without a matched Steam game", () => {
+    const wrapper = mountList({
+      canOpenInSteam: false,
+      canExportSteamShortcut: true,
+    });
+    expect(labels(wrapper)).toContain("rom.export-steam-shortcut");
+    expect(labels(wrapper)).not.toContain("rom.open-in-steam");
+    flags.canExportSteamShortcut = false;
   });
 });

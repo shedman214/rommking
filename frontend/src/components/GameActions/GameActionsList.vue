@@ -34,7 +34,8 @@ const hasPrimaryActions = computed(
     actions.canInstallOnDevice.value ||
     actions.canShareQR.value ||
     actions.canOpenInFlashpoint.value ||
-    actions.canOpenInSteam.value,
+    actions.canOpenInSteam.value ||
+    actions.canExportSteamShortcut.value,
 );
 
 const hasMetadataActions = computed(
@@ -134,6 +135,13 @@ function run(fn: () => void | Promise<void>) {
     :label="t('rom.open-in-steam')"
     icon="mdi-steam"
     @click="run(actions.openInSteam)"
+  />
+
+  <RMenuItem
+    v-if="actions.canExportSteamShortcut.value"
+    :label="t('rom.export-steam-shortcut')"
+    icon="mdi-steam"
+    @click="run(actions.exportSteamShortcut)"
   />
 
   <RDivider v-if="hasPrimaryActions" />

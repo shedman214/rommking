@@ -69,6 +69,12 @@ const SECTIONS: Section[] = [
     blurb: "Play, stream quality, exit",
   },
   {
+    id: "steam-shortcuts",
+    emoji: "🎮",
+    title: "Steam shortcuts",
+    blurb: "Add playable games to Steam on Windows",
+  },
+  {
     id: "requirements",
     emoji: "💻",
     title: "System requirements",
@@ -1449,6 +1455,52 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         </li>
       </ol>
       <p>Games that can't be played here open on their game page instead.</p>
+    </section>
+
+    <section id="steam-shortcuts" class="r-guide__section">
+      <header class="r-guide__section-head">
+        <h2><span aria-hidden="true">🎮</span> Steam shortcuts</h2>
+      </header>
+      <p>
+        Add a playable RomKing game to your Windows Steam library as a non-Steam
+        shortcut. It opens the RomKing player in Edge or Chrome. Your games and
+        saves stay in RomKing; this does not grant a Steam game license.
+      </p>
+      <ol>
+        <li>
+          Open a game's More menu and choose <b>Export Steam shortcut</b>.
+        </li>
+        <li>
+          Download the
+          <a href="/romking-steam-import.mjs" download
+            >Steam shortcut importer</a
+          >
+          into the same folder. It requires Node.js 22.2 or newer on Windows.
+        </li>
+        <li>
+          Open PowerShell in that folder. Run <code>node</code>, followed by
+          <code>romking-steam-import.mjs</code> and the downloaded JSON filename.
+          The importer previews the changes without writing anything.
+        </li>
+        <li>
+          Check the account and game names. If multiple Steam accounts are found,
+          use <code>--account</code> with the account number shown.
+        </li>
+        <li>
+          Fully exit Steam, then repeat the command with <code>--apply</code>.
+          Existing shortcuts are preserved, duplicates are skipped and an
+          existing shortcut file is backed up before changes are made.
+        </li>
+        <li>
+          Open Steam again and find the game in your library. Sign in to RomKing
+          in the chosen browser if prompted, then press Play.
+        </li>
+      </ol>
+      <p>
+        The file contains only game names, platforms and player addresses.
+        No passwords or session tokens are exported. You can remove a shortcut
+        from Steam without deleting the RomKing game.
+      </p>
     </section>
 
     <section id="requirements" class="r-guide__section">
