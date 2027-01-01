@@ -33,13 +33,25 @@ describe("Wrapped CSV", () => {
     const csv = wrappedCsv(report);
     expect(csv.startsWith("\uFEFF")).toBe(true);
     expect(csv).toContain('"summary","playtime","","","",3600001,"ms"');
-    expect(csv).toContain('"summary","current_streak_all_time","","","",3,"days"');
-    expect(csv).toContain(`"top_games","playtime","' =SUM(1,2) ""Game""","NES","",3600001,"ms"`);
-    expect(csv).toContain(`"top_platforms","playtime","","'+Console","",3600001,"ms"`);
-    expect(csv).toContain('"daily_utc","playtime","","","2026-01-05",3600001,"ms"');
-    expect(csv).toContain('"weekday_utc","playtime","","","Monday",3600001,"ms"');
+    expect(csv).toContain(
+      '"summary","current_streak_all_time","","","",3,"days"',
+    );
+    expect(csv).toContain(
+      `"top_games","playtime","' =SUM(1,2) ""Game""","NES","",3600001,"ms"`,
+    );
+    expect(csv).toContain(
+      `"top_platforms","playtime","","'+Console","",3600001,"ms"`,
+    );
+    expect(csv).toContain(
+      '"daily_utc","playtime","","","2026-01-05",3600001,"ms"',
+    );
+    expect(csv).toContain(
+      '"weekday_utc","playtime","","","Monday",3600001,"ms"',
+    );
     expect(csv).toContain('"hour_utc","playtime","","","00:00",3600001,"ms"');
-    expect(csv).toContain('"month_utc","playtime","","","2026-01",3600001,"ms"');
+    expect(csv).toContain(
+      '"month_utc","playtime","","","2026-01",3600001,"ms"',
+    );
     expect(wrappedCsvFilename(report)).toBe("romking-stats-2026.csv");
   });
 
@@ -51,9 +63,18 @@ describe("Wrapped CSV", () => {
   });
 
   it("supports zero playtime and an unattributed longest session", () => {
-    const empty = { ...report, total_ms: 0, longest_session: null, top_games: [], top_platforms: [], daily_ms: [] };
+    const empty = {
+      ...report,
+      total_ms: 0,
+      longest_session: null,
+      top_games: [],
+      top_platforms: [],
+      daily_ms: [],
+    };
     expect(wrappedCsv(empty)).toContain('"summary","playtime","","","",0,"ms"');
     expect(wrappedCsv(empty)).not.toContain('"longest_session"');
-    expect(wrappedCsv({ ...report, longest_session: { ms: 42, rom: null } })).toContain('"summary","longest_session","","","",42,"ms"');
+    expect(
+      wrappedCsv({ ...report, longest_session: { ms: 42, rom: null } }),
+    ).toContain('"summary","longest_session","","","",42,"ms"');
   });
 });

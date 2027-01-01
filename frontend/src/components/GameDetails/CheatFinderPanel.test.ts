@@ -124,10 +124,14 @@ describe("CheatFinderPanel automatic import", () => {
         content: CHT,
       },
     });
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
     const wrapper = make();
     await button(wrapper, "rom.cheat-libretro-find").trigger("click");
     await flush();
     expect(api.libretro).toHaveBeenCalledWith(7, undefined);
+    // The list below the file and paste boxes is brought into view.
+    expect(scroll).toHaveBeenCalled();
     expect(wrapper.text()).toContain("FFFE12:09");
     expect(wrapper.text()).toContain('rom.cheat-libretro-count:{"n":2}');
     const version = wrapper

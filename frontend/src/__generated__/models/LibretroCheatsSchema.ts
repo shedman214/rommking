@@ -3,8 +3,9 @@
 /* tslint:disable */
 /* eslint-disable */
 export type LibretroCheatsSchema = {
-  system: string | null;
-  matches: Array<string>;
-  name: string | null;
-  content: string | null;
+    system: (string | null);
+    matches: Array<string>;
+    name: (string | null);
+    content: (string | null);
 };
+

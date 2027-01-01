@@ -54,6 +54,14 @@ const isPublic = ref(props.publicDefault ?? false);
 // Set once a cheat page was opened from the link field, to point at the paste box.
 const opened = ref(false);
 const pasteBox = ref<HTMLElement | null>(null);
+const listStart = ref<HTMLElement | null>(null);
+
+// Codes loaded by a button land below the file and paste boxes: bring the
+// list into view so the result is not missed.
+async function revealList() {
+  await nextTick();
+  listStart.value?.scrollIntoView?.({ block: "start", behavior: "smooth" });
+}
 const directHost = computed(() =>
   validLink.value ? directImportHost(validLink.value) : null,
 );
@@ -126,6 +134,7 @@ async function findLibretro(name?: string) {
     libretroNote.value = t("rom.cheat-libretro-count", {
       n: candidates.value.length,
     });
+    void revealList();
   } catch {
     libretroNote.value = t("rom.cheat-libretro-error");
   } finally {
@@ -197,6 +206,7 @@ async function openForImport() {
         importNote.value = t("rom.cheat-finder-direct-done", {
           n: available.value.length,
         });
+        void revealList();
         return;
       }
       // Read, but no code list on it (an article page): copy it by hand.
@@ -264,6 +274,7 @@ async function readClipboard() {
       importNote.value = t("rom.cheat-finder-clipboard-read", {
         n: available.value.length,
       });
+      void revealList();
       stopClipboard();
     } else {
       pasteInvalid.value = before;
@@ -425,6 +436,7 @@ function saveSelected() {
       {{ t("rom.cheat-finder-paste-invalid") }}
     </p>
     <template v-if="available.length">
+      <div ref="listStart" class="r-cheat-finder__list-start" />
       <RTextField
         v-model="version"
         :label="t('rom.cheat-version')"
@@ -483,6 +495,10 @@ function saveSelected() {
 </template>
 
 <style scoped>
+.r-cheat-finder__list-start {
+  /* Clear the fixed top bar when scrolled to. */
+  scroll-margin-top: 96px;
+}
 .r-cheat-finder {
   display: flex;
   flex-direction: column;

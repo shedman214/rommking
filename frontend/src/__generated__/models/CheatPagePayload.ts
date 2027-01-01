@@ -3,5 +3,6 @@
 /* tslint:disable */
 /* eslint-disable */
 export type CheatPagePayload = {
-  url: string;
+    url: string;
 };
+

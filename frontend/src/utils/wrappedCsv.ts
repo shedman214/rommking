@@ -24,7 +24,16 @@ function csvCell(value: string | number): string {
 
 export function wrappedCsv(data: Wrapped): string {
   const rows: (string | number)[][] = [
-    ["period", "section", "metric", "game", "platform", "bucket", "value", "unit"],
+    [
+      "period",
+      "section",
+      "metric",
+      "game",
+      "platform",
+      "bucket",
+      "value",
+      "unit",
+    ],
   ];
   const period = periodLabel(data);
   function add(
@@ -48,11 +57,25 @@ export function wrappedCsv(data: Wrapped): string {
   add("summary", "average_session", data.avg_session_ms, "ms");
   if (data.longest_session) {
     const { rom, ms } = data.longest_session;
-    add("summary", "longest_session", ms, "ms", rom?.name ?? "", rom?.platform ?? "");
+    add(
+      "summary",
+      "longest_session",
+      ms,
+      "ms",
+      rom?.name ?? "",
+      rom?.platform ?? "",
+    );
   }
   for (const { rom, ms, sessions } of data.top_games) {
     add("top_games", "playtime", ms, "ms", rom.name, rom.platform ?? "");
-    add("top_games", "sessions", sessions, "count", rom.name, rom.platform ?? "");
+    add(
+      "top_games",
+      "sessions",
+      sessions,
+      "count",
+      rom.name,
+      rom.platform ?? "",
+    );
   }
   for (const { name, ms } of data.top_platforms) {
     add("top_platforms", "playtime", ms, "ms", "", name);
@@ -60,17 +83,45 @@ export function wrappedCsv(data: Wrapped): string {
   for (const { date, ms } of data.daily_ms) {
     add("daily_utc", "playtime", ms, "ms", "", "", date);
   }
-  const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  const weekdays = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+  ];
   data.weekday_ms.forEach((ms, i) =>
     add("weekday_utc", "playtime", ms, "ms", "", "", weekdays[i]),
   );
   data.hour_ms.forEach((ms, i) =>
-    add("hour_utc", "playtime", ms, "ms", "", "", `${String(i).padStart(2, "0")}:00`),
+    add(
+      "hour_utc",
+      "playtime",
+      ms,
+      "ms",
+      "",
+      "",
+      `${String(i).padStart(2, "0")}:00`,
+    ),
   );
   if (!data.month) {
     data.month_ms.forEach((ms, i) =>
-      add("month_utc", "playtime", ms, "ms", "", "", `${data.year}-${String(i + 1).padStart(2, "0")}`),
+      add(
+        "month_utc",
+        "playtime",
+        ms,
+        "ms",
+        "",
+        "",
+        `${data.year}-${String(i + 1).padStart(2, "0")}`,
+      ),
     );
   }
-  return "\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
+  return (
+    "\uFEFF" +
+    rows.map((row) => row.map(csvCell).join(",")).join("\r\n") +
+    "\r\n"
+  );
 }

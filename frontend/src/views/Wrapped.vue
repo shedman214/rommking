@@ -27,15 +27,21 @@ const year = ref(thisYear);
 const month = ref(0);
 const auth = storeAuth();
 const owner = computed(() =>
-  auth.scopes.includes("roms.user.read") ? auth.user?.id ?? null : null,
+  auth.scopes.includes("roms.user.read") ? (auth.user?.id ?? null) : null,
 );
 const error = ref("");
-const { state, isLoading: loading, execute } = useFetchState<
+const {
+  state,
+  isLoading: loading,
+  execute,
+} = useFetchState<
   { owner: number; report: Wrapped } | null,
   [number, number, number | null]
 >(
   async (y: number, m: number, id: number | null) =>
-    id === null ? null : { owner: id, report: await wrappedApi.getWrapped(y, m) },
+    id === null
+      ? null
+      : { owner: id, report: await wrappedApi.getWrapped(y, m) },
   null,
   {
     immediate: false,

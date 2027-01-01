@@ -3,6 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export type CheatPageSchema = {
-  url: string;
-  html: string;
+    url: string;
+    html: string;
 };
+

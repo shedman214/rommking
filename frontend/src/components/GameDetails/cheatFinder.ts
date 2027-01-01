@@ -286,7 +286,7 @@ function contributedFromDom(doc: Document): RawEntry[] {
     }
     if (!heading && parts.length < 2) continue;
     let title = heading ? cellText(heading) : (parts.shift() ?? "");
-    let tag = "";
+    let tag: string;
     const last = heading?.lastElementChild;
     const lastText = last ? cellText(last) : "";
     if (last && PLATFORM_TAGS.has(lastText.toUpperCase())) {
@@ -335,7 +335,9 @@ function contributedFromText(text: string): RawEntry[] {
       else at = chunk[0] && SECTION_TITLES.test(chunk[0]) ? 1 : 0;
     }
     if (at < 0 || at >= chunk.length - 1) return;
-    let { title, tag } = splitTag(chunk[at] ?? "");
+    const split = splitTag(chunk[at] ?? "");
+    const title = split.title;
+    let tag = split.tag;
     let body = chunk.slice(at + 1);
     if (!tag && body[0] && PLATFORM_TAGS.has(body[0].toUpperCase())) {
       tag = body[0].toUpperCase();
