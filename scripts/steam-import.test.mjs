@@ -157,4 +157,18 @@ test("fallback accepts SRM Manual arrays but ignores their executable target", (
   assert.throws(() =>
     validateManifest([{ ...entry, appendArgsToExecutable: true }]),
   );
+  const autoLaunch = {
+    ...entry,
+    launchOptions: entry.launchOptions + "?steam=1",
+  };
+  assert.equal(validateManifest([autoLaunch])[0].url, game.url + "?steam=1");
+  for (const suffix of [
+    "?steam=0",
+    "?steam=1&token=secret",
+    "?steam=1&steam=1",
+  ]) {
+    assert.throws(() =>
+      validateManifest([{ ...entry, launchOptions: entry.launchOptions + suffix }]),
+    );
+  }
 });
