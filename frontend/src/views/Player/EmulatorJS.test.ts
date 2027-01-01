@@ -28,6 +28,7 @@ const mocks = vi.hoisted(() => ({
   snackbarError: vi.fn(),
   loadPlayerChunk: vi.fn<() => Promise<void>>(),
   loadScript: vi.fn(),
+  listCheats: vi.fn(),
 }));
 
 vi.mock("@/components/Player/EmulatorJSPlayer.vue", async () => {
@@ -69,6 +70,10 @@ vi.mock("vue-i18n", () => ({
 }));
 
 vi.mock("@/services/api/rom", () => ({ default: { getRom: mocks.getRom } }));
+
+vi.mock("@/services/api/cheatCodes", () => ({
+  default: { list: mocks.listCheats },
+}));
 
 vi.mock("@/services/api/firmware", () => ({
   default: { getFirmware: () => Promise.resolve({ data: [] }) },
@@ -206,6 +211,7 @@ async function launchScreen(): Promise<VueWrapper> {
 
 beforeEach(() => {
   mocks.getRom.mockResolvedValue({ data: ROM });
+  mocks.listCheats.mockResolvedValue({ data: [] });
   mocks.cores = [];
   mocks.route.query = {};
   mocks.getSnapshot.mockReset();
@@ -416,9 +422,16 @@ describe("EmulatorJS boot", () => {
   it("returns to the launch screen when the player fails to load", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.spyOn(console, "warn").mockImplementation(() => {});
-    mocks.loadPlayerChunk.mockRejectedValue(new Error("offline"));
+    let fail = () => {};
+    mocks.loadPlayerChunk.mockReturnValue(
+      new Promise<void>((_, reject) => {
+        fail = () => reject(new Error("offline"));
+      }),
+    );
 
     const wrapper = await play();
+    expect(wrapper.find(".r-ejs__stage").exists()).toBe(true);
+    fail();
 
     await vi.waitFor(() =>
       expect(wrapper.find(".r-ejs__play").exists()).toBe(true),
@@ -434,9 +447,14 @@ describe("EmulatorJS boot", () => {
         arrive = resolve;
       }),
     );
+    mocks.listCheats.mockResolvedValueOnce({
+      data: [{ title: "Example", code: "00112233" }],
+    });
     let gameWasMounted = false;
+    let cheatsAtInjection: [string, string][] | undefined;
     mocks.loadScript.mockImplementation(() => {
       gameWasMounted = document.querySelector("#game") !== null;
+      cheatsAtInjection = window.EJS_cheats;
       return Promise.resolve();
     });
 
@@ -447,6 +465,8 @@ describe("EmulatorJS boot", () => {
     arrive();
     await vi.waitFor(() => expect(mocks.loadScript).toHaveBeenCalledOnce());
     expect(gameWasMounted).toBe(true);
+    expect(mocks.listCheats).toHaveBeenCalledWith(7);
+    expect(cheatsAtInjection).toEqual([["Example", "00112233"]]);
     wrapper.unmount();
   });
 });
