@@ -1,0 +1,2 @@
+# OpenAPI output must retain the generator's exact formatting.
+/src/__generated__/
