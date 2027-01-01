@@ -10,6 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, aliased
 
 from decorators.auth import protected_route
+from endpoints.responses.base import UTCDatetime
 from endpoints.responses.notification import NotificationSchema
 from handler.auth.constants import Scope
 from handler.auth.dependencies import get_rom_visibility_filter, visible_rom_or_404
@@ -52,7 +53,7 @@ class GameGiftSchema(BaseModel):
     recipient_name: str
     message: str
     status: GiftStatus
-    created_at: datetime
+    created_at: UTCDatetime
 
 
 class GameGiftCreate(BaseModel):
@@ -210,6 +211,7 @@ async def create_game_gift(request: Request, data: GameGiftCreate) -> GameGiftSc
             )
             session.add(gift)
             session.flush()
+            session.refresh(gift)
             result = _schema(
                 gift, rom.name or "", request.user.username, recipient.username
             )

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, ref, useId, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { RButton, RDialog, RSelect } from "@/lib";
 import { ROUTES } from "@/plugins/routeNames";
@@ -17,6 +17,7 @@ const auth = storeAuth();
 const recipients = ref<GiftRecipient[]>([]);
 const recipientId = ref<number | null>(null);
 const message = ref("");
+const messageId = useId();
 const loading = ref(false);
 const saving = ref(false);
 const failed = ref(false);
@@ -82,9 +83,14 @@ async function send() {
             :label="t('gifts.recipient')"
             hide-details
           />
-          <label class="r-gift-form__note">
+          <label :for="messageId" class="r-gift-form__note">
             {{ t("gifts.message") }}
-            <textarea v-model="message" maxlength="500" rows="4" />
+            <textarea
+              :id="messageId"
+              v-model="message"
+              maxlength="500"
+              rows="4"
+            />
           </label>
         </template>
         <p v-else-if="!failed">{{ t("gifts.no-recipients") }}</p>

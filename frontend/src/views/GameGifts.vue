@@ -2,6 +2,7 @@
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { usePageTitle } from "@/composables/usePageTitle";
+import { useRomSync } from "@/composables/useRomSync";
 import { RButton, RTag } from "@/lib";
 import { ROUTES } from "@/plugins/routeNames";
 import {
@@ -10,6 +11,7 @@ import {
   type GameGift,
   type GiftAction,
 } from "@/services/api/gameGifts";
+import romApi from "@/services/api/rom";
 import storeAuth from "@/stores/auth";
 import storeCollections from "@/stores/collections";
 import { giftActions } from "@/utils/gameGifts";
@@ -18,6 +20,7 @@ const { t } = useI18n();
 usePageTitle(() => t("gifts.title"));
 const auth = storeAuth();
 const collections = storeCollections();
+const { syncCachedRom } = useRomSync();
 const gifts = ref<GameGift[]>([]);
 const loading = ref(false);
 const failed = ref(false);
@@ -67,6 +70,14 @@ async function change(gift: GameGift, status: GiftAction) {
     if (token !== generation) return;
     if (status === "accepted") {
       void collections.fetchSmartCollections().catch(() => {});
+      // Only refresh the game cache for the same account.
+      try {
+        const { data } = await romApi.getRom({ romId: gift.rom_id });
+        if (token === generation) syncCachedRom(data);
+      } catch {
+        // The gift already succeeded; a later page visit reloads the game.
+      }
+      if (token !== generation) return;
     }
     await load();
   } catch {
