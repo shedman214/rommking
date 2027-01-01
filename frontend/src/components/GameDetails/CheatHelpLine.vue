@@ -32,9 +32,12 @@ const { t } = useI18n();
           }}
           <span class="r-cheat-help__combos">
             <template v-for="(combo, i) in help.combos" :key="i">
-              <span v-if="i > 0" class="r-cheat-help__then">{{
-                t("rom.cheat-how-then")
-              }}</span>
+              <span
+                v-if="i > 0"
+                class="r-cheat-help__then"
+                :aria-label="t('rom.cheat-how-then')"
+                >›</span
+              >
               <span class="r-cheat-help__combo">
                 <template v-for="(button, j) in combo" :key="button.id">
                   <span v-if="j > 0" aria-hidden="true">+</span>
@@ -109,7 +112,9 @@ const { t } = useI18n();
   vertical-align: middle;
 }
 .r-cheat-help__then {
-  margin: 0 var(--r-space-1);
+  margin: 0 2px;
+  font-weight: 700;
+  opacity: 0.7;
 }
 .r-cheat-help__key {
   display: inline-grid;
@@ -136,7 +141,7 @@ const { t } = useI18n();
   padding: 0 10px;
 }
 .r-cheat-help__digits {
-  margin-right: var(--r-space-1);
+  margin: 0 var(--r-space-1);
   font-family: var(--r-font-family-mono, monospace);
   color: var(--r-color-fg);
 }
