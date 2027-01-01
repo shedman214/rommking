@@ -429,7 +429,7 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           <figure>
             <img
               :src="img('cheat-auto-direct')"
-              alt="A GameHacking.org link in Source link with Import from this page, and the codes read from it with their Game Genie and GameShark formats"
+              alt="A GameHacking.org link in Source link with Import from this page, the note Cheats read from the page: 99, and the codes ready to tick"
               loading="lazy"
             />
             <figcaption>Step 3: one page read, codes ready to tick.</figcaption>
