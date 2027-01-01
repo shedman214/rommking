@@ -865,9 +865,9 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <p>
         Accept adds the game to your Want to play collection. You can then mark
         the recommendation as playing or completed, or decline a pending one.
-        Your progress in Game Gifts is manual. Only the sender and recipient
-        can view recommendations, and games hidden by library permissions are
-        not shown. No game files, saves or ownership are transferred.
+        Your progress in Game Gifts is manual. Only the sender and recipient can
+        view recommendations, and games hidden by library permissions are not
+        shown. No game files, saves or ownership are transferred.
       </p>
       <h3 id="backlog-planner">Backlog Planner</h3>
       <p>

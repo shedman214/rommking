@@ -33,21 +33,37 @@ def test_private_recommendation_and_acceptance(
     assert gift["status"] == "pending"
     assert gift["message"] == "Try this!"
     path = f"/api/game-gifts/{gift['id']}"
-    assert client.post("/api/game-gifts", json=payload, headers=sender).status_code == 409
+    assert (
+        client.post("/api/game-gifts", json=payload, headers=sender).status_code == 409
+    )
     assert client.get("/api/game-gifts", headers=sender).json() == [gift]
     assert client.get("/api/game-gifts", headers=recipient).json() == [gift]
     response = client.get("/api/game-gifts", headers=outsider)
     assert response.status_code in (200, 403)
     if response.status_code == 200:
         assert response.json() == []
-    assert client.patch(path, json={"status": "accepted"}, headers=sender).status_code == 404
-    assert client.patch(path, json={"status": "completed"}, headers=recipient).status_code == 409
+    assert (
+        client.patch(path, json={"status": "accepted"}, headers=sender).status_code
+        == 404
+    )
+    assert (
+        client.patch(path, json={"status": "completed"}, headers=recipient).status_code
+        == 409
+    )
     response = client.patch(path, json={"status": "accepted"}, headers=recipient)
     assert response.status_code == 200, response.text
     assert response.json()["status"] == "accepted"
-    assert db_rom_handler.get_rom_user(rom.id, editor_user.id).wishlist
-    assert client.patch(path, json={"status": "playing"}, headers=recipient).status_code == 200
-    assert client.patch(path, json={"status": "completed"}, headers=recipient).status_code == 200
+    rom_user = db_rom_handler.get_rom_user(rom.id, editor_user.id)
+    assert rom_user is not None
+    assert rom_user.wishlist
+    assert (
+        client.patch(path, json={"status": "playing"}, headers=recipient).status_code
+        == 200
+    )
+    assert (
+        client.patch(path, json={"status": "completed"}, headers=recipient).status_code
+        == 200
+    )
     [notice] = db_notification_handler.get_notifications(editor_user.id)
     assert notice.link == "/game-gifts"
     assert notice.data == {}
@@ -80,3 +96,31 @@ def test_recommendation_rechecks_visibility(
     )
     assert response.status_code == 404
     assert db_rom_handler.get_rom_user(rom.id, editor_user.id) is None
+
+
+def test_cannot_send_game_hidden_from_recipient(
+    client, access_token, admin_user, editor_user, rom, mocker
+):
+    from types import SimpleNamespace
+
+    from handler.auth.rom_visibility import RomVisibilityFilter
+
+    mocker.patch(
+        "endpoints.game_gifts.resolve_permissions",
+        return_value=SimpleNamespace(
+            rom_visibility=RomVisibilityFilter(hidden_rom_ids=frozenset({rom.id}))
+        ),
+    )
+    sender = bearer(access_token)
+    recipients = client.get(f"/api/game-gifts/recipients/{rom.id}", headers=sender)
+    assert recipients.status_code == 200
+    assert recipients.json() == []
+    payload = {"rom_id": rom.id, "recipient_id": editor_user.id}
+    assert (
+        client.post("/api/game-gifts", json=payload, headers=sender).status_code == 404
+    )
+    payload["recipient_id"] = admin_user.id
+    assert (
+        client.post("/api/game-gifts", json=payload, headers=sender).status_code == 404
+    )
+    assert db_notification_handler.get_notifications(editor_user.id) == []

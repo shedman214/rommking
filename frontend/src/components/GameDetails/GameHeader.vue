@@ -55,7 +55,11 @@ const hack = computed(() => isRomHack(props.rom));
 const showCompare = ref(false);
 const showGift = ref(false);
 const auth = storeAuth();
-const canGift = computed(() => auth.scopes.includes("roms.read") && auth.scopes.includes("roms.user.write"));
+const canGift = computed(
+  () =>
+    auth.scopes.includes("roms.read") &&
+    auth.scopes.includes("roms.user.write"),
+);
 const shownTags = computed(() =>
   hack.value
     ? props.tags.filter((tag) => !/^hack(ed)?$/i.test(tag))
@@ -229,7 +233,13 @@ function onLogoLoad(event: Event) {
 
     <GameReadinessPreflight :rom="rom" />
     <GameActions :rom="rom" />
-    <RButton v-if="canGift" variant="outlined" size="small" prepend-icon="mdi-gift-outline" @click="showGift = true">
+    <RButton
+      v-if="canGift"
+      variant="outlined"
+      size="small"
+      prepend-icon="mdi-gift-outline"
+      @click="showGift = true"
+    >
       {{ t("gifts.send") }}
     </RButton>
     <GameGiftDialog v-if="canGift" v-model="showGift" :rom-id="rom.id" />

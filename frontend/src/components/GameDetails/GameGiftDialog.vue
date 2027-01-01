@@ -3,7 +3,11 @@ import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { RButton, RDialog, RSelect } from "@/lib";
 import { ROUTES } from "@/plugins/routeNames";
-import { giftRecipients, sendGift, type GiftRecipient } from "@/services/api/gameGifts";
+import {
+  giftRecipients,
+  sendGift,
+  type GiftRecipient,
+} from "@/services/api/gameGifts";
 import storeAuth from "@/stores/auth";
 
 const show = defineModel<boolean>({ required: true });
@@ -18,28 +22,34 @@ const saving = ref(false);
 const failed = ref(false);
 const sent = ref(false);
 let generation = 0;
-const items = computed(() => recipients.value.map((user) => ({ title: user.username, value: user.id })));
+const items = computed(() =>
+  recipients.value.map((user) => ({ title: user.username, value: user.id })),
+);
 
-watch([show, () => props.romId, () => auth.user?.id], async ([open, id]) => {
-  const token = ++generation;
-  recipients.value = [];
-  recipientId.value = null;
-  message.value = "";
-  failed.value = false;
-  sent.value = false;
-  saving.value = false;
-  loading.value = false;
-  if (!open) return;
-  loading.value = true;
-  try {
-    const result = await giftRecipients(id);
-    if (token === generation) recipients.value = result;
-  } catch {
-    if (token === generation) failed.value = true;
-  } finally {
-    if (token === generation) loading.value = false;
-  }
-}, { immediate: true });
+watch(
+  [show, () => props.romId, () => auth.user?.id],
+  async ([open, id]) => {
+    const token = ++generation;
+    recipients.value = [];
+    recipientId.value = null;
+    message.value = "";
+    failed.value = false;
+    sent.value = false;
+    saving.value = false;
+    loading.value = false;
+    if (!open) return;
+    loading.value = true;
+    try {
+      const result = await giftRecipients(id);
+      if (token === generation) recipients.value = result;
+    } catch {
+      if (token === generation) failed.value = true;
+    } finally {
+      if (token === generation) loading.value = false;
+    }
+  },
+  { immediate: true },
+);
 
 async function send() {
   if (!recipientId.value || saving.value || sent.value) return;
@@ -66,7 +76,12 @@ async function send() {
         <p v-if="loading">{{ t("common.loading") }}</p>
         <p v-else-if="sent" role="status">{{ t("gifts.sent") }}</p>
         <template v-else-if="recipients.length">
-          <RSelect v-model="recipientId" :items="items" :label="t('gifts.recipient')" hide-details />
+          <RSelect
+            v-model="recipientId"
+            :items="items"
+            :label="t('gifts.recipient')"
+            hide-details
+          />
           <label class="r-gift-form__note">
             {{ t("gifts.message") }}
             <textarea v-model="message" maxlength="500" rows="4" />
@@ -77,10 +92,20 @@ async function send() {
       </div>
     </template>
     <template #footer>
-      <RButton variant="text" :to="{ name: ROUTES.GAME_GIFTS }" @click="show = false">
+      <RButton
+        variant="text"
+        :to="{ name: ROUTES.GAME_GIFTS }"
+        @click="show = false"
+      >
         {{ t("gifts.title") }}
       </RButton>
-      <RButton v-if="!sent" color="primary" :disabled="!recipientId || loading || saving" :loading="saving" @click="send">
+      <RButton
+        v-if="!sent"
+        color="primary"
+        :disabled="!recipientId || loading || saving"
+        :loading="saving"
+        @click="send"
+      >
         {{ t("gifts.send") }}
       </RButton>
     </template>

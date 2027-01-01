@@ -22,8 +22,13 @@ describe("giftActions", () => {
     expect(giftActions(gift, 3)).toEqual(["accepted", "declined"]);
   });
   it("offers the next valid status and no changes for terminal gifts", () => {
-    expect(giftActions({ ...gift, status: "accepted" }, 3)).toEqual(["playing", "completed"]);
-    expect(giftActions({ ...gift, status: "playing" }, 3)).toEqual(["completed"]);
+    expect(giftActions({ ...gift, status: "accepted" }, 3)).toEqual([
+      "playing",
+      "completed",
+    ]);
+    expect(giftActions({ ...gift, status: "playing" }, 3)).toEqual([
+      "completed",
+    ]);
     expect(giftActions({ ...gift, status: "completed" }, 3)).toEqual([]);
     expect(giftActions({ ...gift, status: "declined" }, 3)).toEqual([]);
   });

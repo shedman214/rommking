@@ -93,13 +93,21 @@ def _schema(gift: GameGift, name: str, sender: str, recipient: str) -> GameGiftS
 
 
 @protected_route(router.get, "/recipients/{rom_id}", SCOPES, responses=errors(404))
-def get_gift_recipients(request: Request, rom_id: int, response: Response) -> list[GiftRecipientSchema]:
+def get_gift_recipients(
+    request: Request, rom_id: int, response: Response
+) -> list[GiftRecipientSchema]:
     response.headers["Cache-Control"] = "no-store"
     with sync_session.begin() as session:
         rom = visible_rom_or_404(request, session.get(Rom, rom_id), rom_id)
-        users = session.scalars(
-            select(User).where(User.enabled.is_(True), User.id != request.user.id).order_by(User.username)
-        ).unique().all()
+        users = (
+            session.scalars(
+                select(User)
+                .where(User.enabled.is_(True), User.id != request.user.id)
+                .order_by(User.username)
+            )
+            .unique()
+            .all()
+        )
         return [
             GiftRecipientSchema(id=user.id, username=user.username)
             for user in users
@@ -113,18 +121,24 @@ def list_game_gifts(request: Request, response: Response) -> list[GameGiftSchema
     sender = aliased(User)
     recipient = aliased(User)
     with sync_session.begin() as session:
-        result = []
+        result: list[GameGiftSchema] = []
         for column in (GameGift.recipient_id, GameGift.sender_id):
             rows = session.execute(
                 select(GameGift, Rom.name, sender.username, recipient.username)
                 .join(Rom, Rom.id == GameGift.rom_id)
                 .join(sender, sender.id == GameGift.sender_id)
                 .join(recipient, recipient.id == GameGift.recipient_id)
-                .where(column == request.user.id, *get_rom_visibility_filter(request).clauses())
+                .where(
+                    column == request.user.id,
+                    *get_rom_visibility_filter(request).clauses(),
+                )
                 .order_by(GameGift.created_at.desc(), GameGift.id.desc())
                 .limit(100)
             ).all()
-            result.extend(_schema(gift, name or "", sender_name, recipient_name) for gift, name, sender_name, recipient_name in rows)
+            result.extend(
+                _schema(gift, name or "", sender_name, recipient_name)
+                for gift, name, sender_name, recipient_name in rows
+            )
         return result
 
 
@@ -150,18 +164,32 @@ async def _notify_recipient(user_id: int) -> None:
             scope=Scope.ME_READ,
         )
     except Exception as exc:  # noqa: BLE001
-        log.warning(f"Game gift notification could not be delivered: {type(exc).__name__}")
+        log.warning(
+            f"Game gift notification could not be delivered: {type(exc).__name__}"
+        )
 
 
-@protected_route(router.post, "", SCOPES, responses={**errors(404, 409), 429: {"description": "Daily recommendation limit reached."}})
+@protected_route(
+    router.post,
+    "",
+    SCOPES,
+    responses={
+        **errors(404, 409),
+        429: {"description": "Daily recommendation limit reached."},
+    },
+)
 async def create_game_gift(request: Request, data: GameGiftCreate) -> GameGiftSchema:
     if data.recipient_id == request.user.id:
         raise _not_found()
     try:
         with sync_session.begin() as session:
             # Serialize sends by the same account for the rolling daily limit.
-            session.execute(select(User.id).where(User.id == request.user.id).with_for_update()).scalar_one()
-            rom = visible_rom_or_404(request, session.get(Rom, data.rom_id), data.rom_id)
+            session.execute(
+                select(User.id).where(User.id == request.user.id).with_for_update()
+            ).scalar_one()
+            rom = visible_rom_or_404(
+                request, session.get(Rom, data.rom_id), data.rom_id
+            )
             recipient = session.get(User, data.recipient_id)
             if recipient is None or not _eligible(recipient, rom):
                 raise _not_found()
@@ -182,7 +210,9 @@ async def create_game_gift(request: Request, data: GameGiftCreate) -> GameGiftSc
             )
             session.add(gift)
             session.flush()
-            result = _schema(gift, rom.name or "", request.user.username, recipient.username)
+            result = _schema(
+                gift, rom.name or "", request.user.username, recipient.username
+            )
     except IntegrityError as exc:
         raise HTTPException(409, "This game has already been recommended") from exc
     await _notify_recipient(data.recipient_id)
@@ -194,26 +224,26 @@ def _accept(session: Session, gift: GameGift) -> None:
     # cache invalidation and concurrent RomUser creation handling.
     rom_user = db_rom_handler.get_rom_user(
         gift.rom_id, gift.recipient_id, session=session
-    ) or db_rom_handler.add_rom_user(
-        gift.rom_id, gift.recipient_id, session=session
-    )
-    db_rom_handler.update_rom_user(
-        rom_user.id, {"wishlist": True}, session=session
-    )
+    ) or db_rom_handler.add_rom_user(gift.rom_id, gift.recipient_id, session=session)
+    db_rom_handler.update_rom_user(rom_user.id, {"wishlist": True}, session=session)
 
 
 @protected_route(router.patch, "/{gift_id}", SCOPES, responses=errors(404, 409))
-def update_game_gift(request: Request, gift_id: int, data: GameGiftUpdate) -> GameGiftSchema:
+def update_game_gift(
+    request: Request, gift_id: int, data: GameGiftUpdate
+) -> GameGiftSchema:
     try:
         with sync_session.begin() as session:
             gift = session.scalar(
-                select(GameGift).where(
-                    GameGift.id == gift_id, GameGift.recipient_id == request.user.id
-                ).with_for_update()
+                select(GameGift)
+                .where(GameGift.id == gift_id, GameGift.recipient_id == request.user.id)
+                .with_for_update()
             )
             if gift is None:
                 raise _not_found()
-            rom = visible_rom_or_404(request, session.get(Rom, gift.rom_id), "Game recommendation not found")
+            rom = visible_rom_or_404(
+                request, session.get(Rom, gift.rom_id), "Game recommendation not found"
+            )
             sender = session.get(User, gift.sender_id)
             if sender is None:
                 raise _not_found()
@@ -223,12 +253,17 @@ def update_game_gift(request: Request, gift_id: int, data: GameGiftUpdate) -> Ga
                 if data.status == "accepted":
                     _accept(session, gift)
                 gift.status = data.status
-            result = _schema(gift, rom.name or "", sender.username, request.user.username)
+            result = _schema(
+                gift, rom.name or "", sender.username, request.user.username
+            )
     except IntegrityError as exc:
         raise HTTPException(409, "Please retry the recommendation update") from exc
     if data.status == "accepted":
         # Match the existing wishlist endpoint's collection maintenance.
-        from endpoints.roms import ensure_want_to_play_collection, refresh_affected_smart_collections
+        from endpoints.roms import (
+            ensure_want_to_play_collection,
+            refresh_affected_smart_collections,
+        )
 
         ensure_want_to_play_collection(request.user.id)
         refresh_affected_smart_collections([result.rom_id], membership_only=True)

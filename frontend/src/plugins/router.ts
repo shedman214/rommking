@@ -496,7 +496,10 @@ function checkRoutePermissions(route: string, user: User | null): boolean {
   if (!user) return false;
 
   if (route === ROUTES.GAME_GIFTS) {
-    return user.oauth_scopes.includes("roms.read") && user.oauth_scopes.includes("roms.user.write");
+    return (
+      user.oauth_scopes.includes("roms.read") &&
+      user.oauth_scopes.includes("roms.user.write")
+    );
   }
   const scopes = ROUTE_SCOPES[route as RouteName];
   return !scopes || scopes.some((scope) => user.oauth_scopes.includes(scope));

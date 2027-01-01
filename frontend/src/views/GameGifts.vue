@@ -4,7 +4,12 @@ import { useI18n } from "vue-i18n";
 import { usePageTitle } from "@/composables/usePageTitle";
 import { RButton, RTag } from "@/lib";
 import { ROUTES } from "@/plugins/routeNames";
-import { listGifts, updateGift, type GameGift, type GiftAction } from "@/services/api/gameGifts";
+import {
+  listGifts,
+  updateGift,
+  type GameGift,
+  type GiftAction,
+} from "@/services/api/gameGifts";
 import storeAuth from "@/stores/auth";
 import storeCollections from "@/stores/collections";
 import { giftActions } from "@/utils/gameGifts";
@@ -18,8 +23,12 @@ const loading = ref(false);
 const failed = ref(false);
 const busy = ref(false);
 let generation = 0;
-const inbox = computed(() => gifts.value.filter((gift) => gift.recipient_id === auth.user?.id));
-const outbox = computed(() => gifts.value.filter((gift) => gift.sender_id === auth.user?.id));
+const inbox = computed(() =>
+  gifts.value.filter((gift) => gift.recipient_id === auth.user?.id),
+);
+const outbox = computed(() =>
+  gifts.value.filter((gift) => gift.sender_id === auth.user?.id),
+);
 const sections = computed(() => [
   { key: "inbox", title: t("gifts.inbox"), items: inbox.value },
   { key: "outbox", title: t("gifts.outbox"), items: outbox.value },
@@ -38,7 +47,13 @@ async function load() {
     if (token === generation) loading.value = false;
   }
 }
-watch(() => auth.user?.id, () => { void load(); }, { immediate: true });
+watch(
+  () => auth.user?.id,
+  () => {
+    void load();
+  },
+  { immediate: true },
+);
 function actions(gift: GameGift): GiftAction[] {
   return giftActions(gift, auth.user?.id);
 }
@@ -69,7 +84,12 @@ async function change(gift: GameGift, status: GiftAction) {
         <h1>{{ t("gifts.title") }}</h1>
         <p>{{ t("gifts.description") }}</p>
       </div>
-      <RButton variant="outlined" prepend-icon="mdi-refresh" :disabled="loading || busy" @click="load">
+      <RButton
+        variant="outlined"
+        prepend-icon="mdi-refresh"
+        :disabled="loading || busy"
+        @click="load"
+      >
         {{ t("gifts.refresh") }}
       </RButton>
     </header>
@@ -79,19 +99,36 @@ async function change(gift: GameGift, status: GiftAction) {
       <section v-for="section in sections" :key="section.key">
         <h2>{{ section.title }}</h2>
         <p v-if="!section.items.length">{{ t("gifts.empty") }}</p>
-        <article v-for="gift in section.items" :key="gift.id" class="r-gifts__card">
+        <article
+          v-for="gift in section.items"
+          :key="gift.id"
+          class="r-gifts__card"
+        >
           <div class="r-gifts__header">
-            <router-link :to="{ name: ROUTES.ROM, params: { rom: String(gift.rom_id) } }">
+            <router-link
+              :to="{ name: ROUTES.ROM, params: { rom: String(gift.rom_id) } }"
+            >
               {{ gift.name }}
             </router-link>
             <RTag :text="t('gifts.' + gift.status)" size="small" />
           </div>
           <p class="r-gifts__person">
-            {{ section.key === "inbox" ? t("gifts.from", { name: gift.sender_name }) : t("gifts.to", { name: gift.recipient_name }) }}
+            {{
+              section.key === "inbox"
+                ? t("gifts.from", { name: gift.sender_name })
+                : t("gifts.to", { name: gift.recipient_name })
+            }}
           </p>
           <p v-if="gift.message" class="r-gifts__message">{{ gift.message }}</p>
           <div v-if="actions(gift).length" class="r-gifts__actions">
-            <RButton v-for="action in actions(gift)" :key="action" variant="outlined" size="small" :disabled="busy" @click="change(gift, action)">
+            <RButton
+              v-for="action in actions(gift)"
+              :key="action"
+              variant="outlined"
+              size="small"
+              :disabled="busy"
+              @click="change(gift, action)"
+            >
               {{ t("gifts.action-" + action) }}
             </RButton>
           </div>
@@ -107,7 +144,8 @@ async function change(gift: GameGift, status: GiftAction) {
   max-width: 1200px;
   margin: auto;
 }
-.r-gifts__header, .r-gifts__actions {
+.r-gifts__header,
+.r-gifts__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
