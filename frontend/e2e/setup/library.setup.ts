@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { STORAGE_STATE } from "../support/auth";
-import { clickThroughToFirstRom, type Library } from "../support/navigation";
+import { openFirstRomFromGallery, type Library } from "../support/navigation";
 import { LIBRARY_FILE } from "../support/output";
 import { expect, test as setup } from "../support/test";
 
@@ -9,7 +9,7 @@ import { expect, test as setup } from "../support/test";
 setup.use({ storageState: STORAGE_STATE.admin });
 
 setup("find the first game", async ({ page }) => {
-  await clickThroughToFirstRom(page);
+  await openFirstRomFromGallery(page);
   const library: Library = { firstRom: new URL(page.url()).pathname };
   expect(library.firstRom).toMatch(/^\/rom\/\d+$/);
   writeFileSync(LIBRARY_FILE, JSON.stringify(library));
