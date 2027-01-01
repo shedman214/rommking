@@ -256,6 +256,7 @@ onBeforeUnmount(() => {
       <RButton
         v-for="option in HOME_LAYOUT_OPTIONS"
         :key="option.id"
+        class="r-home-cinema__layout"
         :prepend-icon="option.icon"
         variant="text"
         :color="layout === option.id ? 'primary' : undefined"
@@ -270,6 +271,7 @@ onBeforeUnmount(() => {
           shownRoms.length > 1
         "
       >
+        <div class="r-home-cinema__steps">
         <RButton
           icon="mdi-chevron-left"
           variant="text"
@@ -282,6 +284,7 @@ onBeforeUnmount(() => {
           :aria-label="t('home.widget-anniversaries-next')"
           @click="step(1)"
         />
+        </div>
       </template>
       <div
         v-if="layout === 'cinema' || layout === 'cover-flow'"
@@ -455,6 +458,33 @@ html[data-bp~="xs"] .r-home-cinema__picker {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
+  gap: var(--r-space-1);
+}
+
+/* The arrows only group up on phones; elsewhere they sit in the row. */
+.r-home-cinema__steps {
+  display: contents;
+}
+
+/* Phones: the layout modes form an even 2 x 2 grid, left aligned. */
+html[data-bp~="xs"] .r-home-cinema__toolbar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--r-space-1) var(--r-space-2);
+}
+
+html[data-bp~="xs"] .r-home-cinema__layout {
+  justify-content: flex-start;
+  min-width: 0;
+}
+
+html[data-bp~="xs"] .r-home-cinema__steps,
+html[data-bp~="xs"] .r-home-cinema__pickers {
+  grid-column: 1 / -1;
+}
+
+html[data-bp~="xs"] .r-home-cinema__steps {
+  display: flex;
   gap: var(--r-space-1);
 }
 

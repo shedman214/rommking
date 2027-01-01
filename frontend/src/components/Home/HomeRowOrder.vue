@@ -106,6 +106,11 @@ function drop(index: number) {
   margin: 0 var(--r-row-pad);
 }
 
+/* Phones: tools line up on the left under the layout grid. */
+html[data-bp~="xs"] .r-home-row-order {
+  justify-content: flex-start;
+}
+
 .r-home-row-order__options {
   margin-bottom: var(--r-space-3);
 }
