@@ -1,5 +1,30 @@
 [
   {
+    "id": "2027-01-01-cheat-help",
+    "date": "2027-01-01",
+    "title": "Cheats that explain themselves",
+    "emoji": "🕹️",
+    "new": [
+      "Every cheat in Cheat Vault now says what it does in plain words, like Your health stays full all the time. When nobody wrote a description, it is worked out from the cheat's name and marked that way.",
+      "How to use shows the buttons to press or hold as controller keys: arrows, A and B, Start and Select, and the PlayStation shapes. A › between keys means one after another.",
+      "Codes that pick something, like a shop item or a wild Pokemon, highlight the digits to change, and risky codes like Walk Through Walls warn you to save first.",
+      "Editing a cheat has two new fields, What it does and Buttons to press, so you can write your own.",
+      "Your vault cheats now appear in the player's Cheats menu by themselves, unticked. Tick one to turn it on; no more copy and paste."
+    ],
+    "images": [
+      {
+        "src": "/rommking-releases/cheat-help.webp",
+        "alt": "Cheat Vault with What it does, How to use and controller keys under each cheat"
+      }
+    ],
+    "links": [
+      {
+        "label": "Cheat explanations Guide",
+        "to": "/guide#cheat-help"
+      }
+    ]
+  },
+  {
     "id": "2027-01-01-nav-scroll",
     "date": "2027-01-01",
     "title": "Every tab in the top bar",
