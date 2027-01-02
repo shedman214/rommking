@@ -1,5 +1,27 @@
 [
   {
+    "id": "2027-01-01-game-updates",
+    "date": "2027-01-01",
+    "title": "Game updates for hacks and mods",
+    "emoji": "🆕",
+    "new": [
+      "Hacks and mods that get new versions have an Updates tab listing each version, its date and what changed.",
+      "When you open a game that was updated since you last played it, a “Game has been updated” popup shows what’s new, once per version."
+    ],
+    "images": [
+      {
+        "src": "/rommking-releases/game-updates.webp",
+        "alt": "A game's Updates tab with the latest version and its new features"
+      }
+    ],
+    "links": [
+      {
+        "label": "Game updates Guide",
+        "to": "/guide#game-updates"
+      }
+    ]
+  },
+  {
     "id": "2027-01-01-steam-shortcuts",
     "date": "2027-01-01",
     "title": "RomKing games in your Steam library",

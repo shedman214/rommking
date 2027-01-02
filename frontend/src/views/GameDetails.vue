@@ -18,6 +18,7 @@ import CoverColumn from "@/components/GameDetails/CoverColumn.vue";
 import ExactDuplicateNotice from "@/components/GameDetails/ExactDuplicateNotice.vue";
 import FilesTab from "@/components/GameDetails/FilesTab/FilesTab.vue";
 import GameHeader from "@/components/GameDetails/GameHeader.vue";
+import GameUpdatedDialog from "@/components/GameDetails/GameUpdatedDialog.vue";
 import type { InfoGridSection } from "@/components/GameDetails/InfoGrid.vue";
 import MediaTab from "@/components/GameDetails/MediaTab.vue";
 import MetadataTab from "@/components/GameDetails/MetadataTab.vue";
@@ -28,6 +29,7 @@ import PrevNextNav from "@/components/GameDetails/PrevNextNav.vue";
 import type { RelatedGameSource } from "@/components/GameDetails/RelatedGameCard.vue";
 import SaveDataTab from "@/components/GameDetails/SaveDataTab.vue";
 import ThemeMusic from "@/components/GameDetails/ThemeMusic.vue";
+import UpdatesTab from "@/components/GameDetails/UpdatesTab.vue";
 import { type Provider, PROVIDERS } from "@/components/GameDetails/providers";
 import HeroBackdrop from "@/components/shared/HeroBackdrop.vue";
 import { takeRecap } from "@/composables/useAchievementRecap";
@@ -42,9 +44,11 @@ import { useRomScanRefresh } from "@/composables/useRomScanRefresh";
 import { romIdFromRoute, useRouteRom } from "@/composables/useRouteRom";
 import { useSnackbar } from "@/composables/useSnackbar";
 import { useUISettings } from "@/composables/useUISettings";
+import { userStorage } from "@/composables/useUserLocalStorage";
 import { saveDataCounts } from "@/islands/snapshots/utils";
 import { useStreamingStore } from "@/islands/streaming/store";
 import { RTabNav, type RTabNavItem } from "@/lib";
+import { type GameUpdate, listGameUpdates } from "@/services/api/gameUpdates";
 import romApi from "@/services/api/rom";
 import { pendingAssetKinds } from "@/services/pending-asset";
 import storeAuth from "@/stores/auth";
@@ -52,7 +56,9 @@ import storeRoms from "@/stores/roms";
 import { toBrowserLocale } from "@/utils";
 import { raAchievementRows, steamAchievementRows } from "@/utils/achievements";
 import { withClock } from "@/utils/clock";
+import { seenUpdateKey, updateToAnnounce } from "@/utils/gameUpdates";
 import { releaseTypeLabel } from "@/utils/releaseTypes";
+import { isRomHack } from "@/utils/romHack";
 import { isRomVerified } from "@/utils/romVerification";
 import { patchQuery } from "@/utils/routeQuery";
 import { formatReleaseDate } from "@/utils/time";
@@ -431,6 +437,86 @@ const arcadeMetadata = computed(() =>
   currentRom.value?.arcadedb_id ? currentRom.value.arcadedb_metadata : null,
 );
 
+// Hacks and mods that get new versions list them in an Updates tab, and a
+// player who played an older version is told once what changed.
+const gameUpdates = ref<GameUpdate[]>([]);
+const updatedNotice = ref<GameUpdate | null>(null);
+const showUpdatedNotice = ref(false);
+const canRecordUpdates = computed(
+  () => authStore.user?.oauth_scopes?.includes("roms.write") ?? false,
+);
+const showUpdatesTab = computed(
+  () =>
+    gameUpdates.value.length > 0 ||
+    (canRecordUpdates.value &&
+      !!currentRom.value &&
+      isRomHack(currentRom.value)),
+);
+let updatesGeneration = 0;
+
+function readSeenUpdate(romId: number): number | null {
+  try {
+    return Number(userStorage.getItem(seenUpdateKey(romId))) || null;
+  } catch {
+    return null;
+  }
+}
+
+function markUpdateSeen(romId: number, update: GameUpdate | undefined) {
+  if (!update) return;
+  try {
+    userStorage.setItem(seenUpdateKey(romId), String(update.id));
+  } catch {
+    // Private mode: the notice may show again next time, nothing worse.
+  }
+}
+
+async function fetchUpdates(romId: number): Promise<GameUpdate[] | null> {
+  try {
+    return await listGameUpdates(romId);
+  } catch {
+    return null;
+  }
+}
+
+async function loadGameUpdates(announce: boolean) {
+  const rom = currentRom.value;
+  const token = ++updatesGeneration;
+  if (!rom) return;
+  const updates = await fetchUpdates(rom.id);
+  if (!updates) return;
+  if (token !== updatesGeneration || currentRom.value?.id !== rom.id) return;
+  gameUpdates.value = updates;
+  if (!announce || !updates.length || authStore.user?.id == null) return;
+  const notice = updateToAnnounce(
+    updates,
+    readSeenUpdate(rom.id),
+    rom.rom_user?.last_played,
+  );
+  // Whatever was shown or skipped now counts as seen.
+  markUpdateSeen(rom.id, updates[0]);
+  if (notice) {
+    updatedNotice.value = notice;
+    showUpdatedNotice.value = true;
+  }
+}
+
+watch(
+  () => currentRom.value?.id,
+  (id, previous) => {
+    if (id === previous) return;
+    gameUpdates.value = [];
+    showUpdatedNotice.value = false;
+    void loadGameUpdates(true);
+  },
+  { immediate: true },
+);
+
+function openUpdatesTab() {
+  showUpdatedNotice.value = false;
+  tab.value = "updates";
+}
+
 // The patcher tab is always available: a base game file can be patched with
 // one of the ROM's bundled patch files or with a patch uploaded from disk, so
 // users don't have to store patches in the library until they need them.
@@ -440,6 +526,15 @@ const tabs = computed<RTabNavItem[]>(() => [
   { id: "media", label: t("rom.media") },
   { id: "notes", label: t("rom.tab-notes") },
   { id: "cheat-vault", label: t("rom.cheat-vault") },
+  ...(showUpdatesTab.value
+    ? [
+        {
+          id: "updates",
+          label: t("rom.game-updates"),
+          badge: gameUpdates.value.length,
+        },
+      ]
+    : []),
   ...(achievementsTotal.value > 0
     ? [
         {
@@ -541,6 +636,12 @@ watch(
             :platform-name="currentRom.platform_display_name"
             :game-region="regions.join(' ')"
           />
+          <UpdatesTab
+            v-if="activeTab === 'updates'"
+            :rom-id="currentRom.id"
+            :updates="gameUpdates"
+            @changed="loadGameUpdates(false)"
+          />
           <AchievementsTab
             v-if="activeTab === 'achievements'"
             :sources="achievementSources"
@@ -556,6 +657,13 @@ watch(
         </div>
       </div>
     </div>
+    <GameUpdatedDialog
+      v-if="updatedNotice"
+      v-model="showUpdatedNotice"
+      :update="updatedNotice"
+      :game-name="currentRom.name || title"
+      @details="openUpdatesTab"
+    />
   </section>
 
   <section v-else class="r-det__empty">

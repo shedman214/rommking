@@ -51,6 +51,7 @@ from endpoints.export import router as export_router
 from endpoints.feeds import router as feeds_router
 from endpoints.firmware import router as firmware_router
 from endpoints.game_gifts import router as game_gifts_router
+from endpoints.game_updates import router as game_updates_router
 from endpoints.game_requests import router as game_requests_router
 from endpoints.gaming_news import router as gaming_news_router
 from endpoints.heartbeat import router as heartbeat_router
@@ -334,6 +335,7 @@ app.include_router(library_health_router, prefix="/api")
 app.include_router(metadata_manager_router, prefix="/api")
 app.include_router(compatibility_router, prefix="/api")
 app.include_router(game_gifts_router, prefix="/api")
+app.include_router(game_updates_router, prefix="/api")
 app.include_router(game_requests_router, prefix="/api")
 app.include_router(export_router, prefix="/api")
 app.include_router(netplay_router, prefix="/api")
