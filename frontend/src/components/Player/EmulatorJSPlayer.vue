@@ -1234,6 +1234,7 @@ onUnmounted(() => {
   background: color-mix(in srgb, black 80%, transparent);
 }
 
+/* The panel is always dark, in both themes, so its text stays light. */
 #game .rk-ejs-exit__panel {
   width: min(480px, 100%);
   padding: 20px;
@@ -1242,7 +1243,7 @@ onUnmounted(() => {
   border-radius: 16px;
   /* Solid: the app's elevated token is a see-through glass meant for pages. */
   background: color-mix(in srgb, black 86%, white);
-  color: var(--r-color-fg, white);
+  color: white;
   font-family: inherit;
 }
 
@@ -1254,10 +1255,7 @@ onUnmounted(() => {
 
 #game .rk-ejs-exit__text {
   margin: 0 0 20px;
-  color: var(
-    --r-color-fg-secondary,
-    color-mix(in srgb, white 72%, transparent)
-  );
+  color: color-mix(in srgb, white 72%, transparent);
   font-size: 0.95rem;
 }
 
@@ -1274,7 +1272,7 @@ onUnmounted(() => {
   border: 0;
   border-radius: 10px;
   background: transparent;
-  color: var(--r-color-fg, white);
+  color: white;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
