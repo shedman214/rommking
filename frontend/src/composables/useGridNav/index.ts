@@ -36,6 +36,10 @@ import { useEventListener, useMutationObserver } from "@vueuse/core";
 import { onBeforeUnmount, onMounted, watch, type Ref } from "vue";
 import { useRoute } from "vue-router";
 import { useInputModality } from "@/composables/useInputModality";
+import {
+  hasOpenEscapable,
+  topEscapablePanel,
+} from "@/lib/overlays/RDialog/escapeStack";
 import storeFocusRestoration from "@/stores/focusRestoration";
 import { focusFromInput } from "@/utils/autofocus";
 import { FOCUSABLE_SELECTOR } from "@/utils/spatialNav";
@@ -58,6 +62,8 @@ export interface UseGridNavOptions {
    *  element itself is the single focusable cell, or a custom selector
    *  to skip non-focusable spacers / dividers. */
   getCells?: (row: HTMLElement) => HTMLElement[];
+  /** Prefer a matching cell on initial focus before falling back to the first. */
+  initialFocusSelector?: string;
   /** Keep a single tab stop in the grid, as the ARIA grid pattern asks:
    *  the controls of the active cell stay tabbable and every other cell's
    *  get `tabindex="-1"`, including cells that mount later. */
@@ -182,7 +188,7 @@ export function useGridNav(
     );
   }
 
-  function rows(): Row[] {
+  function rawRows(): Row[] {
     const root = rootRef.value;
     if (options.cellSelector) {
       if (!root) return [];
@@ -196,11 +202,35 @@ export function useGridNav(
     return rowEls.map((el) => ({ el, cells: getCells(el) }));
   }
 
-  function focusableIn(el: HTMLElement): HTMLElement {
+  function focusableIn(el: HTMLElement): HTMLElement | null {
     const selector = options.roving ? ROVING_CANDIDATES : FOCUSABLE_SELECTOR;
-    if (el.matches(selector)) return el;
-    const inner = el.querySelector<HTMLElement>(selector);
-    return inner ?? el;
+    const candidates = Array.from(el.querySelectorAll<HTMLElement>(selector));
+    if (el.matches(selector)) candidates.unshift(el);
+    return (
+      candidates.find((target) => {
+        if (target.matches(":disabled, [aria-disabled='true']")) return false;
+        if (target.closest("[hidden], [inert], [aria-hidden='true']")) {
+          return false;
+        }
+        const original = target.getAttribute(ROVING_ORIGINAL);
+        return (original ?? target.getAttribute("tabindex")) !== "-1";
+      }) ?? null
+    );
+  }
+
+  function rows(): Row[] {
+    return rawRows()
+      .map((row) => ({
+        ...row,
+        cells: row.cells.filter((cell) => focusableIn(cell) !== null),
+      }))
+      .filter((row) => row.cells.length > 0);
+  }
+
+  function gridOwnsFocus(): boolean {
+    return (
+      !hasOpenEscapable() || !!topEscapablePanel()?.contains(rootRef.value)
+    );
   }
 
   // The controls of a cell that are tabbable on their own, so the roving
@@ -220,10 +250,11 @@ export function useGridNav(
 
   function syncRoving() {
     if (!options.roving) return;
-    const allCells = rows().flatMap((row) => row.cells);
+    const allCells = rawRows().flatMap((row) => row.cells);
     const active =
-      allCells.find((cell) => activeKey && cellKey(cell) === activeKey) ??
-      allCells.find((cell) => rovingControls(cell).length > 0);
+      allCells.find(
+        (cell) => activeKey && cellKey(cell) === activeKey && focusableIn(cell),
+      ) ?? allCells.find((cell) => focusableIn(cell));
     for (const cell of allCells) {
       for (const el of rovingControls(cell)) {
         const original = el.getAttribute(ROVING_ORIGINAL) ?? "";
@@ -278,6 +309,7 @@ export function useGridNav(
     const clamped = Math.min(Math.max(colIdx, 0), cs.length - 1);
     const cell = cs[clamped]!;
     const target = focusableIn(cell);
+    if (!target) return;
     navCell = cell;
 
     // Roving tabindex: only the current cell is a tab stop, every other
@@ -287,16 +319,6 @@ export function useGridNav(
     if (options.roving) {
       activeKey = cellKey(cell);
       syncRoving();
-    } else {
-      const previous = rootRef.value?.querySelectorAll<HTMLElement>(
-        "[data-grid-nav-cell]",
-      );
-      previous?.forEach((other) => {
-        other.setAttribute("tabindex", "-1");
-        other.removeAttribute("data-grid-nav-cell");
-      });
-      target.setAttribute("data-grid-nav-cell", "");
-      target.setAttribute("tabindex", "0");
     }
 
     focusFromInput(target, { preventScroll: true });
@@ -321,6 +343,18 @@ export function useGridNav(
 
   function focusFirst() {
     const rs = rows();
+    const selector = options.initialFocusSelector;
+    if (selector) {
+      for (const [r, row] of rs.entries()) {
+        const c = row.cells.findIndex(
+          (cell) => cell.matches(selector) || cell.querySelector(selector),
+        );
+        if (c < 0) continue;
+        preferredCol = c;
+        focusIn(rs, r, c, { verticalJump: !wrapping });
+        return;
+      }
+    }
     for (const [r, row] of rs.entries()) {
       if (row.cells.length > 0) {
         preferredCol = 0;
@@ -352,9 +386,7 @@ export function useGridNav(
   }
 
   function hasControl(cell: HTMLElement): boolean {
-    return (
-      cell.matches(ROVING_CANDIDATES) || !!cell.querySelector(ROVING_CANDIDATES)
-    );
+    return focusableIn(cell) !== null;
   }
 
   // Focuses the first or last cell that holds a control, skipping skeletons.
@@ -375,7 +407,7 @@ export function useGridNav(
 
   // Whether the outermost cell on `edge` holds a loaded control yet.
   function edgeLoaded(edge: "first" | "last"): boolean {
-    const rs = rows();
+    const rs = rawRows();
     const row = edge === "first" ? rs[0] : rs[rs.length - 1];
     if (!row) return false;
     const cs = row.cells;
@@ -414,8 +446,8 @@ export function useGridNav(
   }
 
   function onKey(e: KeyboardEvent) {
-    if (!GRID_KEYS.has(e.key)) return;
-    if (!rootRef.value) return;
+    if (!GRID_KEYS.has(e.key) || e.defaultPrevented) return;
+    if (!rootRef.value || !gridOwnsFocus()) return;
     // Only steer when focus is already inside the grid; don't hijack
     // arrow keys meant for input fields, menus, or other widgets.
     const active = document.activeElement;
@@ -478,8 +510,9 @@ export function useGridNav(
   // cards), so pad focus lands on the first cell once it shows up.
   function maybeAutofocus() {
     if (modality.value !== "pad") return;
-    if (!rootRef.value) return;
-    if (rootRef.value.contains(document.activeElement)) return;
+    if (!rootRef.value || !gridOwnsFocus()) return;
+    if (document.activeElement && document.activeElement !== document.body)
+      return;
     if (focusSaved()) return;
     focusFirst();
   }

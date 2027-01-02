@@ -11,6 +11,10 @@ import {
 } from "vitest";
 import { defineComponent, h, nextTick, type PropType, ref } from "vue";
 import { useInputModality } from "@/composables/useInputModality";
+import {
+  popEscapable,
+  pushEscapable,
+} from "@/lib/overlays/RDialog/escapeStack";
 import storeFocusRestoration from "@/stores/focusRestoration";
 import { useGridNav } from "./index";
 
@@ -422,5 +426,105 @@ describe("useGridNav on a wrapping grid, autofocus", () => {
     await Promise.resolve();
 
     expect(document.activeElement).toBe(wrapper.find(".cell").element);
+  });
+});
+
+describe("useGridNav dashboard", () => {
+  const { setModality } = useInputModality();
+  const loaded = ref(false);
+
+  const Dashboard = defineComponent({
+    setup() {
+      const root = ref<HTMLElement | null>(null);
+      useGridNav(root, {
+        rowSelector: ".row",
+        initialFocusSelector: "a",
+      });
+      const tile = (id: number) => h("a", { href: `/rom/${id}` }, "Game");
+      return () =>
+        h("div", [
+          h("button", { id: "outside" }, "Menu"),
+          h("div", { ref: root }, [
+            h("div", { class: "row" }, [h("div", "Skeleton")]),
+            h("div", { class: "row" }, [h("button", "Layout")]),
+            h("div", { class: "row" }, [tile(1), h("div"), tile(2)]),
+            h("div", { class: "row" }, [
+              loaded.value ? tile(3) : h("div", "Skeleton"),
+            ]),
+            h("div", { class: "row" }, [tile(4)]),
+          ]),
+        ]);
+    },
+  });
+
+  beforeEach(() => {
+    setModality("mouse");
+    loaded.value = false;
+  });
+
+  afterEach(() => setModality("mouse"));
+
+  it("starts on a game and skips loading rows and cells", async () => {
+    mount(Dashboard, { attachTo: document.body });
+    setModality("pad");
+    await frame();
+    expect(focusedHref()).toBe("/rom/1");
+
+    press("ArrowRight");
+    expect(focusedHref()).toBe("/rom/2");
+    press("ArrowDown");
+    expect(focusedHref()).toBe("/rom/4");
+    press("ArrowUp");
+    expect(focusedHref()).toBe("/rom/2");
+  });
+
+  it("keeps non-roving cards in the keyboard tab order", () => {
+    const wrapper = mount(Dashboard, { attachTo: document.body });
+    focusLink(1);
+    press("ArrowRight");
+    expect(
+      wrapper.findAll("a").map((link) => link.attributes("tabindex")),
+    ).toEqual([undefined, undefined, undefined]);
+    press("ArrowLeft");
+    expect(focusedHref()).toBe("/rom/1");
+  });
+
+  it("does not steal focus from another control as cards arrive", async () => {
+    const wrapper = mount(Dashboard, { attachTo: document.body });
+    setModality("pad");
+    await frame();
+    const outside = wrapper.get("#outside").element as HTMLElement;
+    outside.focus();
+    loaded.value = true;
+    await frame();
+    expect(document.activeElement).toBe(outside);
+  });
+
+  it("does not navigate the grid behind an open overlay", async () => {
+    const wrapper = mount(Dashboard, { attachTo: document.body });
+    const outside = wrapper.get("#outside").element as HTMLElement;
+    const entry = { close: vi.fn(), persistent: false, panel: () => outside };
+    pushEscapable(entry);
+    onTestFinished(() => popEscapable(entry));
+
+    focusLink(1);
+    expect(press("ArrowRight").defaultPrevented).toBe(false);
+    expect(focusedHref()).toBe("/rom/1");
+
+    (document.activeElement as HTMLElement).blur();
+    setModality("pad");
+    loaded.value = true;
+    await frame();
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it("does not override an arrow claimed by a child widget", () => {
+    mount(Dashboard, { attachTo: document.body });
+    focusLink(1);
+    document.activeElement?.addEventListener("keydown", (event) =>
+      event.preventDefault(),
+    );
+    press("ArrowRight");
+    expect(focusedHref()).toBe("/rom/1");
   });
 });
