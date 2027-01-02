@@ -21,6 +21,17 @@ import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import { crc32 } from "node:zlib";
 
+const AUTOPLAY = "--autoplay-policy=no-user-gesture-required ";
+const APP_ARGUMENT = "--app=";
+
+function playerUrlFromLaunchOptions(argument) {
+  if (typeof argument !== "string") return null;
+  const prefix = argument.startsWith(AUTOPLAY)
+    ? AUTOPLAY + APP_ARGUMENT
+    : APP_ARGUMENT;
+  return argument.startsWith(prefix) ? argument.slice(prefix.length) : null;
+}
+
 const MAX_FILE = 32 * 1024 * 1024;
 const EMPTY = Buffer.from([0, ...Buffer.from("shortcuts"), 0, 8, 8]);
 
@@ -47,17 +58,19 @@ export function validateManifest(value) {
       throw new Error("Invalid SRM manifest");
     return value.map((entry) => {
       const title = text(entry?.title, "shortcut title", 430);
-      const argument = text(entry?.launchOptions, "launch options", 2054);
-      if (
-        entry.appendArgsToExecutable !== false ||
-        !argument.startsWith("--app=")
-      ) {
+      const argument = text(
+        entry?.launchOptions,
+        "launch options",
+        2048 + AUTOPLAY.length + APP_ARGUMENT.length,
+      );
+      const url = playerUrlFromLaunchOptions(argument);
+      if (entry.appendArgsToExecutable !== false || url === null) {
         throw new Error("Only RomKing SRM Manual entries are supported");
       }
       const [game] = validateManifest({
         version: 1,
         games: [
-          { name: "RomKing", platform: "RomKing", url: argument.slice(6) },
+          { name: "RomKing", platform: "RomKing", url },
         ],
       });
       return { ...game, displayName: title };
@@ -177,7 +190,7 @@ function shortcut(index, game, quotedExe, id, name) {
     stringField("StartDir", '"' + win32.dirname(quotedExe.slice(1, -1)) + '"'),
     stringField("icon", ""),
     stringField("ShortcutPath", ""),
-    stringField("LaunchOptions", "--app=" + game.url),
+    stringField("LaunchOptions", AUTOPLAY + APP_ARGUMENT + game.url),
     intField("IsHidden", 0),
     intField("AllowDesktopConfig", 1),
     intField("AllowOverlay", 1),
@@ -214,7 +227,7 @@ export function appendShortcuts(existing, manifest, browser) {
   let index = -1;
   for (const [key, fields] of entries) {
     index = Math.max(index, Number(key));
-    options.add(fields.get("launchoptions"));
+    options.add(playerUrlFromLaunchOptions(fields.get("launchoptions")));
     ids.add(fields.get("appid"));
   }
 
@@ -223,8 +236,7 @@ export function appendShortcuts(existing, manifest, browser) {
   const added = [];
   const skipped = [];
   for (const game of games) {
-    const launchOption = "--app=" + game.url;
-    if (options.has(launchOption)) {
+    if (options.has(game.url)) {
       skipped.push(game);
       continue;
     }
@@ -240,7 +252,7 @@ export function appendShortcuts(existing, manifest, browser) {
     if (!Number.isSafeInteger(++index))
       throw new Error("Shortcut index overflow");
     additions.push(shortcut(index, game, quotedExe, id, name));
-    options.add(launchOption);
+    options.add(game.url);
     ids.add(id);
     added.push(game);
   }
