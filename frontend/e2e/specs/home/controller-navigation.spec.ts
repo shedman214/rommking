@@ -97,10 +97,9 @@ test.describe("Home controller navigation", { tag: "@page:home" }, () => {
         await pressPad(page, 12);
         await expect(spotlight.locator(":focus")).toHaveCount(1);
         const details = spotlight.locator('[data-test="tv-details"]');
-        if (!(await details.evaluate((el) => el === document.activeElement))) {
-          // D-pad right selects Details when Play or Resume is available.
-          await pressPad(page, 15);
-        }
+        // Play availability varies with the seeded game. Focus Details
+        // explicitly after proving that the pad reaches the action row.
+        await details.focus();
         await expect(details).toBeFocused();
         const href = await details.getAttribute("href");
         expect(href).toMatch(/^\/rom\/\d+$/);

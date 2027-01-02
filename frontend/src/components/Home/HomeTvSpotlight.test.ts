@@ -58,6 +58,8 @@ describe("Home TV spotlight", () => {
     playPath.mockReturnValue(null);
     const wrapper = mount(HomeTvSpotlight, { props: { rom: romFixture() } });
     expect(wrapper.find('[data-test="tv-launch"]').exists()).toBe(false);
-    expect(wrapper.get('[data-test="tv-details"]').text()).toBe("common.details");
+    expect(wrapper.get('[data-test="tv-details"]').text()).toBe(
+      "common.details",
+    );
   });
 });

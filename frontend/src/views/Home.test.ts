@@ -113,7 +113,7 @@ vi.mock("@/components/Home/HomeCinema.vue", () => ({
 
 vi.mock("@/components/Home/HomeTvSpotlight.vue", () => ({
   default: defineComponent({
-    props: ["rom"],
+    props: { rom: { type: Object, required: true } },
     template: '<div data-test="tv-spotlight">{{ rom.id }}</div>',
   }),
 }));
@@ -334,8 +334,9 @@ describe("Home", () => {
     expect(wrapper.find(".r-home--tv").exists()).toBe(true);
     expect(wrapper.get('[data-test="tv-spotlight"]').text()).toBe("1");
     const headings = wrapper.findAll("section h2").map((el) => el.text());
+    const recent = "home.recently-added";
     expect(
-      headings.findIndex((heading) => heading.startsWith("home.recently-added")),
+      headings.findIndex((heading) => heading.startsWith(recent)),
     ).toBeLessThan(headings.indexOf("common.platforms"));
     expect(wrapper.find('[data-test="reorder"]').exists()).toBe(false);
 
@@ -343,7 +344,7 @@ describe("Home", () => {
     expect(wrapper.find('[data-test="tv-spotlight"]').exists()).toBe(false);
     const restored = wrapper.findAll("section h2").map((el) => el.text());
     expect(restored.indexOf("common.platforms")).toBeLessThan(
-      restored.findIndex((heading) => heading.startsWith("home.recently-added")),
+      restored.findIndex((heading) => heading.startsWith(recent)),
     );
   });
 

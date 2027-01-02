@@ -2052,10 +2052,9 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       <h3 id="home-tv-mode">TV Mode</h3>
       <p>
         Choose <b>TV Mode</b> on Home for larger covers and titles on wider
-        screens. The featured game is your most recently played game in the
-        Continue playing row, or another visible Home game if you have not
-        played one recently. Choose <b>Resume</b> or <b>Play</b> to launch it,
-        or <b>Details</b> to inspect the game before launching.
+        screens. The featured game is the most recent game in Continue playing
+        or another visible Home game. Choose <b>Resume</b> or <b>Play</b> to
+        launch it. Choose <b>Details</b> to inspect the game first.
       </p>
       <p>
         Use the D-pad or left stick to move between game rows and the featured
@@ -2114,10 +2113,7 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         </li>
       </ul>
       <p>Game covers in rows fade in without the blur effect.</p>
-      <p>
-        Classic Arcade, Handheld and TV Mode skip extra Cinema library
-        requests.
-      </p>
+      <p>TV Mode, Classic and Handheld skip extra Cinema library requests.</p>
       <h3 id="home-layouts-order">Pick the order</h3>
       <p>
         Open <b>Order</b> above the banner to choose which games it shows. Your
