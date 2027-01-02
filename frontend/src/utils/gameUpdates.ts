@@ -1,8 +1,11 @@
 import type { GameUpdate } from "@/services/api/gameUpdates";
 
-/** Storage key for the newest update a player has been shown for a game. */
-export function seenUpdateKey(userId: number, romId: number): string {
-  return `romking:game-update-seen:${userId}:${romId}`;
+/**
+ * Storage key for the newest update a player has been shown for a game.
+ * Used with `userStorage`, which keeps it separate per signed-in player.
+ */
+export function seenUpdateKey(romId: number): string {
+  return `romking:game-update-seen:${romId}`;
 }
 
 /**

@@ -104,7 +104,7 @@ function releaseDate(value: string): string {
       v-if="canEdit && editing !== 'new'"
       class="r-updates__add"
       prepend-icon="mdi-plus"
-      variant="tonal"
+      variant="outlined"
       @click="openForm(null)"
     >
       {{ t("rom.game-updates-add") }}
@@ -119,7 +119,7 @@ function releaseDate(value: string): string {
         <RTextField
           v-model="version"
           :label="t('rom.game-updates-version')"
-          maxlength="40"
+          :maxlength="40"
           hide-details
         />
         <label :for="dateId" class="r-updates__field">
@@ -130,7 +130,7 @@ function releaseDate(value: string): string {
       <RTextField
         v-model="title"
         :label="t('rom.game-updates-headline')"
-        maxlength="120"
+        :maxlength="120"
         hide-details
       />
       <label :for="notesId" class="r-updates__field">
@@ -316,13 +316,11 @@ function releaseDate(value: string): string {
   justify-content: flex-end;
   gap: var(--r-space-2);
 }
-@media (max-width: 600px) {
-  .r-updates__row {
-    grid-template-columns: 1fr;
-  }
-  .r-updates__date {
-    margin-left: 0;
-    width: 100%;
-  }
+html[data-bp~="xs"] .r-updates__row {
+  grid-template-columns: 1fr;
+}
+html[data-bp~="xs"] .r-updates__date {
+  margin-left: 0;
+  width: 100%;
 }
 </style>

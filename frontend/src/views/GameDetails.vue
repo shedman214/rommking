@@ -49,6 +49,7 @@ import { useStreamingStore } from "@/islands/streaming/store";
 import { RTabNav, type RTabNavItem } from "@/lib";
 import romApi from "@/services/api/rom";
 import { pendingAssetKinds } from "@/services/pending-asset";
+import { userStorage } from "@/composables/useUserLocalStorage";
 import { type GameUpdate, listGameUpdates } from "@/services/api/gameUpdates";
 import storeAuth from "@/stores/auth";
 import { seenUpdateKey, updateToAnnounce } from "@/utils/gameUpdates";
@@ -451,13 +452,28 @@ const showUpdatesTab = computed(
 );
 let updatesGeneration = 0;
 
-function markUpdateSeen(romId: number, update: GameUpdate | null) {
-  const userId = authStore.user?.id;
-  if (userId == null || !update) return;
+function readSeenUpdate(romId: number): number | null {
   try {
-    localStorage.setItem(seenUpdateKey(userId, romId), String(update.id));
+    return Number(userStorage.getItem(seenUpdateKey(romId))) || null;
+  } catch {
+    return null;
+  }
+}
+
+function markUpdateSeen(romId: number, update: GameUpdate | undefined) {
+  if (!update) return;
+  try {
+    userStorage.setItem(seenUpdateKey(romId), String(update.id));
   } catch {
     // Private mode: the notice may show again next time, nothing worse.
+  }
+}
+
+async function fetchUpdates(romId: number): Promise<GameUpdate[] | null> {
+  try {
+    return await listGameUpdates(romId);
+  } catch {
+    return null;
   }
 }
 
@@ -465,27 +481,18 @@ async function loadGameUpdates(announce: boolean) {
   const rom = currentRom.value;
   const token = ++updatesGeneration;
   if (!rom) return;
-  let updates: GameUpdate[] = [];
-  try {
-    updates = await listGameUpdates(rom.id);
-  } catch {
-    return;
-  }
+  const updates = await fetchUpdates(rom.id);
+  if (!updates) return;
   if (token !== updatesGeneration || currentRom.value?.id !== rom.id) return;
   gameUpdates.value = updates;
-  if (!announce || !updates.length) return;
-  const userId = authStore.user?.id;
-  if (userId == null) return;
-  let seen: number | null = null;
-  try {
-    const stored = localStorage.getItem(seenUpdateKey(userId, rom.id));
-    seen = stored ? Number(stored) || null : null;
-  } catch {
-    seen = null;
-  }
-  const notice = updateToAnnounce(updates, seen, rom.rom_user?.last_played);
+  if (!announce || !updates.length || authStore.user?.id == null) return;
+  const notice = updateToAnnounce(
+    updates,
+    readSeenUpdate(rom.id),
+    rom.rom_user?.last_played,
+  );
   // Whatever was shown or skipped now counts as seen.
-  markUpdateSeen(rom.id, updates[0] ?? null);
+  markUpdateSeen(rom.id, updates[0]);
   if (notice) {
     updatedNotice.value = notice;
     showUpdatedNotice.value = true;
@@ -522,7 +529,7 @@ const tabs = computed<RTabNavItem[]>(() => [
         {
           id: "updates",
           label: t("rom.game-updates"),
-          badge: gameUpdates.value.length || undefined,
+          badge: gameUpdates.value.length,
         },
       ]
     : []),

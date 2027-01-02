@@ -23,8 +23,8 @@ const older = update(1, "2026-12-20", "2026-12-20T10:00:00Z");
 const newer = update(2, "2027-01-01", "2027-01-01T18:00:00Z");
 
 describe("game updates", () => {
-  it("keys the seen marker by player and game", () => {
-    expect(seenUpdateKey(3, 7)).toBe("romking:game-update-seen:3:7");
+  it("keys the seen marker by game", () => {
+    expect(seenUpdateKey(7)).toBe("romking:game-update-seen:7");
   });
 
   it("picks the newest release, then the newest entry", () => {
