@@ -19,6 +19,7 @@ import { GameCard, GameCardSkeleton } from "@/components/GameCard";
 import ChallengeLauncher from "@/components/Home/Challenges/ChallengeLauncher.vue";
 import HomeCinema from "@/components/Home/HomeCinema.vue";
 import HomeRowOrder from "@/components/Home/HomeRowOrder.vue";
+import HomeTvSpotlight from "@/components/Home/HomeTvSpotlight.vue";
 import TournamentLauncher from "@/components/Home/Tournament/TournamentLauncher.vue";
 import WidgetBar from "@/components/Home/Widgets/WidgetBar.vue";
 import {
@@ -26,11 +27,16 @@ import {
   loadDiscoveryRoms,
   type DiscoveryKind,
 } from "@/components/Home/gameDiscovery";
-import type { HomeLayout } from "@/components/Home/homeLayout";
+import {
+  pickTvSpotlight,
+  TV_ROW_ORDER,
+  type HomeLayout,
+} from "@/components/Home/homeLayout";
 import { orderHomeRows } from "@/components/Home/homeRowOrder";
 import PlatformTile from "@/components/Platforms/PlatformTile.vue";
 import CardRow from "@/components/shared/CardRow.vue";
 import RecommendationReason from "@/components/shared/RecommendationReason.vue";
+import { useBreakpoint } from "@/composables/useBreakpoint";
 import { useGridNav } from "@/composables/useGridNav";
 import { useLoadingPhase } from "@/composables/useLoadingPhase";
 import { useUISettings } from "@/composables/useUISettings";
@@ -140,8 +146,13 @@ const dashboardRows = computed(() => [
   })),
   { id: "virtual-collections", label: t("common.virtual-collections") },
 ]);
+const homeLayout = ref<HomeLayout>("classic");
+const isTv = computed(() => homeLayout.value === "tv");
 const orderedRows = computed(() =>
-  orderHomeRows(savedRowOrder.value, dashboardRows.value),
+  orderHomeRows(
+    isTv.value ? TV_ROW_ORDER : savedRowOrder.value,
+    dashboardRows.value,
+  ),
 );
 const previewByRow = computed(
   () =>
@@ -285,9 +296,19 @@ provide(
 );
 const fetchingRecommendations = ref(false);
 
-const homeLayout = ref<HomeLayout>("classic");
 const isHandheld = computed(() => homeLayout.value === "handheld");
-const homeCardSize = computed(() => (isHandheld.value ? "sm" : "md"));
+const { xs, mdAndUp } = useBreakpoint();
+const homeCardSize = computed(() =>
+  isTv.value
+    ? mdAndUp.value
+      ? "xl"
+      : xs.value
+        ? "md"
+        : "lg"
+    : isHandheld.value
+      ? "sm"
+      : "md",
+);
 const cinemaRoms = computed(() => {
   const candidates = [
     ...(showContinuePlaying.value ? continueSorted.value : []),
@@ -302,6 +323,13 @@ const cinemaRoms = computed(() => {
   }
   return Array.from(unique.values()).slice(0, 15);
 });
+
+const tvFeatured = computed(() =>
+  pickTvSpotlight(
+    showContinuePlaying.value ? continueSorted.value : [],
+    cinemaRoms.value,
+  ),
+);
 
 async function loadRecommendations() {
   fetchingRecommendations.value = true;
@@ -367,7 +395,8 @@ watch(
 
 const gridRoot = ref<HTMLElement | null>(null);
 useGridNav(gridRoot, {
-  rowSelector: ".card-row__track, .r-home-cinema__nav, .r-home-empty__choices",
+  rowSelector:
+    ".card-row__track, .r-home-cinema__nav, .r-home-empty__choices, .r-home-tv__actions",
   initialFocusSelector:
     "[data-focus-key^='rom-'], [data-focus-key='home-cinema-featured']",
   getCells: (row) =>
@@ -623,7 +652,12 @@ const favoriteRoms = computed<SimpleRom[]>(() => {
           :continue-loading="fetchingContinue"
           @layout="homeLayout = $event"
         />
-        <HomeRowOrder v-model="savedRowOrder" :rows="dashboardRows">
+        <HomeTvSpotlight v-if="isTv && tvFeatured" :rom="tvFeatured" />
+        <HomeRowOrder
+          v-if="!isTv"
+          v-model="savedRowOrder"
+          :rows="dashboardRows"
+        >
           <ChallengeLauncher />
           <TournamentLauncher />
           <template #options>
@@ -1026,6 +1060,26 @@ html[data-bp~="xs"] .r-home {
 .r-home--handheld :deep(.card-row__track) {
   padding-top: var(--r-space-2);
   padding-bottom: var(--r-space-3);
+}
+
+.r-home--tv :deep(.card-row__title) {
+  font-size: var(--r-font-size-xl);
+}
+
+.r-home--tv :deep(.r-gc__label) {
+  font-size: var(--r-font-size-md);
+  font-weight: var(--r-font-weight-semibold);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.r-home--tv :deep(.r-gc:focus-visible .r-gc__art) {
+  outline: 3px solid var(--r-color-brand-primary);
+  outline-offset: 2px;
+}
+
+html[data-bp~="md-and-up"] .r-home--tv :deep(.card-row) {
+  margin-bottom: var(--r-space-8);
 }
 
 .r-home__sections {

@@ -1,5 +1,21 @@
 [
   {
+    "id": "2027-01-02-home-tv-mode",
+    "date": "2027-01-02",
+    "title": "TV Mode for controller browsing",
+    "emoji": "🎮",
+    "new": [
+      "A fifth Home layout gives games larger covers, clearer titles and a stronger focus outline on larger screens.",
+      "The featured game offers Play or Resume and Details, while game shelves come first. Your saved Classic row order is preserved."
+    ],
+    "links": [
+      {
+        "label": "TV Mode Guide",
+        "to": "/guide#home-tv-mode"
+      }
+    ]
+  },
+  {
     "id": "2027-01-01-controller-home",
     "date": "2027-01-01",
     "title": "More reliable controller navigation on Home",

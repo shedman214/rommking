@@ -122,7 +122,9 @@ describe("HomeCinema", () => {
     order.value = "continue";
     const wrapper = mountCinema();
     expect(wrapper.get("h2").text()).toBe("Resume first");
-    await wrapper.findAll("button")[5]!.trigger("click");
+    await wrapper
+      .get('[aria-label="home.widget-anniversaries-next"]')
+      .trigger("click");
     expect(wrapper.get("h2").text()).toBe("Resume second");
     expect(getCinemaRoms).not.toHaveBeenCalled();
 
@@ -156,7 +158,9 @@ describe("HomeCinema", () => {
       expect.any(AbortSignal),
     );
     expect(wrapper.get("h2").text()).toBe("Achievement game");
-    await wrapper.findAll("button")[5]!.trigger("click");
+    await wrapper
+      .get('[aria-label="home.widget-anniversaries-next"]')
+      .trigger("click");
     expect(wrapper.get("h2").text()).toBe("Another achievement game");
 
     order.value = "mix";
@@ -201,7 +205,9 @@ describe("HomeCinema", () => {
       expect.any(AbortSignal),
     );
     expect(wrapper.get("h2").text()).toBe("Favorite first");
-    await wrapper.findAll("button")[5]!.trigger("click");
+    await wrapper
+      .get('[aria-label="home.widget-anniversaries-next"]')
+      .trigger("click");
     expect(wrapper.get("h2").text()).toBe("Favorite second");
 
     order.value = "mix";
@@ -241,7 +247,9 @@ describe("HomeCinema", () => {
       expect.any(AbortSignal),
     );
     expect(wrapper.get("h2").text()).toBe("Want first");
-    await wrapper.findAll("button")[5]!.trigger("click");
+    await wrapper
+      .get('[aria-label="home.widget-anniversaries-next"]')
+      .trigger("click");
     expect(wrapper.get("h2").text()).toBe("Want second");
 
     order.value = "mix";
@@ -386,14 +394,14 @@ describe("HomeCinema", () => {
     const wrapper = mountCinema();
     expect(wrapper.find(".r-home-cinema__hero").exists()).toBe(false);
 
-    await wrapper.findAll("button")[1]!.trigger("click");
+    await wrapper.get('[data-layout="cinema"]').trigger("click");
     expect(savedLayout.value).toBe("cinema");
     expect(wrapper.get("h2").text()).toBe("First");
     expect(wrapper.get("img").attributes("src")).toBe(
       "/assets/romm/resources/roms/0/1/fanart/fanart.webp",
     );
 
-    await wrapper.findAll("button")[0]!.trigger("click");
+    await wrapper.get('[data-layout="classic"]').trigger("click");
     expect(savedLayout.value).toBe("classic");
     expect(wrapper.find(".r-home-cinema__hero").exists()).toBe(false);
   });
@@ -402,14 +410,18 @@ describe("HomeCinema", () => {
     cinema.value = true;
     const wrapper = mountCinema();
 
-    await wrapper.findAll("button")[5]!.trigger("click");
+    await wrapper
+      .get('[aria-label="home.widget-anniversaries-next"]')
+      .trigger("click");
     expect(wrapper.get("h2").text()).toBe("Second");
     // No provider art or screenshot: only the page banner is tried.
     expect(wrapper.get("img").attributes("src")).toBe(
       "/assets/romm/resources/roms/0/2/fanart/fanart.webp",
     );
 
-    await wrapper.findAll("button")[5]!.trigger("click");
+    await wrapper
+      .get('[aria-label="home.widget-anniversaries-next"]')
+      .trigger("click");
     expect(wrapper.get("h2").text()).toBe("First");
   });
 
@@ -422,17 +434,35 @@ describe("HomeCinema", () => {
 
   it("displays real game card slots in Cover Flow", async () => {
     const wrapper = mountCinema();
-    await wrapper.findAll("button")[2]!.trigger("click");
+    await wrapper.get('[data-layout="cover-flow"]').trigger("click");
     expect(savedLayout.value).toBe("cover-flow");
     expect(wrapper.findAll(".r-home-cinema__flow-item")).toHaveLength(2);
     expect(wrapper.get("h2").text()).toBe("First");
-    await wrapper.findAll("button")[5]!.trigger("click");
+    await wrapper
+      .get('[aria-label="home.widget-anniversaries-next"]')
+      .trigger("click");
     expect(wrapper.get("h2").text()).toBe("Second");
+  });
+
+  it("selects and restores TV mode without fetching cinema picks", async () => {
+    const wrapper = mountCinema();
+    await wrapper.get('[data-layout="tv"]').trigger("click");
+    expect(savedLayout.value).toBe("tv");
+    expect(wrapper.emitted("layout")?.at(-1)).toEqual(["tv"]);
+    expect(getCinemaRoms).not.toHaveBeenCalled();
+    expect(wrapper.find(".r-home-cinema__hero").exists()).toBe(false);
+    wrapper.unmount();
+
+    const restored = mountCinema();
+    expect(restored.emitted("layout")).toEqual([["tv"]]);
+    expect(restored.get('[data-layout="tv"]').attributes("aria-pressed")).toBe(
+      "true",
+    );
   });
 
   it("selects Handheld without displaying a cinematic hero", async () => {
     const wrapper = mountCinema();
-    await wrapper.findAll("button")[3]!.trigger("click");
+    await wrapper.get('[data-layout="handheld"]').trigger("click");
     expect(savedLayout.value).toBe("handheld");
     expect(wrapper.emitted("layout")?.at(-1)).toEqual(["handheld"]);
     expect(wrapper.find(".r-home-cinema__hero").exists()).toBe(false);

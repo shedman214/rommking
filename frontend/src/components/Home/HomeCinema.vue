@@ -256,6 +256,7 @@ onBeforeUnmount(() => {
       <RButton
         v-for="option in HOME_LAYOUT_OPTIONS"
         :key="option.id"
+        :data-layout="option.id"
         class="r-home-cinema__layout"
         :prepend-icon="option.icon"
         variant="text"
@@ -466,7 +467,7 @@ html[data-bp~="xs"] .r-home-cinema__picker {
   display: contents;
 }
 
-/* Phones: the layout modes form an even 2 x 2 grid, left aligned. */
+/* Phones: two columns, with the fifth layout taking the remaining row. */
 html[data-bp~="xs"] .r-home-cinema__toolbar {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -478,6 +479,7 @@ html[data-bp~="xs"] .r-home-cinema__layout {
   min-width: 0;
 }
 
+html[data-bp~="xs"] .r-home-cinema__layout[data-layout="tv"],
 html[data-bp~="xs"] .r-home-cinema__steps,
 html[data-bp~="xs"] .r-home-cinema__pickers {
   grid-column: 1 / -1;

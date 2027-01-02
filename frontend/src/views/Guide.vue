@@ -2074,9 +2074,21 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       </header>
       <p>
         Pick how the top of your home screen looks with the buttons above it:
-        <b>Classic Arcade</b>, <b>Cinema Mode</b>, <b>Cover Flow</b> or
-        <b>Handheld Mode</b>. Your choice is saved for your account on this
-        device.
+        <b>Classic Arcade</b>, <b>Cinema Mode</b>, <b>Cover Flow</b>,
+        <b>Handheld Mode</b> or <b>TV Mode</b>. Your choice is saved for your
+        account on this device.
+      </p>
+      <h3 id="home-tv-mode">TV Mode</h3>
+      <p>
+        Choose <b>TV Mode</b> on Home for larger covers and titles on wider
+        screens. The featured game is the most recent game in Continue playing
+        or another visible Home game. Choose <b>Resume</b> or <b>Play</b> to
+        launch it. Choose <b>Details</b> to inspect the game first.
+      </p>
+      <p>
+        Use the D-pad or left stick to move between game rows and the featured
+        game actions. Continue playing and Recently added come first. Switch
+        back to Classic Arcade to edit or restore your custom row order.
       </p>
       <h3 id="game-discovery">Game Discovery</h3>
       <p>
@@ -2130,7 +2142,7 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         </li>
       </ul>
       <p>Game covers in rows fade in without the blur effect.</p>
-      <p>Classic Arcade and Handheld skip extra Cinema library requests.</p>
+      <p>TV Mode, Classic and Handheld skip extra Cinema library requests.</p>
       <h3 id="home-layouts-order">Pick the order</h3>
       <p>
         Open <b>Order</b> above the banner to choose which games it shows. Your
