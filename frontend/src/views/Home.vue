@@ -57,6 +57,7 @@ import storePlatforms from "@/stores/platforms";
 import storeRoms, { type SimpleRom } from "@/stores/roms";
 import { formatRelativeDate } from "@/utils";
 import { collectionCoverList } from "@/utils/collectionCovers";
+import { FOCUSABLE_SELECTOR } from "@/utils/spatialNav";
 
 const { t } = useI18n();
 
@@ -366,7 +367,15 @@ watch(
 
 const gridRoot = ref<HTMLElement | null>(null);
 useGridNav(gridRoot, {
-  rowSelector: ".card-row__track, .r-home-cinema__nav",
+  rowSelector: ".card-row__track, .r-home-cinema__nav, .r-home-empty__choices",
+  initialFocusSelector:
+    "[data-focus-key^='rom-'], [data-focus-key='home-cinema-featured']",
+  getCells: (row) =>
+    row.classList.contains("r-home-cinema__toolbar")
+      ? Array.from(row.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
+      : Array.from(row.children).filter(
+          (cell): cell is HTMLElement => cell instanceof HTMLElement,
+        ),
 });
 
 // Flips once every initial request has settled: before a fetch starts, an

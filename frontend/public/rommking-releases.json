@@ -1,5 +1,21 @@
 [
   {
+    "id": "2027-01-01-controller-home",
+    "date": "2027-01-01",
+    "title": "More reliable controller navigation on Home",
+    "emoji": "🎮",
+    "fixed": [
+      "Directional navigation skips loading placeholders, keeps keyboard tab stops available, and no longer pulls focus away from an open menu or another control.",
+      "When a controller takes over on Home with no existing focus, it prefers a playable card instead of the layout toolbar. Cinema arrows and selectors are individually reachable."
+    ],
+    "links": [
+      {
+        "label": "Controller controls Guide",
+        "to": "/guide#controls"
+      }
+    ]
+  },
+  {
     "id": "2027-01-01-steam-launch-assistant",
     "date": "2027-01-01",
     "title": "Steam launch assistant",
