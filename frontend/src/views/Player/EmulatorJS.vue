@@ -129,10 +129,6 @@ import {
 import { vaultCheatsForPlayer } from "@/views/Player/vaultCheats";
 import { rememberCore, resolveRememberedCore } from "./coreStorage";
 import {
-  shouldShowSteamStartHint,
-  STEAM_START_HINT_DELAY_MS,
-} from "./steamLaunchAssist";
-import {
   isLaunchIntent,
   launchIntentFor,
   resolveLaunchIntent,
@@ -145,6 +141,10 @@ import {
   pickState,
   type ResumeSelection,
 } from "./resumeSelection";
+import {
+  shouldShowSteamStartHint,
+  STEAM_START_HINT_DELAY_MS,
+} from "./steamLaunchAssist";
 
 const loadPlayer = () => import("@/components/Player/EmulatorJSPlayer.vue");
 const Player = defineAsyncComponent(loadPlayer);
