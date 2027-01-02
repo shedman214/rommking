@@ -57,10 +57,14 @@ describe("bulk Steam shortcut export", () => {
     expect(downloadSteamShortcutManifest).toHaveBeenCalledWith(
       [
         expect.objectContaining({
-          launchOptions: expect.stringMatching(/\/rom\/1\/ejs\?steam=1$/),
+          launchOptions: expect.stringMatching(
+            /^--autoplay-policy=no-user-gesture-required --app=.+\/rom\/1\/ejs\?steam=1$/,
+          ),
         }),
         expect.objectContaining({
-          launchOptions: expect.stringMatching(/\/rom\/2\/stream$/),
+          launchOptions: expect.stringMatching(
+            /^--autoplay-policy=no-user-gesture-required --app=.+\/rom\/2\/stream$/,
+          ),
         }),
       ],
       "romking-srm-selection.json",
