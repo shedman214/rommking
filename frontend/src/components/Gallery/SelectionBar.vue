@@ -49,6 +49,8 @@ import { useFavoriteToggle } from "@/composables/useFavoriteToggle";
 import { useGallerySelectAll } from "@/composables/useGallerySelectAll";
 import { useRomSync } from "@/composables/useRomSync";
 import { useSnackbar } from "@/composables/useSnackbar";
+import { useSteamExportDesktop } from "@/composables/useSteamExportDesktop";
+import { useSteamShortcutBulk } from "@/composables/useSteamShortcutBulk";
 import { useWantToPlay } from "@/composables/useWantToPlay";
 import {
   RButton,
@@ -77,6 +79,7 @@ import {
   VISIBILITY_FLAG_KEYS,
 } from "@/utils/romStatus";
 import { settleWithLimit } from "@/utils/settleWithLimit";
+import { STEAM_SHORTCUT_LIMIT } from "@/utils/steamShortcut";
 import BulkEditDialog from "./BulkEditDialog.vue";
 import { BULK_EDIT_LIMIT } from "./bulkMetadata";
 import {
@@ -122,6 +125,8 @@ const selectAllLabel = computed(() =>
 
 const canRefresh = useCan("rom.refresh");
 const canDownload = useCan("rom.download");
+const steam = useSteamShortcutBulk(() => selection.roms);
+const steamDesktop = useSteamExportDesktop();
 const hasDeleteGrant = useCan("rom.delete");
 const canEditRom = useCan("rom.edit");
 const { xs } = useBreakpoint();
@@ -394,6 +399,31 @@ function bulkDownload() {
   snackbar.info(t("gallery.selection-download-many", { n: roms.length }));
 }
 
+function bulkSteamExport() {
+  if (selectingAll.value) return;
+  if (selection.count > STEAM_SHORTCUT_LIMIT) {
+    snackbar.warning(
+      t("rom.steam-shortcuts-limit", { n: STEAM_SHORTCUT_LIMIT }),
+    );
+    return;
+  }
+  try {
+    const result = steam.exportSelected();
+    if (!result.exported) {
+      snackbar.warning(t("rom.steam-shortcuts-none"));
+      return;
+    }
+    snackbar.info(
+      t("rom.steam-shortcuts-exported", {
+        n: result.exported,
+        skipped: result.skipped,
+      }),
+    );
+  } catch {
+    snackbar.error(t("rom.steam-shortcuts-error"));
+  }
+}
+
 function bulkRefresh() {
   if (selection.count === 0) return;
   emitter?.emit("showRefreshMetadataDialogBulk", selection.roms);
@@ -504,8 +534,36 @@ function clear() {
            Every button is wrapped in RTooltip so the user gets a
            consistent hover hint and gamepad users see the label,
            the v2 visual vocabulary for icon-only buttons. -->
+      <RMenu
+        v-if="
+          steamDesktop && steam.canExport.value && !hideDownload && canDownload
+        "
+        location="top"
+        :offset="8"
+      >
+        <template #activator="{ props: activatorProps }">
+          <RButton
+            v-bind="activatorProps"
+            icon="mdi-download"
+            variant="text"
+            :tooltip="t('gallery.selection-download')"
+            :aria-label="t('gallery.selection-download')"
+          />
+        </template>
+        <RMenuItem
+          icon="mdi-download"
+          :label="t('gallery.selection-download')"
+          @click="bulkDownload"
+        />
+        <RMenuItem
+          icon="mdi-steam"
+          :label="t('rom.export-steam-shortcuts')"
+          :disabled="selectingAll"
+          @click="bulkSteamExport"
+        />
+      </RMenu>
       <RTooltip
-        v-if="canDownload && !hideDownload"
+        v-else-if="canDownload && !hideDownload"
         :text="t('gallery.selection-download')"
       >
         <template #activator="{ props: tipProps }">
@@ -515,6 +573,24 @@ function clear() {
             variant="text"
             :aria-label="t('gallery.selection-download')"
             @click="bulkDownload"
+          />
+        </template>
+      </RTooltip>
+
+      <RTooltip
+        v-if="
+          steamDesktop && steam.canExport.value && !hideDownload && !canDownload
+        "
+        :text="t('rom.export-steam-shortcuts')"
+      >
+        <template #activator="{ props: tipProps }">
+          <RButton
+            v-bind="tipProps"
+            icon="mdi-steam"
+            variant="text"
+            :aria-label="t('rom.export-steam-shortcuts')"
+            :disabled="selectingAll"
+            @click="bulkSteamExport"
           />
         </template>
       </RTooltip>

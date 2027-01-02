@@ -104,6 +104,7 @@ import {
   type DiscSelection,
 } from "@/utils/playerDisc";
 import { resolveInitialFirmware } from "@/utils/playerFirmware";
+import { STEAM_AUTO_LAUNCH_QUERY } from "@/utils/playerPath";
 import { loadEmulatorJSShaders } from "@/utils/playerShaders";
 import { suppressVirtualGamepadZoneTouch } from "@/utils/playerTouchGuard";
 import {
@@ -183,6 +184,7 @@ const supportedCores = computed<string[]>(() =>
     : [],
 );
 const gameRunning = ref(false);
+let starting = false;
 // Threaded cores need SharedArrayBuffer, so their launch may first have to
 // reload the view into a cross-origin isolated document.
 const {
@@ -192,7 +194,10 @@ const {
   keep: keepLaunchIntent,
 } = useIsolatedLaunch<LaunchIntent>("ejs", romId, isLaunchIntent);
 
-const playReady = computed(() => !!rom.value && !relaunching.value);
+const initializing = ref(true);
+const playReady = computed(
+  () => !!rom.value && !initializing.value && !relaunching.value,
+);
 usePlayFocus(".r-ejs__play", playReady, gameRunning);
 
 // The EmulatorJS loader declares top-level classes, so a document it reached
@@ -333,9 +338,10 @@ useEventListener(document, "fullscreenchange", () => {
   bezelHost.value = resolveBezelHost(document.fullscreenElement);
 });
 
-async function onPlay() {
+async function onPlay(steamFullscreen = false) {
   const launchActive = () => isAlive.value && !exit.departing.value;
-  if (!launchActive()) return;
+  if (!launchActive() || starting || gameRunning.value || !playReady.value)
+    return;
   const launchRomId = rom.value?.id;
   if (rom.value) {
     rememberCore(romId, rom.value.platform_slug, selectedCore.value);
@@ -358,14 +364,16 @@ async function onPlay() {
   // Launch flourish on the visible cover (disc drop+spin / cartridge
   // slot-in) before booting, so the insert is seen. Returns 0 for non-
   // physical styles / reduced motion → no delay.
+  starting = true;
   const insertMs = coverRef.value?.playLoad() ?? 0;
   if (insertMs > 0) {
     await new Promise((resolve) => setTimeout(resolve, insertMs));
   }
 
+  starting = false;
   if (!launchActive()) return;
   gameRunning.value = true;
-  window.EJS_fullscreenOnLoaded = fullscreenOnPlay.value;
+  window.EJS_fullscreenOnLoaded = steamFullscreen || fullscreenOnPlay.value;
 
   const { EJS_NETPLAY_ENABLED } = configStore.config;
   const EMULATORJS_VERSION = EJS_NETPLAY_ENABLED ? "nightly" : "4.2.3";
@@ -574,6 +582,7 @@ onMounted(async () => {
   const romResponse = await romApi.getRom({
     romId,
   });
+  if (!isAlive.value || exit.departing.value) return;
   rom.value = romResponse.data;
 
   // Firmware whose file is gone can't be served, so it isn't a BIOS choice.
@@ -581,6 +590,7 @@ onMounted(async () => {
     platformId: romResponse.data.platform_id,
     missing: false,
   });
+  if (!isAlive.value || exit.departing.value) return;
   firmwareOptions.value = firmwareResponse.data;
 
   const platformSlug = rom.value.platform_slug;
@@ -615,6 +625,8 @@ onMounted(async () => {
     configBiosFile: coreOptions["bios_file"],
   });
 
+  initializing.value = false;
+
   if (storedIntent) {
     await applyLaunchIntent(storedIntent);
     await nextTick();
@@ -625,6 +637,27 @@ onMounted(async () => {
   const snapshotId = queryId(route.query.snapshot);
   if (snapshotId != null) {
     await bootFromSnapshot(snapshotId, queryId(route.query.state));
+    return;
+  }
+
+  if (route.query[STEAM_AUTO_LAUNCH_QUERY] === "1") {
+    const query = { ...route.query };
+    delete query[STEAM_AUTO_LAUNCH_QUERY];
+    await router.replace({ query });
+    if (!isAlive.value || exit.departing.value) return;
+    // Leave ambiguous discs and newer progress for the user to review.
+    if (
+      selectedCore.value &&
+      bootableRomFiles.value.length === 1 &&
+      rom.value.has_file_on_disk &&
+      (rom.value.user_states.length === 0 ||
+        resume.value.save ||
+        resume.value.state) &&
+      !newerAsset.value
+    ) {
+      await nextTick();
+      void onPlay(true);
+    }
     return;
   }
 
@@ -906,7 +939,7 @@ const saveSlot = computed(() => chosenSlot(slotChoice.value, customSlot.value));
           class="r-ejs__play"
           :loading="!playReady"
           :disabled="!playReady"
-          @click="onPlay"
+          @click="onPlay()"
         >
           {{ t("play.play") }}
         </RButton>

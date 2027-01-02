@@ -2,6 +2,7 @@
 import { computed, toRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { useGameActions } from "@/composables/useGameActions";
+import { useSteamExportDesktop } from "@/composables/useSteamExportDesktop";
 import { RDivider, RMenuItem } from "@/lib";
 import type { SimpleRom } from "@/stores/roms";
 
@@ -14,6 +15,7 @@ const emit = defineEmits<{ (e: "close"): void }>();
 const { t } = useI18n();
 const romRef = toRef(props, "rom");
 const actions = useGameActions(() => romRef.value);
+const steamDesktop = useSteamExportDesktop();
 
 const favLabel = computed(() =>
   actions.isFavorited.value
@@ -34,7 +36,8 @@ const hasPrimaryActions = computed(
     actions.canInstallOnDevice.value ||
     actions.canShareQR.value ||
     actions.canOpenInFlashpoint.value ||
-    actions.canOpenInSteam.value,
+    actions.canOpenInSteam.value ||
+    (steamDesktop.value && actions.canExportSteamShortcut.value),
 );
 
 const hasMetadataActions = computed(
@@ -134,6 +137,13 @@ function run(fn: () => void | Promise<void>) {
     :label="t('rom.open-in-steam')"
     icon="mdi-steam"
     @click="run(actions.openInSteam)"
+  />
+
+  <RMenuItem
+    v-if="steamDesktop && actions.canExportSteamShortcut.value"
+    :label="t('rom.export-steam-shortcut')"
+    icon="mdi-steam"
+    @click="run(actions.exportSteamShortcut)"
   />
 
   <RDivider v-if="hasPrimaryActions" />
