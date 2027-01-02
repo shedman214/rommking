@@ -8,7 +8,7 @@ export function shouldShowSteamStartHint({
 }: {
   started: boolean;
   activated: boolean;
-  autoplayPolicy?: string;
+  autoplayPolicy?: string | undefined;
 }): boolean {
   if (activated || autoplayPolicy === "allowed") return false;
   return autoplayPolicy === "disallowed" || !started;
