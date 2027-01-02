@@ -69,7 +69,8 @@ function createSteamShortcut(
   return {
     title: `${name} (${platform})`,
     ...BROWSERS[browser],
-    launchOptions: "--app=" + url.href,
+    launchOptions:
+      "--autoplay-policy=no-user-gesture-required --app=" + url.href,
     appendArgsToExecutable: false,
   };
 }
