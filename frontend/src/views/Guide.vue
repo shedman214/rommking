@@ -1559,12 +1559,12 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         </li>
       </ol>
       <p>
-        On Windows, the export defaults to the standard installation of Edge,
-        or Chrome if you exported from Chrome. If your browser lives
-        elsewhere, edit the JSON file's <code>target</code> and
-        <code>startIn</code> fields to its executable and containing folder.
-        Keep <code>launchOptions</code> separate. The files contain only game
-        titles, browser paths and player addresses, never credentials.
+        On Windows, the export defaults to the standard installation of Edge, or
+        Chrome if you exported from Chrome. If your browser lives elsewhere,
+        edit the JSON file's <code>target</code> and <code>startIn</code>
+        fields to its executable and containing folder. Keep
+        <code>launchOptions</code> separate. The files contain only game titles,
+        browser paths and player addresses, never credentials.
       </p>
       <h3>Steam Deck and desktop Linux (experimental)</h3>
       <ol>
@@ -1579,16 +1579,16 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           <code>~/Documents/RomKingSteam</code>.
         </li>
         <li>
-          Use the Linux version of Steam ROM Manager and point the Manual
-          parser to that folder. Preview the shortcuts, save them to Steam and
-          reopen Steam. On Steam Deck, return to Gaming Mode to try them.
+          Use the Linux version of Steam ROM Manager and point the Manual parser
+          to that folder. Preview the shortcuts, save them to Steam and reopen
+          Steam. On Steam Deck, return to Gaming Mode to try them.
         </li>
       </ol>
       <p>
         Desktop Linux exports target <code>/usr/bin/flatpak</code> and start
-        their launch options with <code>run com.google.Chrome</code>. If you
-        use a native Chrome installation instead, change <code>target</code>
-        and <code>startIn</code> to its executable and folder, and remove that
+        their launch options with <code>run com.google.Chrome</code>. If you use
+        a native Chrome installation instead, change <code>target</code> and
+        <code>startIn</code> to its executable and folder, and remove that
         prefix from <code>launchOptions</code>. The rest of the launch options
         stay the same. Export from your intended device so that Windows and
         Linux paths are not mixed.
@@ -1599,16 +1599,16 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <code>--autoplay-policy=no-user-gesture-required</code> before
         <code>--app=</code> so Edge or Chrome can start game audio without a
         click. If an older shortcut opens a blank screen, add that flag at the
-        start of the browser arguments in Steam Properties &gt; Launch
-        Options (after <code>run com.google.Chrome</code> on Linux), or
-        re-export the shortcut. If the browser was already running and ignores
-        the flag, click inside the game window or close the browser and relaunch
-        from Steam. A delayed start hint appears if startup seems to be waiting
-        for a browser gesture. Click inside the game or press a keyboard key.
-        To leave, hold Select + Start on a controller or open the game menu and
-        choose <b>Exit to Steam</b>, then Save and quit. The player tries to
-        close the game window after saving; if your browser prevents this, it
-        returns to game details. Press <b>Alt+F4</b> to close that window.
+        start of the browser arguments in Steam Properties &gt; Launch Options
+        (after <code>run com.google.Chrome</code> on Linux), or re-export the
+        shortcut. If the browser was already running and ignores the flag, click
+        inside the game window or close the browser and relaunch from Steam. A
+        delayed start hint appears if startup seems to be waiting for a browser
+        gesture. Click inside the game or press a keyboard key. To leave, hold
+        Select + Start on a controller or open the game menu and choose
+        <b>Exit to Steam</b>, then Save and quit. The player tries to close the
+        game window after saving; if your browser prevents this, it returns to
+        game details. Press <b>Alt+F4</b> to close that window.
       </p>
       <p>
         If a controller sends double inputs, open the Steam shortcut's
@@ -1623,9 +1623,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         also accepts Windows JSON exports of up to 1,000 games. It requires
         Node.js 22.2 or newer. Run <code>node</code> followed by
         <code>romking-steam-import.mjs</code> and the JSON filename. Preview
-        first, then add <code>--apply</code>
-        only after closing Steam. It backs up existing shortcuts and skips
-        duplicate player addresses.
+        first, then add <code>--apply</code> only after closing Steam. It backs
+        up existing shortcuts and skips duplicate player addresses.
       </p>
     </section>
 

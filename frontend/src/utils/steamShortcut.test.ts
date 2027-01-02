@@ -46,10 +46,12 @@ describe("Steam ROM Manager Manual parser export", () => {
     expect(
       preferredSteamBrowser("Mozilla/5.0 (X11; Linux x86_64) Chrome/140.0"),
     ).toBe("chrome-flatpak");
-    expect(preferredSteamBrowser("SteamOS Chrome/140.0")).toBe("chrome-flatpak");
-    expect(preferredSteamBrowser("Linux; Android 15; Mobile Chrome/140.0")).toBe(
-      "edge",
+    expect(preferredSteamBrowser("SteamOS Chrome/140.0")).toBe(
+      "chrome-flatpak",
     );
+    expect(
+      preferredSteamBrowser("Linux; Android 15; Mobile Chrome/140.0"),
+    ).toBe("edge");
   });
 
   it("exports a Steam Deck shortcut with separate Flatpak arguments", () => {
