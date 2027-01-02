@@ -219,6 +219,8 @@
   "states-view-grid": "Cuadrícula",
   "states-view-list": "Lista",
   "states-view-strip": "Fila",
+  "steam-exit": "Salir a Steam",
+  "steam-start-hint": "Si el juego está esperando para iniciarse, haz clic en él o pulsa una tecla.",
   "stream-error-generic": "Se produjo un error inesperado.",
   "stream-error-import-refused": "No se pudo usar el guardado o estado seleccionado.",
   "stream-error-load-rom": "No se pudieron cargar los detalles de la ROM.",

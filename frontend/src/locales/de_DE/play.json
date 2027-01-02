@@ -219,6 +219,8 @@
   "states-view-grid": "Raster",
   "states-view-list": "Liste",
   "states-view-strip": "Reihe",
+  "steam-exit": "Zu Steam zurückkehren",
+  "steam-start-hint": "Wenn das Spiel auf den Start wartet, klicke ins Spiel oder drücke eine Taste auf der Tastatur.",
   "stream-error-generic": "Ein unerwarteter Fehler ist aufgetreten.",
   "stream-error-import-refused": "Der ausgewählte Spielstand oder Status konnte nicht verwendet werden.",
   "stream-error-load-rom": "ROM-Details konnten nicht geladen werden.",

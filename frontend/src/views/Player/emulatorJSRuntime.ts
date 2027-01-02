@@ -1,6 +1,10 @@
 import Bowser from "bowser";
 import { type Body_add_state_api_states_post as AddStateInput } from "@/__generated__";
 import type { SessionFile } from "@/islands/snapshots/session";
+import {
+  popEscapable,
+  pushEscapable,
+} from "@/lib/overlays/RDialog/escapeStack";
 import { buildFormInput } from "@/utils/formData";
 import {
   keepArcadeBiosWhole,
@@ -745,17 +749,20 @@ export function createBezelButton(label: string): HTMLButtonElement {
 // dialog on <body> would be hidden. Mirrors the streaming player's exit menu.
 export type ExitChoice = "save" | "quit" | "stay";
 
-export function askExitChoice(labels: {
-  title: string;
-  text: string;
-  stay: string;
-  quit: string;
-  save: string;
-}): Promise<ExitChoice> {
+export function askExitChoice(
+  labels: {
+    title: string;
+    text: string;
+    stay: string;
+    quit: string;
+    save: string;
+  },
+  controllerNavigation = false,
+): Promise<ExitChoice> {
   const host =
     document.querySelector<HTMLElement>("#game .ejs_parent") ??
     document.querySelector<HTMLElement>("#game");
-  if (!host) return Promise.resolve("quit");
+  if (!host) return Promise.resolve(controllerNavigation ? "stay" : "quit");
   host.querySelector(".rk-ejs-exit")?.remove();
 
   return new Promise((resolve) => {
@@ -777,8 +784,17 @@ export function askExitChoice(labels: {
 
     const actions = document.createElement("div");
     actions.className = "rk-ejs-exit__actions";
+    const entry = {
+      close: () => done("stay"),
+      persistent: false,
+      panel: () => panel,
+    };
+    let finished = false;
     const done = (choice: ExitChoice) => {
-      document.removeEventListener("keydown", onKey, true);
+      if (finished) return;
+      finished = true;
+      if (controllerNavigation) popEscapable(entry);
+      else document.removeEventListener("keydown", onKey, true);
       overlay.remove();
       resolve(choice);
     };
@@ -811,8 +827,9 @@ export function askExitChoice(labels: {
     overlay.addEventListener("click", (event) => {
       if (event.target === overlay) done("stay");
     });
-    document.addEventListener("keydown", onKey, true);
     host.append(overlay);
+    if (controllerNavigation) pushEscapable(entry);
+    else document.addEventListener("keydown", onKey, true);
     stay.focus();
   });
 }

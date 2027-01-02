@@ -20,6 +20,8 @@ export function usePlayerExit(
   departing: Ref<boolean>;
   /** Go to `path` in place of the player, so Back never re-enters it. */
   leave: (path: string) => void;
+  /** Close an external launcher window, or return to the app if denied. */
+  close: (fallbackPath: string) => Promise<void>;
   /** `onBeforeRouteLeave` guard: lets a departure through unless bound. */
   guard: (to: Pick<RouteLocationNormalized, "fullPath">) => Promise<boolean>;
   /** Settle, then reload the player into a fresh document; `prepare` runs in between. */
@@ -60,6 +62,20 @@ export function usePlayerExit(
     else void router.replace(path);
   }
 
+  async function close(fallbackPath: string): Promise<void> {
+    if (departing.value) return;
+    await departDocument(() => {
+      try {
+        window.close();
+      } catch {
+        // Browsers can refuse to close a window they did not open by script.
+      }
+      window.setTimeout(() => {
+        if (!window.closed) window.location.replace(fallbackPath);
+      }, 150);
+    });
+  }
+
   async function guard(
     to: Pick<RouteLocationNormalized, "fullPath">,
   ): Promise<boolean> {
@@ -70,5 +86,5 @@ export function usePlayerExit(
     return new Promise<boolean>(() => {});
   }
 
-  return { departing, leave, guard, reload };
+  return { departing, leave, close, guard, reload };
 }

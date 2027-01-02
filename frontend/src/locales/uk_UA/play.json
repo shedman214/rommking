@@ -219,6 +219,8 @@
   "states-view-grid": "Сітка",
   "states-view-list": "Список",
   "states-view-strip": "Рядок",
+  "steam-exit": "Вийти до Steam",
+  "steam-start-hint": "Якщо гра очікує запуску, клацніть у грі або натисніть клавішу.",
   "stream-error-generic": "Сталася неочікувана помилка.",
   "stream-error-import-refused": "Вибране збереження або стан не можна використовувати.",
   "stream-error-load-rom": "Не вдалося завантажити подробиці ROM.",

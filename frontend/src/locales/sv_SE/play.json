@@ -219,6 +219,8 @@
   "states-view-grid": "Rutnät",
   "states-view-list": "Lista",
   "states-view-strip": "Rad",
+  "steam-exit": "Avsluta till Steam",
+  "steam-start-hint": "Om spelet väntar på att starta, klicka i spelet eller tryck på en tangent.",
   "stream-error-generic": "Ett oväntat fel inträffade.",
   "stream-error-import-refused": "Den valda sparfilen eller det valda sparläget kunde inte användas.",
   "stream-error-load-rom": "Kunde inte läsa in ROM-detaljer.",

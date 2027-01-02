@@ -219,6 +219,8 @@
   "states-view-grid": "Rács",
   "states-view-list": "Lista",
   "states-view-strip": "Sor",
+  "steam-exit": "Kilépés a Steambe",
+  "steam-start-hint": "Ha a játék az indításra vár, kattints a játékra vagy nyomj meg egy billentyűt.",
   "stream-error-generic": "Váratlan hiba történt.",
   "stream-error-import-refused": "A kiválasztott mentés vagy állapot nem volt használható.",
   "stream-error-load-rom": "A ROM adatait nem sikerült betölteni.",

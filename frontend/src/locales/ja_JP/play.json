@@ -219,6 +219,8 @@
   "states-view-grid": "グリッド",
   "states-view-list": "リスト",
   "states-view-strip": "横一列",
+  "steam-exit": "Steam に戻る",
+  "steam-start-hint": "ゲームが開始待ちの場合は、ゲーム画面をクリックするかキーボードのキーを押してください。",
   "stream-error-generic": "予期しないエラーが発生しました。",
   "stream-error-import-refused": "選択したセーブまたはステートを使用できませんでした。",
   "stream-error-load-rom": "ROMの詳細を読み込めませんでした。",

@@ -112,8 +112,11 @@ const props = defineProps<{
   snapshot?: SnapshotSchema | null;
   /** Load State button label; the shell names the picker it opens. */
   loadStateLabel?: string;
+  steamMode?: boolean;
 }>();
 const emit = defineEmits<{
+  gameStarted: [];
+  steamExit: [];
   /** A save picked mid-game that the core cannot restart into. */
   reloadWithSave: [save: SaveSchema];
 }>();
@@ -729,7 +732,7 @@ onBeforeRouteLeave(async () => {
 });
 // A v2 shell that leaves by replacing the document aborts the navigation, so
 // the guard above never runs and the flush has to be asked for. Idempotent.
-defineExpose({ flushPendingSave });
+defineExpose({ flushPendingSave, askBeforeQuit });
 /**
  * An unsynced save goes out on `pagehide` via keepalive (64 KB cap).
  * `beforeunload` prompts first, the only way to keep a bigger one.
@@ -963,6 +966,7 @@ async function saveStateFromMenu({
 window.EJS_onSaveState = (args) => void saveStateFromMenu(args);
 
 window.EJS_onGameStart = () => {
+  emit("gameStarted");
   // EmulatorJS' own notices (its browser save-state slots) go through the
   // same host, so nothing of ours is overwritten by one of theirs.
   const emulator = window.EJS_emulator;
@@ -1068,7 +1072,9 @@ window.EJS_onGameStart = () => {
     }
   });
 
-  const exitEmulation = createExitEmulationButton(t("play.quit"));
+  const exitEmulation = createExitEmulationButton(
+    t(props.steamMode ? "play.steam-exit" : "play.quit"),
+  );
   exitEmulation.addEventListener("click", () => void askBeforeQuit());
 
   const saveAndQuitButton = createSaveQuitButton(t("play.save-and-quit"));
@@ -1079,7 +1085,7 @@ window.EJS_onGameStart = () => {
 // game without in-game saves (Super Mario Bros.) isn't lost by one tap.
 let askingExit = false;
 async function askBeforeQuit() {
-  if (askingExit) return;
+  if (askingExit || savingExit || (props.steamMode && saveLoading)) return;
   const emulator = window.EJS_emulator;
   if (!romRef.value || !emulator) return immediateExit();
   askingExit = true;
@@ -1088,19 +1094,22 @@ async function askBeforeQuit() {
   const wasPaused = Boolean(emulator.paused);
   if (!wasPaused) emulator.pause();
   try {
-    const asking = askExitChoice({
-      title: t("play.exit-dialog-title"),
-      text: t("play.exit-dialog-text"),
-      stay: t("play.keep-playing"),
-      quit: t("play.exit-without-saving"),
-      save: t("play.stream-save-and-exit"),
-    });
+    const asking = askExitChoice(
+      {
+        title: t(props.steamMode ? "play.steam-exit" : "play.exit-dialog-title"),
+        text: t("play.exit-dialog-text"),
+        stay: t("play.keep-playing"),
+        quit: t("play.exit-without-saving"),
+        save: t("play.stream-save-and-exit"),
+      },
+      props.steamMode,
+    );
     // The tap on Quit reopens the menu bar right after; close it once more.
     setTimeout(() => emulator.menu?.close?.(), 50);
     const choice = await asking;
     if (choice === "save") return await saveAndQuit();
     if (choice === "quit") return await quitAfterFlush();
-    if (!wasPaused) emulator.play();
+    if (!wasPaused && !disposed) emulator.play();
   } finally {
     askingExit = false;
   }
@@ -1113,7 +1122,28 @@ async function quitAfterFlush() {
   immediateExit();
 }
 
+let savingExit = false;
 async function saveAndQuit() {
+  if (savingExit || (props.steamMode && saveLoading)) return;
+  savingExit = true;
+  try {
+    await saveAndQuitOnce();
+  } catch (error) {
+    console.error("Save and quit failed", error);
+    if (props.steamMode) restoreAfterSteamSaveFailure();
+    else throw error;
+  } finally {
+    savingExit = false;
+  }
+}
+
+function restoreAfterSteamSaveFailure() {
+  announceHeldBack("state", false);
+  window.EJS_emulator?.play();
+  if (EJS_ENABLE_AUTO_SAVE_SYNC) installAutoSaveSync();
+}
+
+async function saveAndQuitOnce() {
   uninstallAutoSaveSync();
   if (!romRef.value || !window.EJS_emulator) return immediateExit();
 
@@ -1128,12 +1158,16 @@ async function saveAndQuit() {
   const saveFile: Uint8Array | null =
     window.EJS_emulator.gameManager.getSaveFile();
 
-  const { written } = await writeState({
+  const { written, kept } = await writeState({
     slot: AUTO_STATE_SLOT,
     stateFile,
     screenshotFile,
     saveFile,
   });
+  if (props.steamMode && !written && !kept) {
+    restoreAfterSteamSaveFailure();
+    return;
+  }
   if (written && saveFile?.byteLength) await forgetPendingSave();
 
   await refreshingAssets;
@@ -1141,6 +1175,10 @@ async function saveAndQuit() {
 }
 
 function immediateExit() {
+  if (props.steamMode) {
+    emit("steamExit");
+    return;
+  }
   // Play-session recording is owned by the v2 player shell (usePlaySession);
   // this only returns to the game details view.
   router

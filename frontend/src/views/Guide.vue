@@ -1572,8 +1572,13 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         click. If an older shortcut opens a blank screen, add that flag at the
         start of Steam Properties &gt; Launch Options, or re-export the
         shortcut. If the browser was already running and ignores the flag, click
-        inside the game window or close the browser and relaunch from Steam.
-        Press <b>Alt+F4</b> to close the game window and return to Steam.
+        inside the game window or close the browser and relaunch from Steam. A
+        delayed start hint appears if startup seems to be waiting for a browser
+        gesture. Click inside the game or press a keyboard key. To leave, hold
+        Select + Start on a controller or open the game menu and choose
+        <b>Exit to Steam</b>, then Save and quit. The player tries to close the
+        game window after saving; if your browser prevents this, it returns to
+        game details. Press <b>Alt+F4</b> to close that window.
       </p>
       <p>
         If a controller sends double inputs, open the Steam shortcut's

@@ -219,6 +219,8 @@
   "states-view-grid": "Siatka",
   "states-view-list": "Lista",
   "states-view-strip": "Rząd",
+  "steam-exit": "Wyjdź do Steam",
+  "steam-start-hint": "Jeśli gra czeka na uruchomienie, kliknij w oknie gry lub naciśnij klawisz.",
   "stream-error-generic": "Wystąpił nieoczekiwany błąd.",
   "stream-error-import-refused": "Nie udało się użyć wybranego zapisu lub stanu.",
   "stream-error-load-rom": "Nie można załadować szczegółów ROM.",

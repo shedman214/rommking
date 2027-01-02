@@ -219,6 +219,8 @@
   "states-view-grid": "Grille",
   "states-view-list": "Liste",
   "states-view-strip": "Rangée",
+  "steam-exit": "Quitter vers Steam",
+  "steam-start-hint": "Si le jeu attend de démarrer, cliquez dans le jeu ou appuyez sur une touche du clavier.",
   "stream-error-generic": "Une erreur inattendue s'est produite.",
   "stream-error-import-refused": "La sauvegarde ou l'état sélectionné n'a pas pu être utilisé.",
   "stream-error-load-rom": "Impossible de charger les détails de la ROM.",

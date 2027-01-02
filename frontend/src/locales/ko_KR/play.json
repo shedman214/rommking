@@ -219,6 +219,8 @@
   "states-view-grid": "그리드",
   "states-view-list": "목록",
   "states-view-strip": "가로 행",
+  "steam-exit": "Steam으로 나가기",
+  "steam-start-hint": "게임이 시작 대기 중이면 게임 화면을 클릭하거나 키보드의 키를 누르세요.",
   "stream-error-generic": "예기치 않은 오류가 발생했습니다.",
   "stream-error-import-refused": "선택한 저장 파일 또는 상태를 사용할 수 없었습니다.",
   "stream-error-load-rom": "ROM 세부 정보를 불러올 수 없습니다.",
