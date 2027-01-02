@@ -107,7 +107,14 @@ vi.mock("@/components/Home/HomeCinema.vue", () => ({
   default: defineComponent({
     props: { roms: { type: Array, required: true } },
     emits: ["layout"],
-    template: `<button data-test="home-cinema" @click="$emit('layout', 'handheld')">{{ roms.length }}</button>`,
+    template: `<div><button data-test="home-cinema" @click="$emit('layout', 'handheld')">{{ roms.length }}</button><button data-test="tv-mode" @click="$emit('layout', 'tv')" /><button data-test="classic-mode" @click="$emit('layout', 'classic')" /></div>`,
+  }),
+}));
+
+vi.mock("@/components/Home/HomeTvSpotlight.vue", () => ({
+  default: defineComponent({
+    props: ["rom"],
+    template: '<div data-test="tv-spotlight">{{ rom.id }}</div>',
   }),
 }));
 
@@ -315,6 +322,29 @@ describe("Home", () => {
     expect(wrapper.find(".r-home--handheld").exists()).toBe(true);
     expect(wrapper.findAll('[data-card-size="sm"]').length).toBeGreaterThan(0);
     expect(wrapper.find('[data-card-size="md"]').exists()).toBe(false);
+  });
+
+  it("prioritizes game rows in TV mode without overwriting the saved order", async () => {
+    stubHomeFetches(true);
+    const wrapper = mountHome();
+    await flushPromises();
+    await wrapper.get('[data-test="reorder"]').trigger("click");
+
+    await wrapper.get('[data-test="tv-mode"]').trigger("click");
+    expect(wrapper.find(".r-home--tv").exists()).toBe(true);
+    expect(wrapper.get('[data-test="tv-spotlight"]').text()).toBe("1");
+    const headings = wrapper.findAll("section h2").map((el) => el.text());
+    expect(
+      headings.findIndex((heading) => heading.startsWith("home.recently-added")),
+    ).toBeLessThan(headings.indexOf("common.platforms"));
+    expect(wrapper.find('[data-test="reorder"]').exists()).toBe(false);
+
+    await wrapper.get('[data-test="classic-mode"]').trigger("click");
+    expect(wrapper.find('[data-test="tv-spotlight"]').exists()).toBe(false);
+    const restored = wrapper.findAll("section h2").map((el) => el.text());
+    expect(restored.indexOf("common.platforms")).toBeLessThan(
+      restored.findIndex((heading) => heading.startsWith("home.recently-added")),
+    );
   });
 
   it("keeps Collections immediately above Smart collections", async () => {

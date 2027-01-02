@@ -71,6 +71,42 @@ test.describe("Home controller navigation", { tag: "@page:home" }, () => {
         await pressPad(page, 0);
         await expect(page).toHaveURL((url) => url.pathname === href);
       });
+
+      test(`TV Mode controls fit and open details at ${width}px in ${colorScheme}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 844 });
+        await page.emulateMedia({ colorScheme });
+        await gotoHydrated(page, "/");
+        await expect(page.locator(GAME).first()).toBeVisible();
+        await page.locator('[data-layout="tv"]').click();
+        await expect(page.locator(".r-home--tv")).toBeVisible();
+        const spotlight = page.locator('[data-test="home-tv-spotlight"]');
+        await expect(spotlight).toBeVisible();
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth > window.innerWidth,
+        );
+        expect(overflow).toBe(false);
+
+        await page.bringToFront();
+        await connectPad(page);
+        await expect(
+          page.locator(FIRST_GAME).and(page.locator(":focus")),
+        ).toHaveCount(1);
+        // D-pad up from the first game row reaches the spotlight action row.
+        await pressPad(page, 12);
+        await expect(spotlight.locator(":focus")).toHaveCount(1);
+        const details = spotlight.locator('[data-test="tv-details"]');
+        if (!(await details.evaluate((el) => el === document.activeElement))) {
+          // D-pad right selects Details when Play or Resume is available.
+          await pressPad(page, 15);
+        }
+        await expect(details).toBeFocused();
+        const href = await details.getAttribute("href");
+        expect(href).toMatch(/^\/rom\/\d+$/);
+        await pressPad(page, 0);
+        await expect(page).toHaveURL((url) => url.pathname === href);
+      });
     }
   }
 });
