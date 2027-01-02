@@ -22,7 +22,8 @@ describe("Steam ROM Manager Manual parser export", () => {
         target:
           "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
         startIn: "C:\\Program Files (x86)\\Microsoft\\Edge\\Application",
-        launchOptions: "--app=https://romking.example/rom/7/ejs?steam=1",
+        launchOptions:
+          "--autoplay-policy=no-user-gesture-required --app=https://romking.example/rom/7/ejs?steam=1",
         appendArgsToExecutable: false,
       },
     ]);
@@ -55,8 +56,8 @@ describe("Steam ROM Manager Manual parser export", () => {
       "Chrono Trigger (SNES) [8]",
     ]);
     expect(result.map((game) => game.launchOptions)).toEqual([
-      "--app=https://romking.example/rom/7/ejs?steam=1",
-      "--app=https://romking.example/rom/8/stream",
+      "--autoplay-policy=no-user-gesture-required --app=https://romking.example/rom/7/ejs?steam=1",
+      "--autoplay-policy=no-user-gesture-required --app=https://romking.example/rom/8/stream",
     ]);
   });
 
