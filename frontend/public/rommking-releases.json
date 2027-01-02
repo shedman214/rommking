@@ -38,6 +38,21 @@
     ]
   },
   {
+    "id": "2027-01-01-steam-linux-export",
+    "date": "2027-01-01",
+    "title": "Steam Deck and Linux shortcut exports",
+    "emoji": "🎮",
+    "new": [
+      "Experimental: export single games or selections from desktop Linux or Steam Deck Desktop Mode using Chrome's Flatpak launcher. Import the files through Steam ROM Manager just as on Windows."
+    ],
+    "links": [
+      {
+        "label": "Steam shortcuts Guide",
+        "to": "/guide#steam-shortcuts"
+      }
+    ]
+  },
+  {
     "id": "2027-01-01-steam-shortcuts",
     "date": "2027-01-01",
     "title": "RomKing games in your Steam library",

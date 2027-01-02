@@ -42,6 +42,31 @@ describe("Steam ROM Manager Manual parser export", () => {
     ).toBe("C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe");
   });
 
+  it("selects Flatpak Chrome on desktop Linux, but not on Android", () => {
+    expect(
+      preferredSteamBrowser("Mozilla/5.0 (X11; Linux x86_64) Chrome/140.0"),
+    ).toBe("chrome-flatpak");
+    expect(preferredSteamBrowser("SteamOS Chrome/140.0")).toBe("chrome-flatpak");
+    expect(preferredSteamBrowser("Linux; Android 15; Mobile Chrome/140.0")).toBe(
+      "edge",
+    );
+  });
+
+  it("exports a Steam Deck shortcut with separate Flatpak arguments", () => {
+    expect(
+      createSteamShortcutManifest(rom, "/rom/7/ejs", origin, "chrome-flatpak"),
+    ).toEqual([
+      {
+        title: "Chrono Trigger (SNES)",
+        target: "/usr/bin/flatpak",
+        startIn: "/usr/bin",
+        launchOptions:
+          "run com.google.Chrome --autoplay-policy=no-user-gesture-required --app=https://romking.example/rom/7/ejs?steam=1",
+        appendArgsToExecutable: false,
+      },
+    ]);
+  });
+
   it("exports multiple games and separates matching titles", () => {
     const other = romFixture({ ...rom, id: 8 });
     const result = createBulkSteamShortcutManifest(
@@ -80,6 +105,9 @@ describe("Steam ROM Manager Manual parser export", () => {
       "/rom/7/ejs#token",
     ]) {
       expect(() => createSteamShortcutManifest(rom, path, origin)).toThrow();
+      expect(() =>
+        createSteamShortcutManifest(rom, path, origin, "chrome-flatpak"),
+      ).toThrow();
     }
   });
 });

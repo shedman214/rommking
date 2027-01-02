@@ -21,11 +21,18 @@ const BROWSERS = {
     target: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
     startIn: "C:\\Program Files\\Google\\Chrome\\Application",
   },
+  "chrome-flatpak": {
+    target: "/usr/bin/flatpak",
+    startIn: "/usr/bin",
+  },
 } as const;
 
 type SteamBrowser = keyof typeof BROWSERS;
 
 export function preferredSteamBrowser(userAgent: string): SteamBrowser {
+  // Steam Deck Desktop Mode reports a Linux user agent, not a Deck model.
+  if (/Linux|SteamOS/i.test(userAgent) && !/Android|Mobile/i.test(userAgent))
+    return "chrome-flatpak";
   // Prefer the current Windows browser; Edge is the Windows fallback.
   return /Windows NT/.test(userAgent) &&
     /Chrome\//.test(userAgent) &&
@@ -70,7 +77,9 @@ function createSteamShortcut(
     title: `${name} (${platform})`,
     ...BROWSERS[browser],
     launchOptions:
-      "--autoplay-policy=no-user-gesture-required --app=" + url.href,
+      (browser === "chrome-flatpak" ? "run com.google.Chrome " : "") +
+      "--autoplay-policy=no-user-gesture-required --app=" +
+      url.href,
     appendArgsToExecutable: false,
   };
 }
