@@ -140,13 +140,19 @@ describe("usePlayerExit", () => {
   it("settles before trying to close and falls back if the browser refuses", async () => {
     vi.useFakeTimers();
     const order: string[] = [];
-    vi.stubGlobal("close", vi.fn(() => order.push("close")));
+    vi.stubGlobal(
+      "close",
+      vi.fn(() => order.push("close")),
+    );
     vi.stubGlobal("closed", false);
     locationReplace.mockImplementation(() => order.push("fallback"));
     try {
-      const exit = usePlayerExit(() => true, () => {
-        order.push("settle");
-      });
+      const exit = usePlayerExit(
+        () => true,
+        () => {
+          order.push("settle");
+        },
+      );
       await exit.close("/rom/1");
       expect(order).toEqual(["settle", "close"]);
       await exit.close("/rom/1");

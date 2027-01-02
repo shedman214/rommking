@@ -1096,7 +1096,9 @@ async function askBeforeQuit() {
   try {
     const asking = askExitChoice(
       {
-        title: t(props.steamMode ? "play.steam-exit" : "play.exit-dialog-title"),
+        title: t(
+          props.steamMode ? "play.steam-exit" : "play.exit-dialog-title",
+        ),
         text: t("play.exit-dialog-text"),
         stay: t("play.keep-playing"),
         quit: t("play.exit-without-saving"),
