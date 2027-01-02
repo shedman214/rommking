@@ -69,9 +69,7 @@ export function validateManifest(value) {
       }
       const [game] = validateManifest({
         version: 1,
-        games: [
-          { name: "RomKing", platform: "RomKing", url },
-        ],
+        games: [{ name: "RomKing", platform: "RomKing", url }],
       });
       return { ...game, displayName: title };
     });

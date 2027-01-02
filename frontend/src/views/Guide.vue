@@ -1523,10 +1523,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <li>
           Reopen Steam, choose a non-Steam game and launch it. Sign in to
           RomKing in your browser if prompted. EmulatorJS shortcuts start the
-          game automatically when there is one bootable file, using the
-          normal resume selection. Other players or games needing setup
-          still show the Play screen. If fullscreen is blocked by the
-          browser, use the in-game fullscreen control.
+          game automatically when there is one bootable file, using the normal
+          resume selection. Other players or games needing setup still show the
+          Play screen. If fullscreen is blocked by the browser, use the in-game
+          fullscreen control.
         </li>
       </ol>
       <p>
@@ -1543,10 +1543,10 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <code>--autoplay-policy=no-user-gesture-required</code> before
         <code>--app=</code> so Edge or Chrome can start game audio without a
         click. If an older shortcut opens a blank screen, add that flag at the
-        start of Steam Properties &gt; Launch Options, or re-export the shortcut.
-        If the browser was already running and ignores the flag, click inside
-        the game window or close the browser and relaunch from Steam. Press
-        <b>Alt+F4</b> to close the game window and return to Steam.
+        start of Steam Properties &gt; Launch Options, or re-export the
+        shortcut. If the browser was already running and ignores the flag, click
+        inside the game window or close the browser and relaunch from Steam.
+        Press <b>Alt+F4</b> to close the game window and return to Steam.
       </p>
       <p>
         If a controller sends double inputs, open the Steam shortcut's

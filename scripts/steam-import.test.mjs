@@ -182,7 +182,9 @@ test("fallback accepts SRM Manual arrays but ignores their executable target", (
     "?steam=1&steam=1",
   ]) {
     assert.throws(() =>
-      validateManifest([{ ...entry, launchOptions: entry.launchOptions + suffix }]),
+      validateManifest([
+        { ...entry, launchOptions: entry.launchOptions + suffix },
+      ]),
     );
   }
 });
