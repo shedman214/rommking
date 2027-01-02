@@ -42,6 +42,7 @@ describe("bulk Steam shortcut export", () => {
   beforeEach(() => {
     allowed.value = true;
     connected.value = true;
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Windows NT 10.0");
   });
 
   const roms = [
@@ -64,6 +65,34 @@ describe("bulk Steam shortcut export", () => {
         expect.objectContaining({
           launchOptions: expect.stringMatching(
             /^--autoplay-policy=no-user-gesture-required --app=.+\/rom\/2\/stream$/,
+          ),
+        }),
+      ],
+      "romking-srm-selection.json",
+    );
+  });
+
+  it("exports browser and streaming games for Steam Deck and Linux", () => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue(
+      "Linux x86_64 Chrome/140.0",
+    );
+    expect(useSteamShortcutBulk(() => roms).exportSelected()).toEqual({
+      exported: 2,
+      skipped: 2,
+    });
+    expect(downloadSteamShortcutManifest).toHaveBeenCalledWith(
+      [
+        expect.objectContaining({
+          target: "/usr/bin/flatpak",
+          startIn: "/usr/bin",
+          launchOptions: expect.stringMatching(
+            /^run com\.google\.Chrome --autoplay-policy=no-user-gesture-required --app=.+\/rom\/1\/ejs\?steam=1$/,
+          ),
+        }),
+        expect.objectContaining({
+          target: "/usr/bin/flatpak",
+          launchOptions: expect.stringMatching(
+            /^run com\.google\.Chrome --autoplay-policy=no-user-gesture-required --app=.+\/rom\/2\/stream$/,
           ),
         }),
       ],

@@ -1490,8 +1490,9 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <a href="#contents" class="r-guide__back">↑ Contents</a>
       </header>
       <p>
-        Add playable RomKing games to your Windows Steam library as non-Steam
-        shortcuts using Steam ROM Manager (SRM). No Node.js or Steam login is
+        Add playable RomKing games to your Steam library as non-Steam shortcuts
+        using Steam ROM Manager (SRM). Windows is supported, with experimental
+        support for Steam Deck and desktop Linux. No Node.js or Steam login is
         required in RomKing. Your games and saves stay in RomKing.
       </p>
       <figure>
@@ -1533,7 +1534,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
             rel="noopener noreferrer"
             >Steam ROM Manager</a
           >
-          on your Windows PC. Exit Steam completely before saving changes.
+          for your operating system. Exit Steam completely before saving
+          changes.
         </li>
         <li>
           Create a parser, select the <b>Manual</b> parser type, name it
@@ -1557,12 +1559,39 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         </li>
       </ol>
       <p>
-        The export defaults to the standard Windows installation of Edge, or
-        Chrome if you exported from Chrome on Windows. If your browser lives
-        elsewhere, edit the JSON file's <code>target</code> and
-        <code>startIn</code> fields to its executable and containing folder.
-        Keep <code>launchOptions</code> separate. The files contain only game
-        titles, browser paths and player addresses, never credentials.
+        On Windows, the export defaults to the standard installation of Edge, or
+        Chrome if you exported from Chrome. If your browser lives elsewhere,
+        edit the JSON file's <code>target</code> and <code>startIn</code>
+        fields to its executable and containing folder. Keep
+        <code>launchOptions</code> separate. The files contain only game titles,
+        browser paths and player addresses, never credentials.
+      </p>
+      <h3>Steam Deck and desktop Linux (experimental)</h3>
+      <ol>
+        <li>
+          On Steam Deck, switch to Desktop Mode. Install Google Chrome from
+          Discover, or install the <code>com.google.Chrome</code> Flatpak on
+          desktop Linux.
+        </li>
+        <li>
+          Open RomKing on that device and export your games as above. Save the
+          JSON files in a separate folder, for example
+          <code>~/Documents/RomKingSteam</code>.
+        </li>
+        <li>
+          Use the Linux version of Steam ROM Manager and point the Manual parser
+          to that folder. Preview the shortcuts, save them to Steam and reopen
+          Steam. On Steam Deck, return to Gaming Mode to try them.
+        </li>
+      </ol>
+      <p>
+        Desktop Linux exports target <code>/usr/bin/flatpak</code> and start
+        their launch options with <code>run com.google.Chrome</code>. If you use
+        a native Chrome installation instead, change <code>target</code> and
+        <code>startIn</code> to its executable and folder, and remove that
+        prefix from <code>launchOptions</code>. The rest of the launch options
+        stay the same. Export from your intended device so that Windows and
+        Linux paths are not mixed.
       </p>
       <h3>Controller input and fallback</h3>
       <p>
@@ -1570,7 +1599,8 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <code>--autoplay-policy=no-user-gesture-required</code> before
         <code>--app=</code> so Edge or Chrome can start game audio without a
         click. If an older shortcut opens a blank screen, add that flag at the
-        start of Steam Properties &gt; Launch Options, or re-export the
+        start of the browser arguments in Steam Properties &gt; Launch Options
+        (after <code>run com.google.Chrome</code> on Linux), or re-export the
         shortcut. If the browser was already running and ignores the flag, click
         inside the game window or close the browser and relaunch from Steam. A
         delayed start hint appears if startup seems to be waiting for a browser
@@ -1590,12 +1620,11 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         <a href="/romking-steam-import.mjs" download
           >Windows command-line importer</a
         >
-        also accepts JSON exports of up to 1,000 games. It requires Node.js 22.2
-        or newer. Run <code>node</code> followed by
+        also accepts Windows JSON exports of up to 1,000 games. It requires
+        Node.js 22.2 or newer. Run <code>node</code> followed by
         <code>romking-steam-import.mjs</code> and the JSON filename. Preview
-        first, then add <code>--apply</code>
-        only after closing Steam. It backs up existing shortcuts and skips
-        duplicate player addresses.
+        first, then add <code>--apply</code> only after closing Steam. It backs
+        up existing shortcuts and skips duplicate player addresses.
       </p>
     </section>
 
