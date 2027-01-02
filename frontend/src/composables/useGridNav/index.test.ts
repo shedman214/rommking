@@ -11,7 +11,10 @@ import {
 } from "vitest";
 import { defineComponent, h, nextTick, type PropType, ref } from "vue";
 import { useInputModality } from "@/composables/useInputModality";
-import { popEscapable, pushEscapable } from "@/lib/overlays/RDialog/escapeStack";
+import {
+  popEscapable,
+  pushEscapable,
+} from "@/lib/overlays/RDialog/escapeStack";
 import storeFocusRestoration from "@/stores/focusRestoration";
 import { useGridNav } from "./index";
 

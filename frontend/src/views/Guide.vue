@@ -1667,9 +1667,9 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
           gameplay and do not move the library behind an open dialog.
         </li>
         <li>
-          On Home, controller focus starts on a loaded game card when
-          available. Move up to change the layout or down to browse more
-          games. Your last focused card is restored when it is still present.
+          On Home, controller focus starts on a loaded game card when available.
+          Move up to change the layout or down to browse more games. Your last
+          focused card is restored when it is still present.
         </li>
         <li><b>Keyboard</b>: works too, on a computer.</li>
         <li>
