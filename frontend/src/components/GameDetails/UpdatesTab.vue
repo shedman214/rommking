@@ -18,8 +18,9 @@ const props = defineProps<{ romId: number; updates: GameUpdate[] }>();
 const emit = defineEmits<{ changed: [] }>();
 const { t, locale } = useI18n();
 const auth = storeAuth();
+// Only admins record, edit or delete versions; everyone else reads them.
 const canEdit = computed(
-  () => auth.user?.oauth_scopes?.includes("roms.write") ?? false,
+  () => auth.user?.oauth_scopes?.includes("users.write") ?? false,
 );
 
 const editing = ref<number | "new" | null>(null);

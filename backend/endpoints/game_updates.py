@@ -94,7 +94,7 @@ def list_game_updates(
         return [_schema(row) for row in rows]
 
 
-@protected_route(router.post, "", [Scope.ROMS_WRITE], responses=errors(404))
+@protected_route(router.post, "", [Scope.USERS_WRITE], responses=errors(404))
 def create_game_update(request: Request, data: GameUpdateCreate) -> GameUpdateSchema:
     """Record a new version of a game and what changed in it."""
     with sync_session.begin() as session:
@@ -122,7 +122,7 @@ def _owned_update(request: Request, session: Session, update_id: int) -> GameUpd
     return update
 
 
-@protected_route(router.put, "/{update_id}", [Scope.ROMS_WRITE], responses=errors(404))
+@protected_route(router.put, "/{update_id}", [Scope.USERS_WRITE], responses=errors(404))
 def edit_game_update(
     request: Request, update_id: int, data: GameUpdateForm
 ) -> GameUpdateSchema:
@@ -139,7 +139,7 @@ def edit_game_update(
 
 
 @protected_route(
-    router.delete, "/{update_id}", [Scope.ROMS_WRITE], responses=errors(404)
+    router.delete, "/{update_id}", [Scope.USERS_WRITE], responses=errors(404)
 )
 def delete_game_update(request: Request, update_id: int) -> None:
     """Remove a recorded version. The game and its files are not touched."""

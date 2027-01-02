@@ -16,8 +16,9 @@ def _token(user):
     )
 
 
-def test_game_update_history(client, access_token, viewer_user, rom):
+def test_game_update_history(client, access_token, editor_user, viewer_user, rom):
     admin = bearer(access_token)
+    editor = bearer(_token(editor_user))
     viewer = bearer(_token(viewer_user))
     payload = {
         "rom_id": rom.id,
@@ -41,11 +42,12 @@ def test_game_update_history(client, access_token, viewer_user, rom):
     listed = client.get(f"/api/game-updates/rom/{rom.id}", headers=viewer).json()
     assert [item["version"] for item in listed] == ["v0.10.1", "v0.10"]
 
-    # Only editors record or change versions.
-    assert (
-        client.post("/api/game-updates", json=payload, headers=viewer).status_code
-        == 403
-    )
+    # Only admins record or change versions, not editors or viewers.
+    for other in (editor, viewer):
+        assert (
+            client.post("/api/game-updates", json=payload, headers=other).status_code
+            == 403
+        )
 
     path = f"/api/game-updates/{created['id']}"
     edit = {**payload, "notes": ["Rosters as of Dec 31"]}
@@ -54,6 +56,8 @@ def test_game_update_history(client, access_token, viewer_user, rom):
     assert response.status_code == 200, response.text
     assert response.json()["notes"] == ["Rosters as of Dec 31"]
 
+    assert client.put(path, json=edit, headers=editor).status_code == 403
+    assert client.delete(path, headers=editor).status_code == 403
     assert client.delete(path, headers=viewer).status_code == 403
     assert client.delete(path, headers=admin).status_code == 200
     listed = client.get(f"/api/game-updates/rom/{rom.id}", headers=viewer).json()

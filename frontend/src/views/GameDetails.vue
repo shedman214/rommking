@@ -442,8 +442,9 @@ const arcadeMetadata = computed(() =>
 const gameUpdates = ref<GameUpdate[]>([]);
 const updatedNotice = ref<GameUpdate | null>(null);
 const showUpdatedNotice = ref(false);
+// Only admins record versions (users.write is the admin scope).
 const canRecordUpdates = computed(
-  () => authStore.user?.oauth_scopes?.includes("roms.write") ?? false,
+  () => authStore.user?.oauth_scopes?.includes("users.write") ?? false,
 );
 const showUpdatesTab = computed(
   () =>
