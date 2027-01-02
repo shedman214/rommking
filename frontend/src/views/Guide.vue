@@ -1048,6 +1048,34 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         RomKing account, not just your browser. No game files, saves or
         achievement data are changed.
       </p>
+      <h3 id="game-updates">Game updates for hacks and mods</h3>
+      <p>
+        Hacks and mods often get new versions. Open the game and choose the
+        Updates tab to see every version, newest first, with its release date
+        and the list of changes. The newest version is marked Latest.
+      </p>
+      <p>
+        When you open a game that was updated after you last played it, a
+        &ldquo;Game has been updated&rdquo; popup lists what&rsquo;s new. It
+        shows once per version. Choose See all updates to open the Updates tab.
+      </p>
+      <p>
+        Admins and editors record a version with Record an update: enter the
+        version, the release date, an optional headline and one change per
+        line (pasted bullet lists work). Each version can be edited or removed
+        later. This only records the history; the game file itself is not
+        changed.
+      </p>
+      <figure>
+        <img
+          :src="img('game-updates')"
+          alt="A game's Updates tab with the latest version and its changes"
+          loading="lazy"
+        />
+        <figcaption>
+          The Updates tab: each version with its date and what changed.
+        </figcaption>
+      </figure>
       <h3 id="version-comparison">Game Version Comparison</h3>
       <p>
         Open a game that you have in more than one version, such as a USA and a
