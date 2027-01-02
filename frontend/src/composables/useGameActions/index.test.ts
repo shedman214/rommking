@@ -950,3 +950,15 @@ describe("useGameActions.copyDownloadLink", () => {
     );
   });
 });
+
+describe("useGameActions: Steam shortcuts", () => {
+  it("allows a playable ROM without a Steam match", () => {
+    const rom = romFixture({ has_file_on_disk: true, steam_id: null });
+    expect(useGameActions(() => rom).canExportSteamShortcut.value).toBe(true);
+  });
+
+  it("does not offer shortcuts to a ROM without a file", () => {
+    const rom = romFixture({ has_file_on_disk: false });
+    expect(useGameActions(() => rom).canExportSteamShortcut.value).toBe(false);
+  });
+});

@@ -69,6 +69,12 @@ const SECTIONS: Section[] = [
     blurb: "Play, stream quality, exit",
   },
   {
+    id: "steam-shortcuts",
+    emoji: "🎮",
+    title: "Steam shortcuts",
+    blurb: "Add playable games to Steam on Windows",
+  },
+  {
     id: "requirements",
     emoji: "💻",
     title: "System requirements",
@@ -1476,6 +1482,116 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
         </li>
       </ol>
       <p>Games that can't be played here open on their game page instead.</p>
+    </section>
+
+    <section id="steam-shortcuts" class="r-guide__section">
+      <header class="r-guide__section-head">
+        <h2><span aria-hidden="true">🎮</span> Steam shortcuts</h2>
+        <a href="#contents" class="r-guide__back">↑ Contents</a>
+      </header>
+      <p>
+        Add playable RomKing games to your Windows Steam library as non-Steam
+        shortcuts using Steam ROM Manager (SRM). No Node.js or Steam login is
+        required in RomKing. Your games and saves stay in RomKing.
+      </p>
+      <figure>
+        <img
+          src="/rommking-guide/steam-shortcuts.png"
+          alt="Diagram: export a JSON file, select the Manual parser, preview and choose artwork, then save to Steam"
+          loading="lazy"
+        />
+        <figcaption>
+          Set up a Manual parser once, then add many RomKing games from your
+          exported files.
+        </figcaption>
+      </figure>
+      <h3>Export games from your PC</h3>
+      <ol>
+        <li>
+          On a desktop-sized window, open a game's More menu and choose
+          <b>Export Steam shortcut</b>.
+        </li>
+        <li>
+          To export a collection, platform or search result, select games (or
+          choose Select all). Open the selection download menu and choose
+          <b>Export Steam shortcuts</b>. Select up to 10,000 games at a time.
+          Unplayable games are skipped.
+        </li>
+        <li>
+          Save the JSON files in a dedicated folder, such as
+          <code>C:\RomKingSteam</code>. Replace an older export of the same
+          selection instead of keeping multiple duplicate files in that folder.
+        </li>
+      </ol>
+      <h3>Set up Steam ROM Manager</h3>
+      <ol>
+        <li>
+          Download
+          <a
+            href="https://github.com/SteamGridDB/steam-rom-manager/releases/latest"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Steam ROM Manager</a
+          >
+          on your Windows PC. Exit Steam completely before saving changes.
+        </li>
+        <li>
+          Create a parser, select the <b>Manual</b> parser type, name it
+          RomKing, and point its Manifests Directory to your dedicated JSON
+          folder. Choose your local Steam installation and account if prompted.
+          You can assign the Steam category RomKing in the parser settings.
+        </li>
+        <li>
+          Save and test the parser, then open Add Games, select the RomKing
+          parser and generate the preview. Check game names and choose the
+          artwork Steam ROM Manager finds through SteamGridDB. Save the reviewed
+          entries to Steam.
+        </li>
+        <li>
+          Reopen Steam, choose a non-Steam game and launch it. Sign in to
+          RomKing in your browser if prompted. EmulatorJS shortcuts start the
+          game automatically when there is one bootable file, using the normal
+          resume selection. Other players or games needing setup still show the
+          Play screen. If fullscreen is blocked by the browser, use the in-game
+          fullscreen control.
+        </li>
+      </ol>
+      <p>
+        The export defaults to the standard Windows installation of Edge, or
+        Chrome if you exported from Chrome on Windows. If your browser lives
+        elsewhere, edit the JSON file's <code>target</code> and
+        <code>startIn</code> fields to its executable and containing folder.
+        Keep <code>launchOptions</code> separate. The files contain only game
+        titles, browser paths and player addresses, never credentials.
+      </p>
+      <h3>Controller input and fallback</h3>
+      <p>
+        Steam shortcuts include
+        <code>--autoplay-policy=no-user-gesture-required</code> before
+        <code>--app=</code> so Edge or Chrome can start game audio without a
+        click. If an older shortcut opens a blank screen, add that flag at the
+        start of Steam Properties &gt; Launch Options, or re-export the
+        shortcut. If the browser was already running and ignores the flag, click
+        inside the game window or close the browser and relaunch from Steam.
+        Press <b>Alt+F4</b> to close the game window and return to Steam.
+      </p>
+      <p>
+        If a controller sends double inputs, open the Steam shortcut's
+        controller settings and try disabling Steam Input for that shortcut.
+        Restart the game after changing the setting.
+      </p>
+      <p>
+        If you prefer not to use Steam ROM Manager, the
+        <a href="/romking-steam-import.mjs" download
+          >Windows command-line importer</a
+        >
+        also accepts JSON exports of up to 1,000 games. It requires Node.js 22.2
+        or newer. Run <code>node</code> followed by
+        <code>romking-steam-import.mjs</code> and the JSON filename. Preview
+        first, then add <code>--apply</code>
+        only after closing Steam. It backs up existing shortcuts and skips
+        duplicate player addresses.
+      </p>
     </section>
 
     <section id="requirements" class="r-guide__section">

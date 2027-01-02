@@ -15,7 +15,7 @@ import { propOf } from "@/test-utils/propOf";
 import { createTestRouter } from "@/test-utils/router";
 import type { Events } from "@/types/emitter";
 import { saveFixture, stateFixture } from "@/utils/assets.fixtures";
-import { detailedRomFixture } from "@/utils/rom.fixtures";
+import { detailedRomFixture, romFileFixture } from "@/utils/rom.fixtures";
 import EmulatorJS from "./EmulatorJS.vue";
 
 const mocks = vi.hoisted(() => ({
@@ -395,7 +395,7 @@ describe("EmulatorJS emitter listeners", () => {
 });
 
 describe("EmulatorJS boot", () => {
-  async function play(): Promise<VueWrapper> {
+  async function play(manual = true): Promise<VueWrapper> {
     const wrapper = mount(EmulatorJS, {
       shallow: true,
       attachTo: document.body,
@@ -410,7 +410,7 @@ describe("EmulatorJS boot", () => {
       },
     });
     await flushPromises();
-    await wrapper.find(".r-ejs__play").trigger("click");
+    if (manual) await wrapper.find(".r-ejs__play").trigger("click");
     await flushPromises();
     return wrapper;
   }
@@ -518,5 +518,46 @@ describe("EmulatorJS boot", () => {
     await flushPromises();
     expect(window.EJS_cheats).toBe(currentCheats);
     expect(mocks.loadScript).not.toHaveBeenCalled();
+  });
+
+  it.each([false, true])(
+    "auto-starts a Steam shortcut with existing save: %s",
+    async (hasSave) => {
+      mocks.route.query = { steam: "1" };
+      mocks.cores = ["snes9x"];
+      mocks.getRom.mockResolvedValue({
+        data: {
+          ...ROM,
+          files: [romFileFixture({ file_name: "game.sfc" })],
+          user_saves: hasSave ? [saveFixture({ id: 99 })] : [],
+        },
+      });
+      mocks.loadPlayerChunk.mockResolvedValue(undefined);
+      mocks.loadScript.mockResolvedValue(undefined);
+
+      const wrapper = await play(false);
+      await vi.waitFor(() => expect(mocks.loadScript).toHaveBeenCalledOnce());
+      expect(wrapper.find(".r-ejs__stage").exists()).toBe(true);
+      expect(window.EJS_fullscreenOnLoaded).toBe(true);
+      wrapper.unmount();
+    },
+  );
+
+  it("keeps the setup screen for a Steam shortcut with multiple files", async () => {
+    mocks.route.query = { steam: "1" };
+    mocks.cores = ["snes9x"];
+    mocks.getRom.mockResolvedValue({
+      data: {
+        ...ROM,
+        files: [
+          romFileFixture({ id: 1, file_name: "disc1.iso" }),
+          romFileFixture({ id: 2, file_name: "disc2.iso" }),
+        ],
+      },
+    });
+    const wrapper = await play(false);
+    expect(wrapper.find(".r-ejs__play").exists()).toBe(true);
+    expect(mocks.loadScript).not.toHaveBeenCalled();
+    wrapper.unmount();
   });
 });

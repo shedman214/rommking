@@ -33,7 +33,16 @@ import {
   removeOfflineGame,
 } from "@/utils/offline/offlineGames";
 import { offlineSupported } from "@/utils/offline/serviceWorker";
-import { playerPath, type PlayerSlug } from "@/utils/playerPath";
+import {
+  playerPath,
+  selectPlayerSlug,
+  type PlayTarget,
+} from "@/utils/playerPath";
+import {
+  createSteamShortcutManifest,
+  downloadSteamShortcutManifest,
+  preferredSteamBrowser,
+} from "@/utils/steamShortcut";
 
 export interface GameActionsOptions {
   /** Resolver for the cover element to morph from when `play()` navigates to
@@ -46,7 +55,7 @@ export interface GameActionsOptions {
 }
 
 /** Which player a launch is asking for. "auto" lets availability decide. */
-export type PlayTarget = "auto" | "local" | "stream";
+export type { PlayTarget } from "@/utils/playerPath";
 
 // A conversion can take a while on large discs; stop polling after about an hour.
 const FORMAT_POLL_SECONDS = 30;
@@ -326,6 +335,10 @@ export function useGameActions(
   });
 
   const canOpenInSteam = computed(() => isSteamAppId(getRom()?.steam_id));
+  const steamShortcutPath = computed(() =>
+    getRom()?.has_file_on_disk ? (playPath("local") ?? playPath("auto")) : null,
+  );
+  const canExportSteamShortcut = computed(() => !!steamShortcutPath.value);
 
   // Launching a game the user deliberately shelved asks first. `retired` /
   // `never_playing` encode an opt-in "don't play" intent; the prompt is
@@ -393,17 +406,19 @@ export function useGameActions(
   function playPath(player: PlayTarget = "auto"): string | null {
     const rom = getRom();
     if (!rom) return null;
-    let slug: PlayerSlug | null = null;
-    if (player === "stream") slug = canPlayStream.value ? "stream" : null;
-    // rommking: a stream needs the server, so offline Play opens the browser player.
-    else if (player === "auto" && canPlayStream.value && heartbeat.connected)
-      slug = "stream";
-    else if (canPlayJsDos.value) slug = "jsdos";
-    else if (canPlayEJS.value) slug = "ejs";
-    else if (canPlayPico8.value) slug = "pico8";
-    else if (canPlayEasyRpg.value) slug = "easyrpg";
-    else if (canPlayParchment.value) slug = "parchment";
-    else if (canPlayRuffle.value) slug = "ruffle";
+    const slug = selectPlayerSlug(
+      {
+        stream: canPlayStream,
+        jsdos: canPlayJsDos,
+        ejs: canPlayEJS,
+        pico8: canPlayPico8,
+        easyrpg: canPlayEasyRpg,
+        parchment: canPlayParchment,
+        ruffle: canPlayRuffle,
+      },
+      player,
+      heartbeat.connected,
+    );
     return slug ? playerPath(rom.id, slug) : null;
   }
 
@@ -607,6 +622,20 @@ export function useGameActions(
     clickLink(`steam://run/${rom.steam_id}`);
   }
 
+  function exportSteamShortcut() {
+    const rom = getRom();
+    const path = steamShortcutPath.value;
+    if (!rom || !path) return;
+    const manifest = createSteamShortcutManifest(
+      rom,
+      path,
+      window.location.origin,
+      preferredSteamBrowser(navigator.userAgent),
+    );
+    downloadSteamShortcutManifest(manifest, `romking-srm-${rom.id}.json`);
+    snackbar.info(t("rom.steam-shortcut-exported"), { icon: "mdi-steam" });
+  }
+
   async function playInApp() {
     const rom = getRom();
     if (!rom || !canPlayInApp.value) return;
@@ -725,6 +754,7 @@ export function useGameActions(
     canInstallOnDevice,
     canOpenInFlashpoint,
     canOpenInSteam,
+    canExportSteamShortcut,
     canDownload,
     downloadFormats,
     canPlay,
@@ -767,6 +797,7 @@ export function useGameActions(
     installOnDevice,
     openInFlashpoint,
     openInSteam,
+    exportSteamShortcut,
     copyDownloadLink,
     manageCollections,
     refreshMetadata,

@@ -1,9 +1,15 @@
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ref } from "vue";
 import { romFixture } from "@/utils/rom.fixtures";
 import GameActionsList from "./GameActionsList.vue";
 
 vi.mock("vue-i18n");
+
+const steamDesktop = ref(true);
+vi.mock("@/composables/useSteamExportDesktop", () => ({
+  useSteamExportDesktop: () => steamDesktop,
+}));
 
 type Flags = {
   canPlayInBrowser: boolean;
@@ -12,6 +18,7 @@ type Flags = {
   canShareQR: boolean;
   canOpenInFlashpoint: boolean;
   canOpenInSteam: boolean;
+  canExportSteamShortcut: boolean;
   canManageCollections: boolean;
   canRemoveFromContinuePlaying: boolean;
   canMatch: boolean;
@@ -39,6 +46,7 @@ const flags: Flags = {
   canShareQR: false,
   canOpenInFlashpoint: false,
   canOpenInSteam: false,
+  canExportSteamShortcut: false,
   canManageCollections: true,
   canRemoveFromContinuePlaying: false,
   canMatch: true,
@@ -298,5 +306,29 @@ describe("GameActionsList: offline play", () => {
   it("offers nothing when the game can't go offline", () => {
     const shown = labels(mountList());
     expect(shown.some((label) => label.startsWith("rom.offline"))).toBe(false);
+  });
+});
+
+describe("GameActionsList: Steam shortcuts", () => {
+  it("hides the export on phones and tablets", () => {
+    steamDesktop.value = false;
+    try {
+      expect(labels(mountList({ canExportSteamShortcut: true }))).not.toContain(
+        "rom.export-steam-shortcut",
+      );
+    } finally {
+      steamDesktop.value = true;
+      flags.canExportSteamShortcut = false;
+    }
+  });
+
+  it("offers a shortcut even without a matched Steam game", () => {
+    const wrapper = mountList({
+      canOpenInSteam: false,
+      canExportSteamShortcut: true,
+    });
+    expect(labels(wrapper)).toContain("rom.export-steam-shortcut");
+    expect(labels(wrapper)).not.toContain("rom.open-in-steam");
+    flags.canExportSteamShortcut = false;
   });
 });
