@@ -78,9 +78,7 @@ def _not_found() -> HTTPException:
     return HTTPException(404, "Game update not found")
 
 
-@protected_route(
-    router.get, "/rom/{rom_id}", [Scope.ROMS_READ], responses=errors(404)
-)
+@protected_route(router.get, "/rom/{rom_id}", [Scope.ROMS_READ], responses=errors(404))
 def list_game_updates(
     request: Request, rom_id: int, response: Response
 ) -> list[GameUpdateSchema]:
@@ -118,13 +116,13 @@ def _owned_update(request: Request, session: Session, update_id: int) -> GameUpd
     update = session.get(GameUpdate, update_id)
     if update is None:
         raise _not_found()
-    visible_rom_or_404(request, session.get(Rom, update.rom_id), "Game update not found")
+    visible_rom_or_404(
+        request, session.get(Rom, update.rom_id), "Game update not found"
+    )
     return update
 
 
-@protected_route(
-    router.put, "/{update_id}", [Scope.ROMS_WRITE], responses=errors(404)
-)
+@protected_route(router.put, "/{update_id}", [Scope.ROMS_WRITE], responses=errors(404))
 def edit_game_update(
     request: Request, update_id: int, data: GameUpdateForm
 ) -> GameUpdateSchema:

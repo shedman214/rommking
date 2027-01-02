@@ -51,8 +51,8 @@ from endpoints.export import router as export_router
 from endpoints.feeds import router as feeds_router
 from endpoints.firmware import router as firmware_router
 from endpoints.game_gifts import router as game_gifts_router
-from endpoints.game_updates import router as game_updates_router
 from endpoints.game_requests import router as game_requests_router
+from endpoints.game_updates import router as game_updates_router
 from endpoints.gaming_news import router as gaming_news_router
 from endpoints.heartbeat import router as heartbeat_router
 from endpoints.hunt_planner import router as hunt_planner_router

@@ -33,14 +33,19 @@ def test_game_update_history(client, access_token, viewer_user, rom):
     assert created["notes"] == ["New starting QBs", "Coin toss fix"]
 
     older = {**payload, "version": "v0.10", "notes": [], "released_on": "2026-12-20"}
-    assert client.post("/api/game-updates", json=older, headers=admin).status_code == 200
+    assert (
+        client.post("/api/game-updates", json=older, headers=admin).status_code == 200
+    )
 
     # Anyone who can see the game reads its history, newest first.
     listed = client.get(f"/api/game-updates/rom/{rom.id}", headers=viewer).json()
     assert [item["version"] for item in listed] == ["v0.10.1", "v0.10"]
 
     # Only editors record or change versions.
-    assert client.post("/api/game-updates", json=payload, headers=viewer).status_code == 403
+    assert (
+        client.post("/api/game-updates", json=payload, headers=viewer).status_code
+        == 403
+    )
 
     path = f"/api/game-updates/{created['id']}"
     edit = {**payload, "notes": ["Rosters as of Dec 31"]}
