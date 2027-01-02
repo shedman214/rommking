@@ -1623,15 +1623,10 @@ html[data-bp~="md-and-up"]
   padding: 10px;
 }
 
-/* Scraped bezel framing the running game. Full-height, centred, aspect
-   preserved; click-through so it never intercepts emulator input. Sits above
-   the game canvas but below the EmulatorJS controls / menus (z-index 9999+),
-   so the frame never hides them (matters once teleported into #game while
-   fullscreen). */
 .r-ejs__steam-hint {
   position: absolute;
   left: 50%;
-  bottom: max(var(--r-space-4), env(safe-area-inset-bottom));
+  bottom: max(var(--r-space-4), var(--r-safe-b));
   transform: translateX(-50%);
   z-index: 10001;
   max-width: calc(100% - 2 * var(--r-space-4));
@@ -1646,6 +1641,11 @@ html[data-bp~="md-and-up"]
   pointer-events: none;
 }
 
+/* Scraped bezel framing the running game. Full-height, centred, aspect
+   preserved; click-through so it never intercepts emulator input. Sits above
+   the game canvas but below the EmulatorJS controls / menus (z-index 9999+),
+   so the frame never hides them (matters once teleported into #game while
+   fullscreen). */
 .r-ejs__bezel-toast {
   position: absolute;
   top: 16px;
