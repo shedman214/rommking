@@ -17,6 +17,7 @@ import {
   writeShortcuts,
 } from "../frontend/public/romking-steam-import.mjs";
 
+const autoplay = "--autoplay-policy=no-user-gesture-required ";
 const browser = "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe";
 const game = {
   name: "Example Game",
@@ -32,7 +33,7 @@ test("writes valid shortcuts with the RomKing and platform tags", () => {
   const entry = entries.get("0");
   assert.equal(entry.get("appname"), "Example Game (Game Boy)");
   assert.equal(entry.get("exe"), '"' + browser + '"');
-  assert.equal(entry.get("launchoptions"), "--app=" + game.url);
+  assert.equal(entry.get("launchoptions"), autoplay + "--app=" + game.url);
   assert.ok(entry.get("appid") >= 0x80000000);
   assert.deepEqual([...entry.get("tags").values()], ["RomKing", "Game Boy"]);
 });
@@ -145,7 +146,7 @@ test("fallback accepts SRM Manual arrays but ignores their executable target", (
   const shortcut = readShortcuts(result.buffer).entries.get("0");
   assert.equal(shortcut.get("appname"), entry.title);
   assert.equal(shortcut.get("exe"), '"' + browser + '"');
-  assert.equal(shortcut.get("launchoptions"), entry.launchOptions);
+  assert.equal(shortcut.get("launchoptions"), autoplay + entry.launchOptions);
   assert.throws(() =>
     validateManifest([
       {
@@ -159,9 +160,22 @@ test("fallback accepts SRM Manual arrays but ignores their executable target", (
   );
   const autoLaunch = {
     ...entry,
-    launchOptions: entry.launchOptions + "?steam=1",
+    launchOptions: autoplay + entry.launchOptions + "?steam=1",
   };
   assert.equal(validateManifest([autoLaunch])[0].url, game.url + "?steam=1");
+  const imported = appendShortcuts(null, [autoLaunch], browser);
+  assert.equal(
+    readShortcuts(imported.buffer).entries.get("0").get("launchoptions"),
+    autoLaunch.launchOptions,
+  );
+  for (const launchOptions of [
+    "--disable-web-security " + entry.launchOptions,
+    autoplay + "--disable-web-security " + entry.launchOptions,
+    autoplay + entry.launchOptions + " --disable-web-security",
+    autoplay + autoplay + entry.launchOptions,
+  ]) {
+    assert.throws(() => validateManifest([{ ...entry, launchOptions }]));
+  }
   for (const suffix of [
     "?steam=0",
     "?steam=1&token=secret",
@@ -171,4 +185,18 @@ test("fallback accepts SRM Manual arrays but ignores their executable target", (
       validateManifest([{ ...entry, launchOptions: entry.launchOptions + suffix }]),
     );
   }
+});
+
+test("recognizes existing shortcuts without the autoplay flag as duplicates", () => {
+  const original = appendShortcuts(null, manifest(game), browser).buffer;
+  const offset = original.indexOf(Buffer.from(autoplay));
+  assert.ok(offset >= 0);
+  const legacy = Buffer.concat([
+    original.subarray(0, offset),
+    original.subarray(offset + autoplay.length),
+  ]);
+  const result = appendShortcuts(legacy, manifest(game), browser);
+  assert.equal(result.added.length, 0);
+  assert.equal(result.skipped.length, 1);
+  assert.ok(result.buffer.equals(legacy));
 });
