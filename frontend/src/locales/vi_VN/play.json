@@ -219,6 +219,8 @@
   "states-view-grid": "Lưới",
   "states-view-list": "Danh sách",
   "states-view-strip": "Hàng",
+  "steam-exit": "Thoát về Steam",
+  "steam-start-hint": "Nếu trò chơi đang chờ khởi động, hãy nhấp vào trò chơi hoặc nhấn một phím.",
   "stream-error-generic": "Đã xảy ra lỗi không mong đợi.",
   "stream-error-import-refused": "Không dùng được bản lưu hoặc state đã chọn.",
   "stream-error-load-rom": "Không tải được thông tin ROM.",

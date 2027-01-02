@@ -219,6 +219,8 @@
   "states-view-grid": "Izgara",
   "states-view-list": "Liste",
   "states-view-strip": "Satır",
+  "steam-exit": "Steam'e dön",
+  "steam-start-hint": "Oyun başlamayı bekliyorsa oyuna tıklayın veya klavyede bir tuşa basın.",
   "stream-error-generic": "Beklenmeyen bir hata oluştu.",
   "stream-error-import-refused": "Seçilen kayıt veya durum kullanılamadı.",
   "stream-error-load-rom": "ROM ayrıntıları yüklenemedi.",

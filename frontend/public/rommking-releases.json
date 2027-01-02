@@ -1,5 +1,21 @@
 [
   {
+    "id": "2027-01-01-steam-launch-assistant",
+    "date": "2027-01-01",
+    "title": "Steam launch assistant",
+    "emoji": "🎮",
+    "new": [
+      "Steam-launched EmulatorJS games show a start hint when the browser may need a click or keyboard press.",
+      "Exit to Steam uses the existing save-and-quit confirmation and attempts to close the game window after saving. Hold Select + Start on a controller to open the exit menu."
+    ],
+    "links": [
+      {
+        "label": "Steam shortcuts Guide",
+        "to": "/guide#steam-shortcuts"
+      }
+    ]
+  },
+  {
     "id": "2027-01-01-game-updates",
     "date": "2027-01-01",
     "title": "Game updates for hacks and mods",

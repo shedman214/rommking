@@ -137,6 +137,27 @@ describe("usePlayerExit", () => {
     expect(exit.departing.value).toBe(true);
   });
 
+  it("settles before trying to close and falls back if the browser refuses", async () => {
+    vi.useFakeTimers();
+    const order: string[] = [];
+    vi.stubGlobal("close", vi.fn(() => order.push("close")));
+    vi.stubGlobal("closed", false);
+    locationReplace.mockImplementation(() => order.push("fallback"));
+    try {
+      const exit = usePlayerExit(() => true, () => {
+        order.push("settle");
+      });
+      await exit.close("/rom/1");
+      expect(order).toEqual(["settle", "close"]);
+      await exit.close("/rom/1");
+      await vi.runAllTimersAsync();
+      expect(order).toEqual(["settle", "close", "fallback"]);
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("replaces the document even when settling fails", async () => {
     setIsolated(true);
     vi.spyOn(console, "error").mockImplementation(() => undefined);

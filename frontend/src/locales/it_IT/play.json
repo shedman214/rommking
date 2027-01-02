@@ -219,6 +219,8 @@
   "states-view-grid": "Griglia",
   "states-view-list": "Lista",
   "states-view-strip": "Riga",
+  "steam-exit": "Torna a Steam",
+  "steam-start-hint": "Se il gioco è in attesa di avvio, fai clic nel gioco o premi un tasto della tastiera.",
   "stream-error-generic": "Si è verificato un errore imprevisto.",
   "stream-error-import-refused": "Il salvataggio o lo stato selezionato non è stato utilizzabile.",
   "stream-error-load-rom": "Impossibile caricare i dettagli della ROM.",

@@ -219,6 +219,8 @@
   "states-view-grid": "網格",
   "states-view-list": "清單",
   "states-view-strip": "單列",
+  "steam-exit": "退出至 Steam",
+  "steam-start-hint": "如果遊戲正在等待啟動，請點擊遊戲畫面或按下鍵盤上的任意鍵。",
   "stream-error-generic": "發生意外錯誤。",
   "stream-error-import-refused": "無法使用所選的存檔或即時存檔。",
   "stream-error-load-rom": "無法載入 ROM 詳細資訊。",

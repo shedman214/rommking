@@ -129,6 +129,10 @@ import {
 import { vaultCheatsForPlayer } from "@/views/Player/vaultCheats";
 import { rememberCore, resolveRememberedCore } from "./coreStorage";
 import {
+  shouldShowSteamStartHint,
+  STEAM_START_HINT_DELAY_MS,
+} from "./steamLaunchAssist";
+import {
   isLaunchIntent,
   launchIntentFor,
   resolveLaunchIntent,
@@ -194,6 +198,11 @@ const {
   keep: keepLaunchIntent,
 } = useIsolatedLaunch<LaunchIntent>("ejs", romId, isLaunchIntent);
 
+const steamMode =
+  route.query[STEAM_AUTO_LAUNCH_QUERY] === "1" || storedIntent?.steam === true;
+const steamStarted = ref(false);
+const steamHint = ref(false);
+const steamGestureSeen = ref(false);
 const initializing = ref(true);
 const playReady = computed(
   () => !!rom.value && !initializing.value && !relaunching.value,
@@ -204,7 +213,10 @@ usePlayFocus(".r-ejs__play", playReady, gameRunning);
 // cannot host another launch. Tracked from the injection, which a departure
 // taken mid-load would otherwise outrun.
 let runtimeInjected = false;
-const playerRef = ref<{ flushPendingSave: () => Promise<void> } | null>(null);
+const playerRef = ref<{
+  flushPendingSave: () => Promise<void>;
+  askBeforeQuit: () => Promise<void>;
+} | null>(null);
 const exit = usePlayerExit(
   () => runtimeInjected,
   async () => {
@@ -221,6 +233,45 @@ useUnloadGuard(() => gameRunning.value && !exit.departing.value);
 useStageActive(gameRunning);
 usePlayingWhile(gameRunning);
 onBeforeRouteLeave(exit.guard);
+
+function closeSteamPlayer() {
+  void exit.close(router.resolve(romRoute).fullPath);
+}
+
+function onSteamGesture(event: Event) {
+  if (!steamMode || !gameRunning.value || !event.isTrusted) return;
+  if (navigator.userActivation?.hasBeenActive === false) return;
+  steamGestureSeen.value = true;
+  steamHint.value = false;
+}
+useEventListener(window, "click", onSteamGesture, { capture: true });
+useEventListener(window, "keydown", onSteamGesture, { capture: true });
+useEventListener(window, "gamepad:exitchord", () => {
+  if (steamMode && gameRunning.value && steamStarted.value)
+    void playerRef.value?.askBeforeQuit();
+});
+watch(gameRunning, (running, _, onCleanup) => {
+  steamHint.value = false;
+  steamStarted.value = false;
+  steamGestureSeen.value = false;
+  if (!steamMode || !running) return;
+  const timer = window.setTimeout(refreshSteamHint, STEAM_START_HINT_DELAY_MS);
+  onCleanup(() => window.clearTimeout(timer));
+});
+function refreshSteamHint() {
+  const nav = navigator as Navigator & {
+    getAutoplayPolicy?: (type: "audiocontext") => string;
+  };
+  steamHint.value = shouldShowSteamStartHint({
+    started: steamStarted.value,
+    activated: steamGestureSeen.value || !!nav.userActivation?.hasBeenActive,
+    autoplayPolicy: nav.getAutoplayPolicy?.("audiocontext"),
+  });
+}
+function onSteamGameStarted() {
+  steamStarted.value = true;
+  if (steamHint.value) refreshSteamHint();
+}
 
 // Stage-scoped so the non-passive listener never taxes touches elsewhere.
 const stageRef = ref<HTMLElement | null>(null);
@@ -338,7 +389,7 @@ useEventListener(document, "fullscreenchange", () => {
   bezelHost.value = resolveBezelHost(document.fullscreenElement);
 });
 
-async function onPlay(steamFullscreen = false) {
+async function onPlay() {
   const launchActive = () => isAlive.value && !exit.departing.value;
   if (!launchActive() || starting || gameRunning.value || !playReady.value)
     return;
@@ -373,7 +424,7 @@ async function onPlay(steamFullscreen = false) {
   starting = false;
   if (!launchActive()) return;
   gameRunning.value = true;
-  window.EJS_fullscreenOnLoaded = steamFullscreen || fullscreenOnPlay.value;
+  window.EJS_fullscreenOnLoaded = steamMode || fullscreenOnPlay.value;
 
   const { EJS_NETPLAY_ENABLED } = configStore.config;
   const EMULATORJS_VERSION = EJS_NETPLAY_ENABLED ? "nightly" : "4.2.3";
@@ -422,13 +473,16 @@ async function onPlay(steamFullscreen = false) {
 }
 
 function currentIntent(): LaunchIntent {
-  return launchIntentFor({
-    resume: resume.value,
-    firmware: selectedFirmware.value,
-    slot: slotChoice.value,
-    customSlot: customSlot.value,
-    snapshotId: bootSnapshot.value?.id ?? null,
-  });
+  return {
+    ...launchIntentFor({
+      resume: resume.value,
+      firmware: selectedFirmware.value,
+      slot: slotChoice.value,
+      customSlot: customSlot.value,
+      snapshotId: bootSnapshot.value?.id ?? null,
+    }),
+    ...(steamMode ? { steam: true } : {}),
+  };
 }
 
 // What the view had selected before the reload, re-applied over the defaults.
@@ -656,7 +710,7 @@ onMounted(async () => {
       !newerAsset.value
     ) {
       await nextTick();
-      void onPlay(true);
+      void onPlay();
     }
     return;
   }
@@ -1227,6 +1281,9 @@ const saveSlot = computed(() => chosenSlot(slotChoice.value, customSlot.value));
         :firmware="firmwareOptions"
         :core="selectedCore"
         :file-ids="bootRomFileIds"
+        :steam-mode="steamMode"
+        @game-started="onSteamGameStarted"
+        @steam-exit="closeSteamPlayer"
         @reload-with-save="reloadWithSave"
       />
       <!-- Bezel overlay drawn around the game canvas. Purely decorative and
@@ -1242,6 +1299,9 @@ const saveSlot = computed(() => chosenSlot(slotChoice.value, customSlot.value));
           aria-hidden="true"
           draggable="false"
         />
+        <div v-if="steamHint" class="r-ejs__steam-hint" role="status">
+          {{ t("play.steam-start-hint") }}
+        </div>
         <div v-if="bezelToast" class="r-ejs__bezel-toast" role="status">
           {{ bezelToast }}
         </div>
@@ -1568,6 +1628,24 @@ html[data-bp~="md-and-up"]
    the game canvas but below the EmulatorJS controls / menus (z-index 9999+),
    so the frame never hides them (matters once teleported into #game while
    fullscreen). */
+.r-ejs__steam-hint {
+  position: absolute;
+  left: 50%;
+  bottom: max(var(--r-space-4), env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 10001;
+  max-width: calc(100% - 2 * var(--r-space-4));
+  width: max-content;
+  padding: var(--r-space-3) var(--r-space-4);
+  border: 1px solid var(--r-color-border);
+  border-radius: var(--r-radius-lg);
+  background: var(--r-color-canvas-bg);
+  color: var(--r-color-fg);
+  font-size: 1rem;
+  text-align: center;
+  pointer-events: none;
+}
+
 .r-ejs__bezel-toast {
   position: absolute;
   top: 16px;

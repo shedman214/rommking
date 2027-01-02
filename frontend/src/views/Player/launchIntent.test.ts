@@ -132,6 +132,11 @@ describe("isLaunchIntent", () => {
     expect(isLaunchIntent(INTENT)).toBe(true);
   });
 
+  it("accepts a Steam launch intent across isolation reloads", () => {
+    expect(isLaunchIntent({ ...INTENT, steam: true })).toBe(true);
+    expect(isLaunchIntent({ ...INTENT, steam: "1" })).toBe(false);
+  });
+
   it("accepts a cleared selection", () => {
     expect(isLaunchIntent(launchIntentFor(EMPTY))).toBe(true);
   });

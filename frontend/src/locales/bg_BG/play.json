@@ -219,6 +219,8 @@
   "states-view-grid": "Мрежа",
   "states-view-list": "Списък",
   "states-view-strip": "Ред",
+  "steam-exit": "Изход към Steam",
+  "steam-start-hint": "Ако играта чака да стартира, щракнете върху нея или натиснете клавиш.",
   "stream-error-generic": "Възникна неочаквана грешка.",
   "stream-error-import-refused": "Избраният запис или състояние не можа да бъде използван.",
   "stream-error-load-rom": "Данните за ROM не можаха да се заредят.",

@@ -219,6 +219,8 @@
   "states-view-grid": "Grilă",
   "states-view-list": "Listă",
   "states-view-strip": "Rând",
+  "steam-exit": "Ieși în Steam",
+  "steam-start-hint": "Dacă jocul așteaptă să pornească, dă clic în joc sau apasă o tastă.",
   "stream-error-generic": "A apărut o eroare neașteptată.",
   "stream-error-import-refused": "Salvarea sau starea aleasă nu a putut fi folosită.",
   "stream-error-load-rom": "Detaliile ROM-ului nu au putut fi încărcate.",

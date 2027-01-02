@@ -219,6 +219,8 @@
   "states-view-grid": "شبکه‌ای",
   "states-view-list": "فهرستی",
   "states-view-strip": "ردیفی",
+  "steam-exit": "خروج به استیم",
+  "steam-start-hint": "اگر بازی منتظر شروع است، روی بازی کلیک کنید یا کلیدی از صفحه‌کلید را فشار دهید.",
   "stream-error-generic": "خطای غیرمنتظره‌ای رخ داد.",
   "stream-error-import-refused": "استفاده از ذخیره بازی یا وضعیت انتخاب‌شده ممکن نشد.",
   "stream-error-load-rom": "بارگیری جزئیات ROM ممکن نشد.",

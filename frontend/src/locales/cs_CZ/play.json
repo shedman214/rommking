@@ -219,6 +219,8 @@
   "states-view-grid": "Mřížka",
   "states-view-list": "Seznam",
   "states-view-strip": "Řada",
+  "steam-exit": "Ukončit do Steamu",
+  "steam-start-hint": "Pokud hra čeká na spuštění, klikněte do hry nebo stiskněte klávesu.",
   "stream-error-generic": "Došlo k neočekávané chybě.",
   "stream-error-import-refused": "Vybraný uložený soubor nebo stav se nepodařilo použít.",
   "stream-error-load-rom": "Podrobnosti o ROM se nepodařilo načíst.",

@@ -23,6 +23,8 @@ export interface LaunchIntent {
   slot: SlotChoice;
   customSlot: string;
   snapshotId: number | null;
+  /** Keep the external launcher mode across an isolation reload. */
+  steam?: boolean;
 }
 
 /** What the view offers to pick from, on the other side of the reload. */
@@ -79,6 +81,7 @@ export function isLaunchIntent(value: unknown): value is LaunchIntent {
   return (
     typeof value === "object" &&
     value !== null &&
+    (!("steam" in value) || typeof value.steam === "boolean") &&
     ID_KEYS.every((key) => hasOptionalId(value, key)) &&
     "slot" in value &&
     isSlotChoice(value.slot) &&

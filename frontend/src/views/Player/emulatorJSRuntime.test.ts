@@ -1,6 +1,8 @@
 import { zipSync } from "fflate";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { hasOpenEscapable } from "@/lib/overlays/RDialog/escapeStack";
 import {
+  askExitChoice,
   axisSkippedZero,
   buildStateFormData,
   captureScreenshot,
@@ -993,5 +995,36 @@ describe("axisSkippedZero", () => {
     expect(axisSkippedZero(0, 1)).toBe(false);
     expect(axisSkippedZero(-0.4, 1)).toBe(false);
     expect(axisSkippedZero(1, 0.7)).toBe(false);
+  });
+});
+
+describe("Steam exit dialog", () => {
+  const labels = {
+    title: "Exit to Steam",
+    text: "Exit?",
+    stay: "Stay",
+    quit: "Quit",
+    save: "Save",
+  };
+
+  it("hands navigation to the overlay until a choice is made", async () => {
+    const host = document.createElement("div");
+    host.id = "game";
+    document.body.append(host);
+    try {
+      const result = askExitChoice(labels, true);
+      expect(hasOpenEscapable()).toBe(true);
+      host
+        .querySelector<HTMLButtonElement>(".rk-ejs-exit__button--save")
+        ?.click();
+      await expect(result).resolves.toBe("save");
+      expect(hasOpenEscapable()).toBe(false);
+    } finally {
+      host.remove();
+    }
+  });
+
+  it("keeps playing when the dialog cannot be rendered", async () => {
+    await expect(askExitChoice(labels, true)).resolves.toBe("stay");
   });
 });

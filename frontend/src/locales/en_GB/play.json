@@ -219,6 +219,8 @@
   "states-view-grid": "Grid",
   "states-view-list": "List",
   "states-view-strip": "Row",
+  "steam-exit": "Exit to Steam",
+  "steam-start-hint": "If the game is waiting to start, click the game or press a keyboard key.",
   "stream-error-generic": "An unexpected error occurred.",
   "stream-error-import-refused": "The picked save or state could not be used.",
   "stream-error-load-rom": "Could not load ROM details.",

@@ -219,6 +219,8 @@
   "states-view-grid": "网格",
   "states-view-list": "列表",
   "states-view-strip": "行",
+  "steam-exit": "退出到 Steam",
+  "steam-start-hint": "如果游戏正在等待启动，请点击游戏画面或按下键盘上的任意键。",
   "stream-error-generic": "发生意外错误。",
   "stream-error-import-refused": "无法使用所选的存档或即时存档。",
   "stream-error-load-rom": "无法加载 ROM 详细信息。",

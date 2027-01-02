@@ -219,6 +219,8 @@
   "states-view-grid": "Сетка",
   "states-view-list": "Список",
   "states-view-strip": "Ряд",
+  "steam-exit": "Выйти в Steam",
+  "steam-start-hint": "Если игра ожидает запуска, щёлкните по ней или нажмите клавишу на клавиатуре.",
   "stream-error-generic": "Произошла непредвиденная ошибка.",
   "stream-error-import-refused": "Не удалось использовать выбранное сохранение или состояние.",
   "stream-error-load-rom": "Не удалось загрузить сведения о ROM.",

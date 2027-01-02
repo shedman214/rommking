@@ -219,6 +219,8 @@
   "states-view-grid": "Grade",
   "states-view-list": "Lista",
   "states-view-strip": "Fileira",
+  "steam-exit": "Sair para o Steam",
+  "steam-start-hint": "Se o jogo estiver aguardando para iniciar, clique no jogo ou pressione uma tecla.",
   "stream-error-generic": "Ocorreu um erro inesperado.",
   "stream-error-import-refused": "Não foi possível usar o save ou state selecionado.",
   "stream-error-load-rom": "Não foi possível carregar os detalhes da ROM.",
