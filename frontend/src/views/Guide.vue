@@ -1539,6 +1539,16 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       </p>
       <h3>Controller input and fallback</h3>
       <p>
+        Steam shortcuts include
+        <code>--autoplay-policy=no-user-gesture-required</code> before
+        <code>--app=</code> so Edge or Chrome can start game audio without a
+        click. If an older shortcut opens a blank screen, add that flag at the
+        start of Steam Properties &gt; Launch Options, or re-export the shortcut.
+        If the browser was already running and ignores the flag, click inside
+        the game window or close the browser and relaunch from Steam. Press
+        <b>Alt+F4</b> to close the game window and return to Steam.
+      </p>
+      <p>
         If a controller sends double inputs, open the Steam shortcut's
         controller settings and try disabling Steam Input for that shortcut.
         Restart the game after changing the setting.
