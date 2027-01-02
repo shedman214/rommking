@@ -17,8 +17,8 @@ import CheatVaultTab from "@/components/GameDetails/CheatVaultTab.vue";
 import CoverColumn from "@/components/GameDetails/CoverColumn.vue";
 import ExactDuplicateNotice from "@/components/GameDetails/ExactDuplicateNotice.vue";
 import FilesTab from "@/components/GameDetails/FilesTab/FilesTab.vue";
-import GameUpdatedDialog from "@/components/GameDetails/GameUpdatedDialog.vue";
 import GameHeader from "@/components/GameDetails/GameHeader.vue";
+import GameUpdatedDialog from "@/components/GameDetails/GameUpdatedDialog.vue";
 import type { InfoGridSection } from "@/components/GameDetails/InfoGrid.vue";
 import MediaTab from "@/components/GameDetails/MediaTab.vue";
 import MetadataTab from "@/components/GameDetails/MetadataTab.vue";
@@ -44,21 +44,21 @@ import { useRomScanRefresh } from "@/composables/useRomScanRefresh";
 import { romIdFromRoute, useRouteRom } from "@/composables/useRouteRom";
 import { useSnackbar } from "@/composables/useSnackbar";
 import { useUISettings } from "@/composables/useUISettings";
+import { userStorage } from "@/composables/useUserLocalStorage";
 import { saveDataCounts } from "@/islands/snapshots/utils";
 import { useStreamingStore } from "@/islands/streaming/store";
 import { RTabNav, type RTabNavItem } from "@/lib";
+import { type GameUpdate, listGameUpdates } from "@/services/api/gameUpdates";
 import romApi from "@/services/api/rom";
 import { pendingAssetKinds } from "@/services/pending-asset";
-import { userStorage } from "@/composables/useUserLocalStorage";
-import { type GameUpdate, listGameUpdates } from "@/services/api/gameUpdates";
 import storeAuth from "@/stores/auth";
-import { seenUpdateKey, updateToAnnounce } from "@/utils/gameUpdates";
-import { isRomHack } from "@/utils/romHack";
 import storeRoms from "@/stores/roms";
 import { toBrowserLocale } from "@/utils";
 import { raAchievementRows, steamAchievementRows } from "@/utils/achievements";
 import { withClock } from "@/utils/clock";
+import { seenUpdateKey, updateToAnnounce } from "@/utils/gameUpdates";
 import { releaseTypeLabel } from "@/utils/releaseTypes";
+import { isRomHack } from "@/utils/romHack";
 import { isRomVerified } from "@/utils/romVerification";
 import { patchQuery } from "@/utils/routeQuery";
 import { formatReleaseDate } from "@/utils/time";
@@ -448,7 +448,9 @@ const canRecordUpdates = computed(
 const showUpdatesTab = computed(
   () =>
     gameUpdates.value.length > 0 ||
-    (canRecordUpdates.value && !!currentRom.value && isRomHack(currentRom.value)),
+    (canRecordUpdates.value &&
+      !!currentRom.value &&
+      isRomHack(currentRom.value)),
 );
 let updatesGeneration = 0;
 

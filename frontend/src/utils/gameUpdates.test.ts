@@ -40,17 +40,15 @@ describe("game updates", () => {
   });
 
   it("announces to earlier players only", () => {
-    expect(
-      updateToAnnounce([newer], null, "2026-12-31T12:00:00Z")?.id,
-    ).toBe(2);
+    expect(updateToAnnounce([newer], null, "2026-12-31T12:00:00Z")?.id).toBe(2);
     expect(updateToAnnounce([newer], null, "2027-01-02T12:00:00Z")).toBeNull();
     expect(updateToAnnounce([newer], null, null)).toBeNull();
     expect(updateToAnnounce([], null, "2026-12-31T12:00:00Z")).toBeNull();
   });
 
   it("turns pasted notes into one change per line", () => {
-    expect(parseNotes("- New QBs\n\n* Coin toss fix\n2) Faster menus\n")).toEqual(
-      ["New QBs", "Coin toss fix", "Faster menus"],
-    );
+    expect(
+      parseNotes("- New QBs\n\n* Coin toss fix\n2) Faster menus\n"),
+    ).toEqual(["New QBs", "Coin toss fix", "Faster menus"]);
   });
 });

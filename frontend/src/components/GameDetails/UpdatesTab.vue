@@ -78,7 +78,11 @@ async function save() {
 }
 
 async function remove(item: GameUpdate) {
-  if (!window.confirm(t("rom.game-updates-delete-confirm", { version: item.version })))
+  if (
+    !window.confirm(
+      t("rom.game-updates-delete-confirm", { version: item.version }),
+    )
+  )
     return;
   try {
     await deleteGameUpdate(item.id);
@@ -90,9 +94,12 @@ async function remove(item: GameUpdate) {
 
 function releaseDate(value: string): string {
   // A plain date: read it as local midnight so it never shifts a day.
-  return new Date(`${value}T00:00:00`).toLocaleDateString(toBrowserLocale(locale.value), {
-    dateStyle: "medium",
-  });
+  return new Date(`${value}T00:00:00`).toLocaleDateString(
+    toBrowserLocale(locale.value),
+    {
+      dateStyle: "medium",
+    },
+  );
 }
 </script>
 

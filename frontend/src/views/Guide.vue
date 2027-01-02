@@ -1061,10 +1061,9 @@ const img = (name: string) => `/rommking-guide/${name}.webp`;
       </p>
       <p>
         Admins and editors record a version with Record an update: enter the
-        version, the release date, an optional headline and one change per
-        line (pasted bullet lists work). Each version can be edited or removed
-        later. This only records the history; the game file itself is not
-        changed.
+        version, the release date, an optional headline and one change per line
+        (pasted bullet lists work). Each version can be edited or removed later.
+        This only records the history; the game file itself is not changed.
       </p>
       <figure>
         <img
